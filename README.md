@@ -1,56 +1,55 @@
-# Welcome to your Expo app 👋
+# hyve up
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Event discovery app for iOS, Android and the web, built with **Expo (React Native + TypeScript)** and **Expo Router**.
+The UI follows the "Finaler Entwurf" frames in the Hyve Up Figma file.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+npx expo start          # press i (iOS), a (Android) or w (web); or scan the QR code with Expo Go
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+- **Phone:** install **Expo Go** from the App Store / Play Store and scan the QR code from `npx expo start`.
+- **Web:** `npx expo start --web`, or build static files with `npx expo export -p web` (output in `dist/`).
+- **Store builds:** `npx eas-cli@latest build -p ios|android` (no Xcode/Android Studio needed).
 
-### Other setup steps
+Checks before committing:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npx tsc --noEmit
+npx expo lint
+```
 
-## Learn more
+## What's in it
 
-To learn more about developing your project with Expo, look at the following resources:
+| Screen | Route | Figma frame |
+| --- | --- | --- |
+| Splash ("bee ready") | `src/app/index.tsx` | Splash |
+| Onboarding (2 slides) | `src/app/onboarding.tsx` | Login › "Los geht's" |
+| Login, Google/Apple buttons | `src/app/login.tsx` | Login › "Welcome Hyvers!" |
+| Registration (User & Unternehmen) | `src/app/register/[step].tsx` | Profil anlegen → … → Willkommen |
+| Password reset | `src/app/password/[step].tsx` | Passwort vergessen / Code / Neues Passwort |
+| **Karte**: map with pins, card carousel, filter sheet, list view | `src/app/(tabs)/karte.tsx` | Map, Map List |
+| **Entdecke**: full-screen vertical feed | `src/app/(tabs)/entdecke.tsx` | Discover |
+| **Erstelle**: create event form | `src/app/(tabs)/erstelle.tsx` | Create Event |
+| **Profil** | `src/app/(tabs)/profil.tsx` | Profil |
+| Event detail + deal voucher | `src/app/event/[id].tsx` | Event |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Supporting code:
 
-## Join the community
+- `src/theme`: colors (primary `#620CF6`), Rubik font names, radii and shadows taken from Figma
+- `src/components`: UI kit (buttons, inputs, chips), search bar, floating tab bar, event cards, bottom sheet, filter sheet, range slider
+- `src/components/EventMap.tsx` / `EventMap.web.tsx`: `react-native-maps` on phones, MapLibre with OpenFreeMap tiles on the web (no API key)
+- `src/data/events.ts`: typed event model and sample events in München
+- `src/store/app.ts`: app state (Zustand) for auth, the registration draft, filters, likes and created events
+- Logo and splash artwork are the vector exports from the previous Android app (`AsylDevs/HiveUpFrontend`)
 
-Join our community of developers creating universal apps.
+## Not done yet
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- **Backend:** login, registration and events are mocked in `src/store/app.ts` and `src/data/events.ts`. Swap those for calls to the Hyve Up API.
+- **Images:** the sample event photos are low-resolution crops of the Figma renders. Replace them with real exports or API images.
+- **Persistence:** state resets on reload. Add secure storage for the session.
+- **Missing designs:** the organizer ("Club N") profile and the event pop-up variants still need building once those screens are shared.
+- **Native maps:** Android needs a Google Maps API key in `app.json` (`android.config.googleMaps.apiKey`) for production builds.
+- **Legal texts:** Datenschutz and Impressum are placeholders.

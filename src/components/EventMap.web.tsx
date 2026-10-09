@@ -1,0 +1,129 @@
+import 'maplibre-gl/dist/maplibre-gl.css';
+
+import maplibregl, { type ErrorEvent as MlErrorEvent, type Map as MlMap, type Marker as MlMarker, type StyleSpecification } from 'maplibre-gl';
+import { useEffect, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import type { EventMapProps } from '@/components/EventMap.types';
+import { hyveLogoSvg } from '@/components/svg-sources';
+import { colors } from '@/theme';
+
+/** Free vector tiles (no API key) with a light style close to the Figma map. */
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+
+/** Used when the tile server can't be reached, so pins still render on a calm background. */
+const FALLBACK_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {},
+  layers: [{ id: 'bg', type: 'background', paint: { 'background-color': colors.mapBase } }],
+};
+
+function dotElement(selected: boolean, onClick?: () => void) {
+  const el = document.createElement('button');
+  el.setAttribute('aria-label', 'Event anzeigen');
+  const size = selected ? 26 : 19;
+  Object.assign(el.style, {
+    width: `${size}px`,
+    height: `${size}px`,
+    borderRadius: '50%',
+    background: colors.primary,
+    border: selected ? `4px solid ${colors.white}` : 'none',
+    boxShadow: selected ? '0 2px 8px rgba(98,12,246,0.45)' : 'none',
+    padding: '0',
+    cursor: 'pointer',
+    transition: 'all 150ms ease',
+  });
+  if (onClick) {
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      onClick();
+    });
+  }
+  return el;
+}
+
+function beeElement() {
+  const el = document.createElement('div');
+  el.innerHTML = hyveLogoSvg(colors.primary).replace('width="80"', 'width="56"').replace('height="80"', 'height="56"');
+  el.style.pointerEvents = 'none';
+  return el;
+}
+
+export function EventMap({
+  events,
+  selectedId,
+  onSelectEvent,
+  userLocation,
+  center,
+  zoom = 12,
+  recenterKey,
+  interactive = true,
+  style,
+}: EventMapProps) {
+  const host = useRef<View>(null);
+  const map = useRef<MlMap | null>(null);
+  const markers = useRef<MlMarker[]>([]);
+  const onSelect = useRef(onSelectEvent);
+  useEffect(() => {
+    onSelect.current = onSelectEvent;
+  });
+
+  // Create the map once.
+  useEffect(() => {
+    const container = host.current as unknown as HTMLElement | null;
+    if (!container) return;
+    const m = new maplibregl.Map({
+      container,
+      style: STYLE_URL,
+      center: [center.longitude, center.latitude],
+      zoom,
+      attributionControl: false,
+      interactive,
+      dragRotate: false,
+      pitchWithRotate: false,
+    });
+    m.on('error', (e: MlErrorEvent) => {
+      // Tile server unreachable: keep the map usable with a plain background.
+      if (!m.isStyleLoaded() && String(e.error?.message ?? '').match(/fetch|Failed|style/i)) {
+        m.setStyle(FALLBACK_STYLE);
+      }
+    });
+    m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+    map.current = m;
+    return () => {
+      m.remove();
+      map.current = null;
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // (Re)draw markers when the events or the selection change.
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    markers.current.forEach((mk) => mk.remove());
+    markers.current = events.map((e) =>
+      new maplibregl.Marker({ element: dotElement(e.id === selectedId, () => onSelect.current?.(e.id)) })
+        .setLngLat([e.coordinate.longitude, e.coordinate.latitude])
+        .addTo(m),
+    );
+    if (userLocation) {
+      markers.current.push(
+        new maplibregl.Marker({ element: beeElement(), anchor: 'bottom' })
+          .setLngLat([userLocation.longitude, userLocation.latitude])
+          .addTo(m),
+      );
+    }
+  }, [events, selectedId, userLocation]);
+
+  useEffect(() => {
+    if (recenterKey === undefined || !map.current) return;
+    map.current.flyTo({ center: [center.longitude, center.latitude], zoom, duration: 500 });
+  }, [recenterKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // maplibre adds `position: relative` to its container, so the map gets its own inner box.
+  return (
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.mapBase }, style]}>
+      <View ref={host} style={{ width: '100%', height: '100%' }} />
+    </View>
+  );
+}

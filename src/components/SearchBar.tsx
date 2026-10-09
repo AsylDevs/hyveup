@@ -1,0 +1,56 @@
+import { Search, type LucideIcon } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+
+import { colors, fonts, shadow } from '@/theme';
+
+type Props = {
+  value: string;
+  onPress?: () => void;
+  trailingIcon?: LucideIcon;
+  trailingLabel?: string;
+  onTrailingPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+};
+
+/** The rounded white search pill that sits on top of the map, list and Entdecke feed. */
+export function SearchBar({ value, onPress, trailingIcon: Trailing, trailingLabel, onTrailingPress, style }: Props) {
+  return (
+    <View style={[styles.bar, shadow(1), style]}>
+      <Pressable
+        accessibilityRole="search"
+        accessibilityLabel={`Suche: ${value}`}
+        onPress={onPress}
+        style={styles.main}>
+        <Search size={24} color={colors.text} strokeWidth={1.8} />
+        <Text style={styles.text} numberOfLines={1}>
+          {value}
+        </Text>
+      </Pressable>
+      {Trailing ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={trailingLabel}
+          onPress={onTrailingPress}
+          hitSlop={10}
+          style={styles.trailing}>
+          <Trailing size={24} color={colors.text} strokeWidth={1.8} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.white,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 24,
+    paddingRight: 20,
+  },
+  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, height: '100%' },
+  text: { fontFamily: fonts.medium, fontSize: 18, color: colors.text, flex: 1 },
+  trailing: { paddingLeft: 12, height: '100%', justifyContent: 'center' },
+});

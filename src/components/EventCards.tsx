@@ -1,0 +1,198 @@
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Calendar, Clock, MapPin, PartyPopper, Ticket } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+
+import { Chip, DrinkIcon, Row } from '@/components/ui';
+import { badgeDate, categoryLabel, formatDate, priceFrom, type HyveEvent } from '@/data/events';
+import { colors, fonts, radius, shadow } from '@/theme';
+
+function Meta({ icon, text, color = colors.text, size = 13 }: { icon: 'clock' | 'pin' | 'calendar'; text: string; color?: string; size?: number }) {
+  const Icon = icon === 'clock' ? Clock : icon === 'pin' ? MapPin : Calendar;
+  return (
+    <Row gap={6}>
+      <Icon size={size + 1} color={color} strokeWidth={1.8} />
+      <Text style={[styles.meta, { color, fontSize: size }]} numberOfLines={1}>
+        {text}
+      </Text>
+    </Row>
+  );
+}
+
+/** "25.01.2025 | 09:00 Uhr" with the thin divider used throughout the design. */
+function DateTime({ event, color = colors.text, size = 13 }: { event: HyveEvent; color?: string; size?: number }) {
+  return (
+    <Row gap={6}>
+      <Clock size={size + 1} color={color} strokeWidth={1.8} />
+      <Text style={[styles.meta, { color, fontSize: size }]}>{formatDate(event.date)}</Text>
+      <View style={[styles.sep, { backgroundColor: color }]} />
+      <Text style={[styles.meta, { color, fontSize: size }]}>{event.start} Uhr</Text>
+    </Row>
+  );
+}
+
+/** Card in the horizontal carousel at the bottom of the map. */
+export function MapEventCard({ event, onPress, width }: { event: HyveEvent; onPress: () => void; width: number }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={[styles.mapCard, shadow(1), { width }]}>
+      <Image source={event.images[0]} style={styles.mapCardImage} contentFit="cover" />
+      <View style={styles.mapCardBody}>
+        <Text style={styles.mapCardTitle} numberOfLines={1}>
+          {event.title}
+        </Text>
+        <DateTime event={event} />
+        <Meta icon="pin" text={event.city} />
+      </View>
+    </Pressable>
+  );
+}
+
+/** Tile in the "Heute" carousel of the list view. */
+export function TodayTile({ event, onPress, style }: { event: HyveEvent; onPress: () => void; style?: StyleProp<ViewStyle> }) {
+  const b = badgeDate(event.date);
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={[styles.tile, style]}>
+      <View>
+        <Image source={event.images[0]} style={styles.tileImage} contentFit="cover" />
+        <View style={styles.badge}>
+          <Text style={styles.badgeDay}>{b.day}</Text>
+          <Text style={styles.badgeMonth}>{b.month}</Text>
+        </View>
+      </View>
+      <View style={styles.tileBody}>
+        <Row gap={6} style={{ flexWrap: 'wrap' }}>
+          <Chip tone="tag" label={categoryLabel(event.category)} />
+          {event.deal ? <Chip tone="tag" label={event.deal.title} /> : null}
+          <Chip tone="tag" label={priceFrom(event)} icon={<Ticket size={12} color={colors.text} />} />
+        </Row>
+        <Text style={styles.tileTitle} numberOfLines={1}>
+          {event.title}
+        </Text>
+        <Meta icon="pin" text={event.venue} size={12} />
+        <Meta icon="clock" text={`${event.start} Uhr`} size={12} />
+      </View>
+    </Pressable>
+  );
+}
+
+/** Row in the "Popular" list. */
+export function PopularRow({ event, onPress }: { event: HyveEvent; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={styles.row}>
+      <Image source={event.images[0]} style={styles.rowImage} contentFit="cover" />
+      <View style={{ flex: 1, gap: 8 }}>
+        <DateTime event={event} size={12} />
+        <Text style={styles.rowTitle} numberOfLines={1}>
+          {event.title}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+/** Purple "Event of the day" banner. */
+export function EventOfTheDay({ event, onPress }: { event: HyveEvent; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={styles.eotd}>
+      <Image source={event.images[0]} style={StyleSheet.absoluteFill} contentFit="cover" />
+      <LinearGradient
+        colors={['rgba(98,12,246,0.95)', 'rgba(98,12,246,0.75)', 'rgba(98,12,246,0.25)']}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={styles.eotdLead}>
+        <PartyPopper size={30} color={colors.white} strokeWidth={1.6} />
+        <Text style={styles.eotdKicker}>Event of{'\n'}the day</Text>
+      </View>
+      <View style={{ flex: 1.2, gap: 4 }}>
+        <Text style={styles.eotdTitle} numberOfLines={1}>
+          {event.title}
+        </Text>
+        <Text style={styles.eotdTagline} numberOfLines={3}>
+          {event.tagline}
+        </Text>
+      </View>
+      <View style={{ flex: 1.3, gap: 6 }}>
+        <Meta icon="calendar" text={formatDate(event.date)} color={colors.white} size={12} />
+        <Meta icon="clock" text={`${event.start} - ${event.end} Uhr`} color={colors.white} size={12} />
+        <Meta icon="pin" text={event.venue} color={colors.white} size={12} />
+      </View>
+    </Pressable>
+  );
+}
+
+/** Purple pill showing the event's deal, e.g. "Freigetränk". */
+export function DealPill({ title, onPress }: { title: string; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} disabled={!onPress} style={styles.dealPill}>
+      <DrinkIcon size={16} />
+      <Text style={styles.dealPillText}>{title}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  meta: { fontFamily: fonts.regular, color: colors.text },
+  sep: { width: 1, height: 12, opacity: 0.8 },
+  mapCard: {
+    height: 126,
+    borderRadius: radius.md,
+    backgroundColor: colors.white,
+    flexDirection: 'row',
+    overflow: 'hidden',
+  },
+  mapCardImage: { width: 152, height: '100%' },
+  mapCardBody: { flex: 1, paddingHorizontal: 14, justifyContent: 'center', gap: 8 },
+  mapCardTitle: { fontFamily: fonts.bold, fontSize: 20, color: colors.text },
+  tile: { width: 252, borderRadius: radius.md, backgroundColor: colors.white, overflow: 'hidden', paddingBottom: 14 },
+  tileImage: { width: '100%', height: 124, borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md },
+  badge: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 36,
+    height: 38,
+    borderRadius: 8,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeDay: { fontFamily: fonts.semibold, fontSize: 12, color: colors.white, lineHeight: 14 },
+  badgeMonth: { fontFamily: fonts.regular, fontSize: 10, color: colors.white, lineHeight: 12 },
+  tileBody: { paddingHorizontal: 12, paddingTop: 12, gap: 6 },
+  tileTitle: { fontFamily: fonts.bold, fontSize: 18, color: colors.text, marginTop: 4 },
+  row: {
+    marginHorizontal: 16,
+    backgroundColor: colors.white,
+    borderRadius: radius.md,
+    padding: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+  },
+  rowImage: { width: 108, height: 84, borderRadius: 10 },
+  rowTitle: { fontFamily: fonts.bold, fontSize: 18, color: colors.text },
+  eotd: {
+    height: 148,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    gap: 12,
+    overflow: 'hidden',
+  },
+  eotdLead: { flex: 1, gap: 8 },
+  eotdKicker: { fontFamily: fonts.bold, fontSize: 18, color: colors.white, lineHeight: 21 },
+  eotdTitle: { fontFamily: fonts.bold, fontSize: 18, color: colors.white },
+  eotdTagline: { fontFamily: fonts.regular, fontSize: 10, color: colors.white, lineHeight: 13 },
+  dealPill: {
+    height: 32,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    backgroundColor: colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  dealPillText: { fontFamily: fonts.medium, fontSize: 13, color: colors.white },
+});

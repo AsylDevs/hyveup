@@ -1,0 +1,240 @@
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
+import { router } from 'expo-router';
+import { ImagePlus, Plus, Search, Upload } from 'lucide-react-native';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { categoryIcons, dealTypes } from '@/components/categoryIcons';
+import { MiniMap } from '@/components/MiniMap';
+import { TAB_BAR_SPACE } from '@/components/TabBar';
+import { BackButton, Button, Chip, TextField } from '@/components/ui';
+import { MUNICH, categories, eventImages, type CategoryId, type DealType, type HyveEvent } from '@/data/events';
+import { useApp } from '@/store/app';
+import { colors, fonts } from '@/theme';
+
+type PriceRow = { group: string; amount: string };
+
+/** "Erstelle" tab: the Create Event form from Figma. */
+export default function ErstelleScreen() {
+  const insets = useSafeAreaInsets();
+  const addEvent = useApp((s) => s.addEvent);
+  const profile = useApp((s) => s.profile);
+
+  const [cover, setCover] = useState<string | null>(null);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('');
+  const [prices, setPrices] = useState<PriceRow[]>([{ group: '', amount: '' }]);
+  const [address, setAddress] = useState('');
+  const [category, setCategory] = useState<CategoryId>('bildung');
+  const [website, setWebsite] = useState('');
+  const [dealType, setDealType] = useState<DealType>('drink');
+  const [dealTitle, setDealTitle] = useState('');
+  const [dealText, setDealText] = useState('');
+  const [dealCode, setDealCode] = useState('');
+  const [dealTerms, setDealTerms] = useState('');
+  const [media, setMedia] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const pick = async (set: (uri: string) => void) => {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], quality: 0.8 });
+    if (!res.canceled && res.assets[0]) set(res.assets[0].uri);
+  };
+
+  const submit = () => {
+    if (!title.trim() || !date.trim()) {
+      setError('Bitte gib mindestens einen Titel und ein Datum an.');
+      return;
+    }
+    setError(null);
+    const iso = toIsoDate(date) ?? '2025-01-29';
+    const [start = '18:00', end = '22:00'] = time
+      .replace(/Uhr/g, '')
+      .split('-')
+      .map((t) => t.trim())
+      .filter(Boolean);
+    const id = `${slug(title)}-${Date.now().toString(36)}`;
+    const event: HyveEvent = {
+      id,
+      title: title.trim(),
+      tagline: description.slice(0, 80),
+      description: description.trim() || 'Weitere Infos folgen.',
+      category,
+      date: iso,
+      start,
+      end,
+      venue: profile?.firstName || 'Mein Event',
+      district: address.split(',')[0] || 'München',
+      city: 'München',
+      address: address || 'München',
+      coordinate: { latitude: MUNICH.latitude + (Math.random() - 0.5) * 0.04, longitude: MUNICH.longitude + (Math.random() - 0.5) * 0.06 },
+      prices: prices
+        .filter((p) => p.amount.trim())
+        .map((p) => ({ label: p.group || 'Ticket', amount: Number(p.amount.replace(/[^\d.,]/g, '').replace(',', '.')) || 0 })),
+      deal: dealTitle.trim()
+        ? { type: dealType, title: dealTitle.trim(), description: dealText.trim(), code: dealCode.trim(), terms: dealTerms.trim() }
+        : undefined,
+      organizer: { id: 'me', name: profile?.firstName || 'Du' },
+      images: [cover ? { uri: cover } : eventImages.workshop],
+      likes: 0,
+    };
+    if (!event.prices.length) event.prices = [{ label: 'Eintritt', amount: 0 }];
+    addEvent(event);
+    router.push({ pathname: '/event/[id]', params: { id } });
+  };
+
+  return (
+    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom + 8 }} keyboardShouldPersistTaps="handled">
+        <Pressable onPress={() => pick(setCover)} accessibilityRole="button" accessibilityLabel="Titelbild hinzufügen" style={[styles.header, { paddingTop: insets.top + 16 }]}>
+          {cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+          <View style={styles.headerTop}>
+            <BackButton tone="white" onPress={() => router.navigate('/karte')} />
+          </View>
+          {!cover ? <ImagePlus size={48} color={colors.white} strokeWidth={1.6} style={{ marginTop: 24 }} /> : null}
+        </Pressable>
+
+        <View style={styles.form}>
+          <TextField variant="filled" placeholder="Titel..." value={title} onChangeText={setTitle} />
+          <TextField variant="filled" placeholder="Beschreibung..." value={description} onChangeText={setDescription} multilineHeight={190} />
+
+          <View style={styles.row}>
+            <Field label="Datum" flex={1}>
+              <TextField variant="filled" placeholder="29.01.2025" value={date} onChangeText={setDate} />
+            </Field>
+            <Field label="Zeit" flex={1.35}>
+              <TextField variant="filled" placeholder="18:00 Uhr - 22:00 Uhr" value={time} onChangeText={setTime} />
+            </Field>
+          </View>
+
+          {prices.map((p, i) => (
+            <View key={i} style={styles.row}>
+              <Field label={i === 0 ? 'Zielgruppe' : undefined} flex={2.4}>
+                <TextField
+                  variant="filled"
+                  placeholder="z. B. Studierende"
+                  value={p.group}
+                  onChangeText={(group) => setPrices(prices.map((x, j) => (j === i ? { ...x, group } : x)))}
+                />
+              </Field>
+              <Field label={i === 0 ? 'Preis' : undefined} flex={1}>
+                <TextField
+                  variant="filled"
+                  placeholder="5 €"
+                  keyboardType="decimal-pad"
+                  value={p.amount}
+                  onChangeText={(amount) => setPrices(prices.map((x, j) => (j === i ? { ...x, amount } : x)))}
+                />
+              </Field>
+            </View>
+          ))}
+          <Button compact title="Preis hinzufügen" icon={<Plus size={16} color={colors.white} />} onPress={() => setPrices([...prices, { group: '', amount: '' }])} style={styles.addPrice} />
+
+          <Field label="Adresse">
+            <TextField variant="filled" placeholder="Location" value={address} onChangeText={setAddress} leading={<Search size={18} color={colors.textMuted} />} />
+          </Field>
+          <MiniMap coordinate={MUNICH} style={{ marginTop: -4 }} />
+
+          <Field label="Kategorie">
+            <View style={styles.wrap}>
+              {categories.map((c) => {
+                const Icon = categoryIcons[c.id];
+                const active = c.id === category;
+                return (
+                  <Chip
+                    key={c.id}
+                    tone="outline"
+                    label={c.label}
+                    active={active}
+                    onPress={() => setCategory(c.id)}
+                    icon={<Icon size={14} color={active ? colors.white : colors.text} strokeWidth={1.6} />}
+                    style={{ flexDirection: 'row-reverse' }}
+                  />
+                );
+              })}
+            </View>
+          </Field>
+
+          <Field label="Website">
+            <TextField variant="filled" placeholder="Link" value={website} onChangeText={setWebsite} autoCapitalize="none" keyboardType="url" />
+          </Field>
+
+          <Field label="Deal">
+            <View style={styles.dealRow}>
+              {dealTypes.map((d) => {
+                const Icon = d.icon;
+                const active = d.id === dealType;
+                return (
+                  <Pressable
+                    key={d.id}
+                    accessibilityRole="radio"
+                    accessibilityLabel={d.label}
+                    accessibilityState={{ checked: active }}
+                    onPress={() => setDealType(d.id)}
+                    style={[styles.dealType, active && { backgroundColor: colors.primary }]}>
+                    <Icon size={20} color={active ? colors.white : colors.text} strokeWidth={1.6} />
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Field>
+          <TextField variant="filled" placeholder="Titel" value={dealTitle} onChangeText={setDealTitle} />
+          <TextField variant="filled" placeholder="Beschreibung..." value={dealText} onChangeText={setDealText} multilineHeight={110} />
+          <TextField variant="filled" placeholder="Code" value={dealCode} onChangeText={setDealCode} autoCapitalize="none" />
+          <TextField variant="filled" placeholder="Einlösbedingung..." value={dealTerms} onChangeText={setDealTerms} multilineHeight={110} />
+
+          <Field label="Feed">
+            <Pressable onPress={() => pick(setMedia)} accessibilityRole="button" style={styles.upload}>
+              <Upload size={18} color={colors.textMuted} />
+              <Text style={styles.uploadText}>{media ? 'Datei ausgewählt ✓' : 'Bild / Video hochladen'}</Text>
+            </Pressable>
+          </Field>
+
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <Button title="Event erstellen" onPress={submit} style={{ marginTop: 20 }} />
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+function Field({ label, children, flex }: { label?: string; children: React.ReactNode; flex?: number }) {
+  return (
+    <View style={flex ? { flex } : undefined}>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {children}
+    </View>
+  );
+}
+
+function toIsoDate(input: string) {
+  const m = input.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
+}
+
+function slug(s: string) {
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9äöüß]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 32);
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.background },
+  header: { height: 296, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  headerTop: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 40 },
+  form: { paddingHorizontal: 24, paddingTop: 28, gap: 16 },
+  row: { flexDirection: 'row', gap: 12 },
+  label: { fontFamily: fonts.medium, fontSize: 14, color: colors.text, marginBottom: 10, marginTop: 8 },
+  addPrice: { marginTop: -2 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  dealRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  dealType: { width: 44, height: 40, borderRadius: 10, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  upload: { height: 48, borderRadius: 10, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18 },
+  uploadText: { fontFamily: fonts.regular, fontSize: 15, color: colors.textMuted },
+  error: { fontFamily: fonts.regular, fontSize: 13, color: '#D92D20' },
+});

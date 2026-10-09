@@ -1,0 +1,345 @@
+import type { ImageSourcePropType } from 'react-native';
+
+export type CategoryId =
+  | 'bildung'
+  | 'business'
+  | 'familie'
+  | 'gesundheit'
+  | 'kinder'
+  | 'kultur'
+  | 'kulinarik'
+  | 'musik'
+  | 'party'
+  | 'soziales'
+  | 'sport'
+  | 'technik'
+  | 'wirtschaft'
+  | 'outdoor'
+  | 'festival';
+
+export const categories: { id: CategoryId; label: string }[] = [
+  { id: 'bildung', label: 'Bildung' },
+  { id: 'business', label: 'Business' },
+  { id: 'familie', label: 'Familie' },
+  { id: 'gesundheit', label: 'Gesundheit' },
+  { id: 'kinder', label: 'Kinder' },
+  { id: 'kultur', label: 'Kultur' },
+  { id: 'kulinarik', label: 'Kulinarik' },
+  { id: 'musik', label: 'Musik' },
+  { id: 'party', label: 'Party' },
+  { id: 'soziales', label: 'Soziales' },
+  { id: 'sport', label: 'Sport' },
+  { id: 'technik', label: 'Technik' },
+  { id: 'wirtschaft', label: 'Wirtschaft' },
+  { id: 'outdoor', label: 'Outdoor' },
+  { id: 'festival', label: 'Festival' },
+];
+
+export type DealType = 'drink' | 'food' | 'gift' | 'ticket' | 'discount' | 'snack';
+
+export type Deal = {
+  type: DealType;
+  title: string;
+  description: string;
+  code: string;
+  terms: string;
+};
+
+export type Organizer = {
+  id: string;
+  name: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+};
+
+export type HyveEvent = {
+  id: string;
+  title: string;
+  tagline: string;
+  description: string;
+  category: CategoryId;
+  /** ISO date, e.g. 2025-01-25 */
+  date: string;
+  start: string;
+  end: string;
+  venue: string;
+  district: string;
+  city: string;
+  address: string;
+  coordinate: { latitude: number; longitude: number };
+  prices: { label: string; amount: number }[];
+  deal?: Deal;
+  organizer: Organizer;
+  images: ImageSourcePropType[];
+  likes: number;
+  popular?: boolean;
+  eventOfTheDay?: boolean;
+};
+
+const nClub: Organizer = {
+  id: 'n-club',
+  name: 'N Club',
+  phone: '0731 345678',
+  email: 'info@club-n.de',
+  address: 'Tanzstraße 24, 89073 Ulm',
+};
+
+const creativeHub: Organizer = { id: 'creative-hub', name: 'Creative Hub' };
+const pulseLoft: Organizer = { id: 'pulse-loft', name: 'Pulse Loft' };
+
+const img = {
+  party: require('../../assets/images/events/party.jpg'),
+  partyCard: require('../../assets/images/events/party-card.jpg'),
+  concert: require('../../assets/images/events/concert.jpg'),
+  concertWide: require('../../assets/images/events/concert-wide.jpg'),
+  workshop: require('../../assets/images/events/workshop.jpg'),
+};
+
+export const eventImages = img;
+
+const drinkDeal: Deal = {
+  type: 'drink',
+  title: 'Freigetränk',
+  description: 'Bestelle ein Getränk und erhalte ein weiteres gratis!',
+  code: 'drink up',
+  terms: 'Gib den Code beim Kauf deines ersten Drinks an und sichere dir deinen Gratis-Voucher!',
+};
+
+const partyDescription =
+  'Seid ihr bereit für die beste Party der Stadt? DJ NMC bringt die Beats, die euch zum Tanzen bringen! Erlebt eine Nacht voller Energie, guter Vibes und unvergesslicher Momente. Sei dabei und mach dich bereit, wenn wir die Lautstärke aufdrehen und die Tanzfläche zum Leben erwecken!';
+
+const workshopDescription =
+  'Gemeinsam basteln, malen und gestalten: Im Creative Hub probierst du neue Techniken aus, lernst Gleichgesinnte kennen und nimmst dein eigenes Kunstwerk mit nach Hause. Alle Materialien sind inklusive.';
+
+export const events: HyveEvent[] = [
+  {
+    id: 'the-party',
+    title: 'The Party',
+    tagline: 'Fun Action and more. It will be an unforgettable night!',
+    description: partyDescription,
+    category: 'party',
+    date: '2025-01-25',
+    start: '22:00',
+    end: '04:00',
+    venue: 'N Club',
+    district: 'Schwabing',
+    city: 'München',
+    address: 'Tanzstraße 9, 80802 München',
+    coordinate: { latitude: 48.1597, longitude: 11.5858 },
+    prices: [
+      { label: 'Studierende', amount: 5 },
+      { label: 'Normal', amount: 7 },
+    ],
+    deal: drinkDeal,
+    organizer: nClub,
+    images: [img.party, img.partyCard, img.concert],
+    likes: 412,
+    popular: true,
+    eventOfTheDay: true,
+  },
+  {
+    id: 'the-workshop',
+    title: 'The Workshop',
+    tagline: 'Kreativ werden und neue Leute kennenlernen.',
+    description: workshopDescription,
+    category: 'bildung',
+    date: '2025-01-25',
+    start: '09:00',
+    end: '12:00',
+    venue: 'Creative Hub',
+    district: 'Maxvorstadt',
+    city: 'München',
+    address: 'Türkenstraße 21, 80799 München',
+    coordinate: { latitude: 48.1501, longitude: 11.5772 },
+    prices: [{ label: 'Ticket', amount: 10 }],
+    deal: { ...drinkDeal },
+    organizer: creativeHub,
+    images: [img.workshop],
+    likes: 128,
+    popular: true,
+  },
+  {
+    id: 'the-concert',
+    title: 'The Concert',
+    tagline: 'Live-Musik unter freiem Himmel.',
+    description:
+      'Lichtshow, Feuerwerk und die besten Acts der Stadt: Das Konzert-Highlight des Winters. Sichere dir jetzt dein Ticket und erlebe einen Abend voller Musik.',
+    category: 'musik',
+    date: '2025-01-26',
+    start: '19:30',
+    end: '23:30',
+    venue: 'Olympiapark',
+    district: 'Milbertshofen',
+    city: 'München',
+    address: 'Spiridon-Louis-Ring 21, 80809 München',
+    coordinate: { latitude: 48.1755, longitude: 11.5518 },
+    prices: [
+      { label: 'Studierende', amount: 25 },
+      { label: 'Normal', amount: 35 },
+    ],
+    deal: {
+      type: 'food',
+      title: 'Gratis Snack',
+      description: 'Zu jedem Ticket gibt es einen Snack deiner Wahl gratis dazu.',
+      code: 'snack time',
+      terms: 'Zeige den Code am Foodtruck vor.',
+    },
+    organizer: pulseLoft,
+    images: [img.concert, img.concertWide],
+    likes: 980,
+    popular: true,
+  },
+  {
+    id: 'pulse-loft',
+    title: 'Pulse Loft',
+    tagline: 'House & Techno bis zum Morgen.',
+    description:
+      'Deep House und Techno auf zwei Floors. Das Pulse Loft öffnet seine Türen für eine lange Nacht mit lokalen DJs.',
+    category: 'party',
+    date: '2025-01-25',
+    start: '23:00',
+    end: '05:00',
+    venue: 'Pulse Loft',
+    district: 'Glockenbach',
+    city: 'München',
+    address: 'Müllerstraße 7, 80469 München',
+    coordinate: { latitude: 48.1318, longitude: 11.5707 },
+    prices: [{ label: 'Abendkasse', amount: 12 }],
+    deal: { ...drinkDeal, code: 'pulse up' },
+    organizer: pulseLoft,
+    images: [img.partyCard, img.party],
+    likes: 256,
+  },
+  {
+    id: 'kunst-workshop',
+    title: 'The Workshop',
+    tagline: 'Malen und Basteln für alle.',
+    description: workshopDescription,
+    category: 'kultur',
+    date: '2025-01-25',
+    start: '14:00',
+    end: '17:00',
+    venue: 'Creative Hub',
+    district: 'Haidhausen',
+    city: 'München',
+    address: 'Wörthstraße 10, 81667 München',
+    coordinate: { latitude: 48.1301, longitude: 11.6006 },
+    prices: [{ label: 'Ticket', amount: 10 }],
+    organizer: creativeHub,
+    images: [img.workshop],
+    likes: 64,
+  },
+  {
+    id: 'schwabing-night',
+    title: 'Schwabing Night',
+    tagline: 'Afterwork-Drinks mit Musik.',
+    description:
+      'Der perfekte Start ins Wochenende: Afterwork-Drinks, entspannte Beats und neue Kontakte mitten in Schwabing.',
+    category: 'party',
+    date: '2025-01-24',
+    start: '18:00',
+    end: '23:00',
+    venue: 'N Club',
+    district: 'Schwabing',
+    city: 'München',
+    address: 'Leopoldstraße 50, 80802 München',
+    coordinate: { latitude: 48.1622, longitude: 11.5868 },
+    prices: [{ label: 'Eintritt', amount: 0 }],
+    deal: { ...drinkDeal, code: 'after work' },
+    organizer: nClub,
+    images: [img.partyCard, img.party],
+    likes: 173,
+  },
+  {
+    id: 'laim-sport',
+    title: 'Run & Brunch',
+    tagline: '5 km Lauf und gemeinsames Frühstück.',
+    description: 'Gemeinsam laufen wir eine entspannte 5-km-Runde und lassen den Vormittag beim Brunch ausklingen.',
+    category: 'sport',
+    date: '2025-01-26',
+    start: '10:00',
+    end: '12:30',
+    venue: 'Westpark',
+    district: 'Laim',
+    city: 'München',
+    address: 'Westendstraße 305, 80686 München',
+    coordinate: { latitude: 48.1229, longitude: 11.5196 },
+    prices: [{ label: 'Teilnahme', amount: 8 }],
+    organizer: creativeHub,
+    images: [img.workshop],
+    likes: 41,
+  },
+  {
+    id: 'moosach-food',
+    title: 'Street Food Markt',
+    tagline: 'Essen aus aller Welt.',
+    description: 'Über 20 Foodtrucks, Live-Musik und lange Tafeln: Probier dich durch die Küchen der Welt.',
+    category: 'kulinarik',
+    date: '2025-01-25',
+    start: '12:00',
+    end: '20:00',
+    venue: 'Pelkovenschlössl',
+    district: 'Moosach',
+    city: 'München',
+    address: 'Moosacher St.-Martins-Platz 2, 80992 München',
+    coordinate: { latitude: 48.1798, longitude: 11.5103 },
+    prices: [{ label: 'Eintritt', amount: 0 }],
+    deal: {
+      type: 'discount',
+      title: '2 für 1',
+      description: 'Zwei Gerichte bestellen, nur eins bezahlen.',
+      code: 'yummy',
+      terms: 'Gilt an allen teilnehmenden Ständen bis 14 Uhr.',
+    },
+    organizer: pulseLoft,
+    images: [img.concertWide],
+    likes: 88,
+  },
+  {
+    id: 'englischer-garten',
+    title: 'Winter Picknick',
+    tagline: 'Glühwein und Lagerfeuer im Park.',
+    description: 'Wir treffen uns am Chinesischen Turm zu Glühwein, Lagerfeuer und guter Gesellschaft.',
+    category: 'outdoor',
+    date: '2025-01-25',
+    start: '15:00',
+    end: '19:00',
+    venue: 'Englischer Garten',
+    district: 'Schwabing',
+    city: 'München',
+    address: 'Englischer Garten 3, 80538 München',
+    coordinate: { latitude: 48.1527, longitude: 11.5925 },
+    prices: [{ label: 'Eintritt', amount: 0 }],
+    organizer: nClub,
+    images: [img.concertWide],
+    likes: 57,
+  },
+];
+
+export const MUNICH = { latitude: 48.1374, longitude: 11.5755 };
+
+export function getEvent(id: string | undefined) {
+  return events.find((e) => e.id === id);
+}
+
+export function categoryLabel(id: CategoryId) {
+  return categories.find((c) => c.id === id)?.label ?? id;
+}
+
+const months = ['Jan', 'Feb', 'März', 'Apr', 'Mai', 'Juni', 'Juli', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+
+export function formatDate(iso: string, style: 'full' | 'short' = 'full') {
+  const [y, m, d] = iso.split('-');
+  return style === 'short' ? `${d}.${m}.` : `${d}.${m}.${y}`;
+}
+
+export function badgeDate(iso: string) {
+  const [, m, d] = iso.split('-');
+  return { day: String(Number(d)), month: months[Number(m) - 1] };
+}
+
+export function priceFrom(event: HyveEvent) {
+  const min = Math.min(...event.prices.map((p) => p.amount));
+  return min === 0 ? 'Gratis' : `${min} €`;
+}
