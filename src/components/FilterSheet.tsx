@@ -6,14 +6,15 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { RangeSlider } from '@/components/RangeSlider';
 import { Button, Chip, Label, TextField } from '@/components/ui';
 import { categories, events, formatDate, type CategoryId } from '@/data/events';
-import { PRICE_MAX, useApp, type Filters } from '@/store/app';
+import { PRICE_MAX, lowestPrice, type Filters } from '@/lib/filters';
+import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 /** Bucketed price distribution of all events, drawn as the histogram above the slider. */
 function priceHistogram(buckets = 8) {
   const counts = new Array(buckets).fill(0);
   for (const e of events) {
-    const p = Math.min(...e.prices.map((x) => x.amount));
+    const p = lowestPrice(e);
     counts[Math.min(buckets - 1, Math.floor((p / PRICE_MAX) * buckets))] += 1;
   }
   const peak = Math.max(...counts, 1);
@@ -121,14 +122,3 @@ const styles = StyleSheet.create({
   priceHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, marginBottom: 4 },
   priceValue: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },
 });
-
-/** Apply the stored filters to the event list. */
-export function applyFilters<T extends { category: CategoryId; date: string; prices: { amount: number }[] }>(list: T[], f: Filters) {
-  return list.filter((e) => {
-    if (f.categories.length && !f.categories.includes(e.category)) return false;
-    if (f.date && e.date !== f.date) return false;
-    const p = Math.min(...e.prices.map((x) => x.amount));
-    const hi = f.price[1] >= PRICE_MAX ? Infinity : f.price[1];
-    return p >= f.price[0] && p <= hi;
-  });
-}

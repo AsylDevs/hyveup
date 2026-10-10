@@ -6,10 +6,10 @@ Things only the owner can do are listed at the end.
 
 ## 1. Safety net
 
-- [ ] GitHub Actions CI on every push and pull request: install, typecheck, lint, web export, smoke test
-      (`.github/workflows/ci.yml`; Playwright with Chromium on the runner).
-- [ ] Unit tests with `jest-expo` for the pure logic (filters, date and price helpers, store actions),
-      run in CI.
+- [x] GitHub Actions CI on every push and pull request: install, typecheck, lint, web export, smoke test
+      (`.github/workflows/ci.yml`; Playwright with Chromium on the runner). (2026-10-10)
+- [x] Unit tests with `jest-expo` for the pure logic (filters, date and price helpers, store actions),
+      run in CI. (2026-10-10)
 
 - [ ] Web: show the purple splash (logo on #620CF6) while the 4.7 MB bundle loads instead of a white
       page, and look at splitting the bundle (the map library is large).

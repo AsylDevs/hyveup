@@ -22,6 +22,7 @@ Read `AGENTS.md` as well (Expo rules). This file covers the project specifics.
 | `src/components/` | UI kit (`ui.tsx`), `FormStep`, `VerifyCode`, `WelcomeScreen`, `EventCards`, `Organizer`, maps, sheets, filter |
 | `src/theme/` | Colors (primary `#620CF6`), Rubik font names, radii, shadows |
 | `assets/images/events/` | Original 1080 px photos from Figma (party, concert, workshop, dancing), Club N! logo, avatars |
+| `src/lib/` | Pure helpers (filters, date/time/price parsing) with unit tests in `__tests__/` |
 | `scripts/smoke.py` | Playwright smoke test of the main flows against the web build |
 | `scripts/build-preview.sh` | Builds the shared web preview into `preview/` |
 | `docs/ROADMAP.md` | Prioritised backlog: what to build next, and what needs the owner |
@@ -35,6 +36,7 @@ EXPO_OFFLINE=1 EXPO_NO_DEPENDENCY_VALIDATION=1 npx expo install <pkg>   # api.ex
 npx tsc --noEmit                                                       # typecheck
 CI=1 EXPO_OFFLINE=1 npx expo lint                                      # lint (react-hooks refs / set-state-in-effect rules are on)
 EXPO_OFFLINE=1 npx expo export -p web --output-dir dist                # web build
+npm test                                                               # unit tests (Jest, __tests__/)
 python3 scripts/smoke.py [--shots DIR]                                 # smoke test (needs the web build)
 ```
 
@@ -73,7 +75,8 @@ The old claude.ai preview (https://claude.ai/artifact/SA7WuWU3F5pLv4Y8Rbq3mM, bu
 
 ## Conventions
 
-- Before committing: typecheck, lint, web export and smoke test must all pass.
+- Before committing: typecheck, lint, unit tests, web export and smoke test must all pass. CI
+  (`.github/workflows/ci.yml`) runs the same checks on every push to `main`/`nightly` and on pull requests.
 - Small, focused commits with clear messages. Update the README screen table when screens change and
   keep `scripts/smoke.py` in sync with the flows.
 - Never commit secrets. The Supabase project URL and anon key are public by design

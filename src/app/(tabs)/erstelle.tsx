@@ -11,6 +11,7 @@ import { MiniMap } from '@/components/MiniMap';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { BackButton, Button, Chip, TextField } from '@/components/ui';
 import { MUNICH, categories, eventImages, type CategoryId, type DealType, type HyveEvent } from '@/data/events';
+import { parsePrice, parseTimeRange, slug, toIsoDate } from '@/lib/format';
 import { accountOrganizer, useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
@@ -49,13 +50,13 @@ export default function ErstelleScreen() {
       setError('Bitte gib mindestens einen Titel und ein Datum an.');
       return;
     }
+    const iso = toIsoDate(date);
+    if (!iso) {
+      setError('Bitte gib das Datum im Format TT.MM.JJJJ an, z. B. 29.01.2025.');
+      return;
+    }
     setError(null);
-    const iso = toIsoDate(date) ?? '2025-01-29';
-    const [start = '18:00', end = '22:00'] = time
-      .replace(/Uhr/g, '')
-      .split('-')
-      .map((t) => t.trim())
-      .filter(Boolean);
+    const [start, end] = parseTimeRange(time);
     const id = `${slug(title)}-${Date.now().toString(36)}`;
     const organizer = profile?.type === 'company' ? accountOrganizer(profile) : { id: 'me', name: profile?.firstName || 'Du' };
     const event: HyveEvent = {
@@ -74,7 +75,7 @@ export default function ErstelleScreen() {
       coordinate: { latitude: MUNICH.latitude + (Math.random() - 0.5) * 0.04, longitude: MUNICH.longitude + (Math.random() - 0.5) * 0.06 },
       prices: prices
         .filter((p) => p.amount.trim())
-        .map((p) => ({ label: p.group || 'Ticket', amount: Number(p.amount.replace(/[^\d.,]/g, '').replace(',', '.')) || 0 })),
+        .map((p) => ({ label: p.group || 'Ticket', amount: parsePrice(p.amount) })),
       deal: dealTitle.trim()
         ? { type: dealType, title: dealTitle.trim(), description: dealText.trim(), code: dealCode.trim(), terms: dealTerms.trim() }
         : undefined,
@@ -217,19 +218,6 @@ function Field({ label, children, flex }: { label?: string; children: React.Reac
       {children}
     </View>
   );
-}
-
-function toIsoDate(input: string) {
-  const m = input.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
-}
-
-function slug(s: string) {
-  return s
-    .toLowerCase()
-    .replace(/[^a-z0-9äöüß]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 32);
 }
 
 const styles = StyleSheet.create({

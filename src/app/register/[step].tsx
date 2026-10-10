@@ -11,6 +11,7 @@ import { VerifyCode } from '@/components/VerifyCode';
 import { WelcomeScreen } from '@/components/WelcomeScreen';
 import { TextField } from '@/components/ui';
 import { eventImages } from '@/data/events';
+import { formatBirthday } from '@/lib/format';
 import { useApp, type AccountType, type Draft } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
@@ -150,11 +151,6 @@ type FieldSpec = [key: keyof Draft, placeholder: string];
 /** Outlined building in the grey circle on the company sign-up steps. */
 function BuildingBadge() {
   return <Building2 size={56} color={colors.primary} strokeWidth={1.5} />;
-}
-
-function formatBirthday(input: string) {
-  const d = input.replace(/\D/g, '').slice(0, 8);
-  return [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)].filter(Boolean).join('.');
 }
 
 function Fields({

@@ -15,12 +15,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EventMap } from '@/components/EventMap';
 import { EventOfTheDay, MapEventCard, PopularRow, TodayTile } from '@/components/EventCards';
-import { FilterSheet, applyFilters } from '@/components/FilterSheet';
+import { FilterSheet } from '@/components/FilterSheet';
 import { MapPinOnMap } from '@/components/Glyphs';
 import { SearchBar } from '@/components/SearchBar';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Muted, SectionTitle } from '@/components/ui';
 import { MUNICH } from '@/data/events';
+import { applyFilters } from '@/lib/filters';
 import { useApp, useEvents } from '@/store/app';
 import { DESIGN_WIDTH, colors, shadow } from '@/theme';
 

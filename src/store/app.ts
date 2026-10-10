@@ -1,7 +1,10 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
 
-import { events as seedEvents, organizers, type CategoryId, type HyveEvent, type Organizer } from '@/data/events';
+import { events as seedEvents, organizers, type HyveEvent, type Organizer } from '@/data/events';
+import { defaultFilters, type Filters } from '@/lib/filters';
+
+export type { Filters } from '@/lib/filters';
 
 export type AccountType = 'user' | 'company';
 
@@ -23,17 +26,6 @@ export type Profile = {
 
 /** Values collected while stepping through registration. */
 export type Draft = Partial<Profile> & { birthday?: string };
-
-export type Filters = {
-  city: string;
-  categories: CategoryId[];
-  date: string | null;
-  price: [number, number];
-};
-
-export const PRICE_MAX = 50;
-
-const defaultFilters: Filters = { city: 'München', categories: [], date: null, price: [0, PRICE_MAX] };
 
 type AppState = {
   hasOnboarded: boolean;
