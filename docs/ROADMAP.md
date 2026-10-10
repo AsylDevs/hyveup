@@ -62,7 +62,7 @@ The app must keep working on mock data until the owner connects a Supabase proje
 
 - [ ] Search and filters run on the server; marker clustering on the map.
 - [ ] Likes saved per user.
-- [ ] Voucher claims: one claim per person and deal, shown as claimed afterwards.
+- [x] Voucher claims: one claim per person and deal, shown as claimed afterwards (mock backend). (2026-10-10)
 - [ ] Empty, loading and error states on every screen.
 
 ## 7. Release
@@ -72,6 +72,28 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Error reporting (Sentry).
 - [ ] Accessibility pass: labels, contrast, larger font sizes.
 
+## 8. Growth (see `docs/STRATEGY.md`)
+
+Drafts land in `marketing/` (or as private claude.ai pages) for the owner to review; nothing is
+posted or sent to third parties by the nightly runs.
+
+- [ ] Datenschutz and Impressum drafts in German with clearly marked placeholders for the company
+      details, shown on the `info` pages (needed before any public launch).
+- [ ] Competitor notes: Rausgegangen, Fever, Eventbrite, Resident Advisor, Meetup (what they do well,
+      where hyve up is different) in `marketing/competitors.md`.
+- [ ] Organizer outreach kit: one-page pitch (PDF), three German e-mail templates (club, bar, student
+      group), a list of 30 München organizers to approach with public contact pages, and the offer
+      (free listing + deal + numbers).
+- [ ] Landing page (German) for guests and organizers: what hyve up is, screenshots, "Für
+      Veranstalter" section, waitlist form (stored in Supabase once connected).
+- [ ] App Store and Play Store listing: name, subtitle, description, keywords, and screenshots in the
+      required sizes rendered from the web build.
+- [ ] Content plan for TikTok and Instagram Reels: 4 weeks of posts, hooks and captions, built around
+      weekly event roundups and voucher giveaways.
+- [ ] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
+      the cloud workspace, plus two variants of the hook.
+- [ ] Pitch deck draft (problem, solution, market, traction plan, team, ask) for partners and investors.
+
 ## Needs the owner
 
 - [ ] Create a Supabase project in region **Central EU (Frankfurt)** and send the Project URL and the
@@ -80,7 +102,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Apple Developer account, Google Play Console account and an Expo account for store builds.
 - [ ] Google Maps API key for Android release builds.
 - [ ] Google and Apple sign-in setup (OAuth client IDs).
-- [ ] Real Datenschutz and Impressum texts (company name, address, contact person).
+- [ ] Company details for Impressum and Datenschutz (name, legal form, address, register entry,
+      VAT ID if any, responsible person). The public site is hidden from search engines until then.
+- [ ] Domain for the website and app links (for example hyveup.app or hyve-up.de).
+- [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
+      content, posting stays with you.
+- [ ] Decide: may companies publish events before they are verified, or only after?
+- [ ] Optional: install the official "Marketing" plugin (Anthropic) so the nightly runs can use its
+      campaign, content and SEO skills.
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.
 - [ ] A design check of the screens built from notes (event page, Club N! profile) once Figma access
       is available again.

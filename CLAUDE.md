@@ -32,6 +32,7 @@ Read `AGENTS.md` as well (Expo rules). This file covers the project specifics.
 | `src/api/` | Backend contract (`types.ts`), the on-device mock (`mock.ts`) and the `api` instance (`index.ts`) |
 | `src/lib/` | Pure helpers (filters, date/time/price parsing) with unit tests in `__tests__/` |
 | `scripts/smoke.py` | Playwright smoke test of the main flows against the web build |
+| `docs/STRATEGY.md` | Business plan for the nightly runs: goal, phases, channels, how to pick the night's work, guardrails, when to e-mail the owner |
 | `docs/ROADMAP.md` | Prioritised backlog: what to build next, and what needs the owner |
 | `docs/NIGHTLY_LOG.md` | What each nightly run did |
 
