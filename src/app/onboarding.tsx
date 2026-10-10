@@ -44,7 +44,7 @@ export default function Onboarding() {
 
       <View style={styles.visual}>
         {slide.key === 'events' ? (
-          <Image source={eventImages.concertWide} style={styles.image} contentFit="cover" transition={200} />
+          <Image source={eventImages.concert} style={styles.image} contentFit="cover" transition={200} />
         ) : (
           <PeopleNearby />
         )}

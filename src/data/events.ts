@@ -53,6 +53,8 @@ export type Organizer = {
   address?: string;
   /** Shows the purple check next to the name on the organizer profile. */
   verified?: boolean;
+  /** Round logo; organizers without one show their initials. */
+  logo?: ImageSourcePropType;
 };
 
 export type HyveEvent = {
@@ -84,8 +86,9 @@ const nClub: Organizer = {
   name: 'Club N!',
   phone: '0731 345678',
   email: 'info@club-n.de',
-  address: 'Tanzstraße 24, 89073 Ulm',
+  address: 'Tanzstraße 24, 89075 München',
   verified: true,
+  logo: require('../../assets/images/events/club-n.jpg'),
 };
 
 const creativeHub: Organizer = {
@@ -107,11 +110,10 @@ const pulseLoft: Organizer = {
 
 export const organizers: Organizer[] = [nClub, creativeHub, pulseLoft];
 
+/** Original 1080×1080 photos from the Figma file. */
 const img = {
   party: require('../../assets/images/events/party.jpg'),
-  partyCard: require('../../assets/images/events/party-card.jpg'),
   concert: require('../../assets/images/events/concert.jpg'),
-  concertWide: require('../../assets/images/events/concert-wide.jpg'),
   workshop: require('../../assets/images/events/workshop.jpg'),
   dancing: require('../../assets/images/events/dancing.jpg'),
 };
@@ -153,7 +155,7 @@ export const events: HyveEvent[] = [
     ],
     deal: drinkDeal,
     organizer: nClub,
-    images: [img.party, img.partyCard, img.concert],
+    images: [img.party, img.dancing, img.concert],
     likes: 412,
     popular: true,
     eventOfTheDay: true,
@@ -206,7 +208,7 @@ export const events: HyveEvent[] = [
       terms: 'Zeige den Code am Foodtruck vor.',
     },
     organizer: pulseLoft,
-    images: [img.concert, img.concertWide],
+    images: [img.concert, img.party],
     likes: 980,
     popular: true,
   },
@@ -228,7 +230,7 @@ export const events: HyveEvent[] = [
     prices: [{ label: 'Abendkasse', amount: 12 }],
     deal: { ...drinkDeal, code: 'pulse up' },
     organizer: pulseLoft,
-    images: [img.partyCard, img.party],
+    images: [img.dancing, img.party],
     likes: 256,
   },
   {
@@ -268,7 +270,7 @@ export const events: HyveEvent[] = [
     prices: [{ label: 'Eintritt', amount: 0 }],
     deal: { ...drinkDeal, code: 'after work' },
     organizer: nClub,
-    images: [img.partyCard, img.party],
+    images: [img.party, img.dancing],
     likes: 173,
   },
   {
@@ -313,7 +315,7 @@ export const events: HyveEvent[] = [
       terms: 'Gilt an allen teilnehmenden Ständen bis 14 Uhr.',
     },
     organizer: pulseLoft,
-    images: [img.concertWide],
+    images: [img.concert],
     likes: 88,
   },
   {
@@ -332,7 +334,7 @@ export const events: HyveEvent[] = [
     coordinate: { latitude: 48.1527, longitude: 11.5925 },
     prices: [{ label: 'Eintritt', amount: 0 }],
     organizer: nClub,
-    images: [img.concertWide],
+    images: [img.concert],
     likes: 57,
   },
 ];

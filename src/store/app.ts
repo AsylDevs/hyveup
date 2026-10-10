@@ -148,5 +148,6 @@ export function accountOrganizer(profile: Profile): Organizer {
     email: profile.email || undefined,
     address: profile.address,
     verified: known?.verified ?? false,
+    logo: known?.logo,
   };
 }

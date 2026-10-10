@@ -1,7 +1,8 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { BadgeCheck, Mail, MapPin, Pencil, Phone, type LucideIcon } from 'lucide-react-native';
+import { CircleCheck, Pencil } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OrganizerEventCard } from '@/components/EventCards';
@@ -17,13 +18,15 @@ function initials(name: string) {
   return (words.slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase();
 }
 
-/** Round club logo: neon letters on a dark disc with a purple ring. */
-export function OrgAvatar({ name, size = 42 }: { name: string; size?: number }) {
+/** Round organizer logo; falls back to neon initials on a dark disc when there is no logo. */
+export function OrgAvatar({ name, logo, size = 42 }: { name: string; logo?: ImageSourcePropType; size?: number }) {
+  const round = { width: size, height: size, borderRadius: size / 2 };
+  if (logo) {
+    return <Image source={logo} accessibilityLabel={`Logo ${name}`} style={[round, styles.logo]} contentFit="cover" transition={150} />;
+  }
   const text = size >= 40 ? initials(name) : initials(name).slice(0, 1);
   return (
-    <View
-      accessibilityLabel={`Logo ${name}`}
-      style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, borderWidth: size >= 80 ? 3 : 2 }]}>
+    <View accessibilityLabel={`Logo ${name}`} style={[styles.avatar, round, { borderWidth: size >= 80 ? 3 : 2 }]}>
       <Text style={[styles.avatarText, { fontSize: Math.round(size * (text.length > 1 ? 0.34 : 0.44)) }]}>{text}</Text>
     </View>
   );
@@ -33,17 +36,16 @@ export function OrgAvatar({ name, size = 42 }: { name: string; size?: number }) 
 export function VerifiedBadge({ size = 22 }: { size?: number }) {
   return (
     <View accessibilityLabel="Verifiziert">
-      <BadgeCheck size={size} color={colors.white} fill={colors.primary} strokeWidth={2} />
+      <CircleCheck size={size} color={colors.primary} strokeWidth={2} />
     </View>
   );
 }
 
-function ContactLine({ icon: Icon, text, onPress }: { icon: LucideIcon; text: string; onPress?: () => void }) {
+function ContactLine({ text, onPress }: { text: string; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} disabled={!onPress} style={styles.contact} hitSlop={4}>
-      <Icon size={16} color={colors.primary} strokeWidth={1.9} />
-      <Text style={styles.contactText}>{text}</Text>
-    </Pressable>
+    <Text onPress={onPress} suppressHighlighting style={styles.contactText}>
+      {text}
+    </Text>
   );
 }
 
@@ -76,7 +78,7 @@ export function OrganizerProfile({ organizer, events, onBack, onEdit, footer, em
         </View>
 
         <View style={styles.header}>
-          <OrgAvatar name={organizer.name} size={106} />
+          <OrgAvatar name={organizer.name} logo={organizer.logo} size={106} />
           <View style={styles.info}>
             <View style={styles.nameRow}>
               <Text style={styles.name} numberOfLines={2}>
@@ -84,11 +86,14 @@ export function OrganizerProfile({ organizer, events, onBack, onEdit, footer, em
               </Text>
               {organizer.verified ? <VerifiedBadge /> : null}
             </View>
-            {organizer.address ? <ContactLine icon={MapPin} text={organizer.address} /> : null}
+            {/* Street and town on separate lines, as in the Figma frame. */}
+            {organizer.address?.split(/,\s*/).map((line, i, all) => (
+              <ContactLine key={line} text={i < all.length - 1 ? `${line},` : line} />
+            ))}
             {organizer.phone ? (
-              <ContactLine icon={Phone} text={organizer.phone} onPress={() => Linking.openURL(`tel:${organizer.phone!.replace(/[^\d+]/g, '')}`)} />
+              <ContactLine text={organizer.phone} onPress={() => Linking.openURL(`tel:${organizer.phone!.replace(/[^\d+]/g, '')}`)} />
             ) : null}
-            {organizer.email ? <ContactLine icon={Mail} text={organizer.email} onPress={() => Linking.openURL(`mailto:${organizer.email}`)} /> : null}
+            {organizer.email ? <ContactLine text={organizer.email} onPress={() => Linking.openURL(`mailto:${organizer.email}`)} /> : null}
           </View>
         </View>
 
@@ -117,11 +122,11 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 22, paddingHorizontal: 32, marginTop: 4 },
   avatar: { backgroundColor: '#1A1033', borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontFamily: fonts.bold, color: '#FF4FA3', letterSpacing: 0.5 },
-  info: { flex: 1, gap: 8 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
-  name: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, color: colors.text, flexShrink: 1 },
-  contact: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  contactText: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.text, flexShrink: 1 },
+  logo: { backgroundColor: '#14101F' },
+  info: { flex: 1 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  name: { fontFamily: fonts.bold, fontSize: 30, lineHeight: 36, color: colors.text, flexShrink: 1 },
+  contactText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, color: colors.text },
   events: { paddingHorizontal: 24, marginTop: 40, gap: 12 },
   section: { fontFamily: fonts.semibold, fontSize: 18, color: colors.text, marginBottom: 4 },
   empty: { backgroundColor: '#F4F4F4', borderRadius: 12, paddingVertical: 24, paddingHorizontal: 20, gap: 14 },

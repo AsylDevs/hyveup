@@ -113,7 +113,7 @@ export default function EventDetail() {
                 accessibilityLabel={`Veranstalter ${organizer.name}`}
                 onPress={() => router.push({ pathname: '/organizer/[id]', params: { id: organizer.id } })}
                 style={({ pressed }) => [styles.organizer, pressed && { opacity: 0.8 }]}>
-                <OrgAvatar name={organizer.name} size={44} />
+                <OrgAvatar name={organizer.name} logo={organizer.logo} size={44} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Row gap={6}>
                     <Text style={styles.orgName} numberOfLines={1}>

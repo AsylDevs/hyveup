@@ -82,7 +82,7 @@ function FeedItem({ event, height, bottomInset }: { event: HyveEvent; height: nu
           {event.deal ? <DealPill title={event.deal.title} onPress={open} /> : null}
         </Row>
         <Row gap={8} style={{ marginTop: 14 }}>
-          <OrgAvatar name={event.organizer.name} size={24} />
+          <OrgAvatar name={event.organizer.name} logo={event.organizer.logo} size={24} />
           <Text style={styles.meta}>{event.organizer.name}</Text>
         </Row>
         <Row gap={6} style={{ marginTop: 10 }}>

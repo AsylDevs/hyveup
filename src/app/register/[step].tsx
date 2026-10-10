@@ -95,7 +95,7 @@ export default function RegisterStep() {
     default:
       return (
         <WelcomeScreen
-          image={type === 'company' ? eventImages.dancing : eventImages.partyCard}
+          image={type === 'company' ? eventImages.dancing : eventImages.party}
           title={'Willkommen\nbei hyve up!'}
           subtitle={type === 'company' ? 'Teilen Sie Ihre Events – einfach und schnell!' : 'Entdecke Events in deiner Nähe!'}
           cta="Los geht’s!"
