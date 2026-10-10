@@ -62,7 +62,9 @@ Supporting code:
 - `docs/NIGHTLY_LOG.md`: what each nightly run changed.
 - `CLAUDE.md`: commands, gotchas and conventions for working on the code.
 - `python3 scripts/smoke.py` walks the main flows in a headless browser against the web build.
+- `npm run test:db` checks the Supabase schema in `supabase/` (PGlite with PostGIS, no Docker needed).
 - `scripts/build-preview.sh` builds the shared web preview.
 
-Main gaps today: everything runs on mock data (backend plan: Supabase, EU Frankfurt), Android release
-builds need a Google Maps key, and Datenschutz/Impressum are placeholders.
+Main gaps today: the app still runs on mock data (the Supabase schema is ready in `supabase/`, the
+app's Supabase client comes next), Android release builds need a Google Maps key, and
+Datenschutz/Impressum are placeholders.

@@ -39,6 +39,8 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "@electric-sql/pglite-postgis": "0.2.8",
     "@jest/globals": "^29.7.0",
     "@types/jest": "^29.5.14",
     "@types/react": "~19.2.2",
@@ -58,7 +60,8 @@
     "check": "tsc --noEmit && CI=1 EXPO_OFFLINE=1 expo lint",
     "build:web": "EXPO_OFFLINE=1 expo export -p web --output-dir dist",
     "smoke": "python3 scripts/smoke.py",
-    "test": "jest"
+    "test": "jest",
+    "test:db": "node --test supabase/tests/*.test.mjs"
   },
   "private": true,
   "jest": {

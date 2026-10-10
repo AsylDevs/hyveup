@@ -36,6 +36,9 @@ jobs:
       - name: Unit tests
         run: npm run test --if-present -- --ci
 
+      - name: Database tests
+        run: npm run test:db
+
       - name: Web build
         run: npx expo export -p web --output-dir dist
 

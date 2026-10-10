@@ -29,16 +29,20 @@ The app must keep working on mock data until the owner connects a Supabase proje
       deals). `src/api/mock.ts` implements it on the device (saved in AsyncStorage) with the sample
       data; screens show loading states and the backend's error messages. Vouchers are now claimed
       through the backend and stay claimed. (2026-10-10)
-- [ ] Database schema as SQL migrations in `supabase/migrations/`: `profiles` (user or company),
-      `organizations` (contact data, `verification_status`), `events` (PostGIS location, category,
-      start/end, prices), `event_media`, `deals`, `voucher_claims`, `likes`. Row-level security so
-      people only change their own data; storage buckets for event media, logos and avatars; seed
-      data from `src/data/events.ts`. Check the SQL locally with PGlite (`@electric-sql/pglite`),
-      because Docker is not available in the cloud workspace.
+- [x] Database schema as SQL migrations in `supabase/migrations/`: `profiles` (user or company,
+      created by a sign-up trigger), `organizers` (contact data, `verification_status`), `events`
+      (PostGIS location, category, start/end, prices with `min_price`), `event_media`, `deals`,
+      `voucher_claims` (`claim_voucher()`), `likes` (`likes_count`). Row-level security plus
+      column grants, so people only change their own data and never editorial flags or the
+      verification; storage buckets with per-account folders; `supabase/seed.sql` generated from
+      `src/data/events.ts`. Checked with 39 database tests on PGlite + PostGIS (`npm run test:db`,
+      also in CI). (2026-10-10)
 - [ ] Supabase implementation of the data layer with `@supabase/supabase-js`, switched on when
-      `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set.
-- [ ] Map and "near me" queries as database functions: events inside the visible map area and events
-      within a radius, both with the category, date and price filters.
+      `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set. Reads go through the
+      `event_cards` view; `bundled:<name>` media and logos map to the photos in `assets/`.
+- [x] Map and "near me" queries as database functions: `events_in_view` (visible map area) and
+      `events_near` (radius, nearest first), both with the category, date and price filters.
+      (2026-10-10) The app starts using them with the Supabase implementation above.
 - [ ] GitHub Action that applies the migrations to the Supabase project on merge to `main`
       (`supabase db push`, secrets from the owner, see below).
 
@@ -49,7 +53,9 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Company sign-up creates an organization with status "pending" (the "Vielen Dank" screen); only
       verified organizations get the purple check.
 - [ ] Profile editing saved to the database, avatar and logo upload.
-- [ ] Account deletion in Profil (required by the App Store and Play Store).
+- [ ] Account deletion in Profil (required by the App Store and Play Store). The database removes
+      profile, organizer, events, likes and vouchers by itself; uploaded files in storage need an
+      Edge Function that deletes the account's folders.
 
 ## 5. Creating events for real
 
@@ -108,6 +114,9 @@ posted or sent to third parties by the nightly runs.
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
       content, posting stays with you.
 - [ ] Decide: may companies publish events before they are verified, or only after?
+- [ ] Decide: the event page shows the voucher code to everyone (as in the design), so organizers
+      can't tell how many guests came through hyve up. Show the code only after "Voucher sichern"
+      (sign-in needed) instead? The database already counts claims either way.
 - [ ] Optional: install the official "Marketing" plugin (Anthropic) so the nightly runs can use its
       campaign, content and SEO skills.
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.

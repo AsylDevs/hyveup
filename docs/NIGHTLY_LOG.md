@@ -3,6 +3,25 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-10 (afternoon)
+
+- Supabase database schema: `supabase/migrations/20261010150000_initial_schema.sql` (profiles from a
+  sign-up trigger, organizers, events with PostGIS, media, deals, vouchers, likes, storage buckets,
+  map and "near me" functions). Row-level security and column grants: people only change their own
+  data; editorial flags, likes counts and the verification status can't be written from the app.
+- `supabase/seed.sql` is generated from `src/data/events.ts`; a unit test keeps them in sync.
+- 39 database tests (`npm run test:db`, about 15 s, no Docker): PGlite + PostGIS with a small Supabase
+  stand-in. They found and fixed two bugs before any real database saw the SQL: the sign-up trigger
+  would have failed on every sign-up (an ambiguous `username` reference), and people couldn't delete
+  their own uploads.
+- Docs: `docs/STRATEGY.md` (goal, phases, channels, guardrails for the nightly runs), growth section
+  in the roadmap; the web version is hidden from search engines until Impressum/Datenschutz exist.
+- Checks: typecheck, lint, 53 unit tests, 39 database tests, web export, smoke test.
+- Next: Supabase implementation of `src/api` (off until the env vars are set), then the GitHub Action
+  that applies migrations.
+- Owner: create the Supabase project (Frankfurt) when you can; two new product questions in the
+  roadmap (publishing before verification, public voucher codes).
+
 ## 2026-10-10 (daytime session)
 
 - CI on GitHub Actions (typecheck, lint, unit tests, web build, smoke test) for `main`, `nightly`
