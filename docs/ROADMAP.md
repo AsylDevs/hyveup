@@ -76,6 +76,8 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] `eas.json` with development, preview and production profiles; version and build numbers.
 - [ ] Push notifications (`expo-notifications`) for reminders about liked events.
 - [ ] Error reporting (Sentry).
+- [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
+      web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
 - [ ] Accessibility pass: labels, contrast, larger font sizes.
 
 ## 8. Growth (see `docs/STRATEGY.md`)
@@ -105,6 +107,11 @@ posted or sent to third parties by the nightly runs.
 - [ ] Create a Supabase project in region **Central EU (Frankfurt)** and send the Project URL and the
       anon (public) key. Then add the GitHub secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`
       and `SUPABASE_PROJECT_ID` so database changes deploy automatically.
+- [ ] An e-mail sending service for the sign-up and password codes once Supabase is live: Supabase's
+      built-in sender only reaches your own team (2 e-mails per hour). Suggestion: Brevo (EU) on its
+      free plan, on the hyve up domain; the SMTP login then goes into the Supabase settings.
+- [ ] Remove connectors the scheduled runs don't need (Otto Travel, Microsoft 365, Google Calendar,
+      Google Drive, Figma); they only need Gmail, Claude Docs and Claude Code Remote.
 - [ ] Apple Developer account, Google Play Console account and an Expo account for store builds.
 - [ ] Google Maps API key for Android release builds.
 - [ ] Google and Apple sign-in setup (OAuth client IDs).
