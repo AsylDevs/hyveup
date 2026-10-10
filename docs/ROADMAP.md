@@ -11,6 +11,9 @@ Things only the owner can do are listed at the end.
 - [ ] Unit tests with `jest-expo` for the pure logic (filters, date and price helpers, store actions),
       run in CI.
 
+- [ ] Web: show the purple splash (logo on #620CF6) while the 4.7 MB bundle loads instead of a white
+      page, and look at splitting the bundle (the map library is large).
+
 ## 2. Keep data between app starts
 
 - [ ] Persist the session, likes and created events (Zustand `persist`; `expo-secure-store` for the

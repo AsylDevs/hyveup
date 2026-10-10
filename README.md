@@ -23,8 +23,9 @@ npx expo lint
 
 ## Hosting
 
-The web version deploys to **Vercel** from GitHub (`vercel.json`): `main` goes to production, other
-branches and pull requests get preview links. Build: `expo export -p web`, output `dist/`.
+The web version deploys to **Vercel** from GitHub (`vercel.json`): `main` goes to production at
+https://hyve-up.vercel.app, the `nightly` branch and pull requests get preview links.
+Build: `expo export -p web`, output `dist/`.
 
 ## What's in it
 

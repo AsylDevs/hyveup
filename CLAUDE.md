@@ -53,22 +53,23 @@ python3 scripts/smoke.py [--shots DIR]                                 # smoke t
 
 ## Hosting (Vercel)
 
-The web version is hosted on Vercel, connected to this GitHub repo. `vercel.json` holds the build
-(`expo export -p web` into `dist/`, single-page rewrites, long caching for hashed files).
-Pushes to `main` deploy to production; every other branch (for example `nightly`) and every pull
-request gets its own preview deployment, and Vercel posts the link on the pull request. Environment
-variables such as `EXPO_PUBLIC_SUPABASE_URL` are set in the Vercel project settings and are baked
-in at build time.
+The web version is hosted on Vercel (project `hyve-up` in the owner's account, Hobby plan), connected
+to this GitHub repo. `vercel.json` holds the build (`expo export -p web` into `dist/`, single-page
+rewrites, long caching for hashed files).
 
-## Shared web preview
+- **Production:** https://hyve-up.vercel.app, deployed on every push to `main`.
+- **Nightly preview:** https://hyve-up-git-nightly-asylbekbug-gmailcoms-projects.vercel.app, deployed
+  on every push to `nightly`. Preview links need a Vercel login (the owner has one).
+- Every pull request gets its own preview link; Vercel reports the build as a GitHub commit status.
+  Check it with `gh pr checks <number>` or
+  `gh api repos/AsylDevs/hyveup/commits/<sha>/statuses --jq '.[] | select(.context|test("Vercel")) | .state'`.
+  The cloud shell can't reach Vercel itself, so reproduce a failing build locally with the same
+  commands (`npm ci && EXPO_OFFLINE=1 npx expo export -p web`).
+- Environment variables such as `EXPO_PUBLIC_SUPABASE_URL` are set in the Vercel project settings
+  (by the owner) and are baked in at build time.
 
-The owner looks at https://claude.ai/artifact/SA7WuWU3F5pLv4Y8Rbq3mM. To update it:
-
-1. `scripts/build-preview.sh`, which writes `preview/hyve-up.html`, its files and `preview-files.json`.
-2. Artifact tool `read` on that URL, then `list` with `scope: "files"`.
-3. Artifact `publish` with `url` = that URL, `file_path` = `<repo>/preview/hyve-up.html`,
-   `root` = `<repo>/preview`, `files` = the map from `preview-files.json` plus `null` for every
-   published path that is not in the new build (old hashed bundles and images).
+The old claude.ai preview (https://claude.ai/artifact/SA7WuWU3F5pLv4Y8Rbq3mM, built with
+`scripts/build-preview.sh`) is no longer updated; Vercel replaces it.
 
 ## Conventions
 
@@ -85,4 +86,4 @@ The owner looks at https://claude.ai/artifact/SA7WuWU3F5pLv4Y8Rbq3mM. To update 
 
 A scheduled task works on this app every night. It commits to the `nightly` branch (never directly to
 `main`), keeps one open pull request "Nightly work" into `main`, ticks items in `docs/ROADMAP.md`,
-writes a dated entry in `docs/NIGHTLY_LOG.md` and refreshes the shared preview.
+writes a dated entry in `docs/NIGHTLY_LOG.md`; Vercel deploys the `nightly` preview automatically.
