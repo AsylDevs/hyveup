@@ -51,6 +51,15 @@ python3 scripts/smoke.py [--shots DIR]                                 # smoke t
 - Copy is German. Company-facing screens use "Sie", user-facing screens "du".
 - Demo logins (mock): any e-mail opens the user Emma; `info@club-n.de` opens the company Club N!.
 
+## Hosting (Vercel)
+
+The web version is hosted on Vercel, connected to this GitHub repo. `vercel.json` holds the build
+(`expo export -p web` into `dist/`, single-page rewrites, long caching for hashed files).
+Pushes to `main` deploy to production; every other branch (for example `nightly`) and every pull
+request gets its own preview deployment, and Vercel posts the link on the pull request. Environment
+variables such as `EXPO_PUBLIC_SUPABASE_URL` are set in the Vercel project settings and are baked
+in at build time.
+
 ## Shared web preview
 
 The owner looks at https://claude.ai/artifact/SA7WuWU3F5pLv4Y8Rbq3mM. To update it:
