@@ -1,6 +1,5 @@
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowRight, Building2, Check, Navigation, Search, User } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,6 +8,7 @@ import { FormStep } from '@/components/FormStep';
 import { PersonFilled, PinFilled } from '@/components/Glyphs';
 import { VerifyCode } from '@/components/VerifyCode';
 import { WelcomeScreen } from '@/components/WelcomeScreen';
+import { ArrowRight, Building2, Check, Navigation, Search, User } from '@/components/icons';
 import { TextField } from '@/components/ui';
 import { eventImages } from '@/data/events';
 import { formatBirthday } from '@/lib/format';

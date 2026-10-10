@@ -1,6 +1,5 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Heart, Share } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Share as RNShare, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +8,7 @@ import { DealPill } from '@/components/EventCards';
 import { OrgAvatar } from '@/components/Organizer';
 import { SearchBar } from '@/components/SearchBar';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
+import { Heart, Share } from '@/components/icons';
 import { Row } from '@/components/ui';
 import { formatDate, type HyveEvent } from '@/data/events';
 import { applyFilters } from '@/lib/filters';

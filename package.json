@@ -57,7 +57,6 @@
     "check": "tsc --noEmit && CI=1 EXPO_OFFLINE=1 expo lint",
     "build:web": "EXPO_OFFLINE=1 expo export -p web --output-dir dist",
     "smoke": "python3 scripts/smoke.py",
-    "preview": "bash scripts/build-preview.sh",
     "test": "jest"
   },
   "private": true,

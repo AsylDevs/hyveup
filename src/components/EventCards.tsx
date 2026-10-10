@@ -1,9 +1,9 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Calendar, Clock, MapPin, PartyPopper, Ticket } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { categoryIcons } from '@/components/categoryIcons';
+import { Calendar, Clock, MapPin, PartyPopper, Ticket } from '@/components/icons';
 import { Chip, DrinkIcon, Row } from '@/components/ui';
 import { badgeDate, categoryLabel, formatDate, priceFrom, type CategoryId, type HyveEvent } from '@/data/events';
 import { colors, fonts, radius, shadow } from '@/theme';

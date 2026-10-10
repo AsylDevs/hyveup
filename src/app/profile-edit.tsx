@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { Building2 } from 'lucide-react-native';
 import { useState } from 'react';
 
 import { FormStep } from '@/components/FormStep';
 import { PersonFilled } from '@/components/Glyphs';
+import { Building2 } from '@/components/icons';
 import { TextField } from '@/components/ui';
 import { useApp, type Profile } from '@/store/app';
 import { colors } from '@/theme';

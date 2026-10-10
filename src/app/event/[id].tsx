@@ -1,7 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Calendar, Check, Clock, Copy, Link2, MapPin, Share2, type LucideIcon } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import {
   FlatList,
@@ -21,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheet } from '@/components/BottomSheet';
 import { MiniMap } from '@/components/MiniMap';
 import { OrgAvatar, VerifiedBadge } from '@/components/Organizer';
+import { Calendar, Check, Clock, Copy, Link2, MapPin, Share2, type LucideIcon } from '@/components/icons';
 import { BackButton, Button, DrinkIcon, IconButton, Row } from '@/components/ui';
 import { formatDate, getOrganizer, type HyveEvent } from '@/data/events';
 import { findEvent } from '@/store/app';

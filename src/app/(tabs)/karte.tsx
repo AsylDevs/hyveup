@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { Menu, Navigation } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
 import {
   FlatList,
@@ -19,6 +18,7 @@ import { FilterSheet } from '@/components/FilterSheet';
 import { MapPinOnMap } from '@/components/Glyphs';
 import { SearchBar } from '@/components/SearchBar';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
+import { Menu, Navigation } from '@/components/icons';
 import { Muted, SectionTitle } from '@/components/ui';
 import { MUNICH } from '@/data/events';
 import { applyFilters } from '@/lib/filters';

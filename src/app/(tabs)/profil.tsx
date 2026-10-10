@@ -1,12 +1,12 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { ChevronRight, MapPin, Pencil, Power } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OrganizerProfile } from '@/components/Organizer';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
+import { ChevronRight, MapPin, Pencil, Power } from '@/components/icons';
 import { BackButton, HyveLogo } from '@/components/ui';
 import { accountOrganizer, useApp, useEvents, type Profile } from '@/store/app';
 import { colors, fonts } from '@/theme';

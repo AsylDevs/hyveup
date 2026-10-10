@@ -1,7 +1,6 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { ImagePlus, Plus, Search, Upload } from 'lucide-react-native';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { categoryIcons, dealTypes } from '@/components/categoryIcons';
 import { MiniMap } from '@/components/MiniMap';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
+import { ImagePlus, Plus, Search, Upload } from '@/components/icons';
 import { BackButton, Button, Chip, TextField } from '@/components/ui';
 import { MUNICH, categories, eventImages, type CategoryId, type DealType, type HyveEvent } from '@/data/events';
 import { parsePrice, parseTimeRange, slug, toIsoDate } from '@/lib/format';

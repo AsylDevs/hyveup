@@ -1,9 +1,9 @@
-import { CalendarDays, MapPin } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BottomSheet } from '@/components/BottomSheet';
 import { RangeSlider } from '@/components/RangeSlider';
+import { CalendarDays, MapPin } from '@/components/icons';
 import { Button, Chip, Label, TextField } from '@/components/ui';
 import { categories, events, formatDate, type CategoryId } from '@/data/events';
 import { PRICE_MAX, lowestPrice, type Filters } from '@/lib/filters';

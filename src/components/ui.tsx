@@ -1,4 +1,3 @@
-import { ArrowLeft, ChevronLeft, Eye, EyeOff, type LucideIcon } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -14,6 +13,7 @@ import {
 } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
+import { ArrowLeft, ChevronLeft, Eye, EyeOff, type LucideIcon } from '@/components/icons';
 import { drinkSvg, hyveLogoSvg, splashLogoSvg } from '@/components/svg-sources';
 import { colors, fonts, radius, shadow } from '@/theme';
 

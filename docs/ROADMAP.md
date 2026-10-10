@@ -11,8 +11,9 @@ Things only the owner can do are listed at the end.
 - [x] Unit tests with `jest-expo` for the pure logic (filters, date and price helpers, store actions),
       run in CI. (2026-10-10)
 
-- [ ] Web: show the purple splash (logo on #620CF6) while the 4.7 MB bundle loads instead of a white
-      page, and look at splitting the bundle (the map library is large).
+- [x] Web: show the purple splash (logo on #620CF6) while the bundle loads instead of a white page,
+      and split the bundle (entry 4.7 MB → 1.5 MB: per-icon Lucide imports, MapLibre loaded lazily).
+      (2026-10-10)
 
 ## 2. Keep data between app starts
 

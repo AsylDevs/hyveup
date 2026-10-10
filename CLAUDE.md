@@ -24,7 +24,6 @@ Read `AGENTS.md` as well (Expo rules). This file covers the project specifics.
 | `assets/images/events/` | Original 1080 px photos from Figma (party, concert, workshop, dancing), Club N! logo, avatars |
 | `src/lib/` | Pure helpers (filters, date/time/price parsing) with unit tests in `__tests__/` |
 | `scripts/smoke.py` | Playwright smoke test of the main flows against the web build |
-| `scripts/build-preview.sh` | Builds the shared web preview into `preview/` |
 | `docs/ROADMAP.md` | Prioritised backlog: what to build next, and what needs the owner |
 | `docs/NIGHTLY_LOG.md` | What each nightly run did |
 
@@ -47,6 +46,13 @@ python3 scripts/smoke.py [--shots DIR]                                 # smoke t
 - `maplibre-gl` must stay on v5: v6's ESM worker fails under Metro. Maps: `EventMap.tsx` (native,
   react-native-maps) and `EventMap.web.tsx` (MapLibre + OpenFreeMap). Map tiles are blocked from the
   cloud shell, so web maps show the plain fallback there; that is expected.
+- **Icons:** import Lucide icons from `@/components/icons` (one file per icon). Importing from
+  `lucide-react-native` itself pulls every icon into the web bundle; lint blocks it. Add new icons to
+  `src/components/icons.ts`.
+- **Web bundle:** MapLibre loads lazily as its own chunk (`EventMap.web.tsx`). Keep big web-only
+  libraries behind `import()` so the first load stays small (entry bundle about 1.5 MB).
+- **Web splash:** `public/index.html` is the HTML template (Expo uses it instead of its default). It
+  shows a purple splash that `src/app/_layout.tsx` removes once the fonts are loaded.
 - On the web, tab screens stay mounted, so a button text can exist several times in the DOM. In
   Playwright click the top-most copy (`click_top` in `scripts/smoke.py`).
 - figma.com, map tiles and most websites are blocked from the cloud shell; npm and GitHub work.
@@ -70,8 +76,8 @@ rewrites, long caching for hashed files).
 - Environment variables such as `EXPO_PUBLIC_SUPABASE_URL` are set in the Vercel project settings
   (by the owner) and are baked in at build time.
 
-The old claude.ai preview (https://claude.ai/artifact/SA7WuWU3F5pLv4Y8Rbq3mM, built with
-`scripts/build-preview.sh`) is no longer updated; Vercel replaces it.
+The old claude.ai preview (https://claude.ai/artifact/SA7WuWU3F5pLv4Y8Rbq3mM) is a frozen snapshot;
+Vercel replaces it.
 
 ## Conventions
 

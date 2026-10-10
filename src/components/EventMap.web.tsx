@@ -1,7 +1,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-import maplibregl, { type ErrorEvent as MlErrorEvent, type Map as MlMap, type Marker as MlMarker, type StyleSpecification } from 'maplibre-gl';
-import { useEffect, useRef } from 'react';
+import type { ErrorEvent as MlErrorEvent, Map as MlMap, Marker as MlMarker, StyleSpecification } from 'maplibre-gl';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { EventMapProps } from '@/components/EventMap.types';
@@ -17,6 +17,17 @@ const FALLBACK_STYLE: StyleSpecification = {
   sources: {},
   layers: [{ id: 'bg', type: 'background', paint: { 'background-color': colors.mapBase } }],
 };
+
+type MapLib = typeof import('maplibre-gl');
+
+let mapLib: Promise<MapLib> | null = null;
+
+/** MapLibre is large, so it loads as its own chunk the first time a map is shown. */
+function loadMapLib() {
+  // The UMD build arrives as the module's default export.
+  mapLib ??= import('maplibre-gl').then((mod) => (mod as { default?: MapLib }).default ?? mod);
+  return mapLib;
+}
 
 function dotElement(selected: boolean, onClick?: () => void) {
   const el = document.createElement('button');
@@ -61,37 +72,47 @@ export function EventMap({
   style,
 }: EventMapProps) {
   const host = useRef<View>(null);
+  const lib = useRef<MapLib | null>(null);
   const map = useRef<MlMap | null>(null);
   const markers = useRef<MlMarker[]>([]);
+  const [ready, setReady] = useState(false);
   const onSelect = useRef(onSelectEvent);
   useEffect(() => {
     onSelect.current = onSelectEvent;
   });
 
-  // Create the map once.
+  // Create the map once, after MapLibre has loaded.
   useEffect(() => {
-    const container = host.current as unknown as HTMLElement | null;
-    if (!container) return;
-    const m = new maplibregl.Map({
-      container,
-      style: STYLE_URL,
-      center: [center.longitude, center.latitude],
-      zoom,
-      attributionControl: false,
-      interactive,
-      dragRotate: false,
-      pitchWithRotate: false,
+    let cancelled = false;
+    let created: MlMap | null = null;
+    loadMapLib().then((maplibregl) => {
+      const container = host.current as unknown as HTMLElement | null;
+      if (cancelled || !container) return;
+      const m = new maplibregl.Map({
+        container,
+        style: STYLE_URL,
+        center: [center.longitude, center.latitude],
+        zoom,
+        attributionControl: false,
+        interactive,
+        dragRotate: false,
+        pitchWithRotate: false,
+      });
+      m.on('error', (e: MlErrorEvent) => {
+        // Tile server unreachable: keep the map usable with a plain background.
+        if (!m.isStyleLoaded() && String(e.error?.message ?? '').match(/fetch|Failed|style/i)) {
+          m.setStyle(FALLBACK_STYLE);
+        }
+      });
+      m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+      created = m;
+      lib.current = maplibregl;
+      map.current = m;
+      setReady(true);
     });
-    m.on('error', (e: MlErrorEvent) => {
-      // Tile server unreachable: keep the map usable with a plain background.
-      if (!m.isStyleLoaded() && String(e.error?.message ?? '').match(/fetch|Failed|style/i)) {
-        m.setStyle(FALLBACK_STYLE);
-      }
-    });
-    m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
-    map.current = m;
     return () => {
-      m.remove();
+      cancelled = true;
+      created?.remove();
       map.current = null;
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -99,7 +120,8 @@ export function EventMap({
   // (Re)draw markers when the events or the selection change.
   useEffect(() => {
     const m = map.current;
-    if (!m) return;
+    const maplibregl = lib.current;
+    if (!ready || !m || !maplibregl) return;
     markers.current.forEach((mk) => mk.remove());
     markers.current = events.map((e) =>
       new maplibregl.Marker({ element: dotElement(e.id === selectedId, () => onSelect.current?.(e.id)) })
@@ -113,7 +135,7 @@ export function EventMap({
           .addTo(m),
       );
     }
-  }, [events, selectedId, userLocation]);
+  }, [ready, events, selectedId, userLocation]);
 
   useEffect(() => {
     if (recenterKey === undefined || !map.current) return;

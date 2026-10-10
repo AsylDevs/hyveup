@@ -1,3 +1,4 @@
+
 import {
   Baby,
   Briefcase,
@@ -21,8 +22,7 @@ import {
   Volleyball,
   Wrench,
   type LucideIcon,
-} from 'lucide-react-native';
-
+} from '@/components/icons';
 import type { CategoryId, DealType } from '@/data/events';
 
 export const categoryIcons: Record<CategoryId, LucideIcon> = {

@@ -1,7 +1,7 @@
-import { Search } from 'lucide-react-native';
 import type { ComponentType } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { Search } from '@/components/icons';
 import { colors, fonts, shadow } from '@/theme';
 
 type Props = {

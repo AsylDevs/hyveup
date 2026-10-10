@@ -17,7 +17,9 @@ export default function RootLayout() {
   const [loaded, error] = useFonts({ Rubik_400Regular, Rubik_500Medium, Rubik_600SemiBold, Rubik_700Bold });
 
   useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync();
+    if (!loaded && !error) return;
+    SplashScreen.hideAsync();
+    if (Platform.OS === 'web') hideWebSplash();
   }, [loaded, error]);
 
   if (!loaded && !error) return null;
@@ -42,6 +44,14 @@ export default function RootLayout() {
     );
   }
   return stack;
+}
+
+/** Fades out the purple splash from public/index.html that covers the page while the bundle loads. */
+function hideWebSplash() {
+  const splash = typeof document === 'undefined' ? null : document.getElementById('web-splash');
+  if (!splash) return;
+  splash.classList.add('hidden');
+  setTimeout(() => splash.remove(), 300);
 }
 
 const styles = StyleSheet.create({
