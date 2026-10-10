@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# shared web preview build (scripts/build-preview.sh)
+preview/
+preview-files.json

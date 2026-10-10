@@ -45,11 +45,15 @@
   },
   "scripts": {
     "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
+    "check": "tsc --noEmit && CI=1 EXPO_OFFLINE=1 expo lint",
+    "build:web": "EXPO_OFFLINE=1 expo export -p web --output-dir dist",
+    "smoke": "python3 scripts/smoke.py",
+    "preview": "bash scripts/build-preview.sh"
   },
   "private": true
 }

@@ -50,11 +50,13 @@ Supporting code:
 - `src/store/app.ts`: app state (Zustand) for auth, the registration draft, filters, likes and created events
 - Logo and splash artwork are the vector exports from the previous Android app (`AsylDevs/HiveUpFrontend`)
 
-## Not done yet
+## Working on it
 
-- **Backend:** login, registration and events are mocked in `src/store/app.ts` and `src/data/events.ts`. Swap those for calls to the Hyve Up API.
-- **Images:** the sample event photos are low-resolution crops of the Figma renders. Replace them with real exports or API images.
-- **Persistence:** state resets on reload. Add secure storage for the session.
-- **Organizer logos:** organizers show their initials in a round badge until real logos come from the API.
-- **Native maps:** Android needs a Google Maps API key in `app.json` (`android.config.googleMaps.apiKey`) for production builds.
-- **Legal texts:** Datenschutz and Impressum are placeholders.
+- `docs/ROADMAP.md`: what gets built next, and what only the owner can do (accounts, keys, texts).
+- `docs/NIGHTLY_LOG.md`: what each nightly run changed.
+- `CLAUDE.md`: commands, gotchas and conventions for working on the code.
+- `python3 scripts/smoke.py` walks the main flows in a headless browser against the web build.
+- `scripts/build-preview.sh` builds the shared web preview.
+
+Main gaps today: everything runs on mock data (backend plan: Supabase, EU Frankfurt), state resets on
+reload, Android release builds need a Google Maps key, and Datenschutz/Impressum are placeholders.

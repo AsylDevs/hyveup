@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""Smoke test for the web build.
+
+    npx expo export -p web --output-dir dist
+    python3 scripts/smoke.py [dist-dir] [--shots DIR]
+
+Serves the build on a free local port, walks the main flows in headless Chromium
+(Playwright, preinstalled in the cloud workspace) and exits non-zero when a flow
+breaks or the page throws. Keep the flows in sync when screens change.
+"""
+import argparse
+import asyncio
+import functools
+import http.server
+import os
+import sys
+import threading
+
+from playwright.async_api import async_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_parser = argparse.ArgumentParser(description='Smoke test for the hyve up web build.')
+_parser.add_argument('dist', nargs='?', default=os.path.join(HERE, '..', 'dist'), help='web build folder (default: dist/)')
+_parser.add_argument('--shots', help='folder for screenshots of the main screens')
+_args = _parser.parse_args()
+ROOT = os.path.abspath(_args.dist)
+SHOTS = _args.shots
+
+
+class SpaHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def send_head(self):
+        if not os.path.exists(self.translate_path(self.path)):
+            self.path = '/index.html'
+        return super().send_head()
+
+
+def serve():
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(SpaHandler, directory=ROOT))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f'http://127.0.0.1:{server.server_address[1]}'
+
+
+# Tab screens stay mounted on the web, so several copies of a button can exist.
+# Click the copy that is actually on top.
+TOP_JS = """([sel, text]) => {
+  const els = [...document.querySelectorAll(sel)].filter(d => text === null || (d.textContent === text && d.children.length === 0));
+  for (const el of els) {
+    const r0 = el.getBoundingClientRect();
+    if (r0.width === 0 || r0.height === 0) continue;
+    el.scrollIntoView({block: 'center'});
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    if (hit && (hit === el || el.contains(hit) || hit.contains(el))) return [r.x + r.width / 2, r.y + r.height / 2];
+  }
+  return null;
+}"""
+
+
+async def click_top(pg, sel, text=None):
+    pt = await pg.evaluate(TOP_JS, [sel, text])
+    if not pt:
+        raise AssertionError(f'nothing clickable for {sel} {text or ""}')
+    await pg.wait_for_timeout(200)
+    await pg.mouse.click(pt[0], pt[1])
+
+
+def visible(pg, text):
+    return pg.locator(f'text={text} >> visible=true').first
+
+
+async def click_text(pg, text):
+    await visible(pg, text).click()
+
+
+async def fill(pg, placeholder, value):
+    await pg.locator(f'input[placeholder="{placeholder}"] >> visible=true').fill(value)
+
+
+async def expect_text(pg, text, timeout=8000):
+    await visible(pg, text).wait_for(timeout=timeout)
+
+
+async def expect_path(pg, prefix, timeout=8000):
+    await pg.wait_for_function('p => location.pathname.startsWith(p)', arg=prefix, timeout=timeout)
+
+
+async def shot(pg, name):
+    if SHOTS:
+        os.makedirs(SHOTS, exist_ok=True)
+        await pg.screenshot(path=os.path.join(SHOTS, f'{name}.png'))
+
+
+async def login(pg, base, email):
+    await pg.goto(base + '/login')
+    await expect_text(pg, 'Welcome Hyvers!', 15000)
+    await fill(pg, 'E-Mail', email)
+    await fill(pg, 'Passwort', 'secret123')
+    await click_text(pg, 'Login')
+    await expect_path(pg, '/karte')
+
+
+async def flow_onboarding(pg, base):
+    await pg.goto(base + '/onboarding')
+    await expect_text(pg, 'Los geht’s!', 15000)
+    await shot(pg, 'onboarding')
+    await click_text(pg, 'Los geht’s!')
+    await pg.wait_for_timeout(400)
+    await click_text(pg, 'Los geht’s!')
+    await expect_path(pg, '/login')
+
+
+async def flow_user_tabs(pg, base):
+    await login(pg, base, 'emma@hyve.de')
+    await shot(pg, 'map')
+    await pg.get_by_label('Listenansicht').click()
+    await expect_text(pg, 'Heute')
+    await shot(pg, 'list')
+    await pg.get_by_role('tab', name='Entdecke').click()
+    await expect_text(pg, 'The Party')
+    await shot(pg, 'feed')
+    await pg.get_by_role('tab', name='Profil').click()
+    await expect_text(pg, 'Datenschutz')
+    await shot(pg, 'profile')
+    await pg.get_by_role('tab', name='Erstelle').click()
+    await fill(pg, 'Titel...', 'Smoke Test Event')
+    await fill(pg, '29.01.2025', '31.01.2025')
+    await click_top(pg, 'div', 'Event erstellen')
+    await expect_path(pg, '/event/')
+    await expect_text(pg, 'Smoke Test Event')
+
+
+async def flow_event(pg, base):
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Informationen', 15000)
+    await expect_text(pg, 'Freigetränk')
+    await shot(pg, 'event')
+    await pg.get_by_label('Veranstalter Club N!').click()
+    await expect_path(pg, '/organizer/n-club')
+    await expect_text(pg, 'Events')
+    await shot(pg, 'organizer')
+
+
+async def flow_user_signup(pg, base):
+    await pg.goto(base + '/register/role')
+    await expect_text(pg, 'Profil anlegen', 15000)
+    await click_text(pg, 'User')
+    for placeholder, value in (('Vorname', 'Mia'), ('Nachname', 'Test'), ('Nutzername', 'mia'), ('Geburtstag', '01021999')):
+        await fill(pg, placeholder, value)
+    await click_text(pg, 'Weiter')
+    await fill(pg, 'E-Mail', 'mia@hyve.de')
+    await fill(pg, 'Passwort', 'supersecret')
+    await fill(pg, 'Passwort wiederholen', 'supersecret')
+    await click_text(pg, 'Weiter')
+    await pg.get_by_label('Bestätigungscode eingeben').click()
+    await pg.keyboard.type('123456')
+    await click_text(pg, 'Bestätigen')
+    await fill(pg, 'Suche nach einer Stadt', 'München')
+    await click_text(pg, 'Weiter')
+    await expect_text(pg, 'Los geht’s!')
+    await click_text(pg, 'Los geht’s!')
+    await expect_path(pg, '/karte')
+
+
+async def flow_company_signup(pg, base):
+    await pg.goto(base + '/register/role')
+    await expect_text(pg, 'Profil anlegen', 15000)
+    await click_text(pg, 'Unternehmen')
+    await fill(pg, 'Name der Veranstaltungsorganisation', 'Kulturkeller')
+    await fill(pg, 'Telefonnummer', '089 123456')
+    await fill(pg, 'Adresse', 'Tegernseer Landstraße 75, 81539 München')
+    await click_text(pg, 'Weiter')
+    await fill(pg, 'E-Mail', 'hallo@kulturkeller.de')
+    await fill(pg, 'Passwort', 'supersecret')
+    await fill(pg, 'Passwort wiederholen', 'supersecret')
+    await click_text(pg, 'Weiter')
+    await pg.get_by_label('Bestätigungscode eingeben').click()
+    await pg.keyboard.type('123456')
+    await click_text(pg, 'Bestätigen')
+    await expect_text(pg, 'Vielen Dank für Ihre Registrierung!')
+    await click_text(pg, 'Alles klar!')
+    await click_text(pg, 'Los geht’s!')
+    await expect_path(pg, '/karte')
+    await pg.get_by_role('tab', name='Profil').click()
+    await expect_text(pg, 'Kulturkeller')
+
+
+async def flow_password_reset(pg, base):
+    await pg.goto(base + '/login')
+    await expect_text(pg, 'Passwort vergessen?', 15000)
+    await click_text(pg, 'Passwort vergessen?')
+    await fill(pg, 'E-Mail', 'emma@hyve.de')
+    await click_text(pg, 'Bestätigen')
+    await fill(pg, 'Code', '123456')
+    await click_text(pg, 'Bestätigen')
+    await fill(pg, 'Passwort', 'supersecret')
+    await fill(pg, 'Passwort wiederholen', 'supersecret')
+    await click_text(pg, 'Bestätigen')
+    await expect_path(pg, '/login')
+
+
+async def flow_company_demo(pg, base):
+    await login(pg, base, 'info@club-n.de')
+    await pg.get_by_role('tab', name='Profil').click()
+    await expect_text(pg, 'Club N!')
+    await expect_text(pg, 'Logout')
+    await shot(pg, 'company-profile')
+
+
+FLOWS = [
+    ('onboarding → login', flow_onboarding),
+    ('user login, tabs and create event', flow_user_tabs),
+    ('event page and organizer profile', flow_event),
+    ('user sign-up', flow_user_signup),
+    ('company sign-up', flow_company_signup),
+    ('password reset', flow_password_reset),
+    ('company demo login (info@club-n.de)', flow_company_demo),
+]
+
+
+async def main():
+    if not os.path.exists(os.path.join(ROOT, 'index.html')):
+        sys.exit(f'No web build in {ROOT}. Run: npx expo export -p web --output-dir dist')
+    server, base = serve()
+    failures = []
+    async with async_playwright() as p:
+        browser = await p.chromium.launch()
+        for name, flow in FLOWS:
+            pg = await browser.new_page(viewport={'width': 414, 'height': 896})
+            errors = []
+            pg.on('pageerror', lambda e, errors=errors: errors.append(str(e)[:300]))
+            try:
+                await flow(pg, base)
+                if errors:
+                    raise AssertionError('page error: ' + errors[0])
+                print(f'ok    {name}')
+            except Exception as e:  # noqa: BLE001 - report every failing flow
+                failures.append(name)
+                print(f'FAIL  {name}: {str(e).splitlines()[0][:300]}')
+                if SHOTS:
+                    await shot(pg, 'FAIL-' + name.split()[0])
+            finally:
+                await pg.close()
+        await browser.close()
+    server.shutdown()
+    print(f'\n{len(FLOWS) - len(failures)}/{len(FLOWS)} flows passed')
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == '__main__':
+    asyncio.run(main())
