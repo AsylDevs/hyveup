@@ -73,8 +73,13 @@ then expires.
 
 | Run | When | Size |
 | --- | --- | --- |
-| Nightly run | Every day 01:57 (its 5-hour window closes ~07:00, before the owner's day) | Sunday–Friday: one focused item, about an hour. Saturday: bigger, the week's leftover expires at noon |
+| Nightly run (product) | Every day 01:57 (its 5-hour window closes ~07:00, before the owner's day) | Sunday–Friday: one focused item, about an hour, done by 04:00. Saturday: bigger, finished by 06:30 (the week's leftover expires at noon) |
+| Growth run | Sunday–Friday 04:17, inside the same 5-hour window, finished by 06:30 | Growth and launch work, about 45 minutes; sends the night's report |
 | End-of-week sprint | Friday 20:40, finished by 01:30 | The biggest item of the week (a large feature or a growth deliverable) |
+
+Estimate from the first day: a full 5-hour window costs roughly 15% of the weekly limit, so two short
+runs a night should take very roughly a third to half of the week. If the owner runs short, the
+growth run goes to every other night first.
 
 A run can be stopped by the usage limit at any moment, so commit and push after every finished step.
 
@@ -97,8 +102,9 @@ A run can be stopped by the usage limit at any moment, so commit and push after 
 
 ### Report to the owner
 
-Every run ends with one short report e-mail to **asylbekbug@gmail.com** (the owner asked for this):
-subject `[hyve up] Report <weekday> <date>: <headline>`, plain language, bullet points under
+One short report e-mail per night to **asylbekbug@gmail.com** (the owner asked for this): Sunday to
+Friday the 04:17 growth run sends it for both runs; on Saturday the 01:57 run and on Friday evening
+the sprint send their own. Subject `[hyve up] Report <weekday> <date>: <headline>`, plain language, bullet points under
 **Status**, **Next** and **Needs you** (only when something is needed), plus the preview link; about
 15 lines. When a blocker, a decision, a security or legal concern or something time-critical needs
 the owner, the subject becomes `[hyve up] Action needed: <what>` and that item comes first. Send it
