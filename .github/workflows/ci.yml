@@ -1,0 +1,61 @@
+# Checks every change: typecheck, lint, unit tests, web build and the browser smoke test.
+name: CI
+
+on:
+  push:
+    branches: [main, nightly]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npx expo lint
+        env:
+          CI: '1'
+
+      - name: Unit tests
+        run: npm run test --if-present -- --ci
+
+      - name: Web build
+        run: npx expo export -p web --output-dir dist
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright
+        run: |
+          pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+
+      - name: Smoke test
+        run: python scripts/smoke.py --shots smoke-shots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: smoke-shots
+          path: smoke-shots
+          if-no-files-found: ignore
+          retention-days: 7
