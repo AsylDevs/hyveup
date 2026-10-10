@@ -65,6 +65,19 @@ hyve up's angle: a map of tonight's events plus deals, for young people, in one 
 4. **Write it down:** tick `docs/ROADMAP.md`, log in `docs/NIGHTLY_LOG.md`, and update this file when
    the plan changes.
 
+### Schedule and usage budget
+
+The owner is on the Claude Pro plan. Scheduled runs share the 5-hour window and the weekly limit with
+the owner's own work, and the weekly limit resets **Saturday 12:00** (Europe/Berlin); what is left
+then expires.
+
+| Run | When | Size |
+| --- | --- | --- |
+| Nightly run | Every day 01:57 (its 5-hour window closes ~07:00, before the owner's day) | Sunday–Friday: one focused item, about an hour. Saturday: bigger, the week's leftover expires at noon |
+| End-of-week sprint | Friday 20:40, finished by 01:30 | The biggest item of the week (a large feature or a growth deliverable) |
+
+A run can be stopped by the usage limit at any moment, so commit and push after every finished step.
+
 ### What the nightly runs may do on their own
 
 - Code, tests, the web version, database migrations (applied by the owner's GitHub Action, never by

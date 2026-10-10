@@ -111,6 +111,7 @@ Vercel replaces it.
 
 ## Nightly runs
 
-A scheduled task works on this app every night. It commits to the `nightly` branch (never directly to
+Two scheduled tasks work on this app: the nightly run (every day 01:57 Europe/Berlin) and the
+end-of-week sprint (Friday 20:40); `docs/STRATEGY.md` says how big each run's work should be. They commit to the `nightly` branch (never directly to
 `main`), keeps one open pull request "Nightly work" into `main`, ticks items in `docs/ROADMAP.md`,
 writes a dated entry in `docs/NIGHTLY_LOG.md`; Vercel deploys the `nightly` preview automatically.
