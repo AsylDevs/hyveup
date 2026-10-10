@@ -25,8 +25,10 @@ Things only the owner can do are listed at the end.
 
 The app must keep working on mock data until the owner connects a Supabase project.
 
-- [ ] Data layer: move every read and write behind `src/api/` (auth, events, organizers, likes, deals)
-      with the current mock as one implementation.
+- [x] Data layer: every read and write goes through `src/api/` (auth, events, organizers, likes,
+      deals). `src/api/mock.ts` implements it on the device (saved in AsyncStorage) with the sample
+      data; screens show loading states and the backend's error messages. Vouchers are now claimed
+      through the backend and stay claimed. (2026-10-10)
 - [ ] Database schema as SQL migrations in `supabase/migrations/`: `profiles` (user or company),
       `organizations` (contact data, `verification_status`), `events` (PostGIS location, category,
       start/end, prices), `event_media`, `deals`, `voucher_claims`, `likes`. Row-level security so

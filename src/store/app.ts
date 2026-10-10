@@ -1,33 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { eventImages, events as seedEvents, organizers, type HyveEvent, type Organizer } from '@/data/events';
+import { api, type DealClaim, type NewEventInput, type Organizer, type Profile, type SignUpInput } from '@/api';
+import { events as sampleEvents, type HyveEvent } from '@/data/events';
 import { defaultFilters, type Filters } from '@/lib/filters';
 
+export type { AccountType, Profile } from '@/api';
 export type { Filters } from '@/lib/filters';
 
-export type AccountType = 'user' | 'company';
+/** Values collected while stepping through registration. Kept in memory only, never saved. */
+export type Draft = Partial<Omit<SignUpInput, 'password'>>;
 
-export type Profile = {
-  firstName: string;
-  lastName: string;
-  username: string;
-  bio: string;
-  city: string;
-  email: string;
-  type: AccountType;
-  /** Company accounts: "Name der Veranstaltungsorganisation" and contact details. */
-  orgName?: string;
-  phone?: string;
-  address?: string;
-  /** Company accounts that belong to a known organizer (e.g. the Club N! demo login). */
-  organizerId?: string;
-};
-
-/** Values collected while stepping through registration. */
-export type Draft = Partial<Profile> & { birthday?: string };
+export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 type AppState = {
   hasOnboarded: boolean;
@@ -35,144 +21,162 @@ type AppState = {
   draft: Draft;
   filters: Filters;
   liked: Record<string, boolean>;
-  /** Events created in this session via the Erstelle tab. */
-  created: HyveEvent[];
-  addEvent: (event: HyveEvent) => void;
+  /** Claimed vouchers by event id. */
+  claims: Record<string, DealClaim>;
+  /** Events from the backend (cached for the map, list and feed). */
+  events: HyveEvent[];
+  eventsStatus: LoadStatus;
+
+  /** Restores the session and loads events, likes and vouchers. Use `startApp()` instead. */
+  start: () => Promise<void>;
+  loadEvents: () => Promise<void>;
   finishOnboarding: () => void;
   updateDraft: (patch: Draft) => void;
-  login: (email: string) => void;
-  completeRegistration: () => void;
-  updateProfile: (patch: Partial<Profile>) => void;
-  logout: () => void;
+  login: (email: string, password: string) => Promise<void>;
+  loginWithProvider: (provider: 'google' | 'apple') => Promise<void>;
+  /** Creates the account from the draft and sends the confirmation code. */
+  signUp: (email: string, password: string) => Promise<void>;
+  resendSignUpCode: () => Promise<void>;
+  verifySignUp: (code: string) => Promise<void>;
+  finishRegistration: () => void;
+  updateProfile: (patch: Partial<Omit<Profile, 'id' | 'type'>>) => Promise<void>;
+  logout: () => Promise<void>;
   setFilters: (filters: Filters) => void;
   resetFilters: () => void;
-  toggleLike: (eventId: string) => void;
+  toggleLike: (eventId: string) => Promise<void>;
+  createEvent: (input: NewEventInput) => Promise<HyveEvent>;
+  claimDeal: (eventId: string) => Promise<DealClaim>;
 };
 
-/** Demo profile used when someone logs in with an e-mail address. */
-const demoProfile = (email: string): Profile => ({
-  firstName: 'Emma',
-  lastName: 'Schneider',
-  username: 'emma99',
-  bio: 'Love to meet new people!',
-  city: 'München',
-  email,
-  type: 'user',
-});
-
-/** Logging in with an organizer's e-mail (e.g. info@club-n.de) opens that organizer's company account. */
-const organizerProfile = (org: Organizer): Profile => ({
-  firstName: org.name,
-  lastName: '',
-  username: org.id,
-  bio: '',
-  city: org.address?.split(' ').pop() ?? 'München',
-  email: org.email ?? '',
-  type: 'company',
-  orgName: org.name,
-  phone: org.phone,
-  address: org.address,
-  organizerId: org.id,
-});
-
 /** The parts of the state that survive an app restart (AsyncStorage; localStorage on the web). */
-type Persisted = Pick<AppState, 'hasOnboarded' | 'profile' | 'filters' | 'liked' | 'created'>;
+type Persisted = Pick<AppState, 'hasOnboarded' | 'profile' | 'filters' | 'liked' | 'claims'>;
 
-/**
- * Image sources that can't be stored reliably (bundled-asset ids change between builds, blob: URLs
- * die with the page) are swapped for the default photo when the state is restored.
- */
-function restoreImage(image: HyveEvent['images'][number]): HyveEvent['images'][number] {
-  if (
-    image &&
-    typeof image === 'object' &&
-    !Array.isArray(image) &&
-    typeof image.uri === 'string' &&
-    !image.uri.startsWith('blob:')
-  ) {
-    return image;
-  }
-  return eventImages.workshop;
-}
-
-/** Created events come back with fresh organizer data (logos are bundled assets) and safe images. */
-function restoreEvent(event: HyveEvent): HyveEvent {
-  const known = organizers.find((o) => o.id === event.organizer.id);
-  return {
-    ...event,
-    organizer: known ? { ...event.organizer, logo: known.logo } : { ...event.organizer, logo: undefined },
-    images: event.images.length ? event.images.map(restoreImage) : [eventImages.workshop],
-  };
-}
-
-/**
- * Client-side app state, kept between app starts. Authentication is mocked for now; swap `login` and
- * `completeRegistration` for calls to the Hyve Up backend once it is connected.
- */
 export const useApp = create<AppState>()(
   persist(
-    (set, get) => ({
-      hasOnboarded: false,
-      profile: null,
-      draft: {},
-      filters: defaultFilters,
-      liked: {},
-      created: [],
-      addEvent: (event) => set({ created: [event, ...get().created] }),
-      finishOnboarding: () => set({ hasOnboarded: true }),
-      updateDraft: (patch) => set({ draft: { ...get().draft, ...patch } }),
-      login: (email) => {
-        const address = email.trim().toLowerCase();
-        const org = organizers.find((o) => o.email?.toLowerCase() === address);
-        set({ profile: org ? organizerProfile(org) : demoProfile(email || 'emma.schneider@gmail.com'), hasOnboarded: true });
-      },
-      completeRegistration: () => {
-        const d = get().draft;
-        const company = d.type === 'company';
+    (set, get) => {
+      /** Likes and vouchers belong to the signed-in person. */
+      const loadPersonal = async () => {
+        if (!get().profile) return set({ liked: {}, claims: {} });
+        const [likes, claims] = await Promise.all([api.likes.list(), api.deals.claims()]);
         set({
-          hasOnboarded: true,
-          draft: {},
-          profile: {
-            firstName: (company ? d.orgName : d.firstName) || (company ? 'Mein Unternehmen' : 'Emma'),
-            lastName: company ? '' : d.lastName || '',
-            username: d.username || 'hyver',
-            bio: d.bio || '',
-            city: d.city || 'München',
-            email: d.email || '',
-            type: d.type || 'user',
-            ...(company ? { orgName: d.orgName, phone: d.phone, address: d.address } : null),
-          },
+          liked: Object.fromEntries(likes.map((id) => [id, true])),
+          claims: Object.fromEntries(claims.map((c) => [c.eventId, c])),
         });
-      },
-      updateProfile: (patch) => {
-        const p = get().profile;
-        if (p) set({ profile: { ...p, ...patch } });
-      },
-      // Forget everything personal; onboarding and filters stay.
-      logout: () => set({ profile: null, draft: {}, liked: {}, created: [] }),
-      setFilters: (filters) => set({ filters }),
-      resetFilters: () => set({ filters: defaultFilters }),
-      toggleLike: (eventId) => set({ liked: { ...get().liked, [eventId]: !get().liked[eventId] } }),
-    }),
+      };
+
+      return {
+        hasOnboarded: false,
+        profile: null,
+        draft: {},
+        filters: defaultFilters,
+        liked: {},
+        claims: {},
+        // The mock knows its sample events right away, so the first screen isn't empty.
+        events: api.kind === 'mock' ? sampleEvents : [],
+        eventsStatus: 'idle',
+
+        // Resolves once the session is known; events, likes and vouchers keep loading in the background.
+        start: async () => {
+          try {
+            set({ profile: await api.auth.currentProfile() });
+          } catch {
+            // Offline: keep the saved profile.
+          }
+          void get().loadEvents();
+          void loadPersonal().catch(() => {});
+        },
+
+        loadEvents: async () => {
+          set({ eventsStatus: 'loading' });
+          try {
+            set({ events: await api.events.list(), eventsStatus: 'ready' });
+          } catch {
+            set({ eventsStatus: 'error' });
+          }
+        },
+
+        finishOnboarding: () => set({ hasOnboarded: true }),
+        updateDraft: (patch) => set({ draft: { ...get().draft, ...patch } }),
+
+        login: async (email, password) => {
+          const profile = await api.auth.signIn(email, password);
+          set({ profile, hasOnboarded: true });
+          await loadPersonal().catch(() => {});
+        },
+
+        loginWithProvider: async (provider) => {
+          const profile = await api.auth.signInWithProvider(provider);
+          set({ profile, hasOnboarded: true });
+          await loadPersonal().catch(() => {});
+        },
+
+        signUp: async (email, password) => {
+          const draft = { ...get().draft, email: email.trim() };
+          await api.auth.signUp({ ...draft, email: draft.email, password, type: draft.type ?? 'user' });
+          set({ draft });
+        },
+
+        resendSignUpCode: async () => {
+          await api.auth.resendSignUpCode(get().draft.email ?? '');
+        },
+
+        verifySignUp: async (code) => {
+          const profile = await api.auth.verifySignUp(get().draft.email ?? '', code);
+          set({ profile, hasOnboarded: true, liked: {}, claims: {} });
+        },
+
+        finishRegistration: () => set({ draft: {} }),
+
+        updateProfile: async (patch) => {
+          set({ profile: await api.auth.updateProfile(patch) });
+        },
+
+        // Forget everything personal; onboarding and filters stay.
+        logout: async () => {
+          await api.auth.signOut().catch(() => {});
+          set({ profile: null, draft: {}, liked: {}, claims: {} });
+        },
+
+        setFilters: (filters) => set({ filters }),
+        resetFilters: () => set({ filters: defaultFilters }),
+
+        toggleLike: async (eventId) => {
+          const liked = !get().liked[eventId];
+          set({ liked: { ...get().liked, [eventId]: liked } });
+          if (!get().profile) return;
+          try {
+            await api.likes.set(eventId, liked);
+          } catch {
+            set({ liked: { ...get().liked, [eventId]: !liked } });
+          }
+        },
+
+        createEvent: async (input) => {
+          const event = await api.events.create(input);
+          set({ events: [event, ...get().events.filter((e) => e.id !== event.id)] });
+          return event;
+        },
+
+        claimDeal: async (eventId) => {
+          const claim = await api.deals.claim(eventId);
+          set({ claims: { ...get().claims, [eventId]: claim } });
+          return claim;
+        },
+      };
+    },
     {
       name: 'hyveup-app',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ hasOnboarded, profile, filters, liked, created }): Persisted => ({
-        hasOnboarded,
-        profile,
-        filters,
-        liked,
-        created,
-      }),
+      partialize: ({ hasOnboarded, profile, filters, liked, claims }): Persisted => ({ hasOnboarded, profile, filters, liked, claims }),
+      // v1 kept created events in the app state; they now live in the backend.
+      migrate: (saved) => {
+        const { created: _created, ...rest } = (saved ?? {}) as Partial<Persisted> & { created?: unknown };
+        return rest as Persisted;
+      },
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<Persisted>;
-        return {
-          ...current,
-          ...saved,
-          filters: { ...defaultFilters, ...saved.filters },
-          created: (saved.created ?? []).map(restoreEvent),
-        };
+        return { ...current, ...saved, filters: { ...defaultFilters, ...saved.filters }, claims: saved.claims ?? {} };
       },
     },
   ),
@@ -189,26 +193,63 @@ export function whenHydrated() {
   });
 }
 
-/** All events: the ones created in this session first, then the seed data. */
+let started: Promise<void> | null = null;
+
+/** Loads the saved state, then the session and data from the backend. Runs once per app start. */
+export function startApp() {
+  started ??= whenHydrated().then(() => useApp.getState().start());
+  return started;
+}
+
+/** Events for the map, list and feed. */
 export function useEvents() {
-  const created = useApp((s) => s.created);
-  return useMemo(() => (created.length ? [...created, ...seedEvents] : seedEvents), [created]);
+  return useApp((s) => s.events);
 }
 
-export function findEvent(id: string | undefined) {
-  return [...useApp.getState().created, ...seedEvents].find((e) => e.id === id);
+/** One event: from the loaded list, or fetched by id (deep links). `undefined` while loading, `null` if missing. */
+export function useEvent(id: string | undefined) {
+  const cached = useApp((s) => s.events.find((e) => e.id === id));
+  const [fetched, setFetched] = useState<{ id: string; event: HyveEvent | null } | null>(null);
+
+  useEffect(() => {
+    if (cached || !id) return;
+    let active = true;
+    api.events
+      .get(id)
+      .catch(() => null)
+      .then((event) => {
+        if (active) setFetched({ id, event });
+      });
+    return () => {
+      active = false;
+    };
+  }, [cached, id]);
+
+  if (cached) return cached;
+  if (!id) return null;
+  return fetched?.id === id ? fetched.event : undefined;
 }
 
-/** The organizer a company account publishes as; events it creates carry this organizer. */
-export function accountOrganizer(profile: Profile): Organizer {
-  const known = organizers.find((o) => o.id === profile.organizerId);
-  return {
-    id: profile.organizerId ?? 'me',
-    name: profile.orgName || profile.firstName || 'Mein Unternehmen',
-    phone: profile.phone,
-    email: profile.email || undefined,
-    address: profile.address,
-    verified: known?.verified ?? false,
-    logo: known?.logo,
-  };
+/** An organizer with their events. `organizer` is `undefined` while loading, `null` if missing. */
+export function useOrganizer(id: string | undefined) {
+  const events = useApp((s) => s.events);
+  const [result, setResult] = useState<{ id: string; organizer: Organizer | null; events: HyveEvent[] } | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    let active = true;
+    Promise.all([api.organizers.get(id), api.events.list({ organizerId: id })])
+      .catch((): [Organizer | null, HyveEvent[]] => [null, []])
+      .then(([organizer, list]) => {
+        if (active) setResult({ id, organizer, events: list });
+      });
+    return () => {
+      active = false;
+    };
+    // Reload when the event list changes, e.g. after creating an event.
+  }, [id, events]);
+
+  if (!id) return { organizer: null, events: [] as HyveEvent[] };
+  if (result?.id !== id) return { organizer: undefined, events: [] as HyveEvent[] };
+  return { organizer: result.organizer, events: result.events };
 }

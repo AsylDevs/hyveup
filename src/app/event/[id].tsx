@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   Linking,
   Platform,
@@ -17,19 +18,20 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { messageOf } from '@/api';
 import { BottomSheet } from '@/components/BottomSheet';
 import { MiniMap } from '@/components/MiniMap';
 import { OrgAvatar, VerifiedBadge } from '@/components/Organizer';
 import { Calendar, Check, Clock, Copy, Link2, MapPin, Share2, type LucideIcon } from '@/components/icons';
 import { BackButton, Button, DrinkIcon, IconButton, Row } from '@/components/ui';
 import { formatDate, getOrganizer, type HyveEvent } from '@/data/events';
-import { findEvent } from '@/store/app';
+import { useApp, useEvent } from '@/store/app';
 import { colors, fonts, radius } from '@/theme';
 
 /** Event page from the final Figma frame: photo carousel, stacked facts, organizer, Informationen, Preis, Deal, Location. */
 export default function EventDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const event = findEvent(id);
+  const event = useEvent(id);
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
   const width = Math.min(windowWidth, 480);
@@ -37,6 +39,15 @@ export default function EventDetail() {
   const [dealOpen, setDealOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/karte'));
+
+  if (event === undefined) {
+    return (
+      <View style={[styles.missing, { paddingTop: insets.top + 16 }]}>
+        <BackButton onPress={back} />
+        <ActivityIndicator color={colors.primary} style={{ marginTop: 48 }} />
+      </View>
+    );
+  }
 
   if (!event) {
     return (
@@ -207,8 +218,23 @@ function DealCard({ event, onPress }: { event: HyveEvent; onPress: () => void })
 /** Voucher sheet shown when the deal is tapped. */
 function DealSheet({ event, visible, onClose }: { event: HyveEvent; visible: boolean; onClose: () => void }) {
   const deal = event.deal!;
+  const claimed = useApp((s) => !!s.claims[event.id]);
+  const claimDeal = useApp((s) => s.claimDeal);
   const [copied, setCopied] = useState(false);
-  const [redeemed, setRedeemed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const claim = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      await claimDeal(event.id);
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <BottomSheet visible={visible} onClose={onClose}>
       <View style={{ paddingHorizontal: 24, paddingBottom: 8, alignItems: 'center' }}>
@@ -232,11 +258,17 @@ function DealSheet({ event, visible, onClose }: { event: HyveEvent; visible: boo
         <Text style={[styles.muted, { fontSize: 12, textAlign: 'center' }]}>{deal.terms}</Text>
 
         <Button
-          title={redeemed ? 'Voucher gesichert ✓' : 'Voucher sichern'}
-          disabled={redeemed}
-          onPress={() => setRedeemed(true)}
+          title={claimed ? 'Voucher gesichert ✓' : 'Voucher sichern'}
+          disabled={claimed}
+          loading={busy}
+          onPress={claim}
           style={{ alignSelf: 'stretch', marginTop: 24 }}
         />
+        {error ? (
+          <Text style={styles.claimError} accessibilityRole="alert">
+            {error}
+          </Text>
+        ) : null}
         <Button variant="ghost" title="Schließen" onPress={onClose} style={{ alignSelf: 'stretch' }} />
       </View>
     </BottomSheet>
@@ -246,6 +278,7 @@ function DealSheet({ event, visible, onClose }: { event: HyveEvent; visible: boo
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.white },
   missing: { flex: 1, paddingHorizontal: 16, gap: 24, backgroundColor: colors.white },
+  claimError: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: '#D92D20', textAlign: 'center', marginTop: 10 },
   h2: { fontFamily: fonts.bold, fontSize: 20, color: colors.text },
   topBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
   dots: { position: 'absolute', bottom: 46, alignSelf: 'center', flexDirection: 'row', gap: 6 },

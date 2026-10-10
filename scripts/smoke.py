@@ -130,6 +130,29 @@ async def flow_user_tabs(pg, base):
     await click_top(pg, 'div', 'Event erstellen')
     await expect_path(pg, '/event/')
     await expect_text(pg, 'Smoke Test Event')
+    # The backend keeps it: a reload (deep link to the event) still finds it.
+    await pg.reload()
+    await expect_text(pg, 'Smoke Test Event', 15000)
+
+
+async def flow_voucher(pg, base):
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Code: drink up', 15000)
+    await click_text(pg, 'Code: drink up')
+    await click_text(pg, 'Voucher sichern')
+    await expect_text(pg, 'Bitte melde dich zuerst an.')
+    await login(pg, base, 'emma@hyve.de')
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Code: drink up', 15000)
+    await click_text(pg, 'Code: drink up')
+    await click_text(pg, 'Voucher sichern')
+    await expect_text(pg, 'Voucher gesichert ✓')
+    await shot(pg, 'voucher')
+    # Claimed vouchers stay claimed after a restart.
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Code: drink up', 15000)
+    await click_text(pg, 'Code: drink up')
+    await expect_text(pg, 'Voucher gesichert ✓')
 
 
 async def flow_remembers_login(pg, base):
@@ -231,6 +254,7 @@ FLOWS = [
     ('user login, tabs and create event', flow_user_tabs),
     ('remembers the login after a restart, logout forgets it', flow_remembers_login),
     ('event page and organizer profile', flow_event),
+    ('voucher needs a login and stays claimed', flow_voucher),
     ('user sign-up', flow_user_signup),
     ('company sign-up', flow_company_signup),
     ('password reset', flow_password_reset),

@@ -1,0 +1,126 @@
+import type { CategoryId, Deal, HyveEvent, Organizer } from '@/data/events';
+import type { Filters } from '@/lib/filters';
+
+/**
+ * The app talks to its backend only through these interfaces. `src/api/mock.ts` implements them
+ * with the sample data; a Supabase implementation plugs in behind the same contract.
+ */
+
+export type AccountType = 'user' | 'company';
+
+export type Profile = {
+  /** Account id (Supabase auth user id; a demo id in the mock). */
+  id: string;
+  firstName: string;
+  lastName: string;
+  username: string;
+  bio: string;
+  city: string;
+  email: string;
+  type: AccountType;
+  /** Company accounts: "Name der Veranstaltungsorganisation" and contact details. */
+  orgName?: string;
+  phone?: string;
+  address?: string;
+  /** Company accounts: the organizer their events are published under. */
+  organizerId?: string;
+};
+
+export type SignUpInput = {
+  email: string;
+  password: string;
+  type: AccountType;
+  firstName?: string;
+  lastName?: string;
+  username?: string;
+  /** TT.MM.JJJJ as typed. */
+  birthday?: string;
+  orgName?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+};
+
+export type NewEventInput = Omit<HyveEvent, 'id' | 'organizer' | 'likes' | 'images' | 'popular' | 'eventOfTheDay'> & {
+  /** Local file or remote URL of the cover image; the default photo when missing. */
+  coverUri?: string | null;
+};
+
+export type MapBounds = { north: number; south: number; east: number; west: number };
+
+export type EventQuery = {
+  filters?: Filters;
+  bounds?: MapBounds;
+  organizerId?: string;
+};
+
+export type DealClaim = { eventId: string; code: string; claimedAt: string };
+
+/** A message the screens can show as is (German). */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly code: 'invalid_credentials' | 'invalid_code' | 'email_taken' | 'not_signed_in' | 'not_allowed' | 'network' | 'unknown' = 'unknown',
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+/** Text for an error from the backend, ready to show on screen. */
+export function messageOf(error: unknown) {
+  if (error instanceof ApiError) return error.message;
+  return 'Etwas ist schiefgelaufen. Bitte versuche es noch einmal.';
+}
+
+export interface AuthApi {
+  /** The signed-in profile restored from the saved session, or null. */
+  currentProfile(): Promise<Profile | null>;
+  signIn(email: string, password: string): Promise<Profile>;
+  signInWithProvider(provider: 'google' | 'apple'): Promise<Profile>;
+  /** Creates the account and e-mails the 6-digit confirmation code. */
+  signUp(input: SignUpInput): Promise<void>;
+  resendSignUpCode(email: string): Promise<void>;
+  /** Checks the confirmation code and signs the person in. */
+  verifySignUp(email: string, code: string): Promise<Profile>;
+  /** E-mails a 6-digit code for a new password. */
+  requestPasswordReset(email: string): Promise<void>;
+  verifyPasswordReset(email: string, code: string): Promise<void>;
+  /** Sets the new password after a verified reset code. */
+  setNewPassword(password: string): Promise<void>;
+  updateProfile(patch: Partial<Omit<Profile, 'id' | 'type'>>): Promise<Profile>;
+  signOut(): Promise<void>;
+}
+
+export interface EventsApi {
+  list(query?: EventQuery): Promise<HyveEvent[]>;
+  get(id: string): Promise<HyveEvent | null>;
+  create(input: NewEventInput): Promise<HyveEvent>;
+}
+
+export interface OrganizersApi {
+  get(id: string): Promise<Organizer | null>;
+}
+
+export interface LikesApi {
+  /** Ids of the events the signed-in person likes. */
+  list(): Promise<string[]>;
+  set(eventId: string, liked: boolean): Promise<void>;
+}
+
+export interface DealsApi {
+  /** Claims the voucher of an event once per person; returns the code to show at the venue. */
+  claim(eventId: string): Promise<DealClaim>;
+  claims(): Promise<DealClaim[]>;
+}
+
+export type Backend = {
+  kind: 'mock' | 'supabase';
+  auth: AuthApi;
+  events: EventsApi;
+  organizers: OrganizersApi;
+  likes: LikesApi;
+  deals: DealsApi;
+};
+
+export type { CategoryId, Deal, HyveEvent, Organizer };

@@ -5,14 +5,15 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { messageOf, type NewEventInput } from '@/api';
 import { categoryIcons, dealTypes } from '@/components/categoryIcons';
 import { MiniMap } from '@/components/MiniMap';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { ImagePlus, Plus, Search, Upload } from '@/components/icons';
 import { BackButton, Button, Chip, TextField } from '@/components/ui';
-import { MUNICH, categories, eventImages, type CategoryId, type DealType, type HyveEvent } from '@/data/events';
-import { parsePrice, parseTimeRange, slug, toIsoDate } from '@/lib/format';
-import { accountOrganizer, useApp } from '@/store/app';
+import { MUNICH, categories, type CategoryId, type DealType } from '@/data/events';
+import { parsePrice, parseTimeRange, toIsoDate } from '@/lib/format';
+import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 type PriceRow = { group: string; amount: string };
@@ -20,8 +21,9 @@ type PriceRow = { group: string; amount: string };
 /** "Erstelle" tab: the Create Event form from Figma. */
 export default function ErstelleScreen() {
   const insets = useSafeAreaInsets();
-  const addEvent = useApp((s) => s.addEvent);
+  const createEvent = useApp((s) => s.createEvent);
   const profile = useApp((s) => s.profile);
+  const [busy, setBusy] = useState(false);
 
   const [cover, setCover] = useState<string | null>(null);
   const [title, setTitle] = useState('');
@@ -45,7 +47,8 @@ export default function ErstelleScreen() {
     if (!res.canceled && res.assets[0]) set(res.assets[0].uri);
   };
 
-  const submit = () => {
+  const submit = async () => {
+    if (busy) return;
     if (!title.trim() || !date.trim()) {
       setError('Bitte gib mindestens einen Titel und ein Datum an.');
       return;
@@ -57,10 +60,8 @@ export default function ErstelleScreen() {
     }
     setError(null);
     const [start, end] = parseTimeRange(time);
-    const id = `${slug(title)}-${Date.now().toString(36)}`;
-    const organizer = profile?.type === 'company' ? accountOrganizer(profile) : { id: 'me', name: profile?.firstName || 'Du' };
-    const event: HyveEvent = {
-      id,
+    const place = address.split(',')[0]?.trim();
+    const input: NewEventInput = {
       title: title.trim(),
       tagline: description.slice(0, 80),
       description: description.trim() || 'Weitere Infos folgen.',
@@ -68,10 +69,11 @@ export default function ErstelleScreen() {
       date: iso,
       start,
       end,
-      venue: organizer.name === 'Du' ? 'Mein Event' : organizer.name,
-      district: address.split(',')[0] || 'München',
+      venue: (profile?.type === 'company' ? profile.orgName : place) || 'Mein Event',
+      district: place || 'München',
       city: 'München',
-      address: address || 'München',
+      address: address.trim() || 'München',
+      // Until the address search exists, new events land near the centre of München.
       coordinate: { latitude: MUNICH.latitude + (Math.random() - 0.5) * 0.04, longitude: MUNICH.longitude + (Math.random() - 0.5) * 0.06 },
       prices: prices
         .filter((p) => p.amount.trim())
@@ -79,13 +81,18 @@ export default function ErstelleScreen() {
       deal: dealTitle.trim()
         ? { type: dealType, title: dealTitle.trim(), description: dealText.trim(), code: dealCode.trim(), terms: dealTerms.trim() }
         : undefined,
-      organizer,
-      images: [cover ? { uri: cover } : eventImages.workshop],
-      likes: 0,
+      coverUri: cover,
     };
-    if (!event.prices.length) event.prices = [{ label: 'Eintritt', amount: 0 }];
-    addEvent(event);
-    router.push({ pathname: '/event/[id]', params: { id } });
+    if (!input.prices.length) input.prices = [{ label: 'Eintritt', amount: 0 }];
+    setBusy(true);
+    try {
+      const event = await createEvent(input);
+      router.push({ pathname: '/event/[id]', params: { id: event.id } });
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -203,8 +210,12 @@ export default function ErstelleScreen() {
             </Pressable>
           </Field>
 
-          {error ? <Text style={styles.error}>{error}</Text> : null}
-          <Button title="Event erstellen" onPress={submit} style={{ marginTop: 20 }} />
+          {error ? (
+            <Text style={styles.error} accessibilityRole="alert">
+              {error}
+            </Text>
+          ) : null}
+          <Button title="Event erstellen" onPress={submit} loading={busy} style={{ marginTop: 20 }} />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

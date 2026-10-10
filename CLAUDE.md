@@ -10,9 +10,14 @@ Read `AGENTS.md` as well (Expo rules). This file covers the project specifics.
   Only the frames in the **"Finaler Entwurf"** row count. The Figma MCP is rate-limited (Starter plan)
   and unattended runs cannot open Figma, so don't redesign screens: reuse the existing components and
   tokens in `src/theme`, and note design questions in `docs/ROADMAP.md` under "Needs the owner".
-- **Data:** mocked in `src/store/app.ts` (Zustand) and `src/data/events.ts`. The store is saved under
-  the key `hyveup-app` (AsyncStorage, which is `localStorage` on the web); bump `version` in the
-  persist options and add a `migrate` step when the saved shape changes. Backend plan: Supabase in
+- **Data:** screens talk to the backend only through `api` from `@/api` (`src/api/types.ts` is the
+  contract). Today that is `src/api/mock.ts`: sample data from `src/data/events.ts` plus what people
+  create, saved on the device under `hyveup-mock-backend`; any e-mail logs in and any 6-digit code
+  works. `src/store/app.ts` (Zustand) holds UI state and a cache of the events, saved under
+  `hyveup-app` (AsyncStorage, which is `localStorage` on the web); bump `version` in the persist
+  options and add a `migrate` step when the saved shape changes. Errors from the backend are
+  `ApiError`s with German messages; show them with `messageOf(error)`. `FormStep` accepts an async
+  `onSubmit` and shows the spinner and error itself. Backend plan: Supabase in
   the EU (Frankfurt), see `docs/ROADMAP.md`. The old Spring Boot repo `AsylDevs/HiveUpBackend` is not
   used.
 
@@ -24,6 +29,7 @@ Read `AGENTS.md` as well (Expo rules). This file covers the project specifics.
 | `src/components/` | UI kit (`ui.tsx`), `FormStep`, `VerifyCode`, `WelcomeScreen`, `EventCards`, `Organizer`, maps, sheets, filter |
 | `src/theme/` | Colors (primary `#620CF6`), Rubik font names, radii, shadows |
 | `assets/images/events/` | Original 1080 px photos from Figma (party, concert, workshop, dancing), Club N! logo, avatars |
+| `src/api/` | Backend contract (`types.ts`), the on-device mock (`mock.ts`) and the `api` instance (`index.ts`) |
 | `src/lib/` | Pure helpers (filters, date/time/price parsing) with unit tests in `__tests__/` |
 | `scripts/smoke.py` | Playwright smoke test of the main flows against the web build |
 | `docs/ROADMAP.md` | Prioritised backlog: what to build next, and what needs the owner |

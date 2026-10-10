@@ -1,0 +1,194 @@
+import { beforeEach, describe, expect, it } from '@jest/globals';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { createMockBackend } from '@/api/mock';
+import { ApiError, type NewEventInput } from '@/api/types';
+import { eventImages, events, organizers } from '@/data/events';
+import { defaultFilters } from '@/lib/filters';
+
+let api = createMockBackend();
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+  api = createMockBackend();
+});
+
+const newEvent = (patch: Partial<NewEventInput> = {}): NewEventInput => {
+  const { id: _id, organizer: _o, likes: _l, images: _i, popular: _p, eventOfTheDay: _e, ...fields } = events[0];
+  return { ...fields, title: 'Jazz im Keller', ...patch };
+};
+
+async function expectApiError(promise: Promise<unknown>, code: ApiError['code']) {
+  await expect(promise).rejects.toBeInstanceOf(ApiError);
+  await expect(promise).rejects.toMatchObject({ code });
+}
+
+describe('sign-in', () => {
+  it('opens the demo user for any e-mail and remembers the session', async () => {
+    const profile = await api.auth.signIn('mia@example.com', 'secret1');
+    expect(profile).toMatchObject({ type: 'user', firstName: 'Emma', email: 'mia@example.com' });
+    // A new app start (new backend instance) restores the session from storage.
+    expect(await createMockBackend().auth.currentProfile()).toMatchObject({ email: 'mia@example.com' });
+  });
+
+  it('opens the Club N! company account for its e-mail', async () => {
+    const profile = await api.auth.signIn('  INFO@club-n.de ', 'secret1');
+    expect(profile).toMatchObject({ type: 'company', orgName: 'Club N!', organizerId: 'n-club' });
+  });
+
+  it('rejects an empty password', async () => {
+    await expectApiError(api.auth.signIn('mia@example.com', ''), 'invalid_credentials');
+  });
+
+  it('signs out', async () => {
+    await api.auth.signIn('mia@example.com', 'secret1');
+    await api.auth.signOut();
+    expect(await api.auth.currentProfile()).toBeNull();
+  });
+});
+
+describe('sign-up', () => {
+  it('creates a user after the 6-digit code', async () => {
+    await api.auth.signUp({ email: 'Mia@Example.com', password: 'supersecret', type: 'user', firstName: 'Mia', city: 'Berlin' });
+    await expectApiError(api.auth.verifySignUp('mia@example.com', '12'), 'invalid_code');
+    const profile = await api.auth.verifySignUp('mia@example.com', '123456');
+    expect(profile).toMatchObject({ type: 'user', firstName: 'Mia', city: 'Berlin', email: 'mia@example.com' });
+    expect(await api.auth.currentProfile()).toEqual(profile);
+    // Logging in again finds the account instead of the demo user.
+    await api.auth.signOut();
+    expect(await api.auth.signIn('mia@example.com', 'supersecret')).toMatchObject({ firstName: 'Mia' });
+  });
+
+  it('refuses a code for an e-mail that never signed up', async () => {
+    await expectApiError(api.auth.verifySignUp('nobody@example.com', '123456'), 'invalid_code');
+  });
+
+  it('refuses an e-mail that is already registered', async () => {
+    await api.auth.signUp({ email: 'mia@example.com', password: 'supersecret', type: 'user' });
+    await api.auth.verifySignUp('mia@example.com', '123456');
+    await expectApiError(api.auth.signUp({ email: 'MIA@example.com', password: 'x', type: 'user' }), 'email_taken');
+    await expectApiError(api.auth.signUp({ email: 'info@club-n.de', password: 'x', type: 'company' }), 'email_taken');
+  });
+
+  it('creates an unverified organizer for a company', async () => {
+    await api.auth.signUp({
+      email: 'hallo@kulturkeller.de',
+      password: 'supersecret',
+      type: 'company',
+      orgName: 'Kulturkeller',
+      phone: '089 1',
+      address: 'Weg 1, 81539 München',
+    });
+    const profile = await api.auth.verifySignUp('hallo@kulturkeller.de', '654321');
+    expect(profile).toMatchObject({ type: 'company', firstName: 'Kulturkeller', orgName: 'Kulturkeller', lastName: '' });
+    const organizer = await api.organizers.get(profile.organizerId!);
+    expect(organizer).toMatchObject({ name: 'Kulturkeller', verified: false, phone: '089 1', email: 'hallo@kulturkeller.de' });
+  });
+});
+
+describe('password reset', () => {
+  it('needs the code for the same e-mail', async () => {
+    await api.auth.requestPasswordReset('Mia@example.com');
+    await expectApiError(api.auth.verifyPasswordReset('other@example.com', '123456'), 'invalid_code');
+    await expectApiError(api.auth.verifyPasswordReset('mia@example.com', '1234'), 'invalid_code');
+    await expect(api.auth.verifyPasswordReset('mia@example.com', '123456')).resolves.toBeUndefined();
+    await expect(api.auth.setNewPassword('supersecret')).resolves.toBeUndefined();
+  });
+});
+
+describe('profile', () => {
+  it('needs a session', async () => {
+    await expectApiError(api.auth.updateProfile({ city: 'Hamburg' }), 'not_signed_in');
+  });
+
+  it('updates the company organizer with the contact details', async () => {
+    await api.auth.signUp({ email: 'hallo@kulturkeller.de', password: 'supersecret', type: 'company', orgName: 'Kulturkeller' });
+    const profile = await api.auth.verifySignUp('hallo@kulturkeller.de', '123456');
+    await api.auth.updateProfile({ orgName: 'Kulturkeller Giesing', phone: '089 2' });
+    expect(await api.organizers.get(profile.organizerId!)).toMatchObject({ name: 'Kulturkeller Giesing', phone: '089 2' });
+  });
+});
+
+describe('events', () => {
+  it('lists the sample events and finds them by id', async () => {
+    expect(await api.events.list()).toHaveLength(events.length);
+    expect(await api.events.get('the-party')).toMatchObject({ title: 'The Party' });
+    expect(await api.events.get('missing')).toBeNull();
+  });
+
+  it('filters by organizer, filters and map area', async () => {
+    const byClub = await api.events.list({ organizerId: 'n-club' });
+    expect(byClub.length).toBeGreaterThan(0);
+    expect(byClub.every((e) => e.organizer.id === 'n-club')).toBe(true);
+    const parties = await api.events.list({ filters: { ...defaultFilters, categories: ['party'] } });
+    expect(parties.every((e) => e.category === 'party')).toBe(true);
+    const party = events[0].coordinate;
+    const around = await api.events.list({
+      bounds: { north: party.latitude + 0.001, south: party.latitude - 0.001, east: party.longitude + 0.001, west: party.longitude - 0.001 },
+    });
+    expect(around.map((e) => e.id)).toContain('the-party');
+    expect(around.length).toBeLessThan(events.length);
+  });
+
+  it('needs a session to create events', async () => {
+    await expectApiError(api.events.create(newEvent()), 'not_signed_in');
+  });
+
+  it('publishes company events under the company organizer, newest first', async () => {
+    await api.auth.signIn('info@club-n.de', 'secret1');
+    const created = await api.events.create(newEvent({ coverUri: 'https://example.com/cover.jpg' }));
+    expect(created.organizer).toMatchObject({ id: 'n-club', name: 'Club N!' });
+    expect(created.images).toEqual([{ uri: 'https://example.com/cover.jpg' }]);
+    expect((await api.events.list())[0].id).toBe(created.id);
+    expect((await api.events.list({ organizerId: 'n-club' })).map((e) => e.id)).toContain(created.id);
+  });
+
+  it('publishes user events under the person, with the default photo', async () => {
+    const profile = await api.auth.signIn('mia@example.com', 'secret1');
+    const created = await api.events.create(newEvent());
+    expect(created.organizer.id).toBe(`user:${profile.id}`);
+    expect(created.images).toEqual([eventImages.workshop]);
+    expect(await api.organizers.get(created.organizer.id)).toMatchObject({ name: 'Emma' });
+  });
+
+  it('restores saved events with safe images and current organizer logos', async () => {
+    const stored = {
+      ...events[0],
+      id: 'mine-3',
+      organizer: { id: 'n-club', name: 'Club N!', logo: 12345 },
+      images: [{ uri: 'blob:http://localhost/abc' }, { uri: 'https://example.com/a.jpg' }, 42],
+    };
+    await AsyncStorage.setItem('hyveup-mock-backend', JSON.stringify({ events: [stored] }));
+    const restored = (await createMockBackend().events.get('mine-3'))!;
+    expect(restored.images[0]).toBe(eventImages.workshop);
+    expect(restored.images[1]).toEqual({ uri: 'https://example.com/a.jpg' });
+    expect(restored.images[2]).toBe(eventImages.workshop);
+    expect(restored.organizer.logo).toBe(organizers[0].logo);
+  });
+});
+
+describe('likes and vouchers', () => {
+  it('keeps likes per person', async () => {
+    await api.auth.signIn('mia@example.com', 'secret1');
+    await api.likes.set('the-party', true);
+    await api.likes.set('the-concert', true);
+    await api.likes.set('the-concert', false);
+    expect(await api.likes.list()).toEqual(['the-party']);
+    await api.auth.signIn('info@club-n.de', 'secret1');
+    expect(await api.likes.list()).toEqual([]);
+  });
+
+  it('claims a voucher once and returns its code', async () => {
+    await api.auth.signIn('mia@example.com', 'secret1');
+    const first = await api.deals.claim('the-party');
+    expect(first).toMatchObject({ eventId: 'the-party', code: 'drink up' });
+    expect(await api.deals.claim('the-party')).toEqual(first);
+    expect(await api.deals.claims()).toEqual([first]);
+  });
+
+  it('refuses vouchers without a session or without a deal', async () => {
+    await expectApiError(api.deals.claim('the-party'), 'not_signed_in');
+    await api.auth.signIn('mia@example.com', 'secret1');
+    await expectApiError(api.deals.claim('kunst-workshop'), 'not_allowed');
+  });
+});
