@@ -10,7 +10,9 @@ Read `AGENTS.md` as well (Expo rules). This file covers the project specifics.
   Only the frames in the **"Finaler Entwurf"** row count. The Figma MCP is rate-limited (Starter plan)
   and unattended runs cannot open Figma, so don't redesign screens: reuse the existing components and
   tokens in `src/theme`, and note design questions in `docs/ROADMAP.md` under "Needs the owner".
-- **Data:** mocked in `src/store/app.ts` (Zustand) and `src/data/events.ts`. Backend plan: Supabase in
+- **Data:** mocked in `src/store/app.ts` (Zustand) and `src/data/events.ts`. The store is saved under
+  the key `hyveup-app` (AsyncStorage, which is `localStorage` on the web); bump `version` in the
+  persist options and add a `migrate` step when the saved shape changes. Backend plan: Supabase in
   the EU (Frankfurt), see `docs/ROADMAP.md`. The old Spring Boot repo `AsylDevs/HiveUpBackend` is not
   used.
 

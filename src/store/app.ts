@@ -1,7 +1,9 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMemo } from 'react';
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { events as seedEvents, organizers, type HyveEvent, type Organizer } from '@/data/events';
+import { eventImages, events as seedEvents, organizers, type HyveEvent, type Organizer } from '@/data/events';
 import { defaultFilters, type Filters } from '@/lib/filters';
 
 export type { Filters } from '@/lib/filters';
@@ -73,52 +75,119 @@ const organizerProfile = (org: Organizer): Profile => ({
   organizerId: org.id,
 });
 
+/** The parts of the state that survive an app restart (AsyncStorage; localStorage on the web). */
+type Persisted = Pick<AppState, 'hasOnboarded' | 'profile' | 'filters' | 'liked' | 'created'>;
+
 /**
- * Client-side app state. Authentication is mocked for now; swap `login` and
+ * Image sources that can't be stored reliably (bundled-asset ids change between builds, blob: URLs
+ * die with the page) are swapped for the default photo when the state is restored.
+ */
+function restoreImage(image: HyveEvent['images'][number]): HyveEvent['images'][number] {
+  if (
+    image &&
+    typeof image === 'object' &&
+    !Array.isArray(image) &&
+    typeof image.uri === 'string' &&
+    !image.uri.startsWith('blob:')
+  ) {
+    return image;
+  }
+  return eventImages.workshop;
+}
+
+/** Created events come back with fresh organizer data (logos are bundled assets) and safe images. */
+function restoreEvent(event: HyveEvent): HyveEvent {
+  const known = organizers.find((o) => o.id === event.organizer.id);
+  return {
+    ...event,
+    organizer: known ? { ...event.organizer, logo: known.logo } : { ...event.organizer, logo: undefined },
+    images: event.images.length ? event.images.map(restoreImage) : [eventImages.workshop],
+  };
+}
+
+/**
+ * Client-side app state, kept between app starts. Authentication is mocked for now; swap `login` and
  * `completeRegistration` for calls to the Hyve Up backend once it is connected.
  */
-export const useApp = create<AppState>((set, get) => ({
-  hasOnboarded: false,
-  profile: null,
-  draft: {},
-  filters: defaultFilters,
-  liked: {},
-  created: [],
-  addEvent: (event) => set({ created: [event, ...get().created] }),
-  finishOnboarding: () => set({ hasOnboarded: true }),
-  updateDraft: (patch) => set({ draft: { ...get().draft, ...patch } }),
-  login: (email) => {
-    const address = email.trim().toLowerCase();
-    const org = organizers.find((o) => o.email?.toLowerCase() === address);
-    set({ profile: org ? organizerProfile(org) : demoProfile(email || 'emma.schneider@gmail.com'), hasOnboarded: true });
-  },
-  completeRegistration: () => {
-    const d = get().draft;
-    const company = d.type === 'company';
-    set({
-      hasOnboarded: true,
+export const useApp = create<AppState>()(
+  persist(
+    (set, get) => ({
+      hasOnboarded: false,
+      profile: null,
       draft: {},
-      profile: {
-        firstName: (company ? d.orgName : d.firstName) || (company ? 'Mein Unternehmen' : 'Emma'),
-        lastName: company ? '' : d.lastName || '',
-        username: d.username || 'hyver',
-        bio: d.bio || '',
-        city: d.city || 'München',
-        email: d.email || '',
-        type: d.type || 'user',
-        ...(company ? { orgName: d.orgName, phone: d.phone, address: d.address } : null),
+      filters: defaultFilters,
+      liked: {},
+      created: [],
+      addEvent: (event) => set({ created: [event, ...get().created] }),
+      finishOnboarding: () => set({ hasOnboarded: true }),
+      updateDraft: (patch) => set({ draft: { ...get().draft, ...patch } }),
+      login: (email) => {
+        const address = email.trim().toLowerCase();
+        const org = organizers.find((o) => o.email?.toLowerCase() === address);
+        set({ profile: org ? organizerProfile(org) : demoProfile(email || 'emma.schneider@gmail.com'), hasOnboarded: true });
       },
+      completeRegistration: () => {
+        const d = get().draft;
+        const company = d.type === 'company';
+        set({
+          hasOnboarded: true,
+          draft: {},
+          profile: {
+            firstName: (company ? d.orgName : d.firstName) || (company ? 'Mein Unternehmen' : 'Emma'),
+            lastName: company ? '' : d.lastName || '',
+            username: d.username || 'hyver',
+            bio: d.bio || '',
+            city: d.city || 'München',
+            email: d.email || '',
+            type: d.type || 'user',
+            ...(company ? { orgName: d.orgName, phone: d.phone, address: d.address } : null),
+          },
+        });
+      },
+      updateProfile: (patch) => {
+        const p = get().profile;
+        if (p) set({ profile: { ...p, ...patch } });
+      },
+      // Forget everything personal; onboarding and filters stay.
+      logout: () => set({ profile: null, draft: {}, liked: {}, created: [] }),
+      setFilters: (filters) => set({ filters }),
+      resetFilters: () => set({ filters: defaultFilters }),
+      toggleLike: (eventId) => set({ liked: { ...get().liked, [eventId]: !get().liked[eventId] } }),
+    }),
+    {
+      name: 'hyveup-app',
+      version: 1,
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: ({ hasOnboarded, profile, filters, liked, created }): Persisted => ({
+        hasOnboarded,
+        profile,
+        filters,
+        liked,
+        created,
+      }),
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<Persisted>;
+        return {
+          ...current,
+          ...saved,
+          filters: { ...defaultFilters, ...saved.filters },
+          created: (saved.created ?? []).map(restoreEvent),
+        };
+      },
+    },
+  ),
+);
+
+/** Resolves once the saved state has been loaded (immediately if it already has). */
+export function whenHydrated() {
+  return new Promise<void>((resolve) => {
+    if (useApp.persist.hasHydrated()) return resolve();
+    const unsubscribe = useApp.persist.onFinishHydration(() => {
+      unsubscribe();
+      resolve();
     });
-  },
-  updateProfile: (patch) => {
-    const p = get().profile;
-    if (p) set({ profile: { ...p, ...patch } });
-  },
-  logout: () => set({ profile: null }),
-  setFilters: (filters) => set({ filters }),
-  resetFilters: () => set({ filters: defaultFilters }),
-  toggleLike: (eventId) => set({ liked: { ...get().liked, [eventId]: !get().liked[eventId] } }),
-}));
+  });
+}
 
 /** All events: the ones created in this session first, then the seed data. */
 export function useEvents() {

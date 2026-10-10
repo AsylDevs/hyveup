@@ -3,17 +3,23 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { SplashLogo } from '@/components/ui';
-import { useApp } from '@/store/app';
+import { useApp, whenHydrated } from '@/store/app';
 import { colors } from '@/theme';
 
 /** Purple splash ("hyve up – bee ready") that routes to onboarding, login or the app. */
 export default function Splash() {
   useEffect(() => {
-    const t = setTimeout(() => {
+    let active = true;
+    const minimumTime = new Promise((resolve) => setTimeout(resolve, 1400));
+    // Wait for the saved session so a signed-in person goes straight to the map.
+    Promise.all([minimumTime, whenHydrated()]).then(() => {
+      if (!active) return;
       const { profile, hasOnboarded } = useApp.getState();
       router.replace(profile ? '/karte' : hasOnboarded ? '/login' : '/onboarding');
-    }, 1400);
-    return () => clearTimeout(t);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (

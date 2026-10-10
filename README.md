@@ -64,5 +64,5 @@ Supporting code:
 - `python3 scripts/smoke.py` walks the main flows in a headless browser against the web build.
 - `scripts/build-preview.sh` builds the shared web preview.
 
-Main gaps today: everything runs on mock data (backend plan: Supabase, EU Frankfurt), state resets on
-reload, Android release builds need a Google Maps key, and Datenschutz/Impressum are placeholders.
+Main gaps today: everything runs on mock data (backend plan: Supabase, EU Frankfurt), Android release
+builds need a Google Maps key, and Datenschutz/Impressum are placeholders.

@@ -17,8 +17,9 @@ Things only the owner can do are listed at the end.
 
 ## 2. Keep data between app starts
 
-- [ ] Persist the session, likes and created events (Zustand `persist`; `expo-secure-store` for the
-      session on phones, `localStorage` on the web). Reset cleanly on logout.
+- [x] Persist the session, likes, filters and created events (Zustand `persist` with AsyncStorage,
+      which is `localStorage` on the web). Logout forgets personal data. (2026-10-10) The real session
+      token moves to `expo-secure-store` together with the Supabase client.
 
 ## 3. Backend foundation (Supabase, EU Frankfurt)
 

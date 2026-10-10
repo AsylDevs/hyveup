@@ -132,6 +132,23 @@ async def flow_user_tabs(pg, base):
     await expect_text(pg, 'Smoke Test Event')
 
 
+async def flow_remembers_login(pg, base):
+    await login(pg, base, 'emma@hyve.de')
+    await pg.get_by_role('tab', name='Entdecke').click()
+    await pg.get_by_label('Gefällt mir').first.click()
+    # A fresh start of the app goes straight to the map and keeps the like.
+    await pg.goto(base + '/')
+    await expect_path(pg, '/karte', 10000)
+    liked = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-app')).state.liked")
+    if not any(liked.values()):
+        raise AssertionError(f'like was not saved: {liked}')
+    await pg.get_by_role('tab', name='Profil').click()
+    await click_top(pg, 'div', 'Logout')
+    await expect_path(pg, '/login')
+    await pg.goto(base + '/')
+    await expect_path(pg, '/login', 10000)
+
+
 async def flow_event(pg, base):
     await pg.goto(base + '/event/the-party')
     await expect_text(pg, 'Informationen', 15000)
@@ -212,6 +229,7 @@ async def flow_company_demo(pg, base):
 FLOWS = [
     ('onboarding → login', flow_onboarding),
     ('user login, tabs and create event', flow_user_tabs),
+    ('remembers the login after a restart, logout forgets it', flow_remembers_login),
     ('event page and organizer profile', flow_event),
     ('user sign-up', flow_user_signup),
     ('company sign-up', flow_company_signup),

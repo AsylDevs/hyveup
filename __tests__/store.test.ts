@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { events } from '@/data/events';
+import { eventImages, events, organizers } from '@/data/events';
 import { accountOrganizer, findEvent, useApp } from '@/store/app';
 
 const initial = useApp.getState();
 
-beforeEach(() => {
+beforeEach(async () => {
+  await AsyncStorage.clear();
   useApp.setState(initial, true);
 });
 
@@ -74,5 +76,53 @@ describe('profile, likes and events', () => {
     expect(findEvent('mine-1')?.title).toBe('Mein Event');
     expect(findEvent('the-party')?.title).toBe('The Party');
     expect(findEvent('missing')).toBeUndefined();
+  });
+});
+
+describe('saved state', () => {
+  const read = async () => JSON.parse((await AsyncStorage.getItem('hyveup-app')) ?? 'null');
+
+  it('saves the session but not the registration draft', async () => {
+    useApp.getState().login('mia@example.com');
+    useApp.getState().updateDraft({ firstName: 'Entwurf' });
+    const saved = await read();
+    expect(saved.state.profile.email).toBe('mia@example.com');
+    expect(saved.state.draft).toBeUndefined();
+  });
+
+  it('logout forgets personal data but keeps onboarding and filters', () => {
+    const app = useApp.getState();
+    app.login('mia@example.com');
+    app.toggleLike('the-party');
+    app.addEvent({ ...events[0], id: 'mine-2' });
+    app.setFilters({ ...app.filters, categories: ['party'] });
+    useApp.getState().logout();
+    const state = useApp.getState();
+    expect(state.profile).toBeNull();
+    expect(state.liked).toEqual({});
+    expect(state.created).toEqual([]);
+    expect(state.hasOnboarded).toBe(true);
+    expect(state.filters.categories).toEqual(['party']);
+  });
+
+  it('restores created events with safe images and current organizer logos', async () => {
+    const stored = {
+      ...events[0],
+      id: 'mine-3',
+      organizer: { id: 'n-club', name: 'Club N!', logo: 12345 },
+      images: [{ uri: 'blob:http://localhost/abc' }, { uri: 'https://example.com/a.jpg' }, 42],
+    };
+    await AsyncStorage.setItem(
+      'hyveup-app',
+      JSON.stringify({ state: { hasOnboarded: true, profile: null, filters: { city: 'Ulm' }, liked: {}, created: [stored] }, version: 1 }),
+    );
+    await useApp.persist.rehydrate();
+    const state = useApp.getState();
+    const restored = state.created[0];
+    expect(restored.images[0]).toBe(eventImages.workshop);
+    expect(restored.images[1]).toEqual({ uri: 'https://example.com/a.jpg' });
+    expect(restored.images[2]).toBe(eventImages.workshop);
+    expect(restored.organizer.logo).toBe(organizers[0].logo);
+    expect(state.filters).toMatchObject({ city: 'Ulm', categories: [], date: null });
   });
 });
