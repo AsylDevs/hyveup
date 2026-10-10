@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { FormStep } from '@/components/FormStep';
+import { PersonFilled } from '@/components/Glyphs';
 import { TextField } from '@/components/ui';
 import { useApp } from '@/store/app';
 
@@ -17,6 +18,7 @@ export default function ProfileEdit() {
 
   return (
     <FormStep
+      icon={<PersonFilled size={56} />}
       title="Persönliche Daten"
       cta="Speichern"
       canSubmit={!!firstName.trim()}

@@ -1,17 +1,21 @@
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Building2, LocateFixed, MapPin, Search, User } from 'lucide-react-native';
+import { ArrowRight, Building2, CircleCheck, Navigation, Search, User } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FormStep } from '@/components/FormStep';
+import { PersonFilled, PinFilled } from '@/components/Glyphs';
 import { VerifyCode } from '@/components/VerifyCode';
-import { HyveLogo, TextField } from '@/components/ui';
+import { WelcomeScreen } from '@/components/WelcomeScreen';
+import { TextField } from '@/components/ui';
+import { eventImages } from '@/data/events';
 import { useApp, type AccountType, type Draft } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 /**
- * Registration flow from the Figma "Login" frames.
+ * Registration flow from the final Figma "Login" frames.
  *   User:    role → personal → credentials → verify → location → welcome
  *   Company: role → contact  → access      → verify → thanks   → welcome
  */
@@ -33,11 +37,39 @@ export default function RegisterStep() {
 
   switch (step as Step) {
     case 'role':
-      return <RoleStep onPick={(t) => { update({ type: t }); go(nextStep[t].role); }} />;
+      return (
+        <RoleStep
+          onPick={(t) => {
+            update({ type: t });
+            go(nextStep[t].role);
+          }}
+        />
+      );
     case 'personal':
-      return <Fields title="Persönliche Daten" fields={[['firstName', 'Vorname'], ['lastName', 'Nachname'], ['username', 'Nutzername'], ['bio', 'Profilbeschreibung', true]]} onSubmit={advance} />;
+      return (
+        <Fields
+          title="Persönliche Daten"
+          fields={[
+            ['firstName', 'Vorname'],
+            ['lastName', 'Nachname'],
+            ['username', 'Nutzername'],
+            ['birthday', 'Geburtstag'],
+          ]}
+          onSubmit={advance}
+        />
+      );
     case 'contact':
-      return <Fields title="Kontaktdaten" fields={[['firstName', 'Name der Veranstalter:in'], ['phone', 'Telefonnummer'], ['address', 'Adresse']]} onSubmit={advance} />;
+      return (
+        <Fields
+          title="Kontaktdaten"
+          fields={[
+            ['firstName', 'Name der Veranstalter:in'],
+            ['phone', 'Telefonnummer'],
+            ['address', 'Adresse'],
+          ]}
+          onSubmit={advance}
+        />
+      );
     case 'credentials':
     case 'access':
       return <Credentials title={step === 'access' ? 'Zugangsdaten' : 'Anmeldedaten'} onSubmit={advance} />;
@@ -48,8 +80,8 @@ export default function RegisterStep() {
     case 'thanks':
       return (
         <FormStep
-          centered
           showBack={false}
+          icon={<CircleCheck size={56} color={colors.primary} strokeWidth={2} />}
           title="Vielen Dank für Ihre Registrierung!"
           subtitle="Wir überprüfen Ihre Angaben und melden uns innerhalb von 48 Stunden per E-Mail bei Ihnen."
           cta="Alles klar!"
@@ -59,18 +91,12 @@ export default function RegisterStep() {
     case 'welcome':
     default:
       return (
-        <FormStep
-          centered
-          showBack={false}
-          hero={<HyveLogo size={96} />}
-          title="Willkommen bei hyve up!"
-          subtitle={
-            type === 'company'
-              ? 'Teilen Sie Ihre Events mit der Community und erreichen Sie neue Gäste in Ihrer Stadt.'
-              : 'Entdecke Events in deiner Nähe und erlebe deine Stadt neu.'
-          }
+        <WelcomeScreen
+          image={type === 'company' ? eventImages.concert : eventImages.partyCard}
+          title={'Willkommen\nbei hyve up!'}
+          subtitle={type === 'company' ? 'Teilen Sie Ihre Events mit der Community!' : 'Entdecke Events in deiner Nähe!'}
           cta="Los geht’s!"
-          onSubmit={() => {
+          onPress={() => {
             complete();
             router.dismissAll();
             router.replace('/karte');
@@ -80,65 +106,74 @@ export default function RegisterStep() {
   }
 }
 
+/** "Profil anlegen": two large cards; tapping one continues with that account type. */
 function RoleStep({ onPick }: { onPick: (t: AccountType) => void }) {
-  const [picked, setPicked] = useState<AccountType>('user');
-  const options: { id: AccountType; label: string; hint: string; icon: typeof User }[] = [
-    { id: 'user', label: 'User', hint: 'Ich möchte Events entdecken', icon: User },
-    { id: 'company', label: 'Unternehmen', hint: 'Ich möchte Events veranstalten', icon: Building2 },
+  const options: { id: AccountType; label: string; icon: typeof User }[] = [
+    { id: 'user', label: 'User', icon: User },
+    { id: 'company', label: 'Unternehmen', icon: Building2 },
   ];
   return (
-    <FormStep title="Profil anlegen" subtitle="Wie möchtest du hyve up nutzen?" cta="Weiter" onSubmit={() => onPick(picked)}>
-      {options.map((o) => {
-        const active = picked === o.id;
-        const Icon = o.icon;
-        return (
-          <Pressable
-            key={o.id}
-            onPress={() => setPicked(o.id)}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: active }}
-            style={[styles.role, active && styles.roleActive]}>
-            <View style={[styles.roleIcon, active && { backgroundColor: colors.primary }]}>
-              <Icon size={22} color={active ? colors.white : colors.primary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.roleLabel}>{o.label}</Text>
-              <Text style={styles.roleHint}>{o.hint}</Text>
-            </View>
-          </Pressable>
-        );
-      })}
-    </FormStep>
+    <SafeAreaView style={styles.roleRoot}>
+      <View style={styles.roleColumn}>
+        <Text style={styles.roleTitle}>Profil anlegen</Text>
+        <View style={{ gap: 40, marginTop: 72 }}>
+          {options.map((o, i) => {
+            const primary = i === 0;
+            const Icon = o.icon;
+            const tint = primary ? colors.white : colors.text;
+            return (
+              <Pressable
+                key={o.id}
+                onPress={() => onPick(o.id)}
+                accessibilityRole="button"
+                accessibilityLabel={`Als ${o.label} registrieren`}
+                style={({ pressed }) => [styles.roleCard, primary ? styles.roleCardPrimary : null, pressed && { opacity: 0.85 }]}>
+                <Icon size={32} color={tint} strokeWidth={1.6} />
+                <View style={styles.roleRow}>
+                  <Text style={[styles.roleLabel, { color: tint }]}>{o.label}</Text>
+                  <ArrowRight size={24} color={tint} strokeWidth={1.6} />
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+    </SafeAreaView>
   );
 }
 
-type FieldSpec = [key: string, placeholder: string, multiline?: boolean];
+type FieldSpec = [key: keyof Draft, placeholder: string];
+
+function formatBirthday(input: string) {
+  const d = input.replace(/\D/g, '').slice(0, 8);
+  return [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)].filter(Boolean).join('.');
+}
 
 function Fields({ title, fields, onSubmit }: { title: string; fields: FieldSpec[]; onSubmit: () => void }) {
-  const draft = useApp((s) => s.draft) as Record<string, string | undefined>;
+  const draft = useApp((s) => s.draft);
   const update = useApp((s) => s.updateDraft);
   const [values, setValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(fields.map(([k]) => [k, draft[k] ?? ''])),
+    Object.fromEntries(fields.map(([k]) => [k, String(draft[k] ?? '')])),
   );
-  const required = fields.filter(([, , multiline]) => !multiline).map(([k]) => k);
-  const ok = required.every((k) => values[k]?.trim());
+  const ok = fields.every(([k]) => values[k]?.trim());
   return (
     <FormStep
+      icon={<PersonFilled size={56} />}
       title={title}
       cta="Weiter"
       canSubmit={ok}
       onSubmit={() => {
-        update(values as Partial<Draft>);
+        update(values as Draft);
         onSubmit();
       }}>
-      {fields.map(([key, placeholder, multiline]) => (
+      {fields.map(([key, placeholder]) => (
         <TextField
           key={key}
           placeholder={placeholder}
           value={values[key]}
-          onChangeText={(t) => setValues((v) => ({ ...v, [key]: t }))}
-          multilineHeight={multiline ? 120 : undefined}
-          autoCapitalize={key === 'username' ? 'none' : 'sentences'}
+          onChangeText={(t) => setValues((v) => ({ ...v, [key]: key === 'birthday' ? formatBirthday(t) : t }))}
+          keyboardType={key === 'birthday' || key === 'phone' ? 'number-pad' : 'default'}
+          autoCapitalize={key === 'username' ? 'none' : 'words'}
         />
       ))}
     </FormStep>
@@ -151,11 +186,12 @@ function Credentials({ title, onSubmit }: { title: string; onSubmit: () => void 
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const mismatch = pw2.length > 0 && pw !== pw2;
+  const tooShort = pw.length > 0 && pw.length < 8;
   const ok = email.includes('@') && pw.length >= 8 && pw === pw2;
   return (
     <FormStep
+      icon={<PersonFilled size={56} />}
       title={title}
-      subtitle="Dein Passwort braucht mindestens 8 Zeichen."
       cta="Weiter"
       canSubmit={ok}
       onSubmit={() => {
@@ -165,6 +201,7 @@ function Credentials({ title, onSubmit }: { title: string; onSubmit: () => void 
       <TextField placeholder="E-Mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
       <TextField placeholder="Passwort" value={pw} onChangeText={setPw} secure autoComplete="new-password" />
       <TextField placeholder="Passwort wiederholen" value={pw2} onChangeText={setPw2} secure autoComplete="new-password" />
+      {tooShort ? <Text style={styles.error}>Das Passwort braucht mindestens 8 Zeichen.</Text> : null}
       {mismatch ? <Text style={styles.error}>Die Passwörter stimmen nicht überein.</Text> : null}
     </FormStep>
   );
@@ -195,57 +232,54 @@ function LocationStep({ onSubmit }: { onSubmit: () => void }) {
 
   return (
     <FormStep
-      title="Was ist deine Location?"
-      subtitle="Wir zeigen dir Events in deiner Stadt."
+      icon={<PinFilled size={56} />}
+      title={'Was ist deine\nLocation?'}
       cta="Weiter"
       canSubmit={city.trim().length > 1}
       onSubmit={() => {
         update({ city: city.trim() });
         onSubmit();
       }}>
-      <TextField placeholder="Suche nach einer Stadt" value={city} onChangeText={setCity} leading={<Search size={20} color={colors.textMuted} />} />
+      <TextField
+        placeholder="Suche nach einer Stadt"
+        value={city}
+        onChangeText={setCity}
+        leading={<Search size={18} color={colors.textMuted} />}
+        style={{ fontSize: 14 }}
+      />
       <Pressable onPress={useCurrent} style={styles.locate} accessibilityRole="button">
-        <LocateFixed size={20} color={colors.primary} />
+        <Navigation size={18} color={colors.textMuted} />
         <Text style={styles.locateText}>{locating ? 'Standort wird ermittelt …' : 'Aktiviere deinen aktuellen Standort'}</Text>
       </Pressable>
-      {city ? (
-        <View style={styles.cityPill}>
-          <MapPin size={16} color={colors.primary} />
-          <Text style={styles.cityText}>{city}</Text>
-        </View>
-      ) : null}
     </FormStep>
   );
 }
 
 const styles = StyleSheet.create({
-  role: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    padding: 18,
+  roleRoot: { flex: 1, backgroundColor: colors.white, paddingHorizontal: 24 },
+  roleColumn: { width: '100%', maxWidth: 322, alignSelf: 'center', marginTop: 160 },
+  roleTitle: { fontFamily: fonts.bold, fontSize: 30, color: colors.text, textAlign: 'center', letterSpacing: -0.3 },
+  roleCard: {
+    height: 150,
+    borderRadius: 28,
+    backgroundColor: '#EFEFEF',
+    paddingHorizontal: 40,
+    paddingVertical: 28,
+    justifyContent: 'space-between',
+  },
+  roleCardPrimary: { backgroundColor: colors.primary },
+  roleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  roleLabel: { fontFamily: fonts.semibold, fontSize: 17 },
+  error: { fontFamily: fonts.regular, fontSize: 12, color: '#D92D20', marginTop: -12 },
+  locate: {
+    minHeight: 54,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.border,
-  },
-  roleActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  roleIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  roleLabel: { fontFamily: fonts.semibold, fontSize: 17, color: colors.text },
-  roleHint: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted, marginTop: 2 },
-  error: { fontFamily: fonts.regular, fontSize: 12, color: '#D92D20' },
-  resend: { textAlign: 'center', fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },
-  link: { fontFamily: fonts.semibold, color: colors.primary },
-  locate: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-  locateText: { fontFamily: fonts.medium, fontSize: 14, color: colors.primary },
-  cityPill: {
-    alignSelf: 'flex-start',
+    paddingHorizontal: 18,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.primarySoft,
+    gap: 10,
   },
-  cityText: { fontFamily: fonts.medium, fontSize: 14, color: colors.primary },
+  locateText: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
 });

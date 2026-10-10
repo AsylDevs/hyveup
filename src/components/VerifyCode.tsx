@@ -1,45 +1,97 @@
-import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native';
 
 import { FormStep } from '@/components/FormStep';
-import { TextField } from '@/components/ui';
+import { KeyFilled } from '@/components/Glyphs';
 import { colors, fonts } from '@/theme';
 
-/** "Bestätigungscode" / "Code eingeben" step shared by registration and password reset. */
-export function VerifyCode({ email, onSubmit, title = 'Bestätigungscode' }: { email?: string; onSubmit: () => void; title?: string }) {
+const LENGTH = 6;
+const RESEND_AFTER = 30;
+
+/** "Bestätigungscode" / "Code eingeben" step: six code boxes and a resend countdown. */
+export function VerifyCode({ onSubmit, title = 'Bestätigungscode' }: { email?: string; onSubmit: () => void; title?: string }) {
   const [code, setCode] = useState('');
-  const [resent, setResent] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [seconds, setSeconds] = useState(RESEND_AFTER);
+  const input = useRef<TextInput>(null);
+
+  useEffect(() => {
+    if (seconds <= 0) return;
+    const t = setTimeout(() => setSeconds((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [seconds]);
+
   return (
     <FormStep
+      icon={<KeyFilled size={56} />}
       title={title}
-      subtitle={`Bitte gib den Bestätigungscode ein, den wir dir${email ? ` an ${email}` : ''} geschickt haben.`}
+      subtitle="Bitte gib den Bestätigungscode ein, den wir dir per E-Mail zugesendet haben."
       cta="Bestätigen"
-      canSubmit={code.length >= 4}
-      onSubmit={onSubmit}
-      footer={
+      canSubmit={code.length === LENGTH}
+      onSubmit={onSubmit}>
+      <View>
+        <Pressable onPress={() => input.current?.focus()} style={styles.boxes} accessibilityLabel="Bestätigungscode eingeben">
+          {Array.from({ length: LENGTH }, (_, i) => {
+            const active = focused && (i === code.length || (i === LENGTH - 1 && code.length === LENGTH));
+            return (
+              <View key={i} style={[styles.box, active && styles.boxActive]}>
+                <Text style={styles.digit}>{code[i] ?? ''}</Text>
+              </View>
+            );
+          })}
+          {/* One real input sits on top of the boxes so paste, autofill and SMS codes work. */}
+          <TextInput
+            ref={input}
+            value={code}
+            onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, LENGTH))}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            keyboardType="number-pad"
+            textContentType="oneTimeCode"
+            autoComplete="one-time-code"
+            maxLength={LENGTH}
+            caretHidden
+            style={styles.hiddenInput}
+          />
+        </Pressable>
         <Text style={styles.resend}>
-          {resent ? 'Neuer Code wurde gesendet.' : 'Nichts erhalten? '}
-          {!resent ? (
-            <Text style={styles.link} onPress={() => setResent(true)}>
+          {seconds > 0 ? (
+            `Code erneut senden in 00:${String(seconds).padStart(2, '0')}`
+          ) : (
+            <Text style={styles.link} onPress={() => setSeconds(RESEND_AFTER)}>
               Code erneut senden
             </Text>
-          ) : null}
+          )}
         </Text>
-      }>
-      <TextField
-        placeholder="Code"
-        value={code}
-        onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 8))}
-        keyboardType="number-pad"
-        textContentType="oneTimeCode"
-        style={{ letterSpacing: 4, fontFamily: fonts.medium, fontSize: 18 }}
-      />
+      </View>
     </FormStep>
   );
 }
 
-
 const styles = StyleSheet.create({
-  resend: { textAlign: 'center', fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },
+  boxes: { flexDirection: 'row', justifyContent: 'space-between' },
+  box: {
+    width: 44,
+    height: 56,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  boxActive: { borderColor: colors.primary },
+  digit: { fontFamily: fonts.semibold, fontSize: 22, color: colors.text },
+  hiddenInput: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    opacity: 0.011,
+    color: 'transparent',
+    fontSize: 1,
+    outlineStyle: 'none',
+  } as unknown as TextStyle,
+  resend: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted, marginTop: 12 },
   link: { fontFamily: fonts.semibold, color: colors.primary },
 });

@@ -1,4 +1,5 @@
-import { Search, type LucideIcon } from 'lucide-react-native';
+import { Search } from 'lucide-react-native';
+import type { ComponentType } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, fonts, shadow } from '@/theme';
@@ -6,7 +7,7 @@ import { colors, fonts, shadow } from '@/theme';
 type Props = {
   value: string;
   onPress?: () => void;
-  trailingIcon?: LucideIcon;
+  trailingIcon?: ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
   trailingLabel?: string;
   onTrailingPress?: () => void;
   style?: StyleProp<ViewStyle>;

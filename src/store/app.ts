@@ -16,7 +16,7 @@ export type Profile = {
 };
 
 /** Values collected while stepping through registration. */
-export type Draft = Partial<Profile> & { phone?: string; address?: string };
+export type Draft = Partial<Profile> & { phone?: string; address?: string; birthday?: string };
 
 export type Filters = {
   city: string;

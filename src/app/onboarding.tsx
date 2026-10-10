@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PeopleNearby } from '@/components/PeopleNearby';
 import { BackButton, Button } from '@/components/ui';
 import { eventImages } from '@/data/events';
 import { useApp } from '@/store/app';
@@ -11,14 +12,14 @@ import { colors, fonts } from '@/theme';
 
 const slides = [
   {
-    image: eventImages.concertWide,
+    key: 'events',
     title: 'Entdecke Events in\ndeiner Nähe!',
     text: 'Party, Workshops, Festivals – die Auswahl ist riesig. Finde das Event, das zu dir passt!',
   },
   {
-    image: eventImages.party,
-    title: 'Lerne neue\nMenschen kennen!',
-    text: 'Vernetze dich mit Leuten, die deine Interessen teilen, und erlebt Events gemeinsam.',
+    key: 'people',
+    title: 'Lerne neue\nMenschen kennen',
+    text: 'Vernetze dich mit anderen Hyvern und schaffe unvergessliche Momente!',
   },
 ];
 
@@ -35,15 +36,19 @@ export default function Onboarding() {
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.top}>
-        <View style={{ opacity: index === 0 ? 0 : 1 }} pointerEvents={index === 0 ? 'none' : 'auto'}>
-          <BackButton onPress={() => setIndex((i) => Math.max(0, i - 1))} />
-        </View>
+        <BackButton onPress={() => setIndex((i) => Math.max(0, i - 1))} />
         <Pressable onPress={done} hitSlop={12} accessibilityRole="button">
           <Text style={styles.skip}>Skip</Text>
         </Pressable>
       </View>
 
-      <Image source={slide.image} style={styles.image} contentFit="cover" transition={200} />
+      <View style={styles.visual}>
+        {slide.key === 'events' ? (
+          <Image source={eventImages.concertWide} style={styles.image} contentFit="cover" transition={200} />
+        ) : (
+          <PeopleNearby />
+        )}
+      </View>
 
       <View style={styles.copy}>
         <Text style={styles.title}>{slide.title}</Text>
@@ -51,16 +56,12 @@ export default function Onboarding() {
       </View>
 
       <View style={styles.dots}>
-        {slides.map((_, i) => (
-          <View key={i} style={[styles.dot, i === index && styles.dotActive]} />
+        {slides.map((s, i) => (
+          <View key={s.key} style={[styles.dot, i === index && styles.dotActive]} />
         ))}
       </View>
 
-      <Button
-        title="Los geht’s!"
-        style={styles.cta}
-        onPress={() => (index < slides.length - 1 ? setIndex(index + 1) : done())}
-      />
+      <Button title="Los geht’s!" style={styles.cta} onPress={() => (index < slides.length - 1 ? setIndex(index + 1) : done())} />
     </SafeAreaView>
   );
 }
@@ -69,10 +70,11 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.white, paddingHorizontal: 26 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 },
   skip: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
-  image: { width: '100%', aspectRatio: 341 / 284, borderRadius: 12, marginTop: 28 },
+  visual: { width: '100%', aspectRatio: 341 / 284, marginTop: 28, alignItems: 'center', justifyContent: 'center' },
+  image: { width: '100%', height: '100%', borderRadius: 12 },
   copy: { alignItems: 'center', marginTop: 40, gap: 16, minHeight: 150 },
   title: { fontFamily: fonts.bold, fontSize: 26, lineHeight: 34, color: colors.text, textAlign: 'center' },
-  text: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 20, color: colors.textMuted, textAlign: 'center' },
+  text: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 20, color: colors.textMuted, textAlign: 'center', paddingHorizontal: 12 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 'auto', marginBottom: 32 },
   dot: { width: 38, height: 5, borderRadius: 3, backgroundColor: '#ECECEC' },
   dotActive: { backgroundColor: colors.primary },

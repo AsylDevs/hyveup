@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Map as MapIcon, Menu, Navigation } from 'lucide-react-native';
+import { Menu, Navigation } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
 import {
   FlatList,
@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EventMap } from '@/components/EventMap';
 import { EventOfTheDay, MapEventCard, PopularRow, TodayTile } from '@/components/EventCards';
 import { FilterSheet, applyFilters } from '@/components/FilterSheet';
+import { MapPinOnMap } from '@/components/Glyphs';
 import { SearchBar } from '@/components/SearchBar';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Muted, SectionTitle } from '@/components/ui';
@@ -57,7 +58,7 @@ export default function KarteScreen() {
     <SearchBar
       value={filters.city || 'München'}
       onPress={() => setFilterOpen(true)}
-      trailingIcon={mode === 'map' ? Menu : MapIcon}
+      trailingIcon={mode === 'map' ? Menu : MapPinOnMap}
       trailingLabel={mode === 'map' ? 'Listenansicht' : 'Kartenansicht'}
       onTrailingPress={() => setMode(mode === 'map' ? 'list' : 'map')}
       style={styles.search}
