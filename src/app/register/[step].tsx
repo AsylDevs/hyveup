@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowRight, Building2, CircleCheck, Navigation, Search, User } from 'lucide-react-native';
-import { useState } from 'react';
+import { ArrowRight, Building2, Check, Navigation, Search, User } from 'lucide-react-native';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -62,8 +62,10 @@ export default function RegisterStep() {
       return (
         <Fields
           title="Kontaktdaten"
+          icon={<BuildingBadge />}
+          back="arrow"
           fields={[
-            ['firstName', 'Name der Veranstalter:in'],
+            ['orgName', 'Name der Veranstaltungsorganisation'],
             ['phone', 'Telefonnummer'],
             ['address', 'Adresse'],
           ]}
@@ -71,19 +73,20 @@ export default function RegisterStep() {
         />
       );
     case 'credentials':
+      return <Credentials title="Anmeldedaten" onSubmit={advance} />;
     case 'access':
-      return <Credentials title={step === 'access' ? 'Zugangsdaten' : 'Anmeldedaten'} onSubmit={advance} />;
+      return <Credentials title="Zugangsdaten" icon={<BuildingBadge />} back="arrow" onSubmit={advance} />;
     case 'verify':
-      return <VerifyCode email={draft.email} onSubmit={advance} />;
+      return <VerifyCode email={draft.email} back={type === 'company' ? 'arrow' : 'button'} onSubmit={advance} />;
     case 'location':
       return <LocationStep onSubmit={advance} />;
     case 'thanks':
       return (
         <FormStep
-          showBack={false}
-          icon={<CircleCheck size={56} color={colors.primary} strokeWidth={2} />}
+          back="none"
+          icon={<Check size={60} color={colors.primary} strokeWidth={2.4} />}
           title="Vielen Dank für Ihre Registrierung!"
-          subtitle="Wir überprüfen Ihre Angaben und melden uns innerhalb von 48 Stunden per E-Mail bei Ihnen."
+          subtitle="Wir überprüfen Ihre Daten in Kürze. Sobald die Verifizierung abgeschlossen ist, erhalten Sie von uns eine Benachrichtigung per E-Mail!"
           cta="Alles klar!"
           onSubmit={advance}
         />
@@ -92,9 +95,9 @@ export default function RegisterStep() {
     default:
       return (
         <WelcomeScreen
-          image={type === 'company' ? eventImages.concert : eventImages.partyCard}
+          image={type === 'company' ? eventImages.dancing : eventImages.partyCard}
           title={'Willkommen\nbei hyve up!'}
-          subtitle={type === 'company' ? 'Teilen Sie Ihre Events mit der Community!' : 'Entdecke Events in deiner Nähe!'}
+          subtitle={type === 'company' ? 'Teilen Sie Ihre Events – einfach und schnell!' : 'Entdecke Events in deiner Nähe!'}
           cta="Los geht’s!"
           onPress={() => {
             complete();
@@ -144,12 +147,29 @@ function RoleStep({ onPick }: { onPick: (t: AccountType) => void }) {
 
 type FieldSpec = [key: keyof Draft, placeholder: string];
 
+/** Outlined building in the grey circle on the company sign-up steps. */
+function BuildingBadge() {
+  return <Building2 size={56} color={colors.primary} strokeWidth={1.5} />;
+}
+
 function formatBirthday(input: string) {
   const d = input.replace(/\D/g, '').slice(0, 8);
   return [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)].filter(Boolean).join('.');
 }
 
-function Fields({ title, fields, onSubmit }: { title: string; fields: FieldSpec[]; onSubmit: () => void }) {
+function Fields({
+  title,
+  fields,
+  onSubmit,
+  icon = <PersonFilled size={56} />,
+  back,
+}: {
+  title: string;
+  fields: FieldSpec[];
+  onSubmit: () => void;
+  icon?: ReactNode;
+  back?: 'button' | 'arrow';
+}) {
   const draft = useApp((s) => s.draft);
   const update = useApp((s) => s.updateDraft);
   const [values, setValues] = useState<Record<string, string>>(() =>
@@ -158,7 +178,8 @@ function Fields({ title, fields, onSubmit }: { title: string; fields: FieldSpec[
   const ok = fields.every(([k]) => values[k]?.trim());
   return (
     <FormStep
-      icon={<PersonFilled size={56} />}
+      back={back}
+      icon={icon}
       title={title}
       cta="Weiter"
       canSubmit={ok}
@@ -172,15 +193,26 @@ function Fields({ title, fields, onSubmit }: { title: string; fields: FieldSpec[
           placeholder={placeholder}
           value={values[key]}
           onChangeText={(t) => setValues((v) => ({ ...v, [key]: key === 'birthday' ? formatBirthday(t) : t }))}
-          keyboardType={key === 'birthday' || key === 'phone' ? 'number-pad' : 'default'}
-          autoCapitalize={key === 'username' ? 'none' : 'words'}
+          keyboardType={key === 'birthday' ? 'number-pad' : key === 'phone' ? 'phone-pad' : 'default'}
+          autoComplete={key === 'phone' ? 'tel' : key === 'address' ? 'street-address' : undefined}
+          autoCapitalize={key === 'username' ? 'none' : key === 'orgName' ? 'sentences' : 'words'}
         />
       ))}
     </FormStep>
   );
 }
 
-function Credentials({ title, onSubmit }: { title: string; onSubmit: () => void }) {
+function Credentials({
+  title,
+  onSubmit,
+  icon = <PersonFilled size={56} />,
+  back,
+}: {
+  title: string;
+  onSubmit: () => void;
+  icon?: ReactNode;
+  back?: 'button' | 'arrow';
+}) {
   const update = useApp((s) => s.updateDraft);
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
@@ -190,7 +222,8 @@ function Credentials({ title, onSubmit }: { title: string; onSubmit: () => void 
   const ok = email.includes('@') && pw.length >= 8 && pw === pw2;
   return (
     <FormStep
-      icon={<PersonFilled size={56} />}
+      back={back}
+      icon={icon}
       title={title}
       cta="Weiter"
       canSubmit={ok}

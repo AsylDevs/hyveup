@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
 
-import { events as seedEvents, type CategoryId, type HyveEvent } from '@/data/events';
+import { events as seedEvents, organizers, type CategoryId, type HyveEvent, type Organizer } from '@/data/events';
 
 export type AccountType = 'user' | 'company';
 
@@ -13,10 +13,16 @@ export type Profile = {
   city: string;
   email: string;
   type: AccountType;
+  /** Company accounts: "Name der Veranstaltungsorganisation" and contact details. */
+  orgName?: string;
+  phone?: string;
+  address?: string;
+  /** Company accounts that belong to a known organizer (e.g. the Club N! demo login). */
+  organizerId?: string;
 };
 
 /** Values collected while stepping through registration. */
-export type Draft = Partial<Profile> & { phone?: string; address?: string; birthday?: string };
+export type Draft = Partial<Profile> & { birthday?: string };
 
 export type Filters = {
   city: string;
@@ -60,6 +66,21 @@ const demoProfile = (email: string): Profile => ({
   type: 'user',
 });
 
+/** Logging in with an organizer's e-mail (e.g. info@club-n.de) opens that organizer's company account. */
+const organizerProfile = (org: Organizer): Profile => ({
+  firstName: org.name,
+  lastName: '',
+  username: org.id,
+  bio: '',
+  city: org.address?.split(' ').pop() ?? 'München',
+  email: org.email ?? '',
+  type: 'company',
+  orgName: org.name,
+  phone: org.phone,
+  address: org.address,
+  organizerId: org.id,
+});
+
 /**
  * Client-side app state. Authentication is mocked for now; swap `login` and
  * `completeRegistration` for calls to the Hyve Up backend once it is connected.
@@ -74,20 +95,26 @@ export const useApp = create<AppState>((set, get) => ({
   addEvent: (event) => set({ created: [event, ...get().created] }),
   finishOnboarding: () => set({ hasOnboarded: true }),
   updateDraft: (patch) => set({ draft: { ...get().draft, ...patch } }),
-  login: (email) => set({ profile: demoProfile(email || 'emma.schneider@gmail.com'), hasOnboarded: true }),
+  login: (email) => {
+    const address = email.trim().toLowerCase();
+    const org = organizers.find((o) => o.email?.toLowerCase() === address);
+    set({ profile: org ? organizerProfile(org) : demoProfile(email || 'emma.schneider@gmail.com'), hasOnboarded: true });
+  },
   completeRegistration: () => {
     const d = get().draft;
+    const company = d.type === 'company';
     set({
       hasOnboarded: true,
       draft: {},
       profile: {
-        firstName: d.firstName || (d.type === 'company' ? 'Club N' : 'Emma'),
-        lastName: d.lastName || '',
+        firstName: (company ? d.orgName : d.firstName) || (company ? 'Mein Unternehmen' : 'Emma'),
+        lastName: company ? '' : d.lastName || '',
         username: d.username || 'hyver',
         bio: d.bio || '',
         city: d.city || 'München',
         email: d.email || '',
         type: d.type || 'user',
+        ...(company ? { orgName: d.orgName, phone: d.phone, address: d.address } : null),
       },
     });
   },
@@ -109,4 +136,17 @@ export function useEvents() {
 
 export function findEvent(id: string | undefined) {
   return [...useApp.getState().created, ...seedEvents].find((e) => e.id === id);
+}
+
+/** The organizer a company account publishes as; events it creates carry this organizer. */
+export function accountOrganizer(profile: Profile): Organizer {
+  const known = organizers.find((o) => o.id === profile.organizerId);
+  return {
+    id: profile.organizerId ?? 'me',
+    name: profile.orgName || profile.firstName || 'Mein Unternehmen',
+    phone: profile.phone,
+    email: profile.email || undefined,
+    address: profile.address,
+    verified: known?.verified ?? false,
+  };
 }

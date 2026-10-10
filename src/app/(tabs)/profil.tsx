@@ -1,18 +1,24 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { ChevronRight, MapPin, Pencil, Power } from 'lucide-react-native';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useMemo } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { OrganizerProfile } from '@/components/Organizer';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { BackButton, HyveLogo } from '@/components/ui';
-import { useApp } from '@/store/app';
+import { accountOrganizer, useApp, useEvents, type Profile } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
-/** "Profil" tab. */
+/** "Profil" tab: the user profile, or the organizer profile for company accounts. */
 export default function ProfilScreen() {
   const profile = useApp((s) => s.profile);
-  const logout = useApp((s) => s.logout);
+  if (profile?.type === 'company') return <CompanyProfile profile={profile} />;
+  return <UserProfile profile={profile} />;
+}
+
+function UserProfile({ profile }: { profile: Profile | null }) {
   const name = profile?.firstName || 'Emma';
   const city = profile?.city || 'München';
 
@@ -27,13 +33,7 @@ export default function ProfilScreen() {
         </View>
 
         <View style={styles.header}>
-          {profile?.type === 'company' ? (
-            <View style={[styles.avatar, styles.avatarCompany]}>
-              <Text style={styles.avatarInitial}>{name.slice(0, 1)}</Text>
-            </View>
-          ) : (
-            <Image source={require('../../../assets/images/events/avatar-emma.jpg')} style={styles.avatar} contentFit="cover" />
-          )}
+          <Image source={require('../../../assets/images/events/avatar-emma.jpg')} style={styles.avatar} contentFit="cover" />
           <View style={{ flex: 1, gap: 8 }}>
             <Text style={styles.name} numberOfLines={1}>
               {name}
@@ -45,28 +45,55 @@ export default function ProfilScreen() {
           </View>
         </View>
 
-        <View style={styles.list}>
-          <Item label="Datenschutz" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'datenschutz' } })} />
-          <Item label="Impressum" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'impressum' } })} />
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              logout();
-              router.replace('/login');
-            }}
-            style={styles.logout}>
-            <Power size={20} color={colors.primary} strokeWidth={2} />
-            <Text style={styles.logoutText}>Logout</Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.footer}>
-          <HyveLogo size={56} color="#8A8A8A" />
-          <Text style={styles.footerTitle}>Let’s hyve up!</Text>
-          <Text style={styles.footerText}>Version 1.0{'\n'}Happy Hyves.</Text>
-        </View>
+        <ProfileMenu style={{ marginTop: 72 }} />
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function CompanyProfile({ profile }: { profile: Profile }) {
+  const all = useEvents();
+  const organizer = accountOrganizer(profile);
+  const events = useMemo(() => all.filter((e) => e.organizer.id === organizer.id), [all, organizer.id]);
+  return (
+    <OrganizerProfile
+      organizer={organizer}
+      events={events}
+      onBack={() => router.navigate('/karte')}
+      onEdit={() => router.push('/profile-edit')}
+      empty={{ text: 'Sie haben noch keine Events erstellt.', action: 'Event erstellen', onAction: () => router.navigate('/erstelle') }}
+      footer={<ProfileMenu style={{ marginTop: 40 }} />}
+      bottomSpace={TAB_BAR_SPACE + 24}
+    />
+  );
+}
+
+/** Datenschutz, Impressum, Logout and the "Let's hyve up!" footer. */
+function ProfileMenu({ style }: { style?: StyleProp<ViewStyle> }) {
+  const logout = useApp((s) => s.logout);
+  return (
+    <>
+      <View style={[styles.list, style]}>
+        <Item label="Datenschutz" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'datenschutz' } })} />
+        <Item label="Impressum" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'impressum' } })} />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            logout();
+            router.replace('/login');
+          }}
+          style={styles.logout}>
+          <Power size={20} color={colors.primary} strokeWidth={2} />
+          <Text style={styles.logoutText}>Logout</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.footer}>
+        <HyveLogo size={56} color="#8A8A8A" />
+        <Text style={styles.footerTitle}>Let’s hyve up!</Text>
+        <Text style={styles.footerText}>Version 1.0{'\n'}Happy Hyves.</Text>
+      </View>
+    </>
   );
 }
 
@@ -84,12 +111,10 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, marginTop: 16 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 28, paddingHorizontal: 52, marginTop: 4 },
   avatar: { width: 106, height: 106, borderRadius: 53 },
-  avatarCompany: { backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  avatarInitial: { fontFamily: fonts.bold, fontSize: 40, color: colors.white },
   name: { fontFamily: fonts.bold, fontSize: 32, color: colors.text },
   city: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   cityText: { fontFamily: fonts.regular, fontSize: 13, color: colors.text },
-  list: { marginTop: 72, paddingHorizontal: 52 },
+  list: { paddingHorizontal: 52 },
   item: {
     height: 66,
     flexDirection: 'row',

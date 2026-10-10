@@ -1,0 +1,129 @@
+import { router } from 'expo-router';
+import { BadgeCheck, Mail, MapPin, Pencil, Phone, type LucideIcon } from 'lucide-react-native';
+import type { ReactNode } from 'react';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { OrganizerEventCard } from '@/components/EventCards';
+import { BackButton, Button } from '@/components/ui';
+import type { HyveEvent, Organizer } from '@/data/events';
+import { colors, fonts } from '@/theme';
+
+function initials(name: string) {
+  const words = name
+    .split(/\s+/)
+    .map((w) => w.replace(/[^A-Za-z0-9ÄÖÜäöüß]/g, ''))
+    .filter(Boolean);
+  return (words.slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase();
+}
+
+/** Round club logo: neon letters on a dark disc with a purple ring. */
+export function OrgAvatar({ name, size = 42 }: { name: string; size?: number }) {
+  const text = size >= 40 ? initials(name) : initials(name).slice(0, 1);
+  return (
+    <View
+      accessibilityLabel={`Logo ${name}`}
+      style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, borderWidth: size >= 80 ? 3 : 2 }]}>
+      <Text style={[styles.avatarText, { fontSize: Math.round(size * (text.length > 1 ? 0.34 : 0.44)) }]}>{text}</Text>
+    </View>
+  );
+}
+
+/** Purple check shown next to verified organizers. */
+export function VerifiedBadge({ size = 22 }: { size?: number }) {
+  return (
+    <View accessibilityLabel="Verifiziert">
+      <BadgeCheck size={size} color={colors.white} fill={colors.primary} strokeWidth={2} />
+    </View>
+  );
+}
+
+function ContactLine({ icon: Icon, text, onPress }: { icon: LucideIcon; text: string; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} disabled={!onPress} style={styles.contact} hitSlop={4}>
+      <Icon size={16} color={colors.primary} strokeWidth={1.9} />
+      <Text style={styles.contactText}>{text}</Text>
+    </Pressable>
+  );
+}
+
+type Props = {
+  organizer: Organizer;
+  events: HyveEvent[];
+  onBack: () => void;
+  /** Shows the pencil (own company profile). */
+  onEdit?: () => void;
+  /** Rendered under the events, e.g. Datenschutz / Impressum / Logout on the own profile. */
+  footer?: ReactNode;
+  /** Shown instead of the list when the organizer has no events yet. */
+  empty?: { text: string; action?: string; onAction?: () => void };
+  bottomSpace?: number;
+};
+
+/** Organizer ("Club N!") profile: logo, name with verified check, contact lines and the organizer's events. */
+export function OrganizerProfile({ organizer, events, onBack, onEdit, footer, empty, bottomSpace = 32 }: Props) {
+  const open = (id: string) => router.push({ pathname: '/event/[id]', params: { id } });
+  return (
+    <SafeAreaView style={styles.root} edges={['top']}>
+      <ScrollView contentContainerStyle={{ paddingBottom: bottomSpace, flexGrow: 1 }}>
+        <View style={styles.top}>
+          <BackButton onPress={onBack} />
+          {onEdit ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Profil bearbeiten" hitSlop={10} onPress={onEdit}>
+              <Pencil size={22} color={colors.text} strokeWidth={1.8} />
+            </Pressable>
+          ) : null}
+        </View>
+
+        <View style={styles.header}>
+          <OrgAvatar name={organizer.name} size={106} />
+          <View style={styles.info}>
+            <View style={styles.nameRow}>
+              <Text style={styles.name} numberOfLines={2}>
+                {organizer.name}
+              </Text>
+              {organizer.verified ? <VerifiedBadge /> : null}
+            </View>
+            {organizer.address ? <ContactLine icon={MapPin} text={organizer.address} /> : null}
+            {organizer.phone ? (
+              <ContactLine icon={Phone} text={organizer.phone} onPress={() => Linking.openURL(`tel:${organizer.phone!.replace(/[^\d+]/g, '')}`)} />
+            ) : null}
+            {organizer.email ? <ContactLine icon={Mail} text={organizer.email} onPress={() => Linking.openURL(`mailto:${organizer.email}`)} /> : null}
+          </View>
+        </View>
+
+        <View style={styles.events}>
+          <Text style={styles.section}>Events</Text>
+          {events.map((e) => (
+            <OrganizerEventCard key={e.id} event={e} onPress={() => open(e.id)} />
+          ))}
+          {events.length === 0 && empty ? (
+            <View style={styles.empty}>
+              <Text style={styles.emptyText}>{empty.text}</Text>
+              {empty.action ? <Button compact title={empty.action} onPress={empty.onAction} style={{ alignSelf: 'center' }} /> : null}
+            </View>
+          ) : null}
+        </View>
+
+        {footer}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.white },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, marginTop: 16 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 22, paddingHorizontal: 32, marginTop: 4 },
+  avatar: { backgroundColor: '#1A1033', borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontFamily: fonts.bold, color: '#FF4FA3', letterSpacing: 0.5 },
+  info: { flex: 1, gap: 8 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
+  name: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, color: colors.text, flexShrink: 1 },
+  contact: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  contactText: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.text, flexShrink: 1 },
+  events: { paddingHorizontal: 24, marginTop: 40, gap: 12 },
+  section: { fontFamily: fonts.semibold, fontSize: 18, color: colors.text, marginBottom: 4 },
+  empty: { backgroundColor: '#F4F4F4', borderRadius: 12, paddingVertical: 24, paddingHorizontal: 20, gap: 14 },
+  emptyText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted, textAlign: 'center' },
+});

@@ -3,9 +3,25 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Calendar, Clock, MapPin, PartyPopper, Ticket } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { categoryIcons } from '@/components/categoryIcons';
 import { Chip, DrinkIcon, Row } from '@/components/ui';
-import { badgeDate, categoryLabel, formatDate, priceFrom, type HyveEvent } from '@/data/events';
+import { badgeDate, categoryLabel, formatDate, priceFrom, type CategoryId, type HyveEvent } from '@/data/events';
 import { colors, fonts, radius, shadow } from '@/theme';
+
+/** Purple circle with the category icon, top-right on map and organizer event cards. */
+export function CategoryBadge({ category, size = 30, style }: { category: CategoryId; size?: number; style?: StyleProp<ViewStyle> }) {
+  const Icon = categoryIcons[category];
+  return (
+    <View
+      accessibilityLabel={categoryLabel(category)}
+      style={[
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+        style,
+      ]}>
+      <Icon size={Math.round(size * 0.52)} color={colors.white} strokeWidth={1.8} />
+    </View>
+  );
+}
 
 function Meta({ icon, text, color = colors.text, size = 13 }: { icon: 'clock' | 'pin' | 'calendar'; text: string; color?: string; size?: number }) {
   const Icon = icon === 'clock' ? Clock : icon === 'pin' ? MapPin : Calendar;
@@ -37,12 +53,30 @@ export function MapEventCard({ event, onPress, width }: { event: HyveEvent; onPr
     <Pressable onPress={onPress} accessibilityRole="button" style={[styles.mapCard, shadow(1), { width }]}>
       <Image source={event.images[0]} style={styles.mapCardImage} contentFit="cover" />
       <View style={styles.mapCardBody}>
-        <Text style={styles.mapCardTitle} numberOfLines={1}>
+        <Text style={[styles.mapCardTitle, { paddingRight: 28 }]} numberOfLines={1}>
           {event.title}
         </Text>
         <DateTime event={event} />
         <Meta icon="pin" text={event.city} />
       </View>
+      <CategoryBadge category={event.category} size={28} style={styles.cornerBadge} />
+    </Pressable>
+  );
+}
+
+/** Light-grey event row on an organizer's profile ("Events"). */
+export function OrganizerEventCard({ event, onPress }: { event: HyveEvent; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.orgCard, pressed && { opacity: 0.85 }]}>
+      <Image source={event.images[0]} style={styles.orgCardImage} contentFit="cover" />
+      <View style={styles.orgCardBody}>
+        <Text style={[styles.orgCardTitle, { paddingRight: 30 }]} numberOfLines={1}>
+          {event.title}
+        </Text>
+        <DateTime event={event} size={12} />
+        <Meta icon="pin" text={event.address} size={12} />
+      </View>
+      <CategoryBadge category={event.category} size={28} style={styles.cornerBadge} />
     </Pressable>
   );
 }
@@ -133,7 +167,19 @@ export function DealPill({ title, onPress }: { title: string; onPress?: () => vo
 }
 
 const styles = StyleSheet.create({
-  meta: { fontFamily: fonts.regular, color: colors.text },
+  meta: { fontFamily: fonts.regular, color: colors.text, flexShrink: 1 },
+  cornerBadge: { position: 'absolute', top: 10, right: 10 },
+  orgCard: {
+    backgroundColor: '#F4F4F4',
+    borderRadius: radius.md,
+    padding: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  orgCardImage: { width: 112, height: 92, borderRadius: 10 },
+  orgCardBody: { flex: 1, gap: 8 },
+  orgCardTitle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
   sep: { width: 1, height: 12, opacity: 0.8 },
   mapCard: {
     height: 126,

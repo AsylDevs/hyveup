@@ -11,7 +11,7 @@ import { MiniMap } from '@/components/MiniMap';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { BackButton, Button, Chip, TextField } from '@/components/ui';
 import { MUNICH, categories, eventImages, type CategoryId, type DealType, type HyveEvent } from '@/data/events';
-import { useApp } from '@/store/app';
+import { accountOrganizer, useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 type PriceRow = { group: string; amount: string };
@@ -57,6 +57,7 @@ export default function ErstelleScreen() {
       .map((t) => t.trim())
       .filter(Boolean);
     const id = `${slug(title)}-${Date.now().toString(36)}`;
+    const organizer = profile?.type === 'company' ? accountOrganizer(profile) : { id: 'me', name: profile?.firstName || 'Du' };
     const event: HyveEvent = {
       id,
       title: title.trim(),
@@ -66,7 +67,7 @@ export default function ErstelleScreen() {
       date: iso,
       start,
       end,
-      venue: profile?.firstName || 'Mein Event',
+      venue: organizer.name === 'Du' ? 'Mein Event' : organizer.name,
       district: address.split(',')[0] || 'München',
       city: 'München',
       address: address || 'München',
@@ -77,7 +78,7 @@ export default function ErstelleScreen() {
       deal: dealTitle.trim()
         ? { type: dealType, title: dealTitle.trim(), description: dealText.trim(), code: dealCode.trim(), terms: dealTerms.trim() }
         : undefined,
-      organizer: { id: 'me', name: profile?.firstName || 'Du' },
+      organizer,
       images: [cover ? { uri: cover } : eventImages.workshop],
       likes: 0,
     };
@@ -131,7 +132,15 @@ export default function ErstelleScreen() {
               </Field>
             </View>
           ))}
-          <Button compact title="Preis hinzufügen" icon={<Plus size={16} color={colors.white} />} onPress={() => setPrices([...prices, { group: '', amount: '' }])} style={styles.addPrice} />
+          <Button
+            compact
+            variant="outline"
+            title="Preis hinzufügen"
+            icon={<Plus size={16} color={colors.textMuted} />}
+            onPress={() => setPrices([...prices, { group: '', amount: '' }])}
+            style={styles.addPrice}
+            textStyle={styles.addPriceText}
+          />
 
           <Field label="Adresse">
             <TextField variant="filled" placeholder="Location" value={address} onChangeText={setAddress} leading={<Search size={18} color={colors.textMuted} />} />
@@ -230,7 +239,8 @@ const styles = StyleSheet.create({
   form: { paddingHorizontal: 24, paddingTop: 28, gap: 16 },
   row: { flexDirection: 'row', gap: 12 },
   label: { fontFamily: fonts.medium, fontSize: 14, color: colors.text, marginBottom: 10, marginTop: 8 },
-  addPrice: { marginTop: -2 },
+  addPrice: { marginTop: -2, borderColor: colors.border },
+  addPriceText: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   dealRow: { flexDirection: 'row', justifyContent: 'space-between' },
   dealType: { width: 44, height: 40, borderRadius: 10, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },

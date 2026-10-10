@@ -51,6 +51,8 @@ export type Organizer = {
   phone?: string;
   email?: string;
   address?: string;
+  /** Shows the purple check next to the name on the organizer profile. */
+  verified?: boolean;
 };
 
 export type HyveEvent = {
@@ -79,14 +81,31 @@ export type HyveEvent = {
 
 const nClub: Organizer = {
   id: 'n-club',
-  name: 'N Club',
+  name: 'Club N!',
   phone: '0731 345678',
   email: 'info@club-n.de',
   address: 'Tanzstraße 24, 89073 Ulm',
+  verified: true,
 };
 
-const creativeHub: Organizer = { id: 'creative-hub', name: 'Creative Hub' };
-const pulseLoft: Organizer = { id: 'pulse-loft', name: 'Pulse Loft' };
+const creativeHub: Organizer = {
+  id: 'creative-hub',
+  name: 'Creative Hub',
+  phone: '089 2154870',
+  email: 'hallo@creative-hub.de',
+  address: 'Türkenstraße 21, 80799 München',
+  verified: true,
+};
+
+const pulseLoft: Organizer = {
+  id: 'pulse-loft',
+  name: 'Pulse Loft',
+  phone: '089 4471290',
+  email: 'info@pulse-loft.de',
+  address: 'Müllerstraße 7, 80469 München',
+};
+
+export const organizers: Organizer[] = [nClub, creativeHub, pulseLoft];
 
 const img = {
   party: require('../../assets/images/events/party.jpg'),
@@ -94,6 +113,7 @@ const img = {
   concert: require('../../assets/images/events/concert.jpg'),
   concertWide: require('../../assets/images/events/concert-wide.jpg'),
   workshop: require('../../assets/images/events/workshop.jpg'),
+  dancing: require('../../assets/images/events/dancing.jpg'),
 };
 
 export const eventImages = img;
@@ -122,7 +142,7 @@ export const events: HyveEvent[] = [
     date: '2025-01-25',
     start: '22:00',
     end: '04:00',
-    venue: 'N Club',
+    venue: 'Club N',
     district: 'Schwabing',
     city: 'München',
     address: 'Tanzstraße 9, 80802 München',
@@ -240,7 +260,7 @@ export const events: HyveEvent[] = [
     date: '2025-01-24',
     start: '18:00',
     end: '23:00',
-    venue: 'N Club',
+    venue: 'Club N',
     district: 'Schwabing',
     city: 'München',
     address: 'Leopoldstraße 50, 80802 München',
@@ -321,6 +341,10 @@ export const MUNICH = { latitude: 48.1374, longitude: 11.5755 };
 
 export function getEvent(id: string | undefined) {
   return events.find((e) => e.id === id);
+}
+
+export function getOrganizer(id: string | undefined) {
+  return organizers.find((o) => o.id === id);
 }
 
 export function categoryLabel(id: CategoryId) {

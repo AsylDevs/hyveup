@@ -1,4 +1,4 @@
-import { ChevronLeft, Eye, EyeOff, type LucideIcon } from 'lucide-react-native';
+import { ArrowLeft, ChevronLeft, Eye, EyeOff, type LucideIcon } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -87,9 +87,10 @@ type ButtonProps = {
   loading?: boolean;
   compact?: boolean;
   style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
 };
 
-export function Button({ title, onPress, variant = 'primary', icon, disabled, loading, compact, style }: ButtonProps) {
+export function Button({ title, onPress, variant = 'primary', icon, disabled, loading, compact, style, textStyle }: ButtonProps) {
   const isPrimary = variant === 'primary';
   return (
     <Pressable
@@ -115,6 +116,7 @@ export function Button({ title, onPress, variant = 'primary', icon, disabled, lo
               compact && { fontSize: 14 },
               { color: isPrimary ? colors.white : variant === 'ghost' ? colors.primary : colors.text },
               variant === 'outline' && { fontFamily: fonts.regular, color: colors.text },
+              textStyle,
             ]}>
             {title}
           </Text>
@@ -159,6 +161,20 @@ export function IconButton({
 
 export function BackButton({ onPress, tone = 'light' }: { onPress: () => void; tone?: 'light' | 'white' }) {
   return <IconButton icon={ChevronLeft} onPress={onPress} tone={tone} label="Zurück" />;
+}
+
+/** Plain "←" used on the password and company sign-up screens. */
+export function ArrowBack({ onPress, color = colors.text }: { onPress: () => void; color?: string }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Zurück"
+      onPress={onPress}
+      hitSlop={12}
+      style={({ pressed }) => [{ width: 40, height: 40, justifyContent: 'center' }, pressed && { opacity: 0.6 }]}>
+      <ArrowLeft size={26} color={color} strokeWidth={1.8} />
+    </Pressable>
+  );
 }
 
 /* ---------- Inputs ---------- */

@@ -1,10 +1,12 @@
 import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Calendar, Check, Clock, Copy, Link2, MapPin, Share2 } from 'lucide-react-native';
-import { useState } from 'react';
+import { Calendar, Check, Clock, Copy, Link2, MapPin, Share2, type LucideIcon } from 'lucide-react-native';
+import { useState, type ReactNode } from 'react';
 import {
   FlatList,
+  Linking,
+  Platform,
   Pressable,
   Share,
   StyleSheet,
@@ -18,11 +20,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomSheet } from '@/components/BottomSheet';
 import { MiniMap } from '@/components/MiniMap';
+import { OrgAvatar, VerifiedBadge } from '@/components/Organizer';
 import { BackButton, Button, DrinkIcon, IconButton, Row } from '@/components/ui';
-import { formatDate, type HyveEvent } from '@/data/events';
+import { formatDate, getOrganizer, type HyveEvent } from '@/data/events';
 import { findEvent } from '@/store/app';
 import { colors, fonts, radius } from '@/theme';
 
+/** Event page from the final Figma frame: photo carousel, stacked facts, organizer, Informationen, Preis, Deal, Location. */
 export default function EventDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const event = findEvent(id);
@@ -31,22 +35,39 @@ export default function EventDetail() {
   const width = Math.min(windowWidth, 480);
   const [page, setPage] = useState(0);
   const [dealOpen, setDealOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/karte'));
 
   if (!event) {
     return (
       <View style={[styles.missing, { paddingTop: insets.top + 16 }]}>
-        <BackButton onPress={() => router.back()} />
+        <BackButton onPress={back} />
         <Text style={styles.h2}>Event nicht gefunden.</Text>
       </View>
     );
   }
 
+  const organizer = getOrganizer(event.organizer.id) ?? event.organizer;
+  const link = `https://hyveup.app/event/${event.id}`;
+
   const share = async () => {
     try {
-      await Share.share({ message: `${event.title} – ${formatDate(event.date)}, ${event.start} Uhr @ ${event.venue}` });
+      await Share.share({ message: `${event.title} – ${formatDate(event.date)}, ${event.start} Uhr @ ${event.venue}\n${link}` });
     } catch {
       // Not supported in every browser.
     }
+  };
+
+  const copyLink = async () => {
+    await Clipboard.setStringAsync(link);
+    setCopied(true);
+  };
+
+  const openMaps = () => {
+    const q = encodeURIComponent(event.address);
+    const url =
+      Platform.OS === 'ios' ? `maps:0,0?q=${q}` : Platform.OS === 'android' ? `geo:0,0?q=${q}` : `https://www.google.com/maps/search/?api=1&query=${q}`;
+    Linking.openURL(url).catch(() => {});
   };
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / width));
@@ -81,64 +102,65 @@ export default function EventDetail() {
 
             <View style={styles.sheet}>
               <Text style={styles.title}>{event.title}</Text>
-              <Row gap={18} style={{ marginTop: 12 }}>
-                <Row gap={6}>
-                  <Calendar size={18} color={colors.text} strokeWidth={1.8} />
-                  <Text style={styles.metaStrong}>{formatDate(event.date)}</Text>
-                </Row>
-                <Row gap={6}>
-                  <Clock size={18} color={colors.text} strokeWidth={1.8} />
-                  <Text style={styles.metaStrong}>
-                    {event.start} - {event.end} Uhr
-                  </Text>
-                </Row>
-              </Row>
-              <Row gap={6} style={{ marginTop: 10 }}>
-                <MapPin size={18} color={colors.text} strokeWidth={1.8} />
-                <Text style={styles.metaStrong}>{event.city}</Text>
-              </Row>
+              <View style={styles.facts}>
+                <Fact icon={Calendar} text={formatDate(event.date)} />
+                <Fact icon={MapPin} text={event.city} />
+                <Fact icon={Clock} text={`${event.start} - ${event.end} Uhr`} strong />
+              </View>
 
-              <Row gap={12} style={{ marginTop: 26 }}>
-                <View style={styles.orgAvatar}>
-                  <Text style={styles.orgInitial}>{event.organizer.name.slice(0, 1)}</Text>
-                </View>
-                <View>
-                  <Text style={styles.orgName}>{event.organizer.name}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Veranstalter ${organizer.name}`}
+                onPress={() => router.push({ pathname: '/organizer/[id]', params: { id: organizer.id } })}
+                style={({ pressed }) => [styles.organizer, pressed && { opacity: 0.8 }]}>
+                <OrgAvatar name={organizer.name} size={44} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Row gap={6}>
+                    <Text style={styles.orgName} numberOfLines={1}>
+                      {organizer.name}
+                    </Text>
+                    {organizer.verified ? <VerifiedBadge size={16} /> : null}
+                  </Row>
                   <Text style={styles.orgRole}>Organizer</Text>
                 </View>
-              </Row>
+              </Pressable>
 
-              <Text style={styles.description}>{event.description}</Text>
+              <Section label="Informationen">
+                <Text style={styles.body}>{event.description}</Text>
+              </Section>
 
-              <Text style={styles.section}>Preis</Text>
-              {event.prices.map((p) => (
-                <Text key={p.label} style={styles.muted}>
-                  {p.label}: {p.amount === 0 ? 'Gratis' : `${p.amount} €`}
-                </Text>
-              ))}
-
-              <Text style={styles.section}>Location</Text>
-              <Row gap={6}>
-                <MapPin size={14} color={colors.textMuted} />
-                <Text style={[styles.muted, { fontSize: 12 }]}>{event.address}</Text>
-              </Row>
-              <MiniMap coordinate={event.coordinate} style={{ marginTop: 12 }} />
+              <Section label="Preis">
+                {event.prices.map((p) => (
+                  <Text key={p.label} style={styles.body}>
+                    {p.label}: {p.amount === 0 ? 'Gratis' : `${p.amount} €`}
+                  </Text>
+                ))}
+              </Section>
 
               {event.deal ? (
-                <>
-                  <Text style={styles.section}>Deal</Text>
+                <Section label="Deal">
                   <DealCard event={event} onPress={() => setDealOpen(true)} />
-                </>
+                </Section>
               ) : null}
+
+              <Section label="Location">
+                <Row gap={6}>
+                  <MapPin size={16} color={colors.text} strokeWidth={1.8} />
+                  <Text style={[styles.body, { flexShrink: 1 }]}>{event.address}</Text>
+                </Row>
+                <Pressable onPress={openMaps} accessibilityRole="link" accessibilityLabel="In Karten öffnen" style={{ marginTop: 12 }}>
+                  <MiniMap coordinate={event.coordinate} />
+                </Pressable>
+              </Section>
             </View>
           </>
         )}
       />
 
       <View style={[styles.topBar, { top: insets.top + 12 }]} pointerEvents="box-none">
-        <BackButton tone="white" onPress={() => (router.canGoBack() ? router.back() : router.replace('/karte'))} />
+        <BackButton tone="white" onPress={back} />
         <Row gap={12}>
-          <IconButton icon={Link2} tone="white" label="Link kopieren" onPress={() => Clipboard.setStringAsync(`https://hyveup.app/event/${event.id}`)} />
+          <IconButton icon={copied ? Check : Link2} tone="white" label={copied ? 'Link kopiert' : 'Link kopieren'} onPress={copyLink} />
           <IconButton icon={Share2} tone="white" label="Teilen" onPress={share} />
         </Row>
       </View>
@@ -148,10 +170,28 @@ export default function EventDetail() {
   );
 }
 
+function Fact({ icon: Icon, text, strong }: { icon: LucideIcon; text: string; strong?: boolean }) {
+  return (
+    <Row gap={10}>
+      <Icon size={18} color={colors.text} strokeWidth={1.8} />
+      <Text style={[styles.fact, strong && { fontFamily: fonts.semibold }]}>{text}</Text>
+    </Row>
+  );
+}
+
+function Section({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionLabel}>{label}</Text>
+      {children}
+    </View>
+  );
+}
+
 function DealCard({ event, onPress }: { event: HyveEvent; onPress: () => void }) {
   const deal = event.deal!;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={styles.deal}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityHint="Öffnet den Voucher" style={({ pressed }) => [styles.deal, pressed && { opacity: 0.92 }]}>
       <Row gap={10}>
         <DrinkIcon size={26} />
         <Text style={styles.dealTitle}>{deal.title}</Text>
@@ -221,22 +261,23 @@ const styles = StyleSheet.create({
     paddingTop: 26,
   },
   title: { fontFamily: fonts.bold, fontSize: 30, color: colors.text, letterSpacing: -0.4 },
-  metaStrong: { fontFamily: fonts.medium, fontSize: 15, color: colors.text },
-  orgAvatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#1A1033',
-    borderWidth: 2,
-    borderColor: colors.primary,
+  facts: { gap: 10, marginTop: 14 },
+  fact: { fontFamily: fonts.regular, fontSize: 15, color: colors.text },
+  organizer: {
+    marginTop: 22,
+    backgroundColor: '#F4F4F4',
+    borderRadius: radius.md,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 12,
   },
-  orgInitial: { fontFamily: fonts.bold, fontSize: 16, color: '#FF4FA3' },
-  orgName: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
-  orgRole: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted, marginTop: 2 },
-  description: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 24, color: colors.textMuted, marginTop: 24 },
-  section: { fontFamily: fonts.semibold, fontSize: 16, color: colors.text, marginTop: 26, marginBottom: 10 },
+  orgName: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text, flexShrink: 1 },
+  orgRole: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted },
+  section: { marginTop: 28 },
+  sectionLabel: { fontFamily: fonts.medium, fontSize: 14, color: colors.textMuted, marginBottom: 10 },
+  body: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 22, color: colors.text },
   muted: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 24, color: colors.textMuted },
   deal: { backgroundColor: colors.primary, borderRadius: radius.lg, padding: 20, gap: 10 },
   dealTitle: { fontFamily: fonts.semibold, fontSize: 24, color: colors.white },

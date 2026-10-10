@@ -8,8 +8,17 @@ import { colors, fonts } from '@/theme';
 const LENGTH = 6;
 const RESEND_AFTER = 30;
 
-/** "Bestätigungscode" / "Code eingeben" step: six code boxes and a resend countdown. */
-export function VerifyCode({ onSubmit, title = 'Bestätigungscode' }: { email?: string; onSubmit: () => void; title?: string }) {
+/** "Bestätigungscode" step of the sign-up: six code boxes and a resend countdown. */
+export function VerifyCode({
+  onSubmit,
+  title = 'Bestätigungscode',
+  back,
+}: {
+  email?: string;
+  onSubmit: () => void;
+  title?: string;
+  back?: 'button' | 'arrow';
+}) {
   const [code, setCode] = useState('');
   const [focused, setFocused] = useState(false);
   const [seconds, setSeconds] = useState(RESEND_AFTER);
@@ -23,6 +32,7 @@ export function VerifyCode({ onSubmit, title = 'Bestätigungscode' }: { email?: 
 
   return (
     <FormStep
+      back={back}
       icon={<KeyFilled size={56} />}
       title={title}
       subtitle="Bitte gib den Bestätigungscode ein, den wir dir per E-Mail zugesendet haben."

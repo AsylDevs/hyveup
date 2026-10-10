@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DealPill } from '@/components/EventCards';
 import { applyFilters } from '@/components/FilterSheet';
+import { OrgAvatar } from '@/components/Organizer';
 import { SearchBar } from '@/components/SearchBar';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Row } from '@/components/ui';
@@ -81,9 +82,7 @@ function FeedItem({ event, height, bottomInset }: { event: HyveEvent; height: nu
           {event.deal ? <DealPill title={event.deal.title} onPress={open} /> : null}
         </Row>
         <Row gap={8} style={{ marginTop: 14 }}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{event.organizer.name.slice(0, 1)}</Text>
-          </View>
+          <OrgAvatar name={event.organizer.name} size={24} />
           <Text style={styles.meta}>{event.organizer.name}</Text>
         </Row>
         <Row gap={6} style={{ marginTop: 10 }}>
@@ -115,17 +114,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   title: { fontFamily: fonts.bold, fontSize: 24, color: colors.text, flexShrink: 1 },
-  avatar: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#1A1033',
-    borderWidth: 2,
-    borderColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: { fontFamily: fonts.bold, fontSize: 11, color: '#FF4FA3' },
   meta: { fontFamily: fonts.regular, fontSize: 14, color: colors.text },
   sep: { width: 1, height: 14, backgroundColor: colors.text },
 });

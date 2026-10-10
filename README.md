@@ -28,13 +28,18 @@ npx expo lint
 | Splash ("bee ready") | `src/app/index.tsx` | Splash |
 | Onboarding (2 slides) | `src/app/onboarding.tsx` | Login › "Los geht's" |
 | Login, Google/Apple buttons | `src/app/login.tsx` | Login › "Welcome Hyvers!" |
-| Registration (User & Unternehmen) | `src/app/register/[step].tsx` | Profil anlegen → … → Willkommen |
-| Password reset | `src/app/password/[step].tsx` | Passwort vergessen / Code / Neues Passwort |
-| **Karte**: map with pins, card carousel, filter sheet, list view | `src/app/(tabs)/karte.tsx` | Map, Map List |
+| Registration (User & Unternehmen) | `src/app/register/[step].tsx` | Profil anlegen → … → Willkommen; Kontaktdaten → Zugangsdaten → Vielen Dank |
+| Password reset | `src/app/password/[step].tsx` | Passwort vergessen? / Code eingeben / Neues Passwort erstellen |
+| **Karte**: map with pins, card carousel (with category badge), filter sheet, list view | `src/app/(tabs)/karte.tsx` | Map, Map List |
 | **Entdecke**: full-screen vertical feed | `src/app/(tabs)/entdecke.tsx` | Discover |
 | **Erstelle**: create event form | `src/app/(tabs)/erstelle.tsx` | Create Event |
-| **Profil** | `src/app/(tabs)/profil.tsx` | Profil |
+| **Profil**: user profile, or the organizer profile for company accounts | `src/app/(tabs)/profil.tsx` | Profil, Club N! |
 | Event detail + deal voucher | `src/app/event/[id].tsx` | Event |
+| Organizer profile with its events | `src/app/organizer/[id].tsx` | Club N! |
+| Edit profile / company contact details | `src/app/profile-edit.tsx` | Persönliche Daten, Kontaktdaten |
+
+**Demo logins** (any password with 4+ characters): any e-mail opens the user profile "Emma";
+`info@club-n.de` opens the company account of the organizer **Club N!** with its events.
 
 Supporting code:
 
@@ -50,6 +55,6 @@ Supporting code:
 - **Backend:** login, registration and events are mocked in `src/store/app.ts` and `src/data/events.ts`. Swap those for calls to the Hyve Up API.
 - **Images:** the sample event photos are low-resolution crops of the Figma renders. Replace them with real exports or API images.
 - **Persistence:** state resets on reload. Add secure storage for the session.
-- **Missing designs:** the organizer ("Club N") profile and the event pop-up variants still need building once those screens are shared.
+- **Organizer logos:** organizers show their initials in a round badge until real logos come from the API.
 - **Native maps:** Android needs a Google Maps API key in `app.json` (`android.config.googleMaps.apiKey`) for production builds.
 - **Legal texts:** Datenschutz and Impressum are placeholders.

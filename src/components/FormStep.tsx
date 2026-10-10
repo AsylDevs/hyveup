@@ -3,13 +3,13 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BackButton, Button } from '@/components/ui';
+import { ArrowBack, BackButton, Button } from '@/components/ui';
 import { colors, fonts } from '@/theme';
 
 type Props = {
   title: string;
   subtitle?: string;
-  /** Glyph shown in the grey circle above the title (person, key, pin …). */
+  /** Glyph shown in the grey circle above the title (person, key, pin, building …). */
   icon?: ReactNode;
   children?: ReactNode;
   /** Primary button under the fields. Leave out when the content has its own actions. */
@@ -17,28 +17,34 @@ type Props = {
   onSubmit?: () => void;
   canSubmit?: boolean;
   footer?: ReactNode;
-  showBack?: boolean;
+  /** Round back button (sign-up), plain arrow (password reset, company sign-up) or none. */
+  back?: 'button' | 'arrow' | 'none';
+  /** Centre the whole block vertically, as on the password screens. */
+  centered?: boolean;
 };
 
 /**
  * Shared layout of the registration and password screens in the final Figma design:
- * back button, round icon badge, centred title, fields, and the button right below them.
+ * back control, optional round icon badge, centred title, fields, and the button right below them.
  */
-export function FormStep({ title, subtitle, icon, children, cta, onSubmit, canSubmit = true, footer, showBack = true }: Props) {
+export function FormStep({ title, subtitle, icon, children, cta, onSubmit, canSubmit = true, footer, back = 'button', centered }: Props) {
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
     <SafeAreaView style={styles.root}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <View style={styles.top}>{showBack ? <BackButton onPress={() => router.back()} /> : <View style={{ height: 40 }} />}</View>
+          <View style={styles.top}>
+            {back === 'button' ? <BackButton onPress={goBack} /> : back === 'arrow' ? <ArrowBack onPress={goBack} /> : <View style={{ height: 40 }} />}
+          </View>
 
-          <View style={[styles.column, { marginTop: icon ? 36 : 120 }]}>
+          <View style={[styles.column, centered ? styles.centered : { marginTop: icon ? 36 : 120 }]}>
             {icon ? <View style={styles.badge}>{icon}</View> : null}
             <Text style={styles.title}>{title}</Text>
             {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
 
-            <View style={styles.fields}>{children}</View>
+            {children ? <View style={styles.fields}>{children}</View> : null}
 
-            {cta ? <Button title={cta} onPress={onSubmit} disabled={!canSubmit} style={{ marginTop: 24 }} /> : null}
+            {cta ? <Button title={cta} onPress={onSubmit} disabled={!canSubmit} style={{ marginTop: children ? 24 : 40 }} /> : null}
             {footer ? <View style={{ marginTop: 16 }}>{footer}</View> : null}
           </View>
         </ScrollView>
@@ -52,6 +58,8 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1, paddingHorizontal: 24, paddingBottom: 40 },
   top: { marginTop: 16 },
   column: { width: '100%', maxWidth: 322, alignSelf: 'center', alignItems: 'stretch' },
+  // Sits a little above the true centre, like the Figma frames.
+  centered: { flex: 1, justifyContent: 'center', paddingBottom: 72 },
   badge: {
     alignSelf: 'center',
     width: 120,
