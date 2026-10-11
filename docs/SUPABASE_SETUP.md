@@ -15,19 +15,17 @@
 
 ## Still to do (owner, in the dashboard)
 
-1. **E-mail codes** (about 3 minutes). The app asks for a 6-digit code, not a link.
-   *Authentication → Emails → Templates*:
-   - *Confirm signup*, subject `Dein Bestätigungscode für hyve up`, body:
-     `<p>Hallo!</p><p>Dein Bestätigungscode für hyve up: <b>{{ .Token }}</b></p><p>Der Code ist eine Stunde gültig.</p>`
-   - *Reset Password*, subject `Dein Code für ein neues Passwort`, body:
-     `<p>Dein Code für ein neues Passwort bei hyve up: <b>{{ .Token }}</b></p><p>Wenn du das nicht warst, ignoriere diese E-Mail.</p>`
-   *Authentication → Sign In / Providers → Email*: "Confirm email" on, "Email OTP Length" 6.
+1. **E-mail codes.** The app asks for a 6-digit code, not a link. The templates live in
+   `supabase/auth/` and `.github/workflows/supabase-auth.yml` applies them through the Management
+   API whenever they change. It needs one GitHub secret, `SUPABASE_ACCESS_TOKEN` (Supabase → Account
+   → Access Tokens → Generate new token; GitHub → Settings → Secrets and variables → Actions → New
+   repository secret). Until then the job only leaves a notice.
 2. **Sender:** the built-in sender only reaches members of the Supabase organization (2 e-mails per
    hour), so for now only your own address can sign up. Before inviting testers, add an SMTP sender
    (for example Brevo, EU) in *Authentication → Emails → SMTP Settings*.
-3. **Automatic migrations** (optional, for future database changes): GitHub repository secrets
-   `SUPABASE_PROJECT_ID` = `cgdslqefwhxfoqtcrktp`, `SUPABASE_DB_PASSWORD` (Database settings → reset
-   if unknown) and `SUPABASE_ACCESS_TOKEN` (Account → Access Tokens). Until then the nightly runs
+3. **Automatic migrations** (optional, for future database changes): besides the access token
+   above, the secrets `SUPABASE_PROJECT_ID` = `cgdslqefwhxfoqtcrktp` and `SUPABASE_DB_PASSWORD`
+   (Database settings → reset if unknown). Until then the nightly runs
    apply new migrations with the Supabase connector.
 4. **Production:** once sign-up with a code works on the preview, add `EXPO_PUBLIC_SUPABASE_URL` and
    `EXPO_PUBLIC_SUPABASE_ANON_KEY` (values in `scripts/vercel-build.sh`) for Production in the Vercel
