@@ -3,6 +3,21 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-11 (growth run, Sunday)
+
+- Chose the Impressum and Datenschutz drafts: first item in Growth and a Phase 0 "done when" item; no
+  public web launch, store listing or organizer outreach can happen without them.
+- `src/content/legal.ts`: German Impressum (§ 5 DDG, § 18 MStV, organizer content, no ODR link since
+  the EU platform closed in July 2025) and Datenschutzerklärung written for what the app really does:
+  Vercel hosting, Supabase in Frankfurt, sign-up data, code e-mails, likes and vouchers, location used
+  only on the device to find the city, maps (OpenFreeMap / Apple / Google), local storage, rights,
+  BayLDA. Company details are placeholders in one `company` block. The info page now shows headings.
+- `marketing/legal/README.md`: what the owner fills in, what to check (DPAs, e-mail provider), which
+  sections to add before PostHog/Sentry/push/social sign-in, and where the links must appear.
+- Checks: typecheck, lint, 69 unit tests (2 new), 39 database tests, web export, smoke test 9/9.
+- Next growth steps: Nutzungsbedingungen draft, then competitor notes and the organizer outreach kit.
+- Owner: send the company details (or fill them in); a lawyer should check the texts before launch.
+
 ## 2026-10-11 (nightly, Sunday)
 
 - Chose the Supabase implementation of the data layer: it is the Phase 0 bottleneck ("real accounts

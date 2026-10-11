@@ -92,8 +92,13 @@ The app must keep working on mock data until the owner connects a Supabase proje
 Drafts land in `marketing/` (or as private claude.ai pages) for the owner to review; nothing is
 posted or sent to third parties by the nightly runs.
 
-- [ ] Datenschutz and Impressum drafts in German with clearly marked placeholders for the company
-      details, shown on the `info` pages (needed before any public launch).
+- [x] Datenschutz and Impressum drafts in German with clearly marked placeholders for the company
+      details, shown on the `info` pages (texts in `src/content/legal.ts`, owner checklist in
+      `marketing/legal/README.md`). (2026-10-11)
+- [ ] Nutzungsbedingungen (AGB) draft: rules for organizers' content and deals, account deletion,
+      minimum age; shown as a third `info` page.
+- [ ] Link Impressum and Datenschutz from the login/onboarding screens (small footer links) and later
+      the landing page, so they are reachable without an account.
 - [ ] Competitor notes: Rausgegangen, Fever, Eventbrite, Resident Advisor, Meetup (what they do well,
       where hyve up is different) in `marketing/competitors.md`.
 - [ ] Organizer outreach kit: one-page pitch (PDF), three German e-mail templates (club, bar, student
@@ -124,7 +129,9 @@ posted or sent to third parties by the nightly runs.
 - [ ] Google Maps API key for Android release builds.
 - [ ] Google and Apple sign-in setup (OAuth client IDs).
 - [ ] Company details for Impressum and Datenschutz (name, legal form, address, register entry,
-      VAT ID if any, responsible person). The public site is hidden from search engines until then.
+      VAT ID if any, responsible person): fill the `company` block in `src/content/legal.ts` (or send
+      them and a run fills them in), then work through `marketing/legal/README.md` (DPAs with Vercel
+      and Supabase, a legal check). The public site is hidden from search engines until then.
 - [ ] Domain for the website and app links (for example hyveup.app or hyve-up.de).
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
       content, posting stays with you.
