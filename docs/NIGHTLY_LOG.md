@@ -3,6 +3,22 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-11 (evening, with the owner)
+
+- Reports: all owner e-mails are now English with a fixed layout (`docs/REPORT_TEMPLATE.md`); the
+  three scheduled runs were updated to use it.
+- Impressum: the `company` block now works for a not-yet-founded company (private founder; legal
+  form, register and VAT ID are left out until they exist). Waiting for the owner's details.
+- Supabase: project `hyve-up` created in Frankfurt through the Supabase connector, schema migration
+  applied (recorded as version 20261010150000), sample data loaded, security advisor clean. Checked
+  with SQL as a signed-in user (rolled back): 9 events, map area query, profile from the sign-up
+  trigger, voucher claim, likes counter.
+- `scripts/vercel-build.sh`: preview deployments (nightly) use the project; production stays on
+  sample data until the e-mail templates are set. The Vercel connector couldn't write project
+  settings (403 for the team scope), hence the defaults in the build script.
+- Owner: paste the two e-mail templates (`docs/SUPABASE_SETUP.md`), then try sign-up on the preview
+  with your own e-mail; send the Impressum details.
+
 ## 2026-10-11 (growth run, Sunday)
 
 - Chose the Impressum and Datenschutz drafts: first item in Growth and a Phase 0 "done when" item; no
