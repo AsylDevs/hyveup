@@ -119,8 +119,9 @@ posted or sent to third parties by the nightly runs.
 ## Needs the owner
 
 - [x] Supabase project `hyve-up` (Frankfurt) created, schema and sample data applied, nightly
-      preview connected. (2026-10-11) Left for you: the two e-mail templates with the code
-      (3 minutes, texts in `docs/SUPABASE_SETUP.md`); later an SMTP sender and the GitHub secrets.
+      preview connected. (2026-10-11) The e-mail templates are applied by GitHub Actions
+      (access token set); left for you: an e-mail sender (Brevo account + 3 GitHub secrets,
+      `docs/SUPABASE_SETUP.md`), without which sign-up codes can't be sent.
 - [ ] An e-mail sending service for the sign-up and password codes once Supabase is live: Supabase's
       built-in sender only reaches your own team (2 e-mails per hour). Suggestion: Brevo (EU) on its
       free plan, on the hyve up domain; the SMTP login then goes into the Supabase settings.
