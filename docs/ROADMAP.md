@@ -124,7 +124,8 @@ posted or sent to third parties by the nightly runs.
       `docs/SUPABASE_SETUP.md`), without which sign-up codes can't be sent.
 - [ ] An e-mail sending service for the sign-up and password codes once Supabase is live: Supabase's
       built-in sender only reaches your own team (2 e-mails per hour). Suggestion: Brevo (EU) on its
-      free plan, on the hyve up domain; the SMTP login then goes into the Supabase settings.
+      free plan; then add the GitHub secrets `SMTP_USER`, `SMTP_PASS`, `SMTP_SENDER_EMAIL` and the
+      workflow "Supabase auth settings" sets sender and code templates by itself. **Blocks sign-up.**
 - [ ] Remove connectors the scheduled runs don't need (Otto Travel, Microsoft 365, Google Calendar,
       Google Drive, Figma); they only need Gmail, Claude Docs and Claude Code Remote.
 - [ ] Apple Developer account, Google Play Console account and an Expo account for store builds.
