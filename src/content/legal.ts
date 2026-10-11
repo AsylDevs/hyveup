@@ -10,28 +10,45 @@
 export type LegalSection = { heading?: string; paragraphs: string[] };
 export type LegalPage = { title: string; updated: string; sections: LegalSection[] };
 
-/** Company details, filled in by the owner. One place, so both pages stay consistent. */
+/**
+ * Who runs hyve up, filled in by the owner. One place, so both pages stay consistent.
+ * Before the company is founded the founder runs the app as a private person: set `name` and
+ * `representative` to the full name and leave `legalForm`, `register` and `vatId` empty; the
+ * pages then leave out "Vertreten durch", the register entry and the VAT ID by themselves.
+ * After founding (UG/GmbH): company name, legal form, managing director, register and VAT ID.
+ */
 export const company = {
-  name: '[Firmenname, z. B. hyve up UG (haftungsbeschränkt)]',
+  name: '[Vor- und Nachname]',
+  /** e.g. 'UG (haftungsbeschränkt)'; empty while not founded. */
+  legalForm: '',
   street: '[Straße und Hausnummer]',
   city: '[PLZ] München',
-  representative: '[Vor- und Nachname der Geschäftsführung]',
+  /** Person responsible for the content; the founder until a managing director exists. */
+  representative: '[Vor- und Nachname]',
   email: '[kontakt@domain]',
   phone: '[Telefonnummer]',
-  register: '[Amtsgericht München, HRB …]',
-  vatId: '[USt-IdNr. gemäß § 27a UStG, falls vorhanden]',
+  /** e.g. 'Amtsgericht München, HRB 123456'; empty while not registered. */
+  register: '',
+  /** USt-IdNr.; empty if there is none. */
+  vatId: '',
 };
 
-const address = `${company.name}\n${company.street}\n${company.city}\nDeutschland`;
+const displayName = company.legalForm ? `${company.name} ${company.legalForm}` : company.name;
+const address = `${displayName}\n${company.street}\n${company.city}\nDeutschland`;
 
 const impressum: LegalPage = {
   title: 'Impressum',
   updated: 'Entwurf, Stand Oktober 2026',
   sections: [
-    { heading: 'Angaben gemäß § 5 DDG', paragraphs: [address, `Vertreten durch: ${company.representative}`] },
+    {
+      heading: 'Angaben gemäß § 5 DDG',
+      paragraphs: company.legalForm ? [address, `Vertreten durch: ${company.representative}`] : [address],
+    },
     { heading: 'Kontakt', paragraphs: [`E-Mail: ${company.email}\nTelefon: ${company.phone}`] },
-    { heading: 'Registereintrag', paragraphs: [`Eintragung im Handelsregister.\nRegistergericht und Registernummer: ${company.register}`] },
-    { heading: 'Umsatzsteuer-ID', paragraphs: [company.vatId] },
+    ...(company.register
+      ? [{ heading: 'Registereintrag', paragraphs: [`Eintragung im Handelsregister.\nRegistergericht und Registernummer: ${company.register}`] }]
+      : []),
+    ...(company.vatId ? [{ heading: 'Umsatzsteuer-ID', paragraphs: [`Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: ${company.vatId}`] }] : []),
     {
       heading: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV',
       paragraphs: [`${company.representative}\n${company.street}\n${company.city}`],

@@ -102,11 +102,10 @@ A run can be stopped by the usage limit at any moment, so commit and push after 
 
 ### Report to the owner
 
-One short report e-mail per night to **asylbekbug@gmail.com** (the owner asked for this): Sunday to
-Friday the 04:17 growth run sends it for both runs; on Saturday the 01:57 run and on Friday evening
-the sprint send their own. Subject `[hyve up] Report <weekday> <date>: <headline>`, plain language, bullet points under
-**Status**, **Next** and **Needs you** (only when something is needed), plus the preview link; about
-15 lines. When a blocker, a decision, a security or legal concern or something time-critical needs
-the owner, the subject becomes `[hyve up] Action needed: <what>` and that item comes first. Send it
-as soon as the main work is pushed, so a usage limit can't swallow it. Details go into
-`docs/NIGHTLY_LOG.md`.
+One report e-mail per night to **asylbekbug@gmail.com**, **in English**, laid out exactly as in
+`docs/REPORT_TEMPLATE.md` (TL;DR, Needs you, Done tonight, Try it, Blockers, Progress, Next). Sunday
+to Friday the 04:17 growth run sends it for both runs; on Saturday the 01:57 run and on Friday evening
+the sprint send their own. Subject `[hyve up] <Day> <date> · <headline>`, or
+`[hyve up] ACTION NEEDED · <what>` when a blocker, a decision, a security or legal concern or
+something time-critical needs the owner (that item then comes first). Send it as soon as the main
+work is pushed, so a usage limit can't swallow it. Details go into `docs/NIGHTLY_LOG.md`.

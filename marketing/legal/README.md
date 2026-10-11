@@ -7,14 +7,18 @@ or compare with a generator such as eRecht24 / Datenschutz-Generator.de).
 
 ## 1. Fill in (owner)
 
-All in the `company` block at the top of `src/content/legal.ts`, so both pages stay consistent:
+All in the `company` block at the top of `src/content/legal.ts`, so both pages stay consistent.
 
-- [ ] Company name and legal form (e.g. "hyve up UG (haftungsbeschränkt)"; as a sole trader: your full name)
-- [ ] Street, postcode (a real address where post reaches you, no P.O. box)
-- [ ] Managing director(s) / responsible person
+**Not founded yet (now):** the founder runs hyve up as a private person.
+
+- [ ] Full name (`name` and `representative`)
+- [ ] Street and postcode where post reaches you (no P.O. box; a paid "ladungsfähige Anschrift" /
+      c/o business address service is fine if you don't want your home address public)
 - [ ] E-mail and phone number (a second fast contact channel besides e-mail is required)
-- [ ] Register court and number (only if registered; otherwise remove the "Registereintrag" section)
-- [ ] VAT ID (only if you have one; otherwise remove the section)
+- Leave `legalForm`, `register` and `vatId` empty: the pages then drop those sections.
+
+**After founding (UG/GmbH):** company name, `legalForm`, managing director as `representative`,
+`register` (court and number) and `vatId` if you have one.
 
 ## 2. Check (owner or lawyer)
 
