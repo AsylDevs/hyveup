@@ -129,8 +129,8 @@ posted or sent to third parties by the nightly runs.
 - [ ] Google Maps API key for Android release builds.
 - [ ] Google and Apple sign-in setup (OAuth client IDs).
 - [ ] Company details for Impressum and Datenschutz (name, legal form, address, register entry,
-      VAT ID if any, responsible person): fill the `company` block in `src/content/legal.ts` (or send
-      them and a run fills them in), then work through `marketing/legal/README.md` (DPAs with Vercel
+      VAT ID if any, responsible person): fill the `company` block in `src/content/legal.ts` (or paste
+      them into a Claude session; the nightly runs do not read e-mail), then work through `marketing/legal/README.md` (DPAs with Vercel
       and Supabase, a legal check). The public site is hidden from search engines until then.
 - [ ] Domain for the website and app links (for example hyveup.app or hyve-up.de).
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
