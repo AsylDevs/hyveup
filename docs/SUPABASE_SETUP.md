@@ -4,9 +4,12 @@ The app runs on sample data until these steps are done. Everything here happens 
 Vercel dashboards; no code changes are needed.
 
 1. **Create the project** in region **Central EU (Frankfurt)**.
-2. **Database:** the GitHub Action (coming next) applies `supabase/migrations/`. Until then, paste
-   `supabase/migrations/20261010150000_initial_schema.sql` into the SQL editor and run it, then
-   `supabase/seed.sql` for the sample events.
+2. **Database:** add three repository secrets in GitHub (*Settings → Secrets and variables →
+   Actions*): `SUPABASE_PROJECT_ID` (the project ref, e.g. `abcdefghijklmnopqrst` from the project
+   URL), `SUPABASE_DB_PASSWORD` (chosen when creating the project) and `SUPABASE_ACCESS_TOKEN` (a
+   personal token from *Account → Access Tokens*). Once the "Nightly work" pull request is merged, start *Actions →
+   Database migrations → Run workflow* once; afterwards it runs by itself whenever a migration reaches `main`. For the sample
+   events, run `supabase/seed.sql` once in the SQL editor (optional; skip it for a clean launch).
 3. **E-mail codes:** the app asks for a 6-digit code, not a link. In *Authentication → Email
    Templates*, put the code into the templates:
    - *Confirm signup*: `Dein Bestätigungscode für hyve up: {{ .Token }}`

@@ -3,6 +3,28 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-11 (nightly, Sunday)
+
+- Chose the Supabase implementation of the data layer: it is the Phase 0 bottleneck ("real accounts
+  and events") and the last code step before the owner's Supabase project can go live.
+- `src/api/supabase.ts`: the whole backend contract on Supabase (events and the map through
+  `event_cards` / `events_in_view`, e-mail sign-in, sign-up and password reset with 6-digit codes,
+  profile and organizer editing, likes, vouchers, creating events). German error messages for wrong
+  passwords, expired codes, taken e-mails, no connection. Google/Apple sign-in and photo uploads say
+  "kommt bald" / use the default photo for now.
+- Switched on only when `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set; it
+  loads as its own 286 kB web chunk, so the first bundle stays at 1.5 MB and the mock is unchanged.
+  The filter sheet's price chart and dates now come from the loaded events, not the sample file.
+- `.github/workflows/db-migrate.yml` + `supabase/config.toml`: applies migrations on merge to `main`
+  (skips with a notice until the secrets exist).
+- `docs/SUPABASE_SETUP.md`: the owner's dashboard steps (about 15 minutes).
+- Checks: typecheck, lint, 67 unit tests (14 new, with a fake Supabase client), 39 database tests,
+  web export, smoke test 9/9 (mock). Not yet run against a live Supabase project (none exists).
+- Next: once the project exists, walk every flow on the nightly preview against it; otherwise
+  account deletion (roadmap 4) or the date/time pickers in Erstelle (roadmap 5).
+- Owner: create the Supabase project and follow `docs/SUPABASE_SETUP.md`; the app switches over by
+  itself once the two Vercel variables are set.
+
 ## 2026-10-10 (afternoon)
 
 - Supabase database schema: `supabase/migrations/20261010150000_initial_schema.sql` (profiles from a

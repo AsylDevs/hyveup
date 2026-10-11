@@ -49,8 +49,9 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [x] Map and "near me" queries as database functions: `events_in_view` (visible map area) and
       `events_near` (radius, nearest first), both with the category, date and price filters.
       (2026-10-10) The app starts using them with the Supabase implementation above.
-- [ ] GitHub Action that applies the migrations to the Supabase project on merge to `main`
-      (`supabase db push`, secrets from the owner, see below).
+- [x] GitHub Action that applies the migrations to the Supabase project on merge to `main`
+      (`.github/workflows/db-migrate.yml`: `supabase link` + `db push`, CLI 2.120.0, also startable by
+      hand; skips with a notice until the owner's secrets exist). (2026-10-11)
 
 ## 4. Accounts on Supabase
 
