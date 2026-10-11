@@ -1,0 +1,217 @@
+import { describe, expect, it } from '@jest/globals';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { lazyBackend, selectBackend } from '@/api';
+import { createSupabaseBackend, toApiError } from '@/api/supabase';
+import { eventFromCard, hhmm, mediaSource, profileFromRows, signUpMetadata, type EventCardRow } from '@/api/supabase-map';
+import { eventImages, organizers } from '@/data/events';
+import { defaultFilters } from '@/lib/filters';
+
+const URL = 'https://abc.supabase.co';
+
+const card = (patch: Partial<EventCardRow> = {}): EventCardRow => ({
+  id: '860684ef-8681-b3b8-9e0f-07721fee2eab',
+  title: 'The Party',
+  tagline: 'Fun',
+  description: 'Beste Party',
+  category: 'party',
+  starts_on: '2025-01-25',
+  start_time: '22:00:00',
+  end_time: '04:00:00',
+  venue: 'Club N',
+  district: 'Schwabing',
+  city: 'München',
+  address: 'Tanzstraße 9, 80802 München',
+  latitude: 48.1597,
+  longitude: 11.5858,
+  prices: [{ label: 'Normal', amount: 7 }],
+  min_price: '7.00',
+  is_popular: true,
+  is_event_of_the_day: false,
+  likes_count: 3,
+  created_by: null,
+  organizer_id: '5d513b3f-0ed9-2888-d5a5-71aff5d33f2e',
+  organizer_name: 'Club N!',
+  organizer_logo_url: 'bundled:club-n',
+  organizer_verified: true,
+  organizer_phone: null,
+  organizer_email: 'info@club-n.de',
+  organizer_address: null,
+  deal: { type: 'drink', title: 'Freigetränk', description: '', code: 'drink up', terms: '' },
+  media: [
+    { kind: 'image', url: 'bundled:party' },
+    { kind: 'video', url: 'u1/clip.mp4' },
+    { kind: 'image', url: 'u1/cover.jpg' },
+  ],
+  ...patch,
+});
+
+describe('mapping Supabase rows', () => {
+  it('maps media: bundled photos, full URLs and storage paths', () => {
+    expect(mediaSource('bundled:party', URL)).toBe(eventImages.party);
+    expect(mediaSource('bundled:club-n', URL)).toBe(organizers.find((o) => o.logo)?.logo);
+    expect(mediaSource('https://cdn.example.com/a.jpg', URL)).toEqual({ uri: 'https://cdn.example.com/a.jpg' });
+    expect(mediaSource('u1/a.jpg', `${URL}/`, 'logos')).toEqual({ uri: `${URL}/storage/v1/object/public/logos/u1/a.jpg` });
+    expect(mediaSource(null, URL)).toBeUndefined();
+  });
+
+  it('maps an event card to the app event', () => {
+    const event = eventFromCard(card(), URL);
+    expect(event).toMatchObject({
+      id: card().id,
+      date: '2025-01-25',
+      start: '22:00',
+      end: '04:00',
+      coordinate: { latitude: 48.1597, longitude: 11.5858 },
+      likes: 3,
+      popular: true,
+      eventOfTheDay: false,
+      deal: { code: 'drink up' },
+      organizer: { name: 'Club N!', verified: true, email: 'info@club-n.de' },
+    });
+    expect(event.organizer.phone).toBeUndefined();
+    // Videos are left out of the photo list for now.
+    expect(event.images).toEqual([eventImages.party, { uri: `${URL}/storage/v1/object/public/event-media/u1/cover.jpg` }]);
+  });
+
+  it('falls back to the default photo and no deal', () => {
+    const event = eventFromCard(card({ media: [], deal: null, end_time: null, organizer_logo_url: null }), URL);
+    expect(event.images).toEqual([eventImages.workshop]);
+    expect(event.deal).toBeUndefined();
+    expect(event.end).toBe('');
+    expect(event.organizer.logo).toBeUndefined();
+    expect(hhmm('09:30:00')).toBe('09:30');
+  });
+
+  it('builds the profile, with the organizer for companies', () => {
+    const row = { id: 'u1', account_type: 'company' as const, first_name: 'Club N!', last_name: '', username: null, bio: '', city: 'München' };
+    const org = { id: 'o1', name: 'Club N!', phone: '0731', email: 'info@club-n.de', address: null, logo_url: null, verification_status: 'pending' as const };
+    expect(profileFromRows(row, 'info@club-n.de', org)).toMatchObject({ type: 'company', username: '', orgName: 'Club N!', organizerId: 'o1', phone: '0731' });
+    expect(profileFromRows({ ...row, account_type: 'user' }, 'a@b.de', null)).not.toHaveProperty('organizerId');
+  });
+
+  it('sends only filled sign-up fields in the trigger format', () => {
+    expect(signUpMetadata({ type: 'company', orgName: 'Pulse Loft', phone: ' ', birthday: undefined })).toEqual({
+      account_type: 'company',
+      org_name: 'Pulse Loft',
+    });
+  });
+});
+
+describe('errors', () => {
+  it('turns Supabase errors into German messages', () => {
+    expect(toApiError({ message: 'Invalid login credentials', status: 400 })).toMatchObject({ code: 'invalid_credentials' });
+    expect(toApiError({ code: 'otp_expired', message: 'Token has expired or is invalid' })).toMatchObject({ code: 'invalid_code' });
+    expect(toApiError({ code: 'user_already_exists', message: 'User already registered' })).toMatchObject({ code: 'email_taken' });
+    expect(toApiError(new TypeError('Failed to fetch'))).toMatchObject({ code: 'network' });
+    expect(toApiError({ code: '42501', message: 'not signed in' })).toMatchObject({ code: 'not_signed_in' });
+    expect(toApiError({ message: 'boom' }).message).toBe('Etwas ist schiefgelaufen. Bitte versuche es noch einmal.');
+  });
+});
+
+describe('choosing the backend', () => {
+  it('uses the mock without settings and Supabase with both', () => {
+    expect(selectBackend(undefined, undefined).kind).toBe('mock');
+    expect(selectBackend(URL, '').kind).toBe('mock');
+    expect(selectBackend(URL, 'anon-key').kind).toBe('supabase');
+  });
+});
+
+/** Records every query-builder call and answers with the given result. */
+function fakeClient(result: { data: unknown; error: unknown }, session: unknown = null) {
+  const calls: unknown[][] = [];
+  const builder: Record<string, unknown> = {};
+  const chain = new Proxy(builder, {
+    get(_t, prop) {
+      if (prop === 'then') return (resolve: (v: unknown) => void) => resolve(result);
+      return (...args: unknown[]) => {
+        calls.push([prop, ...args]);
+        return chain;
+      };
+    },
+  });
+  const client = {
+    from: (table: string) => {
+      calls.push(['from', table]);
+      return chain;
+    },
+    rpc: async (name: string, params: unknown) => {
+      calls.push(['rpc', name, params]);
+      return result;
+    },
+    auth: {
+      getSession: async () => ({ data: { session }, error: null }),
+      signUp: async () => result,
+    },
+  };
+  return { client: client as unknown as SupabaseClient, calls };
+}
+
+describe('Supabase backend queries', () => {
+  it('lists events from event_cards with the filters', async () => {
+    const { client, calls } = fakeClient({ data: [card()], error: null });
+    const api = createSupabaseBackend(URL, 'key', client);
+    const list = await api.events.list({ filters: { ...defaultFilters, categories: ['party'], date: '2025-01-25', price: [5, 20] } });
+    expect(list).toHaveLength(1);
+    expect(calls).toEqual(
+      expect.arrayContaining([
+        ['from', 'event_cards'],
+        ['in', 'category', ['party']],
+        ['eq', 'starts_on', '2025-01-25'],
+        ['gte', 'min_price', 5],
+        ['lte', 'min_price', 20],
+      ]),
+    );
+  });
+
+  it('asks the map function for the visible area; the top price means "and more"', async () => {
+    const { client, calls } = fakeClient({ data: [], error: null });
+    const api = createSupabaseBackend(URL, 'key', client);
+    await api.events.list({ filters: defaultFilters, bounds: { north: 48.2, south: 48.1, east: 11.7, west: 11.5 } });
+    expect(calls).toEqual([
+      ['rpc', 'events_in_view', { p_south: 48.1, p_west: 11.5, p_north: 48.2, p_east: 11.7, p_categories: null, p_on: null, p_price_min: 0, p_price_max: null }],
+    ]);
+  });
+
+  it('does not query for ids that are not uuids', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null });
+    const api = createSupabaseBackend(URL, 'key', client);
+    expect(await api.events.get('the-party')).toBeNull();
+    expect(calls).toEqual([]);
+  });
+
+  it('needs a session for likes and vouchers', async () => {
+    const { client } = fakeClient({ data: [], error: null });
+    const api = createSupabaseBackend(URL, 'key', client);
+    expect(await api.likes.list()).toEqual([]);
+    await expect(api.likes.set('x', true)).rejects.toMatchObject({ code: 'not_signed_in' });
+    await expect(api.deals.claim('x')).rejects.toMatchObject({ code: 'not_signed_in' });
+  });
+
+  it('reports a taken e-mail on sign-up', async () => {
+    const { client } = fakeClient({ data: { user: { id: 'x', identities: [] }, session: null }, error: null });
+    const api = createSupabaseBackend(URL, 'key', client);
+    await expect(api.auth.signUp({ email: 'a@b.de', password: 'secret12', type: 'user' })).rejects.toMatchObject({ code: 'email_taken' });
+  });
+
+  it('returns the claimed voucher code', async () => {
+    const { client } = fakeClient({ data: [{ event_id: 'e1', code: 'drink up', claimed_at: '2026-10-11T00:00:00Z' }], error: null }, { user: { id: 'u1' } });
+    const api = createSupabaseBackend(URL, 'key', client);
+    expect(await api.deals.claim('e1')).toEqual({ eventId: 'e1', code: 'drink up', claimedAt: '2026-10-11T00:00:00Z' });
+  });
+});
+
+describe('lazy Supabase backend', () => {
+  it('loads the implementation once, on first call', async () => {
+    let loads = 0;
+    const { client } = fakeClient({ data: null, error: null });
+    const api = lazyBackend('supabase', async () => {
+      loads += 1;
+      return createSupabaseBackend(URL, 'key', client);
+    });
+    expect(loads).toBe(0);
+    await expect(api.events.get('the-party')).resolves.toBeNull();
+    await expect(api.likes.list()).resolves.toEqual([]);
+    expect(loads).toBe(1);
+  });
+});

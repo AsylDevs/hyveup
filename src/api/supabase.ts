@@ -1,0 +1,360 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
+
+import {
+  eventFromCard,
+  organizerFromCard,
+  organizerFromRow,
+  profileFromRows,
+  signUpMetadata,
+  type EventCardRow,
+  type OrganizerRow,
+  type ProfileRow,
+} from '@/api/supabase-map';
+import { ApiError, type Backend, type DealClaim, type EventQuery, type NewEventInput, type Profile } from '@/api/types';
+import { PRICE_MAX } from '@/lib/filters';
+
+/**
+ * The backend on Supabase (EU, Frankfurt). Selected in `src/api/index.ts` when
+ * EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY are set; the schema lives in
+ * `supabase/migrations/`. The session is kept in AsyncStorage (localStorage on the web).
+ */
+
+type PostgrestLikeError = { message?: string; code?: string; status?: number; name?: string } | null;
+
+const INVALID_CODE = 'Der Code ist ungültig oder abgelaufen.';
+
+/** Turns a Supabase error into an ApiError with a German message the screens can show. */
+export function toApiError(error: PostgrestLikeError | Error | unknown): ApiError {
+  if (error instanceof ApiError) return error;
+  const e = (error ?? {}) as { message?: string; code?: string; status?: number; name?: string };
+  const message = e.message ?? '';
+  if (e.name === 'TypeError' || /fetch|network/i.test(message)) {
+    return new ApiError('Keine Verbindung. Bitte prüfe dein Internet und versuche es noch einmal.', 'network');
+  }
+  if (e.code === 'invalid_credentials' || /invalid login credentials/i.test(message)) {
+    return new ApiError('E-Mail oder Passwort ist falsch.', 'invalid_credentials');
+  }
+  if (e.code === 'email_not_confirmed' || /email not confirmed/i.test(message)) {
+    return new ApiError('Bitte bestätige zuerst deine E-Mail-Adresse mit dem Code.', 'invalid_credentials');
+  }
+  if (e.code === 'otp_expired' || /token has expired|invalid.*(otp|token)/i.test(message)) {
+    return new ApiError(INVALID_CODE, 'invalid_code');
+  }
+  if (e.code === 'user_already_exists' || e.code === 'email_exists' || /already registered/i.test(message)) {
+    return new ApiError('Diese E-Mail-Adresse ist schon registriert.', 'email_taken');
+  }
+  if (e.code === 'weak_password' || /password should be/i.test(message)) {
+    return new ApiError('Das Passwort ist zu schwach. Bitte nimm mindestens 8 Zeichen.', 'not_allowed');
+  }
+  if (e.code === 'over_email_send_rate_limit' || e.status === 429) {
+    return new ApiError('Zu viele Versuche. Bitte warte kurz und versuche es dann noch einmal.', 'not_allowed');
+  }
+  if (e.code === '42501' || /not signed in/i.test(message)) {
+    return new ApiError('Bitte melde dich zuerst an.', 'not_signed_in');
+  }
+  if (e.code === '23505') {
+    return new ApiError('Das gibt es schon. Bitte wähle etwas anderes.', 'not_allowed');
+  }
+  return new ApiError('Etwas ist schiefgelaufen. Bitte versuche es noch einmal.', 'unknown');
+}
+
+/** Throws the error of a Supabase result as an ApiError, otherwise returns its data. */
+function unwrap<T>(result: { data: T; error: unknown }): T {
+  if (result.error) throw toApiError(result.error);
+  return result.data;
+}
+
+/** Throws the error of a Supabase auth result, if any. */
+function check(result: { error: unknown }) {
+  if (result.error) throw toApiError(result.error);
+}
+
+const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+export function createSupabaseBackend(url: string, anonKey: string, client?: SupabaseClient): Backend {
+  const supabase =
+    client ??
+    createClient(url, anonKey, {
+      auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+    });
+
+  async function currentUser(): Promise<User | null> {
+    const { data } = await supabase.auth.getSession();
+    return data.session?.user ?? null;
+  }
+
+  async function requireUser() {
+    const user = await currentUser();
+    if (!user) throw new ApiError('Bitte melde dich zuerst an.', 'not_signed_in');
+    return user;
+  }
+
+  async function loadProfile(user: User): Promise<Profile> {
+    const [profile, organizer] = await Promise.all([
+      supabase.from('profiles').select('id, account_type, first_name, last_name, username, bio, city').eq('id', user.id).maybeSingle(),
+      supabase
+        .from('organizers')
+        .select('id, name, phone, email, address, logo_url, verification_status')
+        .eq('owner_id', user.id)
+        .maybeSingle(),
+    ]);
+    const row = unwrap(profile) as ProfileRow | null;
+    if (!row) throw new ApiError('Dein Profil wurde nicht gefunden. Bitte melde dich noch einmal an.', 'unknown');
+    return profileFromRows(row, user.email ?? '', unwrap(organizer) as OrganizerRow | null);
+  }
+
+  const cards = (rows: EventCardRow[] | null) => (rows ?? []).map((row) => eventFromCard(row, url));
+
+  async function getEvent(id: string) {
+    // Ids are uuids; anything else (an old link to a sample event) is simply not found.
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+    const row = unwrap(await supabase.from('event_cards').select('*').eq('id', id).maybeSingle()) as EventCardRow | null;
+    return row ? eventFromCard(row, url) : null;
+  }
+
+  return {
+    kind: 'supabase',
+
+    auth: {
+      async currentProfile() {
+        const user = await currentUser();
+        if (!user) return null;
+        try {
+          return await loadProfile(user);
+        } catch (error) {
+          // Offline at start: keep the session, the screens retry later. A deleted profile signs out.
+          if (toApiError(error).code === 'network') throw toApiError(error);
+          await supabase.auth.signOut();
+          return null;
+        }
+      },
+
+      async signIn(email, password) {
+        const result = await supabase.auth.signInWithPassword({ email: normalizeEmail(email), password });
+        check(result);
+        if (!result.data.user) throw new ApiError('E-Mail oder Passwort ist falsch.', 'invalid_credentials');
+        return loadProfile(result.data.user);
+      },
+
+      async signInWithProvider(provider) {
+        const name = provider === 'google' ? 'Google' : 'Apple';
+        throw new ApiError(`Die Anmeldung mit ${name} kommt bald. Bitte melde dich mit deiner E-Mail an.`, 'not_allowed');
+      },
+
+      async signUp(input) {
+        const data = unwrap(
+          await supabase.auth.signUp({
+            email: normalizeEmail(input.email),
+            password: input.password,
+            options: { data: signUpMetadata(input) },
+          }),
+        );
+        // With e-mail confirmation on, Supabase answers a taken address with a user without identities.
+        if (data.user && data.user.identities?.length === 0) {
+          throw new ApiError('Diese E-Mail-Adresse ist schon registriert.', 'email_taken');
+        }
+      },
+
+      async resendSignUpCode(email) {
+        unwrap(await supabase.auth.resend({ type: 'signup', email: normalizeEmail(email) }));
+      },
+
+      async verifySignUp(email, code) {
+        const result = await supabase.auth.verifyOtp({ email: normalizeEmail(email), token: code.trim(), type: 'email' });
+        if (result.error) throw toApiError(result.error).code === 'network' ? toApiError(result.error) : new ApiError(INVALID_CODE, 'invalid_code');
+        if (!result.data.user) throw new ApiError(INVALID_CODE, 'invalid_code');
+        return loadProfile(result.data.user);
+      },
+
+      async requestPasswordReset(email) {
+        unwrap(await supabase.auth.resetPasswordForEmail(normalizeEmail(email)));
+      },
+
+      async verifyPasswordReset(email, code) {
+        const result = await supabase.auth.verifyOtp({ email: normalizeEmail(email), token: code.trim(), type: 'recovery' });
+        if (result.error) throw toApiError(result.error).code === 'network' ? toApiError(result.error) : new ApiError(INVALID_CODE, 'invalid_code');
+      },
+
+      async setNewPassword(password) {
+        check(await supabase.auth.updateUser({ password }));
+      },
+
+      async updateProfile(patch) {
+        const user = await requireUser();
+        const current = await loadProfile(user);
+        const profileChanges = Object.fromEntries(
+          Object.entries({
+            first_name: patch.firstName,
+            last_name: patch.lastName,
+            username: patch.username === undefined ? undefined : patch.username.trim() || null,
+            bio: patch.bio,
+            city: patch.city,
+          }).filter(([, v]) => v !== undefined),
+        );
+        if (Object.keys(profileChanges).length) {
+          unwrap(await supabase.from('profiles').update(profileChanges).eq('id', user.id));
+        }
+        if (current.organizerId) {
+          const organizerChanges = Object.fromEntries(
+            Object.entries({ name: patch.orgName, phone: patch.phone, address: patch.address }).filter(([, v]) => v !== undefined),
+          );
+          if (Object.keys(organizerChanges).length) {
+            unwrap(await supabase.from('organizers').update(organizerChanges).eq('id', current.organizerId));
+          }
+        }
+        if (patch.email && normalizeEmail(patch.email) !== normalizeEmail(current.email)) {
+          // Supabase e-mails a confirmation link; the address changes once it is confirmed.
+          check(await supabase.auth.updateUser({ email: normalizeEmail(patch.email) }));
+        }
+        return loadProfile(user);
+      },
+
+      async signOut() {
+        check(await supabase.auth.signOut());
+      },
+    },
+
+    events: {
+      async list(query: EventQuery = {}) {
+        const filters = query.filters;
+        const categories = filters?.categories.length ? filters.categories : null;
+        const priceMin = filters?.price[0] ?? 0;
+        const priceMax = filters && filters.price[1] < PRICE_MAX ? filters.price[1] : null;
+
+        if (query.bounds) {
+          const { north, south, east, west } = query.bounds;
+          const rows = unwrap(
+            await supabase.rpc('events_in_view', {
+              p_south: south,
+              p_west: west,
+              p_north: north,
+              p_east: east,
+              p_categories: categories,
+              p_on: filters?.date ?? null,
+              p_price_min: priceMin,
+              p_price_max: priceMax,
+            }),
+          ) as EventCardRow[] | null;
+          const list = cards(rows);
+          return query.organizerId ? list.filter((e) => e.organizer.id === query.organizerId) : list;
+        }
+
+        let request = supabase.from('event_cards').select('*');
+        if (query.organizerId) request = request.eq('organizer_id', query.organizerId);
+        if (categories) request = request.in('category', categories);
+        if (filters?.date) request = request.eq('starts_on', filters.date);
+        if (priceMin > 0) request = request.gte('min_price', priceMin);
+        if (priceMax != null) request = request.lte('min_price', priceMax);
+        const rows = unwrap(await request.order('starts_on').order('start_time').limit(500)) as EventCardRow[] | null;
+        return cards(rows);
+      },
+
+      get: getEvent,
+
+      async create(input: NewEventInput) {
+        const user = await requireUser();
+        const profile = await loadProfile(user);
+        const inserted = unwrap(
+          await supabase
+            .from('events')
+            .insert({
+              organizer_id: profile.organizerId ?? null,
+              title: input.title,
+              tagline: input.tagline,
+              description: input.description,
+              category: input.category,
+              starts_on: input.date,
+              start_time: input.start,
+              end_time: input.end || null,
+              venue: input.venue,
+              district: input.district,
+              city: input.city,
+              address: input.address,
+              latitude: input.coordinate.latitude,
+              longitude: input.coordinate.longitude,
+              prices: input.prices,
+            })
+            .select('id')
+            .single(),
+        ) as { id: string };
+        if (input.deal) {
+          unwrap(await supabase.from('deals').insert({ event_id: inserted.id, ...input.deal }));
+        }
+        // Remote images are linked directly; uploading photos from the device comes with the storage
+        // step (roadmap 5). Until then such events show the default photo.
+        if (input.coverUri && /^https?:\/\//.test(input.coverUri)) {
+          unwrap(await supabase.from('event_media').insert({ event_id: inserted.id, url: input.coverUri, position: 0 }));
+        }
+        const event = await getEvent(inserted.id);
+        if (!event) throw new ApiError('Das Event wurde gespeichert, konnte aber nicht geladen werden.', 'unknown');
+        return event;
+      },
+    },
+
+    organizers: {
+      async get(id) {
+        if (id.startsWith('user:')) {
+          // People without an organizer: name and id come from their events.
+          const row = unwrap(
+            await supabase.from('event_cards').select('*').eq('organizer_id', id).limit(1).maybeSingle(),
+          ) as EventCardRow | null;
+          return row ? organizerFromCard(row, url) : null;
+        }
+        if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+        const row = unwrap(
+          await supabase
+            .from('organizers')
+            .select('id, name, phone, email, address, logo_url, verification_status')
+            .eq('id', id)
+            .maybeSingle(),
+        ) as OrganizerRow | null;
+        return row ? organizerFromRow(row, url) : null;
+      },
+    },
+
+    likes: {
+      async list() {
+        if (!(await currentUser())) return [];
+        const rows = unwrap(await supabase.from('likes').select('event_id')) as { event_id: string }[] | null;
+        return (rows ?? []).map((r) => r.event_id);
+      },
+
+      async set(eventId, liked) {
+        const user = await requireUser();
+        if (liked) {
+          const { error } = await supabase.from('likes').insert({ user_id: user.id, event_id: eventId });
+          // Already liked (duplicate key) is fine.
+          if (error && (error as { code?: string }).code !== '23505') throw toApiError(error);
+        } else {
+          unwrap(await supabase.from('likes').delete().eq('user_id', user.id).eq('event_id', eventId));
+        }
+      },
+    },
+
+    deals: {
+      async claim(eventId) {
+        await requireUser();
+        const { data, error } = await supabase.rpc('claim_voucher', { p_event_id: eventId });
+        if (error) {
+          if ((error as { code?: string }).code === 'P0002') throw new ApiError('Für dieses Event gibt es keinen Deal.', 'not_allowed');
+          throw toApiError(error);
+        }
+        const row = (Array.isArray(data) ? data[0] : data) as { event_id: string; code: string; claimed_at: string } | undefined;
+        if (!row) throw new ApiError('Etwas ist schiefgelaufen. Bitte versuche es noch einmal.', 'unknown');
+        return { eventId: row.event_id, code: row.code, claimedAt: row.claimed_at };
+      },
+
+      async claims() {
+        if (!(await currentUser())) return [];
+        const rows = unwrap(await supabase.from('voucher_claims').select('event_id, claimed_at, deals(code)')) as
+          | { event_id: string; claimed_at: string; deals: { code: string } | { code: string }[] | null }[]
+          | null;
+        return (rows ?? []).map((r): DealClaim => {
+          const deal = Array.isArray(r.deals) ? r.deals[0] : r.deals;
+          return { eventId: r.event_id, code: deal?.code ?? '', claimedAt: r.claimed_at };
+        });
+      },
+    },
+  };
+}

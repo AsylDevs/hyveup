@@ -37,9 +37,15 @@ The app must keep working on mock data until the owner connects a Supabase proje
       verification; storage buckets with per-account folders; `supabase/seed.sql` generated from
       `src/data/events.ts`. Checked with 39 database tests on PGlite + PostGIS (`npm run test:db`,
       also in CI). (2026-10-10)
-- [ ] Supabase implementation of the data layer with `@supabase/supabase-js`, switched on when
-      `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set. Reads go through the
-      `event_cards` view; `bundled:<name>` media and logos map to the photos in `assets/`.
+- [x] Supabase implementation of the data layer (`src/api/supabase.ts`) with `@supabase/supabase-js`,
+      switched on when `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set and
+      loaded lazily (own 286 kB web chunk). Reads through `event_cards` and `events_in_view`;
+      `bundled:<name>` media map to the photos in `assets/`; e-mail/password sign-in, sign-up and
+      password reset with 6-digit codes, profile editing, likes, vouchers, creating events. Unit tests
+      with a fake client; not yet run against a live project. Setup steps: `docs/SUPABASE_SETUP.md`.
+      (2026-10-11)
+- [ ] First run against the live project once it exists: walk every flow on the nightly preview and
+      fix what differs from the mock.
 - [x] Map and "near me" queries as database functions: `events_in_view` (visible map area) and
       `events_near` (radius, nearest first), both with the category, date and price filters.
       (2026-10-10) The app starts using them with the Supabase implementation above.
@@ -104,8 +110,9 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
-- [ ] Create a Supabase project in region **Central EU (Frankfurt)** and send the Project URL and the
-      anon (public) key. Then add the GitHub secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`
+- [ ] Create a Supabase project in region **Central EU (Frankfurt)** and connect it as described in
+      `docs/SUPABASE_SETUP.md` (about 15 minutes: e-mail templates with the code, two Vercel
+      variables). The app switches to it by itself. Then add the GitHub secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`
       and `SUPABASE_PROJECT_ID` so database changes deploy automatically.
 - [ ] An e-mail sending service for the sign-up and password codes once Supabase is live: Supabase's
       built-in sender only reaches your own team (2 e-mails per hour). Suggestion: Brevo (EU) on its

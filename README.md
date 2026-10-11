@@ -65,6 +65,6 @@ Supporting code:
 - `npm run test:db` checks the Supabase schema in `supabase/` (PGlite with PostGIS, no Docker needed).
 - `scripts/build-preview.sh` builds the shared web preview.
 
-Main gaps today: the app still runs on mock data (the Supabase schema is ready in `supabase/`, the
-app's Supabase client comes next), Android release builds need a Google Maps key, and
+Main gaps today: the app runs on mock data until a Supabase project is connected (schema in
+`supabase/`, client in `src/api/supabase.ts`, steps in `docs/SUPABASE_SETUP.md`), Android release builds need a Google Maps key, and
 Datenschutz/Impressum are placeholders.
