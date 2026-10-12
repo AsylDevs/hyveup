@@ -1,0 +1,3 @@
+# Pre-launch: nothing to index yet (remove when the real Impressum and Datenschutz are live).
+User-agent: *
+Disallow: /

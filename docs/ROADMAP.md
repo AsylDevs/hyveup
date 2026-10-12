@@ -6,37 +6,54 @@ Things only the owner can do are listed at the end.
 
 ## 1. Safety net
 
-- [ ] GitHub Actions CI on every push and pull request: install, typecheck, lint, web export, smoke test
-      (`.github/workflows/ci.yml`; Playwright with Chromium on the runner).
-- [ ] Unit tests with `jest-expo` for the pure logic (filters, date and price helpers, store actions),
-      run in CI.
+- [x] GitHub Actions CI on every push and pull request: install, typecheck, lint, web export, smoke test
+      (`.github/workflows/ci.yml`; Playwright with Chromium on the runner). (2026-10-10)
+- [x] Unit tests with `jest-expo` for the pure logic (filters, date and price helpers, store actions),
+      run in CI. (2026-10-10)
 
-- [ ] Web: show the purple splash (logo on #620CF6) while the 4.7 MB bundle loads instead of a white
-      page, and look at splitting the bundle (the map library is large).
+- [x] Web: show the purple splash (logo on #620CF6) while the bundle loads instead of a white page,
+      and split the bundle (entry 4.7 MB → 1.5 MB: per-icon Lucide imports, MapLibre loaded lazily).
+      (2026-10-10)
 
 ## 2. Keep data between app starts
 
-- [ ] Persist the session, likes and created events (Zustand `persist`; `expo-secure-store` for the
-      session on phones, `localStorage` on the web). Reset cleanly on logout.
+- [x] Persist the session, likes, filters and created events (Zustand `persist` with AsyncStorage,
+      which is `localStorage` on the web). Logout forgets personal data. (2026-10-10) The real session
+      token moves to `expo-secure-store` together with the Supabase client.
 
 ## 3. Backend foundation (Supabase, EU Frankfurt)
 
 The app must keep working on mock data until the owner connects a Supabase project.
 
-- [ ] Data layer: move every read and write behind `src/api/` (auth, events, organizers, likes, deals)
-      with the current mock as one implementation.
-- [ ] Database schema as SQL migrations in `supabase/migrations/`: `profiles` (user or company),
-      `organizations` (contact data, `verification_status`), `events` (PostGIS location, category,
-      start/end, prices), `event_media`, `deals`, `voucher_claims`, `likes`. Row-level security so
-      people only change their own data; storage buckets for event media, logos and avatars; seed
-      data from `src/data/events.ts`. Check the SQL locally with PGlite (`@electric-sql/pglite`),
-      because Docker is not available in the cloud workspace.
-- [ ] Supabase implementation of the data layer with `@supabase/supabase-js`, switched on when
-      `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set.
-- [ ] Map and "near me" queries as database functions: events inside the visible map area and events
-      within a radius, both with the category, date and price filters.
-- [ ] GitHub Action that applies the migrations to the Supabase project on merge to `main`
-      (`supabase db push`, secrets from the owner, see below).
+- [x] Data layer: every read and write goes through `src/api/` (auth, events, organizers, likes,
+      deals). `src/api/mock.ts` implements it on the device (saved in AsyncStorage) with the sample
+      data; screens show loading states and the backend's error messages. Vouchers are now claimed
+      through the backend and stay claimed. (2026-10-10)
+- [x] Database schema as SQL migrations in `supabase/migrations/`: `profiles` (user or company,
+      created by a sign-up trigger), `organizers` (contact data, `verification_status`), `events`
+      (PostGIS location, category, start/end, prices with `min_price`), `event_media`, `deals`,
+      `voucher_claims` (`claim_voucher()`), `likes` (`likes_count`). Row-level security plus
+      column grants, so people only change their own data and never editorial flags or the
+      verification; storage buckets with per-account folders; `supabase/seed.sql` generated from
+      `src/data/events.ts`. Checked with 39 database tests on PGlite + PostGIS (`npm run test:db`,
+      also in CI). (2026-10-10)
+- [x] Supabase implementation of the data layer (`src/api/supabase.ts`) with `@supabase/supabase-js`,
+      switched on when `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set and
+      loaded lazily (own 286 kB web chunk). Reads through `event_cards` and `events_in_view`;
+      `bundled:<name>` media map to the photos in `assets/`; e-mail/password sign-in, sign-up and
+      password reset with 6-digit codes, profile editing, likes, vouchers, creating events. Unit tests
+      with a fake client; not yet run against a live project. Setup steps: `docs/SUPABASE_SETUP.md`.
+      (2026-10-11)
+- [ ] First run against the live project: walk every flow on the nightly preview and fix what differs
+      from the mock (the cloud shell can't reach supabase.co; checked so far with SQL as a signed-in
+      user: event list, map area, own profile from the sign-up trigger, voucher claim, likes count).
+      Then switch Production over.
+- [x] Map and "near me" queries as database functions: `events_in_view` (visible map area) and
+      `events_near` (radius, nearest first), both with the category, date and price filters.
+      (2026-10-10) The app starts using them with the Supabase implementation above.
+- [x] GitHub Action that applies the migrations to the Supabase project on merge to `main`
+      (`.github/workflows/db-migrate.yml`: `supabase link` + `db push`, CLI 2.120.0, also startable by
+      hand; skips with a notice until the owner's secrets exist). (2026-10-11)
 
 ## 4. Accounts on Supabase
 
@@ -45,7 +62,12 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Company sign-up creates an organization with status "pending" (the "Vielen Dank" screen); only
       verified organizations get the purple check.
 - [ ] Profile editing saved to the database, avatar and logo upload.
-- [ ] Account deletion in Profil (required by the App Store and Play Store).
+- [x] Account deletion in Profil (required by the App Store and Play Store): "Konto löschen" with a
+      typed confirmation (LÖSCHEN). The app removes the account's uploaded files through the Storage
+      API (no Edge Function needed: the "Delete own uploads" policy allows it), then calls
+      `delete_my_account()` (migration `20261012010000`), which deletes the auth user; the foreign
+      keys remove profile, organizer, events, likes and vouchers. Works on the mock too. (2026-10-12)
+      On the live project it works once the migration reaches `main` (the GitHub Action applies it).
 
 ## 5. Creating events for real
 
@@ -58,7 +80,7 @@ The app must keep working on mock data until the owner connects a Supabase proje
 
 - [ ] Search and filters run on the server; marker clustering on the map.
 - [ ] Likes saved per user.
-- [ ] Voucher claims: one claim per person and deal, shown as claimed afterwards.
+- [x] Voucher claims: one claim per person and deal, shown as claimed afterwards (mock backend). (2026-10-10)
 - [ ] Empty, loading and error states on every screen.
 
 ## 7. Release
@@ -66,17 +88,75 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] `eas.json` with development, preview and production profiles; version and build numbers.
 - [ ] Push notifications (`expo-notifications`) for reminders about liked events.
 - [ ] Error reporting (Sentry).
+- [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
+      web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
 - [ ] Accessibility pass: labels, contrast, larger font sizes.
+- [ ] Accept the terms at sign-up: "Mit der Registrierung akzeptierst du die Nutzungsbedingungen …"
+      with links on the last sign-up step (users and companies), otherwise the terms don't apply
+      (§ 305 BGB). Small text line under the button, styled like the existing hints.
+- [ ] "Melden" on event and organizer pages (opens an e-mail or a short form), and hiding a reported
+      event for that person: Apple guideline 1.2 and Google Play require reporting and blocking for
+      apps with user content.
+
+## 8. Growth (see `docs/STRATEGY.md`)
+
+Drafts land in `marketing/` (or as private claude.ai pages) for the owner to review; nothing is
+posted or sent to third parties by the nightly runs.
+
+- [x] Datenschutz and Impressum drafts in German with clearly marked placeholders for the company
+      details, shown on the `info` pages (texts in `src/content/legal.ts`, owner checklist in
+      `marketing/legal/README.md`). (2026-10-11)
+- [x] Nutzungsbedingungen (AGB) draft: rules for organizers' content and deals, account deletion,
+      minimum age; shown as a third `info` page (Profil → Nutzungsbedingungen). Covers the DSA
+      (reporting, reasons for removals), the P2B rules for organizers (ranking, 15 days' notice) and
+      Jugendschutz for alcohol deals; open decisions in `marketing/legal/README.md`. (2026-10-12)
+- [ ] Link Impressum and Datenschutz from the login/onboarding screens (small footer links) and later
+      the landing page, so they are reachable without an account.
+- [ ] Competitor notes: Rausgegangen, Fever, Eventbrite, Resident Advisor, Meetup (what they do well,
+      where hyve up is different) in `marketing/competitors.md`.
+- [ ] Organizer outreach kit: one-page pitch (PDF), three German e-mail templates (club, bar, student
+      group), a list of 30 München organizers to approach with public contact pages, and the offer
+      (free listing + deal + numbers).
+- [ ] Landing page (German) for guests and organizers: what hyve up is, screenshots, "Für
+      Veranstalter" section, waitlist form (stored in Supabase once connected).
+- [ ] App Store and Play Store listing: name, subtitle, description, keywords, and screenshots in the
+      required sizes rendered from the web build.
+- [ ] Content plan for TikTok and Instagram Reels: 4 weeks of posts, hooks and captions, built around
+      weekly event roundups and voucher giveaways.
+- [ ] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
+      the cloud workspace, plus two variants of the hook.
+- [ ] Pitch deck draft (problem, solution, market, traction plan, team, ask) for partners and investors.
 
 ## Needs the owner
 
-- [ ] Create a Supabase project in region **Central EU (Frankfurt)** and send the Project URL and the
-      anon (public) key. Then add the GitHub secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`
-      and `SUPABASE_PROJECT_ID` so database changes deploy automatically.
+- [x] Supabase project `hyve-up` (Frankfurt) created, schema and sample data applied, nightly
+      preview connected. (2026-10-11) The e-mail templates are applied by GitHub Actions
+      (access token set); left for you: an e-mail sender (Brevo account + 3 GitHub secrets,
+      `docs/SUPABASE_SETUP.md`), without which sign-up codes can't be sent.
+- [x] An e-mail sending service for the sign-up and password codes. (2026-10-12) Brevo, free plan
+      (provider for the legal texts: Sendinblue SAS, Paris); sender "hyve up" verified, the GitHub
+      secrets `SMTP_USER`, `SMTP_PASS` and `SMTP_SENDER_EMAIL` are set, and the workflow "Supabase
+      auth settings" applied sender and templates. Codes are 6 digits (`supabase/auth/settings.json`).
+      The sender is a Gmail address, so recipients see a brevosend.com address until an own domain
+      is authenticated in Brevo.
+- [ ] Remove connectors the scheduled runs don't need (Otto Travel, Microsoft 365, Google Calendar,
+      Google Drive, Figma); they only need Gmail, Claude Docs and Claude Code Remote.
 - [ ] Apple Developer account, Google Play Console account and an Expo account for store builds.
 - [ ] Google Maps API key for Android release builds.
 - [ ] Google and Apple sign-in setup (OAuth client IDs).
-- [ ] Real Datenschutz and Impressum texts (company name, address, contact person).
+- [ ] Company details for Impressum and Datenschutz (name, legal form, address, register entry,
+      VAT ID if any, responsible person): fill the `company` block in `src/content/legal.ts` (or paste
+      them into a Claude session; the nightly runs do not read e-mail), then work through `marketing/legal/README.md` (DPAs with Vercel
+      and Supabase, a legal check). The public site is hidden from search engines until then.
+- [ ] Domain for the website and app links (for example hyveup.app or hyve-up.de).
+- [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
+      content, posting stays with you.
+- [ ] Decide: may companies publish events before they are verified, or only after?
+- [ ] Decide: the event page shows the voucher code to everyone (as in the design), so organizers
+      can't tell how many guests came through hyve up. Show the code only after "Voucher sichern"
+      (sign-in needed) instead? The database already counts claims either way.
+- [ ] Optional: install the official "Marketing" plugin (Anthropic) so the nightly runs can use its
+      campaign, content and SEO skills.
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.
-- [ ] A design check of the screens built from notes (event page, Club N! profile) once Figma access
-      is available again.
+- [ ] A design check of the screens built from notes (event page, Club N! profile, and the new
+      "Konto löschen" screen, built from the form screens) once Figma access is available again.

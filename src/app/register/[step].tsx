@@ -1,6 +1,5 @@
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowRight, Building2, Check, Navigation, Search, User } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,8 +8,10 @@ import { FormStep } from '@/components/FormStep';
 import { PersonFilled, PinFilled } from '@/components/Glyphs';
 import { VerifyCode } from '@/components/VerifyCode';
 import { WelcomeScreen } from '@/components/WelcomeScreen';
+import { ArrowRight, Building2, Check, Navigation, Search, User } from '@/components/icons';
 import { TextField } from '@/components/ui';
 import { eventImages } from '@/data/events';
+import { formatBirthday } from '@/lib/format';
 import { useApp, type AccountType, type Draft } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
@@ -30,7 +31,9 @@ export default function RegisterStep() {
   const { step = 'role' } = useLocalSearchParams<{ step: Step }>();
   const draft = useApp((s) => s.draft);
   const update = useApp((s) => s.updateDraft);
-  const complete = useApp((s) => s.completeRegistration);
+  const verifySignUp = useApp((s) => s.verifySignUp);
+  const resendSignUpCode = useApp((s) => s.resendSignUpCode);
+  const finishRegistration = useApp((s) => s.finishRegistration);
   const type: AccountType = draft.type ?? 'user';
   const go = (s?: Step) => s && router.push({ pathname: '/register/[step]', params: { step: s } });
   const advance = () => go(nextStep[type][step as Step]);
@@ -77,7 +80,16 @@ export default function RegisterStep() {
     case 'access':
       return <Credentials title="Zugangsdaten" icon={<BuildingBadge />} back="arrow" onSubmit={advance} />;
     case 'verify':
-      return <VerifyCode email={draft.email} back={type === 'company' ? 'arrow' : 'button'} onSubmit={advance} />;
+      return (
+        <VerifyCode
+          back={type === 'company' ? 'arrow' : 'button'}
+          onResend={resendSignUpCode}
+          onSubmit={async (code) => {
+            await verifySignUp(code);
+            advance();
+          }}
+        />
+      );
     case 'location':
       return <LocationStep onSubmit={advance} />;
     case 'thanks':
@@ -100,7 +112,7 @@ export default function RegisterStep() {
           subtitle={type === 'company' ? 'Teilen Sie Ihre Events – einfach und schnell!' : 'Entdecke Events in deiner Nähe!'}
           cta="Los geht’s!"
           onPress={() => {
-            complete();
+            finishRegistration();
             router.dismissAll();
             router.replace('/karte');
           }}
@@ -150,11 +162,6 @@ type FieldSpec = [key: keyof Draft, placeholder: string];
 /** Outlined building in the grey circle on the company sign-up steps. */
 function BuildingBadge() {
   return <Building2 size={56} color={colors.primary} strokeWidth={1.5} />;
-}
-
-function formatBirthday(input: string) {
-  const d = input.replace(/\D/g, '').slice(0, 8);
-  return [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)].filter(Boolean).join('.');
 }
 
 function Fields({
@@ -213,7 +220,7 @@ function Credentials({
   icon?: ReactNode;
   back?: 'button' | 'arrow';
 }) {
-  const update = useApp((s) => s.updateDraft);
+  const signUp = useApp((s) => s.signUp);
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
@@ -227,8 +234,9 @@ function Credentials({
       title={title}
       cta="Weiter"
       canSubmit={ok}
-      onSubmit={() => {
-        update({ email: email.trim() });
+      onSubmit={async () => {
+        // Creates the account and sends the confirmation code.
+        await signUp(email, pw);
         onSubmit();
       }}>
       <TextField placeholder="E-Mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
@@ -241,7 +249,7 @@ function Credentials({
 }
 
 function LocationStep({ onSubmit }: { onSubmit: () => void }) {
-  const update = useApp((s) => s.updateDraft);
+  const updateProfile = useApp((s) => s.updateProfile);
   const [city, setCity] = useState('');
   const [locating, setLocating] = useState(false);
 
@@ -269,8 +277,9 @@ function LocationStep({ onSubmit }: { onSubmit: () => void }) {
       title={'Was ist deine\nLocation?'}
       cta="Weiter"
       canSubmit={city.trim().length > 1}
-      onSubmit={() => {
-        update({ city: city.trim() });
+      onSubmit={async () => {
+        // The account exists by now (the code was confirmed), so the city goes straight to the profile.
+        await updateProfile({ city: city.trim() });
         onSubmit();
       }}>
       <TextField

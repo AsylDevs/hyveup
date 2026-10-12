@@ -3,31 +3,37 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/ui';
+import { legalPages, type LegalPageId } from '@/content/legal';
 import { colors, fonts } from '@/theme';
 
-const pages: Record<string, { title: string; body: string }> = {
-  datenschutz: {
-    title: 'Datenschutz',
-    body:
-      'Platzhalter: Hier steht die Datenschutzerklärung von hyve up. Sie beschreibt, welche Daten wir erheben (z. B. Profil- und Standortdaten), wofür wir sie verwenden und welche Rechte du hast.\n\nBitte den finalen Text vor dem Launch von einer Rechtsberatung prüfen lassen.',
-  },
-  impressum: {
-    title: 'Impressum',
-    body: 'Platzhalter: Angaben gemäß § 5 DDG.\n\nhyve up\nMusterstraße 1\n80331 München\n\nKontakt: hello@hyveup.app',
-  },
-};
-
+/** Impressum, Datenschutz and Nutzungsbedingungen; the texts live in `src/content/legal.ts`. */
 export default function InfoPage() {
   const { page } = useLocalSearchParams<{ page: string }>();
-  const content = pages[page ?? ''] ?? pages.impressum;
+  const content = legalPages[(page ?? '') as LegalPageId] ?? legalPages.impressum;
   return (
     <SafeAreaView style={styles.root}>
       <View style={{ paddingHorizontal: 16, marginTop: 16 }}>
         <BackButton onPress={() => router.back()} />
       </View>
       <ScrollView contentContainerStyle={{ padding: 32 }}>
-        <Text style={styles.title}>{content.title}</Text>
-        <Text style={styles.body}>{content.body}</Text>
+        <Text style={styles.title} role="heading">
+          {content.title}
+        </Text>
+        <Text style={styles.updated}>{content.updated}</Text>
+        {content.sections.map((section, i) => (
+          <View key={section.heading ?? i} style={styles.section}>
+            {section.heading ? (
+              <Text style={styles.heading} role="heading">
+                {section.heading}
+              </Text>
+            ) : null}
+            {section.paragraphs.map((p, j) => (
+              <Text key={j} style={styles.body}>
+                {p}
+              </Text>
+            ))}
+          </View>
+        ))}
       </ScrollView>
     </SafeAreaView>
   );
@@ -35,6 +41,9 @@ export default function InfoPage() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.white },
-  title: { fontFamily: fonts.bold, fontSize: 26, color: colors.text, marginBottom: 20 },
+  title: { fontFamily: fonts.bold, fontSize: 26, color: colors.text, marginBottom: 6 },
+  updated: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted, marginBottom: 20 },
+  section: { marginBottom: 18, gap: 8 },
+  heading: { fontFamily: fonts.semibold, fontSize: 16, color: colors.text },
   body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 24, color: colors.textMuted },
 });

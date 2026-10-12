@@ -1,11 +1,11 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { CircleCheck, Pencil } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OrganizerEventCard } from '@/components/EventCards';
+import { CircleCheck, Pencil } from '@/components/icons';
 import { BackButton, Button } from '@/components/ui';
 import type { HyveEvent, Organizer } from '@/data/events';
 import { colors, fonts } from '@/theme';

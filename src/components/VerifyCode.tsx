@@ -11,11 +11,13 @@ const RESEND_AFTER = 30;
 /** "Bestätigungscode" step of the sign-up: six code boxes and a resend countdown. */
 export function VerifyCode({
   onSubmit,
+  onResend,
   title = 'Bestätigungscode',
   back,
 }: {
-  email?: string;
-  onSubmit: () => void;
+  /** Checks the code; a thrown error is shown under the button. */
+  onSubmit: (code: string) => void | Promise<void>;
+  onResend?: () => Promise<void>;
   title?: string;
   back?: 'button' | 'arrow';
 }) {
@@ -38,7 +40,7 @@ export function VerifyCode({
       subtitle="Bitte gib den Bestätigungscode ein, den wir dir per E-Mail zugesendet haben."
       cta="Bestätigen"
       canSubmit={code.length === LENGTH}
-      onSubmit={onSubmit}>
+      onSubmit={() => onSubmit(code)}>
       <View>
         <Pressable onPress={() => input.current?.focus()} style={styles.boxes} accessibilityLabel="Bestätigungscode eingeben">
           {Array.from({ length: LENGTH }, (_, i) => {
@@ -68,7 +70,13 @@ export function VerifyCode({
           {seconds > 0 ? (
             `Code erneut senden in 00:${String(seconds).padStart(2, '0')}`
           ) : (
-            <Text style={styles.link} onPress={() => setSeconds(RESEND_AFTER)}>
+            <Text
+              style={styles.link}
+              accessibilityRole="button"
+              onPress={() => {
+                setSeconds(RESEND_AFTER);
+                onResend?.().catch(() => setSeconds(0));
+              }}>
               Code erneut senden
             </Text>
           )}

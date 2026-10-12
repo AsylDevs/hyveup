@@ -1,14 +1,14 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { ChevronRight, MapPin, Pencil, Power } from 'lucide-react-native';
-import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import type { Organizer } from '@/api';
 import { OrganizerProfile } from '@/components/Organizer';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
+import { ChevronRight, MapPin, Pencil, Power } from '@/components/icons';
 import { BackButton, HyveLogo } from '@/components/ui';
-import { accountOrganizer, useApp, useEvents, type Profile } from '@/store/app';
+import { useApp, useOrganizer, type Profile } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 /** "Profil" tab: the user profile, or the organizer profile for company accounts. */
@@ -52,9 +52,17 @@ function UserProfile({ profile }: { profile: Profile | null }) {
 }
 
 function CompanyProfile({ profile }: { profile: Profile }) {
-  const all = useEvents();
-  const organizer = accountOrganizer(profile);
-  const events = useMemo(() => all.filter((e) => e.organizer.id === organizer.id), [all, organizer.id]);
+  const { organizer: published, events } = useOrganizer(profile.organizerId);
+  // Contact details come from the profile (edited here); logo and verification from the organizer.
+  const organizer: Organizer = {
+    id: profile.organizerId ?? `user:${profile.id}`,
+    name: profile.orgName || profile.firstName || 'Mein Unternehmen',
+    phone: profile.phone,
+    email: profile.email || undefined,
+    address: profile.address,
+    verified: published?.verified ?? false,
+    logo: published?.logo,
+  };
   return (
     <OrganizerProfile
       organizer={organizer}
@@ -68,7 +76,7 @@ function CompanyProfile({ profile }: { profile: Profile }) {
   );
 }
 
-/** Datenschutz, Impressum, Logout and the "Let's hyve up!" footer. */
+/** Datenschutz, Impressum, Nutzungsbedingungen, Konto löschen, Logout and the "Let's hyve up!" footer. */
 function ProfileMenu({ style }: { style?: StyleProp<ViewStyle> }) {
   const logout = useApp((s) => s.logout);
   return (
@@ -76,10 +84,15 @@ function ProfileMenu({ style }: { style?: StyleProp<ViewStyle> }) {
       <View style={[styles.list, style]}>
         <Item label="Datenschutz" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'datenschutz' } })} />
         <Item label="Impressum" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'impressum' } })} />
+        <Item
+          label="Nutzungsbedingungen"
+          onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'nutzungsbedingungen' } })}
+        />
+        <Item label="Konto löschen" onPress={() => router.push('/account-delete')} />
         <Pressable
           accessibilityRole="button"
           onPress={() => {
-            logout();
+            void logout();
             router.replace('/login');
           }}
           style={styles.logout}>

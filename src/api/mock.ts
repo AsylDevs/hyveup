@@ -1,0 +1,341 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import {
+  ApiError,
+  type Backend,
+  type DealClaim,
+  type EventQuery,
+  type NewEventInput,
+  type Profile,
+  type SignUpInput,
+} from '@/api/types';
+import { eventImages, events as seedEvents, organizers as seedOrganizers, type HyveEvent, type Organizer } from '@/data/events';
+import { applyFilters } from '@/lib/filters';
+import { slug } from '@/lib/format';
+
+/**
+ * Backend stand-in that runs on the device: sample events and organizers plus whatever people create,
+ * saved in AsyncStorage (localStorage on the web). Any e-mail logs in; codes are any 6 digits.
+ */
+
+const STORAGE_KEY = 'hyveup-mock-backend';
+
+type MockData = {
+  session: Profile | null;
+  /** Accounts created through sign-up, by e-mail. */
+  accounts: Record<string, Profile>;
+  /** Events created in the app, newest first. */
+  events: HyveEvent[];
+  /** Organizers of companies that signed up. */
+  organizers: Organizer[];
+  /** Liked event ids per account id. */
+  likes: Record<string, string[]>;
+  /** Voucher claims per account id. */
+  claims: Record<string, DealClaim[]>;
+};
+
+const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, claims: {} });
+
+const demoUser = (email: string): Profile => ({
+  id: 'demo-emma',
+  firstName: 'Emma',
+  lastName: 'Schneider',
+  username: 'emma99',
+  bio: 'Love to meet new people!',
+  city: 'München',
+  email,
+  type: 'user',
+});
+
+const organizerAccount = (org: Organizer): Profile => ({
+  id: `demo-${org.id}`,
+  firstName: org.name,
+  lastName: '',
+  username: org.id,
+  bio: '',
+  city: org.address?.split(' ').pop() ?? 'München',
+  email: org.email ?? '',
+  type: 'company',
+  orgName: org.name,
+  phone: org.phone,
+  address: org.address,
+  organizerId: org.id,
+});
+
+const CODE = /^\d{6}$/;
+const normalizeEmail = (email: string) => email.trim().toLowerCase();
+const randomId = () => Math.random().toString(36).slice(2, 8);
+
+/**
+ * Bundled images are stored as numeric asset ids, which change between builds, and blob: URLs die
+ * with the page. Both are replaced with the default photo when saved events are loaded.
+ */
+function restoreImage(image: HyveEvent['images'][number]): HyveEvent['images'][number] {
+  if (image && typeof image === 'object' && !Array.isArray(image) && typeof image.uri === 'string' && !image.uri.startsWith('blob:')) {
+    return image;
+  }
+  return eventImages.workshop;
+}
+
+function restoreEvent(event: HyveEvent): HyveEvent {
+  const known = seedOrganizers.find((o) => o.id === event.organizer.id);
+  return {
+    ...event,
+    organizer: { ...event.organizer, logo: known?.logo },
+    images: event.images.length ? event.images.map(restoreImage) : [eventImages.workshop],
+  };
+}
+
+function inBounds(event: HyveEvent, bounds: NonNullable<EventQuery['bounds']>) {
+  const { latitude, longitude } = event.coordinate;
+  return latitude <= bounds.north && latitude >= bounds.south && longitude <= bounds.east && longitude >= bounds.west;
+}
+
+export function createMockBackend(): Backend {
+  let cache: MockData | null = null;
+  /** Sign-ups waiting for their code, by e-mail (kept in memory like a real pending sign-up). */
+  const pending = new Map<string, SignUpInput>();
+  let resetEmail: string | null = null;
+
+  async function load(): Promise<MockData> {
+    if (cache) return cache;
+    try {
+      const raw = await AsyncStorage.getItem(STORAGE_KEY);
+      const saved = raw ? (JSON.parse(raw) as Partial<MockData>) : {};
+      cache = { ...empty(), ...saved, events: (saved.events ?? []).map(restoreEvent) };
+    } catch {
+      cache = empty();
+    }
+    return cache;
+  }
+
+  async function save(data: MockData) {
+    cache = data;
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      // Storage full or unavailable: keep working in memory.
+    }
+  }
+
+  async function requireSession() {
+    const data = await load();
+    if (!data.session) throw new ApiError('Bitte melde dich zuerst an.', 'not_signed_in');
+    return { data, profile: data.session };
+  }
+
+  const allOrganizers = (data: MockData) => [...seedOrganizers, ...data.organizers];
+  const allEvents = (data: MockData) => [...data.events, ...seedEvents];
+
+  return {
+    kind: 'mock',
+
+    auth: {
+      async currentProfile() {
+        return (await load()).session;
+      },
+
+      async signIn(email, password) {
+        const address = normalizeEmail(email);
+        if (!address.includes('@') || password.length < 4) {
+          throw new ApiError('E-Mail oder Passwort ist falsch.', 'invalid_credentials');
+        }
+        const data = await load();
+        const org = seedOrganizers.find((o) => o.email?.toLowerCase() === address);
+        const profile = data.accounts[address] ?? (org ? organizerAccount(org) : demoUser(email.trim()));
+        await save({ ...data, session: profile });
+        return profile;
+      },
+
+      async signInWithProvider() {
+        const data = await load();
+        const profile = demoUser('emma.schneider@gmail.com');
+        await save({ ...data, session: profile });
+        return profile;
+      },
+
+      async signUp(input) {
+        const address = normalizeEmail(input.email);
+        const data = await load();
+        if (data.accounts[address] || seedOrganizers.some((o) => o.email?.toLowerCase() === address)) {
+          throw new ApiError('Diese E-Mail-Adresse ist schon registriert.', 'email_taken');
+        }
+        pending.set(address, { ...input, email: address });
+      },
+
+      async resendSignUpCode() {
+        // Nothing to send in the mock.
+      },
+
+      async verifySignUp(email, code) {
+        const address = normalizeEmail(email);
+        const input = pending.get(address);
+        if (!CODE.test(code) || !input) throw new ApiError('Der Code ist ungültig oder abgelaufen.', 'invalid_code');
+        const data = await load();
+        const company = input.type === 'company';
+        const organizer: Organizer | null = company
+          ? {
+              id: `org-${slug(input.orgName ?? 'unternehmen') || 'unternehmen'}-${randomId()}`,
+              name: input.orgName?.trim() || 'Mein Unternehmen',
+              phone: input.phone,
+              email: address,
+              address: input.address,
+              verified: false,
+            }
+          : null;
+        const profile: Profile = {
+          id: `u-${randomId()}`,
+          firstName: (company ? organizer?.name : input.firstName?.trim()) || 'Hyver',
+          lastName: company ? '' : input.lastName?.trim() ?? '',
+          username: input.username?.trim() || address.split('@')[0],
+          bio: '',
+          city: input.city ?? 'München',
+          email: address,
+          type: input.type,
+          ...(organizer ? { orgName: organizer.name, phone: input.phone, address: input.address, organizerId: organizer.id } : null),
+        };
+        pending.delete(address);
+        await save({
+          ...data,
+          session: profile,
+          accounts: { ...data.accounts, [address]: profile },
+          organizers: organizer ? [...data.organizers, organizer] : data.organizers,
+        });
+        return profile;
+      },
+
+      async requestPasswordReset(email) {
+        resetEmail = normalizeEmail(email);
+      },
+
+      async verifyPasswordReset(email, code) {
+        if (!CODE.test(code) || resetEmail !== normalizeEmail(email)) {
+          throw new ApiError('Der Code ist ungültig oder abgelaufen.', 'invalid_code');
+        }
+      },
+
+      async setNewPassword() {
+        resetEmail = null;
+      },
+
+      async updateProfile(patch) {
+        const { data, profile } = await requireSession();
+        const next: Profile = { ...profile, ...patch };
+        const organizers = data.organizers.map((o) =>
+          o.id === next.organizerId
+            ? { ...o, name: next.orgName ?? o.name, phone: next.phone, address: next.address, email: next.email || o.email }
+            : o,
+        );
+        const accounts = { ...data.accounts };
+        if (accounts[profile.email]) {
+          delete accounts[profile.email];
+          accounts[normalizeEmail(next.email)] = next;
+        }
+        await save({ ...data, session: next, accounts, organizers });
+        return next;
+      },
+
+      async signOut() {
+        const data = await load();
+        await save({ ...data, session: null });
+      },
+
+      async deleteAccount() {
+        const { data, profile } = await requireSession();
+        const hostIds = new Set([`user:${profile.id}`, ...(profile.organizerId ? [profile.organizerId] : [])]);
+        const accounts = { ...data.accounts };
+        delete accounts[normalizeEmail(profile.email)];
+        const { [profile.id]: _likes, ...likes } = data.likes;
+        const { [profile.id]: _claims, ...claims } = data.claims;
+        await save({
+          ...data,
+          session: null,
+          accounts,
+          likes,
+          claims,
+          // Sample organizers (Club N!) stay: they are part of the demo data.
+          organizers: data.organizers.filter((o) => o.id !== profile.organizerId),
+          events: data.events.filter((e) => !hostIds.has(e.organizer.id)),
+        });
+      },
+    },
+
+    events: {
+      async list(query = {}) {
+        const data = await load();
+        let list = allEvents(data);
+        if (query.organizerId) list = list.filter((e) => e.organizer.id === query.organizerId);
+        if (query.filters) list = applyFilters(list, query.filters);
+        if (query.bounds) list = list.filter((e) => inBounds(e, query.bounds!));
+        return list;
+      },
+
+      async get(id) {
+        return allEvents(await load()).find((e) => e.id === id) ?? null;
+      },
+
+      async create(input: NewEventInput) {
+        const { data, profile } = await requireSession();
+        const companyOrganizer = allOrganizers(data).find((o) => o.id === profile.organizerId);
+        const organizer: Organizer = companyOrganizer ?? { id: `user:${profile.id}`, name: profile.firstName || 'Hyver' };
+        const { coverUri, ...fields } = input;
+        const event: HyveEvent = {
+          ...fields,
+          id: `${slug(input.title) || 'event'}-${Date.now().toString(36)}`,
+          organizer,
+          images: [coverUri ? { uri: coverUri } : eventImages.workshop],
+          likes: 0,
+        };
+        await save({ ...data, events: [event, ...data.events] });
+        return event;
+      },
+    },
+
+    organizers: {
+      async get(id) {
+        const data = await load();
+        const known = allOrganizers(data).find((o) => o.id === id);
+        if (known) return known;
+        if (id.startsWith('user:')) {
+          const accountId = id.slice('user:'.length);
+          const account = [...Object.values(data.accounts), ...(data.session ? [data.session] : [])].find((a) => a.id === accountId);
+          if (account) return { id, name: account.firstName };
+        }
+        return allEvents(data).find((e) => e.organizer.id === id)?.organizer ?? null;
+      },
+    },
+
+    likes: {
+      async list() {
+        const data = await load();
+        return data.session ? data.likes[data.session.id] ?? [] : [];
+      },
+
+      async set(eventId, liked) {
+        const { data, profile } = await requireSession();
+        const current = new Set(data.likes[profile.id] ?? []);
+        if (liked) current.add(eventId);
+        else current.delete(eventId);
+        await save({ ...data, likes: { ...data.likes, [profile.id]: [...current] } });
+      },
+    },
+
+    deals: {
+      async claim(eventId) {
+        const { data, profile } = await requireSession();
+        const existing = (data.claims[profile.id] ?? []).find((c) => c.eventId === eventId);
+        if (existing) return existing;
+        const event = allEvents(data).find((e) => e.id === eventId);
+        if (!event?.deal) throw new ApiError('Für dieses Event gibt es keinen Deal.', 'not_allowed');
+        const claim: DealClaim = { eventId, code: event.deal.code, claimedAt: new Date().toISOString() };
+        await save({ ...data, claims: { ...data.claims, [profile.id]: [...(data.claims[profile.id] ?? []), claim] } });
+        return claim;
+      },
+
+      async claims() {
+        const data = await load();
+        return data.session ? data.claims[data.session.id] ?? [] : [];
+      },
+    },
+  };
+}

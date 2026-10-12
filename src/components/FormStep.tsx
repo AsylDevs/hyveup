@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { messageOf } from '@/api';
 import { ArrowBack, BackButton, Button } from '@/components/ui';
 import { colors, fonts } from '@/theme';
 
@@ -14,7 +15,8 @@ type Props = {
   children?: ReactNode;
   /** Primary button under the fields. Leave out when the content has its own actions. */
   cta?: string;
-  onSubmit?: () => void;
+  /** May be async: the button shows a spinner meanwhile, and a failure is shown under it. */
+  onSubmit?: () => void | Promise<void>;
   canSubmit?: boolean;
   footer?: ReactNode;
   /** Round back button (sign-up), plain arrow (password reset, company sign-up) or none. */
@@ -29,6 +31,22 @@ type Props = {
  */
 export function FormStep({ title, subtitle, icon, children, cta, onSubmit, canSubmit = true, footer, back = 'button', centered }: Props) {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async () => {
+    if (!onSubmit || busy) return;
+    setError(null);
+    setBusy(true);
+    try {
+      await onSubmit();
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.root}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -44,7 +62,14 @@ export function FormStep({ title, subtitle, icon, children, cta, onSubmit, canSu
 
             {children ? <View style={styles.fields}>{children}</View> : null}
 
-            {cta ? <Button title={cta} onPress={onSubmit} disabled={!canSubmit} style={{ marginTop: children ? 24 : 40 }} /> : null}
+            {cta ? (
+              <Button title={cta} onPress={submit} disabled={!canSubmit} loading={busy} style={{ marginTop: children ? 24 : 40 }} />
+            ) : null}
+            {error ? (
+              <Text style={styles.error} accessibilityRole="alert">
+                {error}
+              </Text>
+            ) : null}
             {footer ? <View style={{ marginTop: 16 }}>{footer}</View> : null}
           </View>
         </ScrollView>
@@ -81,4 +106,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   fields: { gap: 24, marginTop: 36 },
+  error: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: '#D92D20', textAlign: 'center', marginTop: 12 },
 });

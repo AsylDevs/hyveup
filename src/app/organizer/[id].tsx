@@ -1,22 +1,27 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { OrganizerProfile } from '@/components/Organizer';
 import { BackButton } from '@/components/ui';
-import { getOrganizer } from '@/data/events';
-import { useEvents } from '@/store/app';
+import { useOrganizer } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 /** Public organizer profile, opened from the organizer box on an event. */
 export default function OrganizerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const all = useEvents();
-  const events = useMemo(() => all.filter((e) => e.organizer.id === id), [all, id]);
-  const organizer = getOrganizer(id) ?? events[0]?.organizer;
+  const { organizer, events } = useOrganizer(id);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/karte'));
+
+  if (organizer === undefined) {
+    return (
+      <View style={[styles.missing, { paddingTop: insets.top + 16 }]}>
+        <BackButton onPress={back} />
+        <ActivityIndicator color={colors.primary} style={{ marginTop: 48 }} />
+      </View>
+    );
+  }
 
   if (!organizer) {
     return (

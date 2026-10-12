@@ -25,7 +25,10 @@
     "web": {
       "output": "single",
       "favicon": "./assets/images/favicon.png",
-      "bundler": "metro"
+      "bundler": "metro",
+      "lang": "de",
+      "themeColor": "#620CF6",
+      "description": "hyve up: Entdecke Events in deiner Nähe, von Party bis Workshop."
     },
     "plugins": [
       "expo-router",

@@ -3,6 +3,139 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-12 (growth run, Monday)
+
+- Chose the Nutzungsbedingungen draft: next Growth item and a Phase 0 launch requirement (no public
+  web launch, store review or organizer onboarding without terms); the Datenschutz page already
+  referred to terms that didn't exist. The 01:57 run had finished (account deletion), so the terms
+  can point to "Konto löschen" in the app.
+- `src/content/legal.ts`: German terms in 12 short sections: hyve up only lists (the contract for an
+  event or deal is between guest and organizer), account rules and minimum age 16, forbidden content,
+  organizer duties (true data, final prices, image rights, Jugendschutz for alcohol deals: beer/wine
+  16+, spirits 18+), licence to feature events in weekly social posts (organizers can object), deals,
+  how events are ranked (date and time; P2B), reporting and moderation with reasons and objection
+  (DSA Art. 11–17), termination, availability, liability, 15 days' notice of changes, final clauses.
+- Profil has a third item "Nutzungsbedingungen" (same list style as Datenschutz/Impressum).
+- `marketing/legal/README.md`: what each section is for, three owner decisions, the lawyer check, and
+  two app gaps found: accepting the terms at sign-up (§ 305 BGB) and a "Melden" button (App Store
+  guideline 1.2 / Google Play for user content). Both added to roadmap 7.
+- Checks: typecheck, lint, 76 unit tests (1 new), 40 database tests, web export, smoke test 10/10
+  (now also opens the terms from Profil).
+- Next growth steps: Impressum/Datenschutz links on the login screen, competitor notes, then the
+  organizer outreach kit (Phase 1 starts in November).
+- Owner: decide whether unverified companies may publish (also a placeholder in the terms); a lawyer
+  should check all three legal texts before launch.
+
+## 2026-10-12 (nightly, Monday)
+
+- Chose account deletion (roadmap 4): the stores reject apps without it, so it gates TestFlight and
+  Play testing in Phase 0, and it needs nothing from the owner. The first open item ("walk every
+  flow against the live project") is still blocked by the e-mail sender (no sign-up codes yet).
+- Profil now has "Konto löschen" (users and companies). The screen explains what is deleted ("du" /
+  "Sie") and only enables "Konto endgültig löschen" once LÖSCHEN is typed; afterwards the app is
+  signed out and back on the login screen, and the account's events disappear from the map.
+- Supabase: `delete_my_account()` in a new migration (only for signed-in people, deletes the caller's
+  auth user; the foreign keys remove profile, organizer, events, likes and vouchers). Uploaded files
+  are removed first through the Storage API, because Supabase blocks deleting storage objects with
+  SQL; so no Edge Function is needed. Checked read-only on the live project: the function owner may
+  delete auth users, and storage has the delete-protection trigger.
+- Mock backend does the same on the device; the Datenschutz text now points to the in-app deletion.
+- Checks: typecheck, lint, 75 unit tests (6 new), 40 database tests (1 new; the deletion test now
+  goes through the function), web export, smoke test 10/10 (new flow: create an event, delete the
+  account, the event is gone and the app stays signed out).
+- Not applied to the live database by hand: the GitHub Action applies the migration when "Nightly
+  work" is merged into `main`. Until then, "Konto löschen" on the nightly preview shows an error.
+- Next: date and time pickers in Erstelle (roadmap 5), or the live walk-through once e-mail works.
+- Owner: nothing new. Merging "Nightly work" applies the migration; the e-mail sender (Brevo) is still
+  what blocks real sign-ups.
+
+## 2026-10-11 (evening, with the owner)
+
+- Reports: all owner e-mails are now English with a fixed layout (`docs/REPORT_TEMPLATE.md`); the
+  three scheduled runs were updated to use it.
+- Impressum: the `company` block now works for a not-yet-founded company (private founder; legal
+  form, register and VAT ID are left out until they exist). Waiting for the owner's details.
+- Supabase: project `hyve-up` created in Frankfurt through the Supabase connector, schema migration
+  applied (recorded as version 20261010150000), sample data loaded, security advisor clean. Checked
+  with SQL as a signed-in user (rolled back): 9 events, map area query, profile from the sign-up
+  trigger, voucher claim, likes counter.
+- `scripts/vercel-build.sh`: preview deployments (nightly) use the project; production stays on
+  sample data until the e-mail templates are set. The Vercel connector couldn't write project
+  settings (403 for the team scope), hence the defaults in the build script.
+- Owner: paste the two e-mail templates (`docs/SUPABASE_SETUP.md`), then try sign-up on the preview
+  with your own e-mail; send the Impressum details.
+
+## 2026-10-11 (growth run, Sunday)
+
+- Chose the Impressum and Datenschutz drafts: first item in Growth and a Phase 0 "done when" item; no
+  public web launch, store listing or organizer outreach can happen without them.
+- `src/content/legal.ts`: German Impressum (§ 5 DDG, § 18 MStV, organizer content, no ODR link since
+  the EU platform closed in July 2025) and Datenschutzerklärung written for what the app really does:
+  Vercel hosting, Supabase in Frankfurt, sign-up data, code e-mails, likes and vouchers, location used
+  only on the device to find the city, maps (OpenFreeMap / Apple / Google), local storage, rights,
+  BayLDA. Company details are placeholders in one `company` block. The info page now shows headings.
+- `marketing/legal/README.md`: what the owner fills in, what to check (DPAs, e-mail provider), which
+  sections to add before PostHog/Sentry/push/social sign-in, and where the links must appear.
+- Checks: typecheck, lint, 69 unit tests (2 new), 39 database tests, web export, smoke test 9/9.
+- Next growth steps: Nutzungsbedingungen draft, then competitor notes and the organizer outreach kit.
+- Owner: send the company details (or fill them in); a lawyer should check the texts before launch.
+
+## 2026-10-11 (nightly, Sunday)
+
+- Chose the Supabase implementation of the data layer: it is the Phase 0 bottleneck ("real accounts
+  and events") and the last code step before the owner's Supabase project can go live.
+- `src/api/supabase.ts`: the whole backend contract on Supabase (events and the map through
+  `event_cards` / `events_in_view`, e-mail sign-in, sign-up and password reset with 6-digit codes,
+  profile and organizer editing, likes, vouchers, creating events). German error messages for wrong
+  passwords, expired codes, taken e-mails, no connection. Google/Apple sign-in and photo uploads say
+  "kommt bald" / use the default photo for now.
+- Switched on only when `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set; it
+  loads as its own 286 kB web chunk, so the first bundle stays at 1.5 MB and the mock is unchanged.
+  The filter sheet's price chart and dates now come from the loaded events, not the sample file.
+- `.github/workflows/db-migrate.yml` + `supabase/config.toml`: applies migrations on merge to `main`
+  (skips with a notice until the secrets exist).
+- `docs/SUPABASE_SETUP.md`: the owner's dashboard steps (about 15 minutes).
+- Checks: typecheck, lint, 67 unit tests (14 new, with a fake Supabase client), 39 database tests,
+  web export, smoke test 9/9 (mock). Not yet run against a live Supabase project (none exists).
+- Next: once the project exists, walk every flow on the nightly preview against it; otherwise
+  account deletion (roadmap 4) or the date/time pickers in Erstelle (roadmap 5).
+- Owner: create the Supabase project and follow `docs/SUPABASE_SETUP.md`; the app switches over by
+  itself once the two Vercel variables are set.
+
+## 2026-10-10 (afternoon)
+
+- Supabase database schema: `supabase/migrations/20261010150000_initial_schema.sql` (profiles from a
+  sign-up trigger, organizers, events with PostGIS, media, deals, vouchers, likes, storage buckets,
+  map and "near me" functions). Row-level security and column grants: people only change their own
+  data; editorial flags, likes counts and the verification status can't be written from the app.
+- `supabase/seed.sql` is generated from `src/data/events.ts`; a unit test keeps them in sync.
+- 39 database tests (`npm run test:db`, about 15 s, no Docker): PGlite + PostGIS with a small Supabase
+  stand-in. They found and fixed two bugs before any real database saw the SQL: the sign-up trigger
+  would have failed on every sign-up (an ambiguous `username` reference), and people couldn't delete
+  their own uploads.
+- Docs: `docs/STRATEGY.md` (goal, phases, channels, guardrails for the nightly runs), growth section
+  in the roadmap; the web version is hidden from search engines until Impressum/Datenschutz exist.
+- Checks: typecheck, lint, 53 unit tests, 39 database tests, web export, smoke test.
+- Next: Supabase implementation of `src/api` (off until the env vars are set), then the GitHub Action
+  that applies migrations.
+- Owner: create the Supabase project (Frankfurt) when you can; two new product questions in the
+  roadmap (publishing before verification, public voucher codes).
+
+## 2026-10-10 (daytime session)
+
+- CI on GitHub Actions (typecheck, lint, unit tests, web build, smoke test) for `main`, `nightly`
+  and pull requests.
+- Unit tests with jest-expo (now 50 tests): filters, date/price helpers, the store and the mock backend.
+- Web: purple splash while loading; first bundle 4.7 MB → 1.5 MB (per-icon imports, lazy MapLibre).
+- The app remembers the login, likes, filters and vouchers between starts.
+- Data layer: all screens go through `src/api/` (sign-in, sign-up with code, password reset, events,
+  organizers, likes, vouchers). Today it runs on an on-device mock; Supabase plugs in behind the same
+  contract. Created events now survive reloads, vouchers are claimed through the backend ("Bitte melde
+  dich zuerst an." without an account) and stay claimed.
+- Checks: typecheck, lint, 50 unit tests, web export, smoke test 9/9 flows.
+- Next: Supabase schema (migrations checked locally with PGlite), then the Supabase implementation.
+- Owner: nothing new; creating the Supabase project is still the next thing needed from you.
+
 ## 2026-10-10 (before the nightly runs)
 
 State of the app when the schedule started:

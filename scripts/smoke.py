@@ -124,12 +124,57 @@ async def flow_user_tabs(pg, base):
     await pg.get_by_role('tab', name='Profil').click()
     await expect_text(pg, 'Datenschutz')
     await shot(pg, 'profile')
+    await click_text(pg, 'Nutzungsbedingungen')
+    await expect_path(pg, '/info/nutzungsbedingungen')
+    await expect_text(pg, '7. Inhalte melden und Moderation')
+    await pg.go_back()
+    await expect_path(pg, '/profil')
     await pg.get_by_role('tab', name='Erstelle').click()
     await fill(pg, 'Titel...', 'Smoke Test Event')
     await fill(pg, '29.01.2025', '31.01.2025')
     await click_top(pg, 'div', 'Event erstellen')
     await expect_path(pg, '/event/')
     await expect_text(pg, 'Smoke Test Event')
+    # The backend keeps it: a reload (deep link to the event) still finds it.
+    await pg.reload()
+    await expect_text(pg, 'Smoke Test Event', 15000)
+
+
+async def flow_voucher(pg, base):
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Code: drink up', 15000)
+    await click_text(pg, 'Code: drink up')
+    await click_text(pg, 'Voucher sichern')
+    await expect_text(pg, 'Bitte melde dich zuerst an.')
+    await login(pg, base, 'emma@hyve.de')
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Code: drink up', 15000)
+    await click_text(pg, 'Code: drink up')
+    await click_text(pg, 'Voucher sichern')
+    await expect_text(pg, 'Voucher gesichert ✓')
+    await shot(pg, 'voucher')
+    # Claimed vouchers stay claimed after a restart.
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Code: drink up', 15000)
+    await click_text(pg, 'Code: drink up')
+    await expect_text(pg, 'Voucher gesichert ✓')
+
+
+async def flow_remembers_login(pg, base):
+    await login(pg, base, 'emma@hyve.de')
+    await pg.get_by_role('tab', name='Entdecke').click()
+    await pg.get_by_label('Gefällt mir').first.click()
+    # A fresh start of the app goes straight to the map and keeps the like.
+    await pg.goto(base + '/')
+    await expect_path(pg, '/karte', 10000)
+    liked = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-app')).state.liked")
+    if not any(liked.values()):
+        raise AssertionError(f'like was not saved: {liked}')
+    await pg.get_by_role('tab', name='Profil').click()
+    await click_top(pg, 'div', 'Logout')
+    await expect_path(pg, '/login')
+    await pg.goto(base + '/')
+    await expect_path(pg, '/login', 10000)
 
 
 async def flow_event(pg, base):
@@ -209,14 +254,46 @@ async def flow_company_demo(pg, base):
     await shot(pg, 'company-profile')
 
 
+async def flow_delete_account(pg, base):
+    await login(pg, base, 'lea@hyve.de')
+    await pg.get_by_role('tab', name='Erstelle').click()
+    await fill(pg, 'Titel...', 'Lösch mich')
+    await fill(pg, '29.01.2025', '31.01.2025')
+    await click_top(pg, 'div', 'Event erstellen')
+    await expect_path(pg, '/event/')
+    event_path = await pg.evaluate('location.pathname')
+    await pg.goto(base + '/karte')
+    await pg.get_by_role('tab', name='Profil').click()
+    await click_top(pg, 'div', 'Konto löschen')
+    await expect_path(pg, '/account-delete')
+    await expect_text(pg, 'Konto endgültig löschen')
+    # The button only works once the word is typed.
+    await click_top(pg, 'div', 'Konto endgültig löschen')
+    await pg.wait_for_timeout(300)
+    if not (await pg.evaluate('location.pathname')).startswith('/account-delete'):
+        raise AssertionError('deleted without the confirmation word')
+    await fill(pg, 'Gib LÖSCHEN ein', 'löschen')
+    await shot(pg, 'account-delete')
+    await click_text(pg, 'Konto endgültig löschen')
+    await expect_path(pg, '/login')
+    # Signed out for good, and the account's event is gone.
+    await pg.goto(base + '/')
+    await expect_path(pg, '/login', 10000)
+    await pg.goto(base + event_path)
+    await expect_text(pg, 'Event nicht gefunden.', 15000)
+
+
 FLOWS = [
     ('onboarding → login', flow_onboarding),
     ('user login, tabs and create event', flow_user_tabs),
+    ('remembers the login after a restart, logout forgets it', flow_remembers_login),
     ('event page and organizer profile', flow_event),
+    ('voucher needs a login and stays claimed', flow_voucher),
     ('user sign-up', flow_user_signup),
     ('company sign-up', flow_company_signup),
     ('password reset', flow_password_reset),
     ('company demo login (info@club-n.de)', flow_company_demo),
+    ('account deletion removes the account and its events', flow_delete_account),
 ]
 
 

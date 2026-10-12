@@ -43,6 +43,7 @@ Build: `expo export -p web`, output `dist/`.
 | Event detail + deal voucher | `src/app/event/[id].tsx` | Event |
 | Organizer profile with its events | `src/app/organizer/[id].tsx` | Club N! |
 | Edit profile / company contact details | `src/app/profile-edit.tsx` | Persönliche Daten, Kontaktdaten |
+| Delete account (type LÖSCHEN to confirm) | `src/app/account-delete.tsx` | none (built from the form screens; needs a design check) |
 
 **Demo logins** (any password with 4+ characters): any e-mail opens the user profile "Emma";
 `info@club-n.de` opens the company account of the organizer **Club N!** with its events.
@@ -62,7 +63,10 @@ Supporting code:
 - `docs/NIGHTLY_LOG.md`: what each nightly run changed.
 - `CLAUDE.md`: commands, gotchas and conventions for working on the code.
 - `python3 scripts/smoke.py` walks the main flows in a headless browser against the web build.
+- `npm run test:db` checks the Supabase schema in `supabase/` (PGlite with PostGIS, no Docker needed).
 - `scripts/build-preview.sh` builds the shared web preview.
 
-Main gaps today: everything runs on mock data (backend plan: Supabase, EU Frankfurt), state resets on
-reload, Android release builds need a Google Maps key, and Datenschutz/Impressum are placeholders.
+Main gaps today: the app runs on mock data until a Supabase project is connected (schema in
+`supabase/`, client in `src/api/supabase.ts`, steps in `docs/SUPABASE_SETUP.md`), Android release builds need a Google Maps key, and
+Datenschutz, Impressum and Nutzungsbedingungen are drafts waiting for the company details
+(`marketing/legal/README.md`).

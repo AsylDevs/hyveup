@@ -1,0 +1,549 @@
+// Database tests: runs the migrations and the seed on PGlite (Postgres compiled to WebAssembly) with
+// PostGIS and a small Supabase stand-in, then checks sign-up, row-level security, triggers and the
+// map queries the app relies on. Run with `npm run test:db` (takes about 15 seconds, no Docker).
+
+import { PGlite } from '@electric-sql/pglite';
+import { postgis } from '@electric-sql/pglite-postgis';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { after, before, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const TESTS = dirname(fileURLToPath(import.meta.url));
+const SUPABASE = join(TESTS, '..');
+const read = (...parts) => readFileSync(join(...parts), 'utf8');
+
+// Seeded sample data (supabase/seed.sql, generated from src/data/events.ts).
+const SEED = {
+  events: 9,
+  organizers: 3,
+  deals: 6,
+  clubN: '5d513b3f-0ed9-2888-d5a5-71aff5d33f2e',
+  theParty: '860684ef-8681-b3b8-9e0f-07721fee2eab',
+  runAndBrunch: 'a04af123-03b5-4cf6-2fe5-c325c4cd55a7',
+};
+const MUNICH = { south: 48.06, west: 11.36, north: 48.25, east: 11.72 };
+const MARIENPLATZ = { latitude: 48.1374, longitude: 11.5755 };
+
+const PERMISSION_DENIED = '42501'; // also what a row-level security violation reports
+const UNIQUE_VIOLATION = '23505';
+const INVALID_PARAMETER = '22023';
+const NO_DATA_FOUND = 'P0002';
+
+/** @type {PGlite} */
+let db;
+
+/** Runs one statement as a signed-in person (or anonymously with `null`) and keeps its changes. */
+function as(userId, sql, params = []) {
+  return db.transaction(async (tx) => {
+    await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [userId ?? '']);
+    await tx.exec(`set local role ${userId ? 'authenticated' : 'anon'}`);
+    return tx.query(sql, params);
+  });
+}
+
+const rows = async (userId, sql, params) => (await as(userId, sql, params)).rows;
+const affected = async (userId, sql, params) => (await as(userId, sql, params)).affectedRows ?? 0;
+
+/** Asserts that a statement fails with the given SQLSTATE code. */
+async function fails(promise, code) {
+  await assert.rejects(promise, (error) => {
+    assert.equal(error.code, code, `expected ${code}, got ${error.code}: ${error.message}`);
+    return true;
+  });
+}
+
+/** Signs up like Supabase Auth does: a row in auth.users with the app's metadata. */
+async function signUp(email, meta) {
+  const result = await db.query(
+    `insert into auth.users (email, raw_user_meta_data) values ($1, $2::text::jsonb) returning id`,
+    [email, JSON.stringify(meta)],
+  );
+  return result.rows[0].id;
+}
+
+const newEvent = (overrides = {}) => ({
+  title: 'Spieleabend',
+  category: 'kultur',
+  starts_on: '2026-11-14',
+  start_time: '19:00',
+  end_time: '23:00',
+  venue: 'Café Kosmos',
+  city: 'München',
+  address: 'Dachauer Str. 7, 80335 München',
+  latitude: 48.1445,
+  longitude: 11.5568,
+  prices: JSON.stringify([
+    { label: 'Normal', amount: 6 },
+    { label: 'Studierende', amount: 4 },
+  ]),
+  ...overrides,
+});
+
+/** Inserts an event as the given person through the columns the app may write. */
+async function createEvent(userId, overrides) {
+  const event = newEvent(overrides);
+  const columns = Object.keys(event);
+  const placeholders = columns.map((c, i) => (c === 'prices' ? `$${i + 1}::text::jsonb` : `$${i + 1}`));
+  const [row] = await rows(
+    userId,
+    `insert into public.events (${columns.join(', ')}) values (${placeholders.join(', ')}) returning id`,
+    Object.values(event),
+  );
+  return row.id;
+}
+
+const cardOf = async (userId, eventId) =>
+  (await rows(userId, 'select * from public.event_cards where id = $1', [eventId]))[0];
+
+let emma; // a person
+let jonas; // another person
+let club; // a company account
+let clubOrganizer;
+
+before(async () => {
+  db = await PGlite.create({ extensions: { postgis } });
+  await db.exec(read(TESTS, 'supabase-shim.sql'));
+  for (const file of readdirSync(join(SUPABASE, 'migrations')).filter((f) => f.endsWith('.sql')).sort()) {
+    await db.exec(read(SUPABASE, 'migrations', file));
+  }
+  await db.exec(read(SUPABASE, 'seed.sql'));
+
+  emma = await signUp('emma@example.com', {
+    first_name: 'Emma',
+    last_name: 'Schmidt',
+    username: 'Emma_S',
+    birthday: '05.03.2001',
+    city: 'München',
+  });
+  jonas = await signUp('jonas@example.com', { first_name: 'Jonas', last_name: 'Weber', username: 'jonas' });
+  club = await signUp('kontakt@club-test.de', {
+    account_type: 'company',
+    org_name: 'Club Test',
+    phone: '089 123456',
+    address: 'Teststraße 1, 80331 München',
+  });
+  [{ id: clubOrganizer }] = (await db.query('select id from public.organizers where owner_id = $1', [club])).rows;
+});
+
+after(async () => {
+  await db?.close();
+});
+
+describe('schema and seed', () => {
+  it('loads the sample data', async () => {
+    const [counts] = (
+      await db.query(`select
+        (select count(*)::int from public.events) as events,
+        (select count(*)::int from public.organizers where owner_id is null) as organizers,
+        (select count(*)::int from public.deals) as deals`)
+    ).rows;
+    assert.deepEqual(counts, { events: SEED.events, organizers: SEED.organizers, deals: SEED.deals });
+  });
+
+  it('can run the seed twice', async () => {
+    await db.exec(read(SUPABASE, 'seed.sql'));
+    const [{ events, media }] = (
+      await db.query(`select (select count(*)::int from public.events) as events,
+        (select count(*)::int from public.event_media) as media`)
+    ).rows;
+    assert.equal(events, SEED.events);
+    assert.equal(media, 14);
+  });
+
+  it('turns on row-level security for every table', async () => {
+    const { rows: open } = await db.query(`
+      select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity`);
+    assert.deepEqual(open, []);
+  });
+
+  it('never lets visitors write, and nobody truncate', async () => {
+    const { rows: grants } = await db.query(`
+      select grantee, table_name, privilege_type from information_schema.role_table_grants
+      where table_schema = 'public' and grantee in ('anon', 'authenticated')
+        and (privilege_type in ('TRUNCATE', 'REFERENCES', 'TRIGGER')
+          or (grantee = 'anon' and privilege_type <> 'SELECT'))`);
+    assert.deepEqual(grants, []);
+  });
+
+  it('only exposes the intended functions', async () => {
+    const can = async (role, fn) =>
+      (await db.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, fn])).rows[0].ok;
+    assert.equal(await can('anon', 'public.events_in_view(float8, float8, float8, float8, public.event_category[], date, numeric, numeric)'), true);
+    assert.equal(await can('anon', 'public.claim_voucher(uuid)'), false);
+    assert.equal(await can('authenticated', 'public.claim_voucher(uuid)'), true);
+    for (const fn of ['handle_new_user()', 'prepare_event()', 'count_likes()', 'set_updated_at()']) {
+      assert.equal(await can('authenticated', `public.${fn}`), false, fn);
+      assert.equal(await can('anon', `public.${fn}`), false, fn);
+    }
+  });
+});
+
+describe('sign-up', () => {
+  it('creates a profile from the metadata', async () => {
+    const [profile] = await rows(emma, 'select * from public.profiles');
+    assert.equal(profile.account_type, 'user');
+    assert.equal(profile.first_name, 'Emma');
+    assert.equal(profile.last_name, 'Schmidt');
+    assert.equal(profile.username, 'emma_s');
+    assert.equal(profile.city, 'München');
+    assert.equal(profile.birthday.toISOString().slice(0, 10), '2001-03-05');
+  });
+
+  it('creates the organizer for companies, pending verification', async () => {
+    const [profile] = await rows(club, 'select account_type, first_name from public.profiles');
+    assert.deepEqual(profile, { account_type: 'company', first_name: 'Club Test' });
+    const [organizer] = await rows(null, 'select * from public.organizers where id = $1', [clubOrganizer]);
+    assert.equal(organizer.name, 'Club Test');
+    assert.equal(organizer.phone, '089 123456');
+    assert.equal(organizer.email, 'kontakt@club-test.de');
+    assert.equal(organizer.address, 'Teststraße 1, 80331 München');
+    assert.equal(organizer.verification_status, 'pending');
+  });
+
+  it('never fails on a bad birthday or a taken username', async () => {
+    const id = await signUp('mia@example.com', { first_name: 'Mia', username: 'EMMA_s', birthday: '31.02.2001' });
+    const [profile] = await rows(id, 'select username, birthday from public.profiles');
+    assert.deepEqual(profile, { username: null, birthday: null });
+    const future = await signUp('tim@example.com', { first_name: 'Tim', birthday: '01.01.2999' });
+    assert.equal((await rows(future, 'select birthday from public.profiles'))[0].birthday, null);
+  });
+
+  it('copes with missing metadata', async () => {
+    const id = await signUp('leer@example.com', {});
+    const [profile] = await rows(id, 'select account_type, first_name, username from public.profiles');
+    assert.deepEqual(profile, { account_type: 'user', first_name: '', username: null });
+  });
+});
+
+describe('profiles', () => {
+  it('shows people only their own profile', async () => {
+    const visible = await rows(emma, 'select id from public.profiles');
+    assert.deepEqual(visible, [{ id: emma }]);
+    await fails(rows(null, 'select id from public.profiles'), PERMISSION_DENIED);
+  });
+
+  it('lets people edit their own profile', async () => {
+    assert.equal(await affected(emma, `update public.profiles set bio = 'Tanzt gern.' where id = $1`, [emma]), 1);
+    assert.equal(await affected(jonas, `update public.profiles set bio = 'gehackt' where id = $1`, [emma]), 0);
+    const [{ bio }] = await rows(emma, 'select bio from public.profiles');
+    assert.equal(bio, 'Tanzt gern.');
+  });
+
+  it('keeps the account type fixed', async () => {
+    await fails(as(emma, `update public.profiles set account_type = 'company' where id = $1`, [emma]), PERMISSION_DENIED);
+  });
+
+  it('keeps usernames unique', async () => {
+    await fails(as(jonas, `update public.profiles set username = 'Emma_S' where id = $1`, [jonas]), UNIQUE_VIOLATION);
+  });
+
+  it('has no way to create profiles from the app', async () => {
+    await fails(as(emma, `insert into public.profiles (id) values (gen_random_uuid())`), PERMISSION_DENIED);
+  });
+});
+
+describe('organizers', () => {
+  it('are public', async () => {
+    const all = await rows(null, 'select id from public.organizers');
+    assert.equal(all.length, SEED.organizers + 1);
+  });
+
+  it('can be edited by their company, except the verification', async () => {
+    assert.equal(await affected(club, `update public.organizers set phone = '089 999' where id = $1`, [clubOrganizer]), 1);
+    await fails(
+      as(club, `update public.organizers set verification_status = 'verified' where id = $1`, [clubOrganizer]),
+      PERMISSION_DENIED,
+    );
+    assert.equal(await affected(club, `update public.organizers set name = 'Fake' where id = $1`, [SEED.clubN]), 0);
+    assert.equal(await affected(emma, `update public.organizers set name = 'Fake' where id = $1`, [clubOrganizer]), 0);
+  });
+
+  it('cannot be created from the app', async () => {
+    await fails(as(emma, `insert into public.organizers (name) values ('Mein Club')`), PERMISSION_DENIED);
+  });
+});
+
+describe('events', () => {
+  let emmasEvent;
+  let clubEvent;
+
+  it('are public', async () => {
+    const cards = await rows(null, 'select * from public.event_cards');
+    assert.equal(cards.length, SEED.events);
+    const party = cards.find((c) => c.id === SEED.theParty);
+    assert.equal(party.organizer_name, 'Club N!');
+    assert.equal(party.organizer_verified, true);
+    assert.equal(party.organizer_logo_url, 'bundled:club-n');
+    assert.equal(Number(party.min_price), 5);
+    assert.equal(party.is_event_of_the_day, true);
+    assert.deepEqual(party.deal, {
+      type: 'drink',
+      title: 'Freigetränk',
+      description: 'Bestelle ein Getränk und erhalte ein weiteres gratis!',
+      code: 'drink up',
+      terms: 'Gib den Code beim Kauf deines ersten Drinks an und sichere dir deinen Gratis-Voucher!',
+    });
+    assert.deepEqual(
+      party.media.map((m) => m.url),
+      ['bundled:party', 'bundled:dancing', 'bundled:concert'],
+    );
+  });
+
+  it('cannot be created by visitors', async () => {
+    await fails(createEvent(null), PERMISSION_DENIED);
+  });
+
+  it('can be created by people, hosted under their first name', async () => {
+    emmasEvent = await createEvent(emma);
+    const card = await cardOf(null, emmasEvent);
+    assert.equal(card.created_by, emma);
+    assert.equal(card.organizer_id, `user:${emma}`);
+    assert.equal(card.organizer_name, 'Emma');
+    assert.equal(card.organizer_verified, false);
+    assert.equal(Number(card.min_price), 4);
+    assert.deepEqual(card.media, []);
+    assert.equal(card.deal, null);
+  });
+
+  it('can be created by companies under their organizer', async () => {
+    clubEvent = await createEvent(club, { organizer_id: clubOrganizer, title: 'Club Test Opening' });
+    const card = await cardOf(null, clubEvent);
+    assert.equal(card.organizer_id, clubOrganizer);
+    assert.equal(card.organizer_name, 'Club Test');
+    assert.equal(card.organizer_phone, '089 999');
+    assert.equal(card.organizer_verified, false);
+  });
+
+  it("can't be published under someone else's organizer", async () => {
+    await fails(createEvent(emma, { organizer_id: SEED.clubN }), PERMISSION_DENIED);
+    await fails(createEvent(club, { organizer_id: SEED.clubN }), PERMISSION_DENIED);
+  });
+
+  it("can't set the creator, editorial flags or counters", async () => {
+    await fails(createEvent(emma, { created_by: jonas }), PERMISSION_DENIED);
+    await fails(createEvent(emma, { is_popular: true }), PERMISSION_DENIED);
+    await fails(createEvent(emma, { likes_count: 1000 }), PERMISSION_DENIED);
+    await fails(createEvent(emma, { min_price: 0 }), PERMISSION_DENIED);
+    await fails(as(emma, `update public.events set is_event_of_the_day = true where id = $1`, [emmasEvent]), PERMISSION_DENIED);
+  });
+
+  it('checks the price list', async () => {
+    for (const prices of [
+      { amount: 5 },
+      [{ label: 'Normal' }],
+      [{ label: 'Normal', amount: '5' }],
+      [{ label: 'Normal', amount: -1 }],
+      [{ label: '', amount: 5 }],
+      Array.from({ length: 11 }, (_, i) => ({ label: `Preis ${i}`, amount: i })),
+    ]) {
+      await fails(createEvent(emma, { prices: JSON.stringify(prices) }), INVALID_PARAMETER);
+    }
+    const free = await createEvent(emma, { prices: '[]', title: 'Ohne Preis' });
+    assert.equal(Number((await cardOf(null, free)).min_price), 0);
+    await as(emma, 'delete from public.events where id = $1', [free]);
+  });
+
+  it('can be changed and deleted only by their creator', async () => {
+    assert.equal(await affected(emma, `update public.events set title = 'Spieleabend XL' where id = $1`, [emmasEvent]), 1);
+    assert.equal(await affected(jonas, `update public.events set title = 'Gehackt' where id = $1`, [emmasEvent]), 0);
+    assert.equal(await affected(jonas, 'delete from public.events where id = $1', [emmasEvent]), 0);
+    assert.equal(await affected(club, `update public.events set title = 'Gehackt' where id = $1`, [SEED.theParty]), 0);
+    assert.equal((await cardOf(null, emmasEvent)).title, 'Spieleabend XL');
+  });
+
+  it("can't be moved to someone else's organizer", async () => {
+    await fails(
+      as(club, 'update public.events set organizer_id = $2 where id = $1', [clubEvent, SEED.clubN]),
+      PERMISSION_DENIED,
+    );
+  });
+
+  it('keep the cheapest price up to date', async () => {
+    await as(emma, `update public.events set prices = '[{"label":"Normal","amount":3.5}]' where id = $1`, [emmasEvent]);
+    assert.equal(Number((await cardOf(null, emmasEvent)).min_price), 3.5);
+  });
+
+  it('get photos and deals from their creator only', async () => {
+    await as(emma, `insert into public.event_media (event_id, url, position) values ($1, 'b.jpg', 1), ($1, 'a.jpg', 0)`, [emmasEvent]);
+    await fails(as(jonas, `insert into public.event_media (event_id, url) values ($1, 'x.jpg')`, [emmasEvent]), PERMISSION_DENIED);
+    await fails(as(club, `insert into public.event_media (event_id, url) values ($1, 'x.jpg')`, [SEED.theParty]), PERMISSION_DENIED);
+    assert.equal(await affected(jonas, 'delete from public.event_media where event_id = $1', [emmasEvent]), 0);
+
+    await as(emma, `insert into public.deals (event_id, title, code) values ($1, 'Freigetränk', 'SPIEL')`, [emmasEvent]);
+    await fails(as(jonas, `insert into public.deals (event_id, title, code) values ($1, 'Gratis', 'X')`, [SEED.runAndBrunch]), PERMISSION_DENIED);
+    assert.equal(await affected(jonas, `update public.deals set code = 'X' where event_id = $1`, [emmasEvent]), 0);
+
+    const card = await cardOf(null, emmasEvent);
+    assert.deepEqual(card.media.map((m) => m.url), ['a.jpg', 'b.jpg']);
+    assert.equal(card.deal.code, 'SPIEL');
+  });
+});
+
+describe('likes', () => {
+  const likes = async () => (await cardOf(null, SEED.theParty)).likes_count;
+
+  it('count up and down and stay private', async () => {
+    const start = await likes();
+    await as(emma, 'insert into public.likes (event_id) values ($1)', [SEED.theParty]);
+    await as(jonas, 'insert into public.likes (event_id) values ($1)', [SEED.theParty]);
+    assert.equal(await likes(), start + 2);
+
+    assert.deepEqual(await rows(emma, 'select user_id from public.likes'), [{ user_id: emma }]);
+    assert.equal(await affected(emma, 'delete from public.likes where user_id = $1', [jonas]), 0);
+    assert.equal(await affected(jonas, 'delete from public.likes where event_id = $1', [SEED.theParty]), 1);
+    assert.equal(await likes(), start + 1);
+  });
+
+  it('only for yourself and only when signed in', async () => {
+    await fails(as(emma, 'insert into public.likes (user_id, event_id) values ($1, $2)', [jonas, SEED.theParty]), PERMISSION_DENIED);
+    await fails(as(null, 'insert into public.likes (event_id) values ($1)', [SEED.theParty]), PERMISSION_DENIED);
+    await fails(as(emma, 'insert into public.likes (event_id) values ($1)', [SEED.theParty]), UNIQUE_VIOLATION);
+  });
+});
+
+describe('vouchers', () => {
+  it('are claimed once and return the code', async () => {
+    const [first] = await rows(emma, 'select * from public.claim_voucher($1)', [SEED.theParty]);
+    assert.equal(first.code, 'drink up');
+    const [again] = await rows(emma, 'select * from public.claim_voucher($1)', [SEED.theParty]);
+    assert.equal(again.claimed_at.getTime(), first.claimed_at.getTime());
+    assert.deepEqual(
+      (await rows(emma, 'select event_id from public.voucher_claims')).map((r) => r.event_id),
+      [SEED.theParty],
+    );
+  });
+
+  it('stay private', async () => {
+    assert.deepEqual(await rows(jonas, 'select * from public.voucher_claims'), []);
+    await fails(as(jonas, 'insert into public.voucher_claims (user_id, event_id) values ($1, $2)', [emma, SEED.theParty]), PERMISSION_DENIED);
+  });
+
+  it('need a deal and a signed-in person', async () => {
+    await fails(as(emma, 'select * from public.claim_voucher($1)', [SEED.runAndBrunch]), NO_DATA_FOUND);
+    await fails(as(null, 'select * from public.claim_voucher($1)', [SEED.theParty]), PERMISSION_DENIED);
+  });
+});
+
+describe('map queries', () => {
+  const inView = (box, extra = '', params = []) =>
+    rows(
+      null,
+      `select id, title, category, min_price from public.events_in_view($1, $2, $3, $4${extra})`,
+      [box.south, box.west, box.north, box.east, ...params],
+    );
+
+  it('find the events inside the visible area', async () => {
+    const all = await inView(MUNICH);
+    assert.equal(all.length, SEED.events + 1 + 1); // seed + Emma's + Club Test's
+    const schwabing = await inView({ south: 48.152, west: 11.575, north: 48.17, east: 11.6 });
+    assert.deepEqual(
+      schwabing.map((e) => e.title).sort(),
+      ['Schwabing Night', 'The Party', 'Winter Picknick'],
+    );
+    assert.deepEqual(await inView({ south: 52.4, west: 13.2, north: 52.6, east: 13.5 }), []);
+  });
+
+  it('apply the filters', async () => {
+    // PGlite can't send a JS array as an enum array, so it goes through text[] (supabase-js sends JSON).
+    const parties = await inView(MUNICH, ', p_categories => $5::text[]::public.event_category[]', [['party']]);
+    assert.deepEqual(parties.map((e) => e.title).sort(), ['Pulse Loft', 'Schwabing Night', 'The Party']);
+    const several = await inView(MUNICH, ', p_categories => $5::text[]::public.event_category[]', [['sport', 'outdoor']]);
+    assert.deepEqual(several.map((e) => e.title).sort(), ['Run & Brunch', 'Winter Picknick']);
+    const any = await inView(MUNICH, ', p_categories => $5::text[]::public.event_category[]', [[]]);
+    assert.equal(any.length, SEED.events + 2);
+    const free = await inView(MUNICH, ', p_price_max => $5', [0]);
+    assert.deepEqual(free.map((e) => e.title).sort(), ['Schwabing Night', 'Street Food Markt', 'Winter Picknick']);
+    const onDay = await inView(MUNICH, ', p_on => $5', ['2025-01-26']);
+    assert.deepEqual(onDay.map((e) => e.title).sort(), ['Run & Brunch', 'The Concert']);
+    const pricey = await inView(MUNICH, ', p_price_min => $5', [20]);
+    assert.deepEqual(pricey.map((e) => e.title), ['The Concert']);
+  });
+
+  it('find events nearby, nearest first', async () => {
+    const near = await rows(null, 'select title, latitude, longitude from public.events_near($1, $2, $3)', [
+      MARIENPLATZ.latitude,
+      MARIENPLATZ.longitude,
+      2500,
+    ]);
+    assert.ok(near.length > 0);
+    const distance = (e) => Math.hypot(e.latitude - MARIENPLATZ.latitude, (e.longitude - MARIENPLATZ.longitude) * 0.67);
+    const distances = near.map(distance);
+    assert.deepEqual(distances, [...distances].sort((a, b) => a - b));
+    assert.ok(near.every((e) => distance(e) < 0.03));
+    const all = await rows(null, 'select id from public.events_near($1, $2, $3)', [MARIENPLATZ.latitude, MARIENPLATZ.longitude, 30000]);
+    assert.equal(all.length, SEED.events + 2);
+  });
+});
+
+describe('storage', () => {
+  const upload = (userId, bucket, name) =>
+    as(userId, 'insert into storage.objects (bucket_id, name) values ($1, $2)', [bucket, name]);
+
+  it('lets people upload only into their own folder', async () => {
+    await upload(emma, 'event-media', `${emma}/spieleabend.jpg`);
+    await upload(club, 'logos', `${club}/logo.png`);
+    await fails(upload(emma, 'event-media', `${jonas}/fake.jpg`), PERMISSION_DENIED);
+    await fails(upload(emma, 'event-media', 'fake.jpg'), PERMISSION_DENIED);
+    await fails(upload(emma, 'private', `${emma}/x.jpg`), PERMISSION_DENIED);
+    await fails(upload(null, 'avatars', 'anon/x.jpg'), PERMISSION_DENIED);
+  });
+
+  it('lets people list, replace and delete only their own uploads', async () => {
+    assert.deepEqual(await rows(jonas, 'select name from storage.objects'), []);
+    assert.deepEqual(await rows(emma, 'select name from storage.objects'), [{ name: `${emma}/spieleabend.jpg` }]);
+    assert.equal(await affected(jonas, `update storage.objects set name = $2 where name = $1`, [`${emma}/spieleabend.jpg`, `${jonas}/x.jpg`]), 0);
+    await fails(
+      as(emma, `update storage.objects set name = $2 where name = $1`, [`${emma}/spieleabend.jpg`, `${jonas}/x.jpg`]),
+      PERMISSION_DENIED,
+    );
+    assert.equal(await affected(jonas, `delete from storage.objects where name = $1`, [`${emma}/spieleabend.jpg`]), 0);
+    assert.equal(await affected(emma, `delete from storage.objects where name = $1`, [`${emma}/spieleabend.jpg`]), 1);
+  });
+});
+
+describe('deleting an account', () => {
+  it('removes the profile, organizer, events, likes and vouchers', async () => {
+    const likesBefore = (await cardOf(null, SEED.theParty)).likes_count;
+    await rows(emma, 'select public.delete_my_account()');
+    await rows(club, 'select public.delete_my_account()');
+
+    const [left] = (
+      await db.query(
+        `select
+          (select count(*)::int from public.profiles where id in ($1, $2)) as profiles,
+          (select count(*)::int from public.organizers where owner_id = $2) as organizers,
+          (select count(*)::int from public.events where created_by in ($1, $2)) as events,
+          (select count(*)::int from public.likes where user_id = $1) as likes,
+          (select count(*)::int from public.voucher_claims where user_id = $1) as vouchers`,
+        [emma, club],
+      )
+    ).rows;
+    assert.deepEqual(left, { profiles: 0, organizers: 0, events: 0, likes: 0, vouchers: 0 });
+    assert.equal((await cardOf(null, SEED.theParty)).likes_count, likesBefore - 1);
+    assert.equal((await rows(null, 'select count(*)::int as n from public.events'))[0].n, SEED.events);
+    assert.equal((await db.query('select count(*)::int as n from auth.users where id in ($1, $2)', [emma, club])).rows[0].n, 0);
+    // Other accounts are untouched.
+    assert.equal((await rows(jonas, 'select count(*)::int as n from public.profiles'))[0].n, 1);
+  });
+
+  it('only deletes your own account, and only when signed in', async () => {
+    await fails(as(null, 'select public.delete_my_account()'), PERMISSION_DENIED);
+    const can = async (role) =>
+      (await db.query(`select has_function_privilege($1, 'public.delete_my_account()', 'execute') as ok`, [role])).rows[0].ok;
+    assert.equal(await can('anon'), false);
+    assert.equal(await can('authenticated'), true);
+    // Signed in as "authenticated" but without a user id in the token: deletes nothing.
+    const before = (await db.query('select count(*)::int as n from auth.users')).rows[0].n;
+    await fails(
+      db.transaction(async (tx) => {
+        await tx.exec('set local role authenticated');
+        return tx.query('select public.delete_my_account()');
+      }),
+      PERMISSION_DENIED,
+    );
+    assert.equal((await db.query('select count(*)::int as n from auth.users')).rows[0].n, before);
+  });
+});

@@ -3,17 +3,25 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { SplashLogo } from '@/components/ui';
-import { useApp } from '@/store/app';
+import { startApp, useApp } from '@/store/app';
 import { colors } from '@/theme';
 
 /** Purple splash ("hyve up – bee ready") that routes to onboarding, login or the app. */
 export default function Splash() {
   useEffect(() => {
-    const t = setTimeout(() => {
+    let active = true;
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    // Wait for the saved state and the session check, so a signed-in person goes straight to the
+    // map. A slow backend doesn't hold the splash for more than a few seconds.
+    const ready = Promise.race([startApp().catch(() => {}), wait(4000)]);
+    Promise.all([wait(1400), ready]).then(() => {
+      if (!active) return;
       const { profile, hasOnboarded } = useApp.getState();
       router.replace(profile ? '/karte' : hasOnboarded ? '/login' : '/onboarding');
-    }, 1400);
-    return () => clearTimeout(t);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (

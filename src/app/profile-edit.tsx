@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { Building2 } from 'lucide-react-native';
 import { useState } from 'react';
 
 import { FormStep } from '@/components/FormStep';
 import { PersonFilled } from '@/components/Glyphs';
+import { Building2 } from '@/components/icons';
 import { TextField } from '@/components/ui';
 import { useApp, type Profile } from '@/store/app';
 import { colors } from '@/theme';
@@ -28,8 +28,8 @@ function UserEdit({ profile }: { profile: Profile | null }) {
       title="Persönliche Daten"
       cta="Speichern"
       canSubmit={!!firstName.trim()}
-      onSubmit={() => {
-        update({ firstName, lastName, username, bio, city });
+      onSubmit={async () => {
+        await update({ firstName: firstName.trim(), lastName: lastName.trim(), username: username.trim(), bio: bio.trim(), city: city.trim() });
         router.back();
       }}>
       <TextField placeholder="Vorname" value={firstName} onChangeText={setFirstName} />
@@ -55,8 +55,8 @@ function CompanyEdit({ profile }: { profile: Profile }) {
       title="Kontaktdaten"
       cta="Speichern"
       canSubmit={!!orgName.trim()}
-      onSubmit={() => {
-        update({ orgName: orgName.trim(), firstName: orgName.trim(), phone: phone.trim(), address: address.trim(), email: email.trim() });
+      onSubmit={async () => {
+        await update({ orgName: orgName.trim(), firstName: orgName.trim(), phone: phone.trim(), address: address.trim(), email: email.trim() });
         router.back();
       }}>
       <TextField placeholder="Name der Veranstaltungsorganisation" value={orgName} onChangeText={setOrgName} />

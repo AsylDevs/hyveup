@@ -1,9 +1,9 @@
 import type { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { CirclePlay, CirclePlus, MapPin, User, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CirclePlay, CirclePlus, MapPin, User, type LucideIcon } from '@/components/icons';
 import { colors, fonts, shadow } from '@/theme';
 
 type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];

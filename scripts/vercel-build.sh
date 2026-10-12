@@ -1,0 +1,24 @@
+#!/bin/sh
+# Vercel build for the web version (see vercel.json).
+#
+# Preview deployments (every branch except main, e.g. the nightly preview) talk to the Supabase
+# project "hyve-up" (Frankfurt). Production stays on the sample data until the e-mail templates are
+# set up and the flows are checked; then move these two values into the Vercel project settings
+# for Production as well. Values set in the Vercel settings always win over these defaults.
+# Both values are public by design (row-level security protects the data); never put the
+# service-role key here.
+set -e
+
+if [ "$VERCEL_GIT_COMMIT_REF" != "main" ]; then
+  : "${EXPO_PUBLIC_SUPABASE_URL:=https://cgdslqefwhxfoqtcrktp.supabase.co}"
+  : "${EXPO_PUBLIC_SUPABASE_ANON_KEY:=sb_publishable_AiY_nsJ1HhNORSghCeOlKg_ZkQWzUWh}"
+  export EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_ANON_KEY
+fi
+
+if [ -n "$EXPO_PUBLIC_SUPABASE_URL" ]; then
+  echo "Backend: Supabase ($EXPO_PUBLIC_SUPABASE_URL)"
+else
+  echo "Backend: on-device sample data"
+fi
+
+exec npx expo export -p web --clear

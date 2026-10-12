@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { messageOf } from '@/api';
 import { AppleIcon, GoogleIcon } from '@/components/BrandIcons';
 import { Button, TextField } from '@/components/ui';
 import { eventImages } from '@/data/events';
@@ -14,24 +15,35 @@ import { colors, fonts } from '@/theme';
 export default function Login() {
   const insets = useSafeAreaInsets();
   const login = useApp((s) => s.login);
+  const loginWithProvider = useApp((s) => s.loginWithProvider);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const run = async (action: () => Promise<void>) => {
+    if (busy) return;
+    setError(null);
+    setBusy(true);
+    try {
+      await action();
+      router.replace('/karte');
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const submit = () => {
     if (!email.includes('@') || password.length < 4) {
       setError('Bitte gib deine E-Mail und dein Passwort ein.');
       return;
     }
-    setError(null);
-    login(email.trim());
-    router.replace('/karte');
+    run(() => login(email.trim(), password));
   };
 
-  const social = () => {
-    login('emma.schneider@gmail.com');
-    router.replace('/karte');
-  };
+  const social = (provider: 'google' | 'apple') => run(() => loginWithProvider(provider));
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.white }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -68,13 +80,17 @@ export default function Login() {
           <Text style={styles.forgot} onPress={() => router.push('/password/forgot')}>
             Passwort vergessen?
           </Text>
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {error ? (
+            <Text style={styles.error} accessibilityRole="alert">
+              {error}
+            </Text>
+          ) : null}
 
-          <Button title="Login" onPress={submit} style={{ marginTop: 24 }} />
+          <Button title="Login" onPress={submit} loading={busy} style={{ marginTop: 24 }} />
 
           <View style={{ gap: 16, marginTop: 36 }}>
-            <Button variant="outline" title="Mit Google fortfahren" icon={<GoogleIcon size={16} />} onPress={social} />
-            <Button variant="outline" title="Mit Apple fortfahren" icon={<AppleIcon size={18} />} onPress={social} />
+            <Button variant="outline" title="Mit Google fortfahren" icon={<GoogleIcon size={16} />} onPress={() => social('google')} />
+            <Button variant="outline" title="Mit Apple fortfahren" icon={<AppleIcon size={18} />} onPress={() => social('apple')} />
           </View>
 
           <Text style={styles.register}>

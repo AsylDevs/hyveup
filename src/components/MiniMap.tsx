@@ -1,8 +1,8 @@
-import { MapPin } from 'lucide-react-native';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { EventMap } from '@/components/EventMap';
 import type { LatLng } from '@/components/EventMap.types';
+import { MapPin } from '@/components/icons';
 import { colors } from '@/theme';
 
 /** Small, non-interactive map preview with a pin in the middle (event location / address field). */

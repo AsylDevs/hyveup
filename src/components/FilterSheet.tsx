@@ -1,27 +1,26 @@
-import { CalendarDays, MapPin } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BottomSheet } from '@/components/BottomSheet';
 import { RangeSlider } from '@/components/RangeSlider';
+import { CalendarDays, MapPin } from '@/components/icons';
 import { Button, Chip, Label, TextField } from '@/components/ui';
-import { categories, events, formatDate, type CategoryId } from '@/data/events';
-import { PRICE_MAX, useApp, type Filters } from '@/store/app';
+import { categories, formatDate, type CategoryId, type HyveEvent } from '@/data/events';
+import { PRICE_MAX, lowestPrice, type Filters } from '@/lib/filters';
+import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 /** Bucketed price distribution of all events, drawn as the histogram above the slider. */
-function priceHistogram(buckets = 8) {
+function priceHistogram(events: HyveEvent[], buckets = 8) {
   const counts = new Array(buckets).fill(0);
   for (const e of events) {
-    const p = Math.min(...e.prices.map((x) => x.amount));
+    const p = lowestPrice(e);
     counts[Math.min(buckets - 1, Math.floor((p / PRICE_MAX) * buckets))] += 1;
   }
   const peak = Math.max(...counts, 1);
   // Soften the shape so empty buckets still read as a distribution.
   return counts.map((c, i) => 0.25 + (0.75 * c) / peak - Math.abs(i - buckets / 2) * 0.02);
 }
-
-const eventDates = Array.from(new Set(events.map((e) => e.date))).sort();
 
 export function FilterSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   return (
@@ -37,7 +36,9 @@ function FilterContent({ onClose }: { onClose: () => void }) {
   const setFilters = useApp((s) => s.setFilters);
   const [draft, setDraft] = useState<Filters>(stored);
   const [datesOpen, setDatesOpen] = useState(false);
-  const histogram = useMemo(() => priceHistogram(), []);
+  const events = useApp((s) => s.events);
+  const histogram = useMemo(() => priceHistogram(events), [events]);
+  const eventDates = useMemo(() => Array.from(new Set(events.map((e) => e.date))).sort(), [events]);
 
   const toggleCategory = (id: CategoryId | 'all') => {
     if (id === 'all') return setDraft({ ...draft, categories: [] });
@@ -121,14 +122,3 @@ const styles = StyleSheet.create({
   priceHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, marginBottom: 4 },
   priceValue: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },
 });
-
-/** Apply the stored filters to the event list. */
-export function applyFilters<T extends { category: CategoryId; date: string; prices: { amount: number }[] }>(list: T[], f: Filters) {
-  return list.filter((e) => {
-    if (f.categories.length && !f.categories.includes(e.category)) return false;
-    if (f.date && e.date !== f.date) return false;
-    const p = Math.min(...e.prices.map((x) => x.amount));
-    const hi = f.price[1] >= PRICE_MAX ? Infinity : f.price[1];
-    return p >= f.price[0] && p <= hi;
-  });
-}
