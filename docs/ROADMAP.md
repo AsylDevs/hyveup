@@ -62,9 +62,12 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Company sign-up creates an organization with status "pending" (the "Vielen Dank" screen); only
       verified organizations get the purple check.
 - [ ] Profile editing saved to the database, avatar and logo upload.
-- [ ] Account deletion in Profil (required by the App Store and Play Store). The database removes
-      profile, organizer, events, likes and vouchers by itself; uploaded files in storage need an
-      Edge Function that deletes the account's folders.
+- [x] Account deletion in Profil (required by the App Store and Play Store): "Konto löschen" with a
+      typed confirmation (LÖSCHEN). The app removes the account's uploaded files through the Storage
+      API (no Edge Function needed: the "Delete own uploads" policy allows it), then calls
+      `delete_my_account()` (migration `20261012010000`), which deletes the auth user; the foreign
+      keys remove profile, organizer, events, likes and vouchers. Works on the mock too. (2026-10-12)
+      On the live project it works once the migration reaches `main` (the GitHub Action applies it).
 
 ## 5. Creating events for real
 
@@ -145,5 +148,5 @@ posted or sent to third parties by the nightly runs.
 - [ ] Optional: install the official "Marketing" plugin (Anthropic) so the nightly runs can use its
       campaign, content and SEO skills.
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.
-- [ ] A design check of the screens built from notes (event page, Club N! profile) once Figma access
-      is available again.
+- [ ] A design check of the screens built from notes (event page, Club N! profile, and the new
+      "Konto löschen" screen, built from the form screens) once Figma access is available again.

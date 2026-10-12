@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-12 (nightly, Monday)
+
+- Chose account deletion (roadmap 4): the stores reject apps without it, so it gates TestFlight and
+  Play testing in Phase 0, and it needs nothing from the owner. The first open item ("walk every
+  flow against the live project") is still blocked by the e-mail sender (no sign-up codes yet).
+- Profil now has "Konto löschen" (users and companies). The screen explains what is deleted ("du" /
+  "Sie") and only enables "Konto endgültig löschen" once LÖSCHEN is typed; afterwards the app is
+  signed out and back on the login screen, and the account's events disappear from the map.
+- Supabase: `delete_my_account()` in a new migration (only for signed-in people, deletes the caller's
+  auth user; the foreign keys remove profile, organizer, events, likes and vouchers). Uploaded files
+  are removed first through the Storage API, because Supabase blocks deleting storage objects with
+  SQL; so no Edge Function is needed. Checked read-only on the live project: the function owner may
+  delete auth users, and storage has the delete-protection trigger.
+- Mock backend does the same on the device; the Datenschutz text now points to the in-app deletion.
+- Checks: typecheck, lint, 75 unit tests (6 new), 40 database tests (1 new; the deletion test now
+  goes through the function), web export, smoke test 10/10 (new flow: create an event, delete the
+  account, the event is gone and the app stays signed out).
+- Not applied to the live database by hand: the GitHub Action applies the migration when "Nightly
+  work" is merged into `main`. Until then, "Konto löschen" on the nightly preview shows an error.
+- Next: date and time pickers in Erstelle (roadmap 5), or the live walk-through once e-mail works.
+- Owner: nothing new. Merging "Nightly work" applies the migration; the e-mail sender (Brevo) is still
+  what blocks real sign-ups.
+
 ## 2026-10-11 (evening, with the owner)
 
 - Reports: all owner e-mails are now English with a fixed layout (`docs/REPORT_TEMPLATE.md`); the
