@@ -91,6 +91,12 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
 - [ ] Accessibility pass: labels, contrast, larger font sizes.
+- [ ] Accept the terms at sign-up: "Mit der Registrierung akzeptierst du die Nutzungsbedingungen …"
+      with links on the last sign-up step (users and companies), otherwise the terms don't apply
+      (§ 305 BGB). Small text line under the button, styled like the existing hints.
+- [ ] "Melden" on event and organizer pages (opens an e-mail or a short form), and hiding a reported
+      event for that person: Apple guideline 1.2 and Google Play require reporting and blocking for
+      apps with user content.
 
 ## 8. Growth (see `docs/STRATEGY.md`)
 
@@ -100,8 +106,10 @@ posted or sent to third parties by the nightly runs.
 - [x] Datenschutz and Impressum drafts in German with clearly marked placeholders for the company
       details, shown on the `info` pages (texts in `src/content/legal.ts`, owner checklist in
       `marketing/legal/README.md`). (2026-10-11)
-- [ ] Nutzungsbedingungen (AGB) draft: rules for organizers' content and deals, account deletion,
-      minimum age; shown as a third `info` page.
+- [x] Nutzungsbedingungen (AGB) draft: rules for organizers' content and deals, account deletion,
+      minimum age; shown as a third `info` page (Profil → Nutzungsbedingungen). Covers the DSA
+      (reporting, reasons for removals), the P2B rules for organizers (ranking, 15 days' notice) and
+      Jugendschutz for alcohol deals; open decisions in `marketing/legal/README.md`. (2026-10-12)
 - [ ] Link Impressum and Datenschutz from the login/onboarding screens (small footer links) and later
       the landing page, so they are reachable without an account.
 - [ ] Competitor notes: Rausgegangen, Fever, Eventbrite, Resident Advisor, Meetup (what they do well,

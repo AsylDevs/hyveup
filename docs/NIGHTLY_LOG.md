@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-12 (growth run, Monday)
+
+- Chose the Nutzungsbedingungen draft: next Growth item and a Phase 0 launch requirement (no public
+  web launch, store review or organizer onboarding without terms); the Datenschutz page already
+  referred to terms that didn't exist. The 01:57 run had finished (account deletion), so the terms
+  can point to "Konto löschen" in the app.
+- `src/content/legal.ts`: German terms in 12 short sections: hyve up only lists (the contract for an
+  event or deal is between guest and organizer), account rules and minimum age 16, forbidden content,
+  organizer duties (true data, final prices, image rights, Jugendschutz for alcohol deals: beer/wine
+  16+, spirits 18+), licence to feature events in weekly social posts (organizers can object), deals,
+  how events are ranked (date and time; P2B), reporting and moderation with reasons and objection
+  (DSA Art. 11–17), termination, availability, liability, 15 days' notice of changes, final clauses.
+- Profil has a third item "Nutzungsbedingungen" (same list style as Datenschutz/Impressum).
+- `marketing/legal/README.md`: what each section is for, three owner decisions, the lawyer check, and
+  two app gaps found: accepting the terms at sign-up (§ 305 BGB) and a "Melden" button (App Store
+  guideline 1.2 / Google Play for user content). Both added to roadmap 7.
+- Checks: typecheck, lint, 76 unit tests (1 new), 40 database tests, web export, smoke test 10/10
+  (now also opens the terms from Profil).
+- Next growth steps: Impressum/Datenschutz links on the login screen, competitor notes, then the
+  organizer outreach kit (Phase 1 starts in November).
+- Owner: decide whether unverified companies may publish (also a placeholder in the terms); a lawyer
+  should check all three legal texts before launch.
+
 ## 2026-10-12 (nightly, Monday)
 
 - Chose account deletion (roadmap 4): the stores reject apps without it, so it gates TestFlight and
