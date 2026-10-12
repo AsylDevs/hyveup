@@ -90,6 +90,11 @@ export interface AuthApi {
   setNewPassword(password: string): Promise<void>;
   updateProfile(patch: Partial<Omit<Profile, 'id' | 'type'>>): Promise<Profile>;
   signOut(): Promise<void>;
+  /**
+   * Deletes the signed-in account for good: profile, organizer, own events, likes, vouchers and
+   * uploaded files. Signs out afterwards.
+   */
+  deleteAccount(): Promise<void>;
 }
 
 export interface EventsApi {

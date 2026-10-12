@@ -84,6 +84,25 @@ describe('login and logout', () => {
   });
 });
 
+describe('deleting the account', () => {
+  it('deletes the account, its events and everything personal', async () => {
+    app().updateDraft({ type: 'company', orgName: 'Kulturkeller' });
+    await app().signUp('hallo@kulturkeller.de', 'supersecret');
+    await app().verifySignUp('123456');
+    const { id: _id, organizer: _o, likes: _l, images: _i, popular: _p, eventOfTheDay: _e, ...fields } = app().events[0];
+    const created = await app().createEvent({ ...fields, title: 'Mein Event' });
+    await app().claimDeal('the-party');
+
+    await app().deleteAccount();
+
+    expect(app().profile).toBeNull();
+    expect(app().claims).toEqual({});
+    await app().loadEvents();
+    expect(app().events.some((e) => e.id === created.id)).toBe(false);
+    expect((await saved()).state.profile).toBeNull();
+  });
+});
+
 describe('registration', () => {
   it('signs up from the draft, checks the code and clears the draft at the end', async () => {
     app().updateDraft({ type: 'user', firstName: 'Mia', lastName: 'Test', username: 'mia', birthday: '01.02.1999' });

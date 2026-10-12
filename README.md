@@ -43,6 +43,7 @@ Build: `expo export -p web`, output `dist/`.
 | Event detail + deal voucher | `src/app/event/[id].tsx` | Event |
 | Organizer profile with its events | `src/app/organizer/[id].tsx` | Club N! |
 | Edit profile / company contact details | `src/app/profile-edit.tsx` | Persönliche Daten, Kontaktdaten |
+| Delete account (type LÖSCHEN to confirm) | `src/app/account-delete.tsx` | none (built from the form screens; needs a design check) |
 
 **Demo logins** (any password with 4+ characters): any e-mail opens the user profile "Emma";
 `info@club-n.de` opens the company account of the organizer **Club N!** with its events.

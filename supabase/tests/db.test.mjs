@@ -507,8 +507,8 @@ describe('storage', () => {
 describe('deleting an account', () => {
   it('removes the profile, organizer, events, likes and vouchers', async () => {
     const likesBefore = (await cardOf(null, SEED.theParty)).likes_count;
-    await db.query('delete from auth.users where id = $1', [emma]);
-    await db.query('delete from auth.users where id = $1', [club]);
+    await rows(emma, 'select public.delete_my_account()');
+    await rows(club, 'select public.delete_my_account()');
 
     const [left] = (
       await db.query(
@@ -524,5 +524,26 @@ describe('deleting an account', () => {
     assert.deepEqual(left, { profiles: 0, organizers: 0, events: 0, likes: 0, vouchers: 0 });
     assert.equal((await cardOf(null, SEED.theParty)).likes_count, likesBefore - 1);
     assert.equal((await rows(null, 'select count(*)::int as n from public.events'))[0].n, SEED.events);
+    assert.equal((await db.query('select count(*)::int as n from auth.users where id in ($1, $2)', [emma, club])).rows[0].n, 0);
+    // Other accounts are untouched.
+    assert.equal((await rows(jonas, 'select count(*)::int as n from public.profiles'))[0].n, 1);
+  });
+
+  it('only deletes your own account, and only when signed in', async () => {
+    await fails(as(null, 'select public.delete_my_account()'), PERMISSION_DENIED);
+    const can = async (role) =>
+      (await db.query(`select has_function_privilege($1, 'public.delete_my_account()', 'execute') as ok`, [role])).rows[0].ok;
+    assert.equal(await can('anon'), false);
+    assert.equal(await can('authenticated'), true);
+    // Signed in as "authenticated" but without a user id in the token: deletes nothing.
+    const before = (await db.query('select count(*)::int as n from auth.users')).rows[0].n;
+    await fails(
+      db.transaction(async (tx) => {
+        await tx.exec('set local role authenticated');
+        return tx.query('select public.delete_my_account()');
+      }),
+      PERMISSION_DENIED,
+    );
+    assert.equal((await db.query('select count(*)::int as n from auth.users')).rows[0].n, before);
   });
 });

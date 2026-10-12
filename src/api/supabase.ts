@@ -72,6 +72,10 @@ function check(result: { error: unknown }) {
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
+/** Storage buckets with per-account folders (`<user id>/...`), see the initial migration. */
+export const UPLOAD_BUCKETS = ['event-media', 'avatars', 'logos'] as const;
+const PAGE = 1000;
+
 export function createSupabaseBackend(url: string, anonKey: string, client?: SupabaseClient): Backend {
   const supabase =
     client ??
@@ -102,6 +106,21 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
     const row = unwrap(profile) as ProfileRow | null;
     if (!row) throw new ApiError('Dein Profil wurde nicht gefunden. Bitte melde dich noch einmal an.', 'unknown');
     return profileFromRows(row, user.email ?? '', unwrap(organizer) as OrganizerRow | null);
+  }
+
+  /** Every file below `prefix` in a bucket (the Storage API lists one folder level at a time). */
+  async function filesIn(bucket: string, prefix: string): Promise<string[]> {
+    const files: string[] = [];
+    for (let offset = 0; ; offset += PAGE) {
+      const entries = unwrap(await supabase.storage.from(bucket).list(prefix, { limit: PAGE, offset })) ?? [];
+      for (const entry of entries) {
+        const path = `${prefix}/${entry.name}`;
+        // Folders come back without an id.
+        if (entry.id) files.push(path);
+        else files.push(...(await filesIn(bucket, path)));
+      }
+      if (entries.length < PAGE) return files;
+    }
   }
 
   const cards = (rows: EventCardRow[] | null) => (rows ?? []).map((row) => eventFromCard(row, url));
@@ -212,6 +231,21 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
 
       async signOut() {
         check(await supabase.auth.signOut());
+      },
+
+      async deleteAccount() {
+        const user = await requireUser();
+        // Files first: the database may not delete storage objects, and once the account is gone
+        // nobody could remove them any more. A failure here stops before anything else is lost.
+        for (const bucket of UPLOAD_BUCKETS) {
+          const files = await filesIn(bucket, user.id);
+          for (let i = 0; i < files.length; i += PAGE) {
+            unwrap(await supabase.storage.from(bucket).remove(files.slice(i, i + PAGE)));
+          }
+        }
+        unwrap(await supabase.rpc('delete_my_account'));
+        // The session no longer exists on the server; just forget it on the device.
+        await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
       },
     },
 

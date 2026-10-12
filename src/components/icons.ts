@@ -47,6 +47,7 @@ export { default as Search } from 'lucide-react-native/icons/search';
 export { default as Share } from 'lucide-react-native/icons/share';
 export { default as Share2 } from 'lucide-react-native/icons/share-2';
 export { default as Tent } from 'lucide-react-native/icons/tent';
+export { default as Trash } from 'lucide-react-native/icons/trash';
 export { default as Ticket } from 'lucide-react-native/icons/ticket';
 export { default as Upload } from 'lucide-react-native/icons/upload';
 export { default as User } from 'lucide-react-native/icons/user';

@@ -249,6 +249,35 @@ async def flow_company_demo(pg, base):
     await shot(pg, 'company-profile')
 
 
+async def flow_delete_account(pg, base):
+    await login(pg, base, 'lea@hyve.de')
+    await pg.get_by_role('tab', name='Erstelle').click()
+    await fill(pg, 'Titel...', 'Lösch mich')
+    await fill(pg, '29.01.2025', '31.01.2025')
+    await click_top(pg, 'div', 'Event erstellen')
+    await expect_path(pg, '/event/')
+    event_path = await pg.evaluate('location.pathname')
+    await pg.goto(base + '/karte')
+    await pg.get_by_role('tab', name='Profil').click()
+    await click_top(pg, 'div', 'Konto löschen')
+    await expect_path(pg, '/account-delete')
+    await expect_text(pg, 'Konto endgültig löschen')
+    # The button only works once the word is typed.
+    await click_top(pg, 'div', 'Konto endgültig löschen')
+    await pg.wait_for_timeout(300)
+    if not (await pg.evaluate('location.pathname')).startswith('/account-delete'):
+        raise AssertionError('deleted without the confirmation word')
+    await fill(pg, 'Gib LÖSCHEN ein', 'löschen')
+    await shot(pg, 'account-delete')
+    await click_text(pg, 'Konto endgültig löschen')
+    await expect_path(pg, '/login')
+    # Signed out for good, and the account's event is gone.
+    await pg.goto(base + '/')
+    await expect_path(pg, '/login', 10000)
+    await pg.goto(base + event_path)
+    await expect_text(pg, 'Event nicht gefunden.', 15000)
+
+
 FLOWS = [
     ('onboarding → login', flow_onboarding),
     ('user login, tabs and create event', flow_user_tabs),
@@ -259,6 +288,7 @@ FLOWS = [
     ('company sign-up', flow_company_signup),
     ('password reset', flow_password_reset),
     ('company demo login (info@club-n.de)', flow_company_demo),
+    ('account deletion removes the account and its events', flow_delete_account),
 ]
 
 

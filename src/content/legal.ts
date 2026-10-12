@@ -150,7 +150,7 @@ const datenschutz: LegalPage = {
     {
       heading: '11. Speicherdauer und Löschung',
       paragraphs: [
-        'Wir speichern deine Daten, solange dein Konto besteht. Du kannst dein Konto jederzeit löschen [in der App unter Profil, sobald die Funktion verfügbar ist, oder per E-Mail an uns]. Dann löschen wir dein Profil, deine Likes, gesicherten Deals und bei Unternehmenskonten auch die Events und Bilder, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen. Server-Logfiles werden nach [30] Tagen gelöscht. [Prüfen: Log-Aufbewahrung bei Vercel und Supabase.]',
+        'Wir speichern deine Daten, solange dein Konto besteht. Du kannst dein Konto jederzeit selbst löschen (in der App unter Profil → „Konto löschen“) oder uns per E-Mail darum bitten. Dann löschen wir dein Profil, deine Likes, gesicherten Deals, deine eigenen Events mit ihren Bildern und bei Unternehmenskonten das Veranstalterprofil, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen. Server-Logfiles werden nach [30] Tagen gelöscht. [Prüfen: Log-Aufbewahrung bei Vercel und Supabase.]',
       ],
     },
     {

@@ -239,6 +239,25 @@ export function createMockBackend(): Backend {
         const data = await load();
         await save({ ...data, session: null });
       },
+
+      async deleteAccount() {
+        const { data, profile } = await requireSession();
+        const hostIds = new Set([`user:${profile.id}`, ...(profile.organizerId ? [profile.organizerId] : [])]);
+        const accounts = { ...data.accounts };
+        delete accounts[normalizeEmail(profile.email)];
+        const { [profile.id]: _likes, ...likes } = data.likes;
+        const { [profile.id]: _claims, ...claims } = data.claims;
+        await save({
+          ...data,
+          session: null,
+          accounts,
+          likes,
+          claims,
+          // Sample organizers (Club N!) stay: they are part of the demo data.
+          organizers: data.organizers.filter((o) => o.id !== profile.organizerId),
+          events: data.events.filter((e) => !hostIds.has(e.organizer.id)),
+        });
+      },
     },
 
     events: {

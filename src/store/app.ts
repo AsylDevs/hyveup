@@ -41,6 +41,8 @@ type AppState = {
   finishRegistration: () => void;
   updateProfile: (patch: Partial<Omit<Profile, 'id' | 'type'>>) => Promise<void>;
   logout: () => Promise<void>;
+  /** Deletes the account for good, then forgets everything personal like `logout`. */
+  deleteAccount: () => Promise<void>;
   setFilters: (filters: Filters) => void;
   resetFilters: () => void;
   toggleLike: (eventId: string) => Promise<void>;
@@ -135,6 +137,13 @@ export const useApp = create<AppState>()(
         logout: async () => {
           await api.auth.signOut().catch(() => {});
           set({ profile: null, draft: {}, liked: {}, claims: {} });
+        },
+
+        deleteAccount: async () => {
+          await api.auth.deleteAccount();
+          set({ profile: null, draft: {}, liked: {}, claims: {} });
+          // The account's own events are gone too.
+          void get().loadEvents();
         },
 
         setFilters: (filters) => set({ filters }),

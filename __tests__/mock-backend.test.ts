@@ -192,3 +192,40 @@ describe('likes and vouchers', () => {
     await expectApiError(api.deals.claim('kunst-workshop'), 'not_allowed');
   });
 });
+
+describe('deleting the account', () => {
+  it('needs a session', async () => {
+    await expectApiError(api.auth.deleteAccount(), 'not_signed_in');
+  });
+
+  it("removes a company's account, organizer, events, likes and vouchers", async () => {
+    await api.auth.signUp({ email: 'hallo@kulturkeller.de', password: 'supersecret', type: 'company', orgName: 'Kulturkeller' });
+    const profile = await api.auth.verifySignUp('hallo@kulturkeller.de', '654321');
+    const event = await api.events.create(newEvent());
+    await api.likes.set('the-party', true);
+    await api.deals.claim('the-party');
+
+    await api.auth.deleteAccount();
+
+    expect(await api.auth.currentProfile()).toBeNull();
+    expect(await api.events.get(event.id)).toBeNull();
+    expect(await api.organizers.get(profile.organizerId!)).toBeNull();
+    expect(await api.events.list()).toHaveLength(events.length);
+    // The e-mail is free again, and nothing personal comes back after signing up anew.
+    await api.auth.signUp({ email: 'hallo@kulturkeller.de', password: 'supersecret', type: 'user' });
+    await api.auth.verifySignUp('hallo@kulturkeller.de', '111111');
+    expect(await api.likes.list()).toEqual([]);
+    expect(await api.deals.claims()).toEqual([]);
+  });
+
+  it("keeps the sample organizer and other people's events", async () => {
+    await api.auth.signIn('mia@example.com', 'secret1');
+    const theirs = await api.events.create(newEvent({ title: 'Von Mia' }));
+    await api.auth.signOut();
+    await api.auth.signIn('info@club-n.de', 'secret1');
+    await api.auth.deleteAccount();
+    expect(await api.organizers.get('n-club')).toMatchObject({ name: 'Club N!' });
+    expect(await api.events.get(theirs.id)).not.toBeNull();
+    expect(await api.events.get('the-party')).not.toBeNull();
+  });
+});

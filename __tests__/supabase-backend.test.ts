@@ -118,7 +118,7 @@ describe('choosing the backend', () => {
 });
 
 /** Records every query-builder call and answers with the given result. */
-function fakeClient(result: { data: unknown; error: unknown }, session: unknown = null) {
+function fakeClient(result: { data: unknown; error: unknown }, session: unknown = null, files: Record<string, { name: string; id: string | null }[]> = {}) {
   const calls: unknown[][] = [];
   const builder: Record<string, unknown> = {};
   const chain = new Proxy(builder, {
@@ -142,6 +142,20 @@ function fakeClient(result: { data: unknown; error: unknown }, session: unknown 
     auth: {
       getSession: async () => ({ data: { session }, error: null }),
       signUp: async () => result,
+      signOut: async (options: unknown) => {
+        calls.push(['signOut', options]);
+        return { error: null };
+      },
+    },
+    // Folder listings by "bucket:prefix"; folders have no id.
+    storage: {
+      from: (bucket: string) => ({
+        list: async (prefix: string) => ({ data: files[`${bucket}:${prefix}`] ?? [], error: null }),
+        remove: async (paths: string[]) => {
+          calls.push(['remove', bucket, paths]);
+          return { data: [], error: null };
+        },
+      }),
     },
   };
   return { client: client as unknown as SupabaseClient, calls };
@@ -198,6 +212,36 @@ describe('Supabase backend queries', () => {
     const { client } = fakeClient({ data: [{ event_id: 'e1', code: 'drink up', claimed_at: '2026-10-11T00:00:00Z' }], error: null }, { user: { id: 'u1' } });
     const api = createSupabaseBackend(URL, 'key', client);
     expect(await api.deals.claim('e1')).toEqual({ eventId: 'e1', code: 'drink up', claimedAt: '2026-10-11T00:00:00Z' });
+  });
+});
+
+describe('deleting the account on Supabase', () => {
+  it('removes the uploaded files first, then the account, then forgets the session', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1' } }, {
+      'event-media:u1': [
+        { name: 'cover.jpg', id: 'f1' },
+        { name: 'e1', id: null },
+      ],
+      'event-media:u1/e1': [{ name: 'clip.mp4', id: 'f2' }],
+      'logos:u1': [{ name: 'logo.png', id: 'f3' }],
+    });
+    const api = createSupabaseBackend(URL, 'key', client);
+    await api.auth.deleteAccount();
+    expect(calls).toEqual([
+      ['remove', 'event-media', ['u1/cover.jpg', 'u1/e1/clip.mp4']],
+      ['remove', 'logos', ['u1/logo.png']],
+      ['rpc', 'delete_my_account', undefined],
+      ['signOut', { scope: 'local' }],
+    ]);
+  });
+
+  it('needs a session and stops when the database refuses', async () => {
+    await expect(createSupabaseBackend(URL, 'key', fakeClient({ data: null, error: null }).client).auth.deleteAccount()).rejects.toMatchObject({
+      code: 'not_signed_in',
+    });
+    const { client, calls } = fakeClient({ data: null, error: { code: '42501', message: 'not signed in' } }, { user: { id: 'u1' } });
+    await expect(createSupabaseBackend(URL, 'key', client).auth.deleteAccount()).rejects.toMatchObject({ code: 'not_signed_in' });
+    expect(calls.some(([name]) => name === 'signOut')).toBe(false);
   });
 });
 
