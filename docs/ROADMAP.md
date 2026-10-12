@@ -81,6 +81,13 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Search and filters run on the server; marker clustering on the map.
 - [ ] Likes saved per user.
 - [x] Voucher claims: one claim per person and deal, shown as claimed afterwards (mock backend). (2026-10-10)
+- [ ] Show the voucher code only after "Voucher sichern" (owner decision 2026-10-13): the event page
+      shows the deal (title, terms) but not the code; signing in and tapping "Voucher sichern" reveals
+      it, and it stays visible afterwards. In the database, take `code` out of what `anon` and
+      `authenticated` can read (`deals` select and the `event_cards` view) so it only comes back from
+      `claim_voucher()` and the person's own claims; organizers still see their own codes. New
+      migration plus db tests; same behaviour on the mock; update section 5 of the
+      Nutzungsbedingungen ("Den Code zeigen wir dir, sobald du den Deal gesichert hast").
 - [ ] Empty, loading and error states on every screen.
 
 ## 7. Release
@@ -142,19 +149,29 @@ posted or sent to third parties by the nightly runs.
 - [ ] Remove connectors the scheduled runs don't need (Otto Travel, Microsoft 365, Google Calendar,
       Google Drive, Figma); they only need Gmail, Claude Docs and Claude Code Remote.
 - [ ] Apple Developer account, Google Play Console account and an Expo account for store builds.
+      (2026-10-13: the owner opens them as a private person for now.) Expo: free. Apple Developer
+      Program as an individual: about 99 €/year; in the EU, App Store Connect asks for "trader"
+      details and shows address, phone and e-mail on the product page. Google Play as a personal
+      account: one-time 25 USD; before the first public release a closed test with at least 12
+      testers opted in for 14 days in a row is required, so start recruiting testers early.
 - [ ] Google Maps API key for Android release builds.
 - [ ] Google and Apple sign-in setup (OAuth client IDs).
 - [ ] Company details for Impressum and Datenschutz (name, legal form, address, register entry,
-      VAT ID if any, responsible person): fill the `company` block in `src/content/legal.ts` (or paste
+      VAT ID if any, responsible person). (2026-10-13: the owner runs hyve up as a private person for
+      now, so only full name, postal address, contact e-mail and phone are needed; legal form,
+      register and VAT ID stay empty.) fill the `company` block in `src/content/legal.ts` (or paste
       them into a Claude session; the nightly runs do not read e-mail), then work through `marketing/legal/README.md` (DPAs with Vercel
       and Supabase, a legal check). The public site is hidden from search engines until then.
 - [ ] Domain for the website and app links (for example hyveup.app or hyve-up.de).
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
       content, posting stays with you.
-- [ ] Decide: may companies publish events before they are verified, or only after?
-- [ ] Decide: the event page shows the voucher code to everyone (as in the design), so organizers
-      can't tell how many guests came through hyve up. Show the code only after "Voucher sichern"
-      (sign-in needed) instead? The database already counts claims either way.
+- [x] Decide: may companies publish events before they are verified? (2026-10-13) Yes: companies
+      publish right away, only the purple check waits for verification (that is how the database
+      already works). The terms reserve the switch to "only after verification" with 15 days' notice,
+      in case it is needed later.
+- [x] Decide: who sees a deal's voucher code? (2026-10-13) Only people who tapped "Voucher sichern"
+      (sign-in needed), so organizers can see how many guests came through hyve up. Built in
+      section 6.
 - [ ] Optional: install the official "Marketing" plugin (Anthropic) so the nightly runs can use its
       campaign, content and SEO skills.
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.

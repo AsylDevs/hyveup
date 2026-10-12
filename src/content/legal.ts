@@ -116,7 +116,7 @@ const datenschutz: LegalPage = {
     {
       heading: '6. E-Mail-Versand',
       paragraphs: [
-        'Bestätigungscodes und Benachrichtigungen (zum Beispiel über die Verifizierung deines Unternehmenskontos) verschicken wir über [Anbieter, z. B. Brevo, Sendinblue SAS, 106 boulevard Haussmann, 75008 Paris, Frankreich] als Auftragsverarbeiter. Dabei werden deine E-Mail-Adresse und der Inhalt der E-Mail verarbeitet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.',
+        'Bestätigungscodes und Benachrichtigungen (zum Beispiel über die Verifizierung deines Unternehmenskontos) verschicken wir über Brevo (Sendinblue SAS, 9-17 rue Salneuve, 75017 Paris, Frankreich) als Auftragsverarbeiter. Dabei werden deine E-Mail-Adresse und der Inhalt der E-Mail verarbeitet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.',
       ],
     },
     {
@@ -201,7 +201,8 @@ const nutzungsbedingungen: LegalPage = {
       paragraphs: [
         'Für das Speichern von Events, das Sichern von Deals und das Einstellen von Events brauchst du ein Konto. Mit der Registrierung kommt ein kostenloser Nutzungsvertrag nach diesen Bedingungen zustande. Du musst mindestens 16 Jahre alt sein.',
         'Deine Angaben müssen wahr sein. Halte dein Passwort geheim und gib dein Konto nicht an andere weiter. Pro Person ist ein Nutzerkonto erlaubt. Wenn du vermutest, dass jemand dein Konto nutzt, ändere dein Passwort und schreib uns.',
-        'Unternehmenskonten sind für Veranstalter, die gewerblich oder als Organisation handeln (zum Beispiel Vereine und Hochschulgruppen). Wir prüfen die Angaben und verifizieren das Konto; nur verifizierte Veranstalter erhalten den Haken. [Entscheidung offen: Dürfen Veranstalter schon vor der Verifizierung veröffentlichen?]',
+        'Unternehmenskonten sind für Veranstalter, die gewerblich oder als Organisation handeln (zum Beispiel Vereine und Hochschulgruppen). Wir prüfen die Angaben und verifizieren das Konto; nur verifizierte Veranstalter erhalten den Haken. Events und Deals kannst du schon vor der Verifizierung veröffentlichen.',
+        'Wir können künftig verlangen, dass Unternehmenskonten erst nach der Verifizierung veröffentlichen. Darüber informieren wir dich mindestens 15 Tage vorher (Abschnitt 11). Bis dahin veröffentlichte Events bleiben sichtbar, solange sie diesen Bedingungen entsprechen.',
       ],
     },
     {
