@@ -3,6 +3,20 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-13 (owner session, 01:00)
+
+- Owner decisions: companies may publish before verification (only the check waits; the terms
+  reserve switching to "only after verification" with 15 days' notice); the voucher code is shown
+  only after "Voucher sichern" (new item in roadmap 6, needs a migration); hyve up is run by the
+  owner as a private person for now (Impressum without legal form/register; store accounts as an
+  individual).
+- Terms section 2 and the Brevo entry in the Datenschutz (Sendinblue SAS, current Paris address)
+  updated; Brevo was set up on 2026-10-12, the live database had no sign-ups yet.
+- "Nightly work" merged into `main` after this entry, so account deletion reaches the live database.
+  The next run starts a fresh "Nightly work" pull request.
+- Owner still to do: Impressum details (address, phone, contact e-mail), store accounts, a first real
+  sign-up on the preview to prove the e-mail codes arrive.
+
 ## 2026-10-12 (growth run, Monday)
 
 - Chose the Nutzungsbedingungen draft: next Growth item and a Phase 0 launch requirement (no public

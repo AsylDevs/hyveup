@@ -26,7 +26,10 @@ All in the `company` block at the top of `src/content/legal.ts`, so both pages s
 - [ ] **Vercel:** accept the DPA in the Vercel account; check the address and the log retention period.
 - [ ] **Supabase:** sign the DPA (Dashboard → Organization → Legal Documents); check the contracting
       entity and address; region Frankfurt.
-- [ ] **E-mail sender** (section 6): put in the real provider once chosen (Brevo suggested) and sign its DPA.
+- [x] **E-mail sender** (section 6): Brevo, entered as Sendinblue SAS, 9-17 rue Salneuve, 75017 Paris
+      (the contracting entity in Brevo's terms; Brevo GmbH in Berlin signs for users incorporated in
+      Germany, so switch after founding). Brevo's DPA is Appendix 3 of its terms, so it applies
+      without a separate signature. (13.10.2026)
 - [ ] **OpenFreeMap** (section 8): operator and seat; alternatively self-host the tiles later.
 - [ ] **Minimum age 16** (section 12): fine for 18–30 target group; the sign-up already asks for the birthday.
 - [x] **Account deletion** (section 11): in the app under Profil → „Konto löschen“ (12.10.2026).
@@ -49,7 +52,9 @@ What the draft covers, and why:
 
 To decide (owner):
 
-- [ ] **Publishing before verification** (section 2 has a placeholder): may unverified companies post?
+- [x] **Publishing before verification** (section 2): yes, companies publish right away; only the
+      check waits for verification. Section 2 reserves the switch to "only after verification" with
+      15 days' notice. (13.10.2026)
 - [ ] **Social posts with organizers' photos** (section 4): the draft lets organizers object any time.
       Fine for the content plan; ask partners anyway when you feature them.
 - [ ] **Consumer arbitration** (section 12): "we don't take part" is the usual choice for small companies.
