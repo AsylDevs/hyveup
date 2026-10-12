@@ -76,7 +76,7 @@ function CompanyProfile({ profile }: { profile: Profile }) {
   );
 }
 
-/** Datenschutz, Impressum, Konto löschen, Logout and the "Let's hyve up!" footer. */
+/** Datenschutz, Impressum, Nutzungsbedingungen, Konto löschen, Logout and the "Let's hyve up!" footer. */
 function ProfileMenu({ style }: { style?: StyleProp<ViewStyle> }) {
   const logout = useApp((s) => s.logout);
   return (
@@ -84,6 +84,10 @@ function ProfileMenu({ style }: { style?: StyleProp<ViewStyle> }) {
       <View style={[styles.list, style]}>
         <Item label="Datenschutz" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'datenschutz' } })} />
         <Item label="Impressum" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'impressum' } })} />
+        <Item
+          label="Nutzungsbedingungen"
+          onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'nutzungsbedingungen' } })}
+        />
         <Item label="Konto löschen" onPress={() => router.push('/account-delete')} />
         <Pressable
           accessibilityRole="button"

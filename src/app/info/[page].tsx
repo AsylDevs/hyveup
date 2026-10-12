@@ -6,7 +6,7 @@ import { BackButton } from '@/components/ui';
 import { legalPages, type LegalPageId } from '@/content/legal';
 import { colors, fonts } from '@/theme';
 
-/** Impressum and Datenschutz; the texts live in `src/content/legal.ts`. */
+/** Impressum, Datenschutz and Nutzungsbedingungen; the texts live in `src/content/legal.ts`. */
 export default function InfoPage() {
   const { page } = useLocalSearchParams<{ page: string }>();
   const content = legalPages[(page ?? '') as LegalPageId] ?? legalPages.impressum;

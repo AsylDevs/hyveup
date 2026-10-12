@@ -1,5 +1,5 @@
 /**
- * Impressum and Datenschutzerklärung shown on `/info/[page]`.
+ * Impressum, Datenschutzerklärung and Nutzungsbedingungen shown on `/info/[page]`.
  *
  * DRAFT (growth run 2026-10-11): written for the app as it is built today. Everything in
  * [eckigen Klammern] is a placeholder or a point to check. When a new service is added (analytics,
@@ -11,7 +11,7 @@ export type LegalSection = { heading?: string; paragraphs: string[] };
 export type LegalPage = { title: string; updated: string; sections: LegalSection[] };
 
 /**
- * Who runs hyve up, filled in by the owner. One place, so both pages stay consistent.
+ * Who runs hyve up, filled in by the owner. One place, so all pages stay consistent.
  * Before the company is founded the founder runs the app as a private person: set `name` and
  * `representative` to the full name and leave `legalForm`, `register` and `vatId` empty; the
  * pages then leave out "Vertreten durch", the register entry and the VAT ID by themselves.
@@ -96,7 +96,7 @@ const datenschutz: LegalPage = {
         'Für ein Nutzerkonto verarbeiten wir: E-Mail-Adresse, Passwort (nur verschlüsselt als Hash), Vor- und Nachname, Benutzername, Geburtsdatum, Stadt sowie freiwillig eine Profilbeschreibung und ein Profilbild. Für ein Unternehmenskonto zusätzlich: Name des Unternehmens, Telefonnummer und Adresse.',
         'Zur Bestätigung deiner E-Mail-Adresse und zum Zurücksetzen des Passworts schicken wir dir einen 6-stelligen Code per E-Mail.',
         'Das Geburtsdatum nutzen wir, um sicherzustellen, dass du das Mindestalter erreicht hast und um dir passende Events zu zeigen. Dein Benutzername, Name, Profilbild und deine Beschreibung sind für andere Nutzer sichtbar; E-Mail-Adresse, Geburtsdatum und Telefonnummer nicht.',
-        'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der App nach unseren Nutzungsbedingungen).',
+        'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der App nach unseren Nutzungsbedingungen, zu finden in der App unter Profil → Nutzungsbedingungen).',
       ],
     },
     {
@@ -173,5 +173,111 @@ const datenschutz: LegalPage = {
   ],
 };
 
-export const legalPages = { impressum, datenschutz } as const;
+/**
+ * Nutzungsbedingungen (growth run 2026-10-12). Written for a free platform that connects guests and
+ * organizers: German civil law (§§ 305 ff. BGB), the Digital Services Act (Art. 14, 16, 17: rules for
+ * content moderation, notice-and-action, statement of reasons) and, for organizers, the P2B
+ * Regulation (EU) 2019/1150 (grounds for restriction, 15 days' notice of changes, ranking).
+ * Points to check are in [eckigen Klammern]; checklist in `marketing/legal/README.md`.
+ */
+const nutzungsbedingungen: LegalPage = {
+  title: 'Nutzungsbedingungen',
+  updated: 'Entwurf, Stand Oktober 2026',
+  sections: [
+    {
+      paragraphs: [
+        `Diese Nutzungsbedingungen gelten für die App und die Web-Version von hyve up, betrieben von ${displayName}, ${company.street}, ${company.city} („wir“). Kurz gesagt: hyve up ist kostenlos, Veranstalter sind für ihre Events und Deals selbst verantwortlich, und wer sich nicht an die Regeln hält, kann gesperrt werden.`,
+      ],
+    },
+    {
+      heading: '1. Was hyve up ist',
+      paragraphs: [
+        'hyve up zeigt Events in München auf einer Karte und in einem Feed. Veranstalter (Clubs, Bars, Locations, Workshop-Anbieter, Hochschulgruppen und andere) stellen ihre Events und Deals selbst ein. Nutzer können Events entdecken, speichern und Deals sichern.',
+        'Wir vermitteln nur. Wir sind nicht Veranstalter der Events, verkaufen keine Tickets und werden nicht Vertragspartner, wenn du ein Event besuchst oder einen Deal einlöst. Dieser Vertrag kommt nur zwischen dir und dem Veranstalter zustande.',
+      ],
+    },
+    {
+      heading: '2. Konto',
+      paragraphs: [
+        'Für das Speichern von Events, das Sichern von Deals und das Einstellen von Events brauchst du ein Konto. Mit der Registrierung kommt ein kostenloser Nutzungsvertrag nach diesen Bedingungen zustande. Du musst mindestens 16 Jahre alt sein.',
+        'Deine Angaben müssen wahr sein. Halte dein Passwort geheim und gib dein Konto nicht an andere weiter. Pro Person ist ein Nutzerkonto erlaubt. Wenn du vermutest, dass jemand dein Konto nutzt, ändere dein Passwort und schreib uns.',
+        'Unternehmenskonten sind für Veranstalter, die gewerblich oder als Organisation handeln (zum Beispiel Vereine und Hochschulgruppen). Wir prüfen die Angaben und verifizieren das Konto; nur verifizierte Veranstalter erhalten den Haken. [Entscheidung offen: Dürfen Veranstalter schon vor der Verifizierung veröffentlichen?]',
+      ],
+    },
+    {
+      heading: '3. Regeln für alle',
+      paragraphs: [
+        'Bei hyve up sind nicht erlaubt: rechtswidrige Inhalte, Hassrede, Beleidigungen, Bedrohungen, Belästigung, Gewaltverherrlichung, pornografische Inhalte, Spam, irreführende oder gefälschte Angaben, Inhalte, an denen du keine Rechte hast, und Werbung, die nichts mit einem Event zu tun hat.',
+        'Ebenfalls nicht erlaubt: Deals mehrfach mit verschiedenen Konten sichern, Codes weiterverkaufen, die App automatisiert auslesen (Scraping) oder ihre Sicherheit angreifen.',
+      ],
+    },
+    {
+      heading: '4. Regeln für Veranstalter',
+      paragraphs: [
+        'Als Veranstalter bist du für deine Events, Bilder, Texte und Deals verantwortlich. Du sicherst zu, dass die Angaben stimmen (Datum, Ort, Preise, Einlassregeln), dass du die Rechte an hochgeladenen Bildern und Videos hast und dass abgebildete Personen einverstanden sind.',
+        'Preise gibst du als Endpreise inklusive Umsatzsteuer und Gebühren an. Ändert sich ein Event oder fällt es aus, passt du es in hyve up an oder löschst es.',
+        'Du hältst die Gesetze ein, insbesondere das Jugendschutzgesetz. Deals mit alkoholischen Getränken dürfen nur an Personen ab dem gesetzlichen Mindestalter eingelöst werden (Bier, Wein und Sekt ab 16, Spirituosen und spirituosenhaltige Getränke ab 18); das Alter prüfst du beim Einlösen.',
+        'Du räumst uns das einfache, unentgeltliche Recht ein, deine Event-Inhalte in der App, auf unserer Website und in Beiträgen, die auf Events in hyve up hinweisen (zum Beispiel Wochenübersichten auf Instagram oder TikTok), zu zeigen, solange das Event in hyve up veröffentlicht ist. Du kannst dem für Social-Media-Beiträge jederzeit per E-Mail widersprechen.',
+      ],
+    },
+    {
+      heading: '5. Deals und Voucher',
+      paragraphs: [
+        'Deals (zum Beispiel ein Freigetränk oder 2 für 1) werden vom Veranstalter angeboten und eingelöst. Jeder Deal kann pro Person einmal gesichert werden. Ob und wie lange ein Deal gilt, legt der Veranstalter fest; die Bedingungen stehen beim Deal.',
+        'Der Veranstalter muss einen gesicherten Deal einlösen, solange er gilt und der Vorrat reicht, wenn die Bedingungen erfüllt sind. Ansprüche aus einem Deal bestehen nur gegenüber dem Veranstalter, nicht gegenüber uns. Deals sind nicht übertragbar und können nicht in Geld ausgezahlt werden.',
+      ],
+    },
+    {
+      heading: '6. Reihenfolge der Events',
+      paragraphs: [
+        'Auf der Karte zeigen wir alle Events im sichtbaren Kartenausschnitt, die zu deinen Filtern (Kategorie, Datum, Preis) passen. In Listen und im Feed sortieren wir nach Datum und Uhrzeit des Events. Für Platzierungen wird nicht bezahlt. Wenn wir die Reihenfolge ändern (zum Beispiel nach Entfernung, redaktionelle Highlights oder bezahlte Platzierungen, die wir als Anzeige kennzeichnen), ergänzen wir diesen Abschnitt vorher.',
+      ],
+    },
+    {
+      heading: '7. Inhalte melden und Moderation',
+      paragraphs: [
+        `Wenn du einen Inhalt für rechtswidrig oder regelwidrig hältst, melde ihn uns an ${company.email}. Nenne dabei möglichst den Link oder den Namen des Events, warum der Inhalt aus deiner Sicht rechtswidrig ist, und deinen Namen und deine E-Mail-Adresse (außer bei bestimmten Straftaten, bei denen du anonym bleiben darfst). Wir prüfen jede Meldung zeitnah, sorgfältig und unvoreingenommen und sagen dir, wie wir entschieden haben.`,
+        'Wir prüfen Inhalte von Menschen, nicht automatisiert. Je nach Schwere eines Verstoßes können wir einen Inhalt ausblenden oder löschen, einen Deal deaktivieren, die Verifizierung entziehen oder ein Konto vorübergehend oder dauerhaft sperren. Wir berücksichtigen dabei die Rechte und berechtigten Interessen aller Beteiligten, auch die Meinungsfreiheit.',
+        'Wenn wir einen deiner Inhalte einschränken oder dein Konto sperren, teilen wir dir das mit einer Begründung mit (außer bei offensichtlichem Spam oder wenn eine Behörde es verbietet). Du kannst innerhalb von sechs Monaten per E-Mail widersprechen; wir prüfen die Entscheidung dann erneut. Außerdem kannst du dich an eine zertifizierte außergerichtliche Streitbeilegungsstelle wenden oder den Rechtsweg beschreiten.',
+        `Kontaktstelle für Behörden und Nutzer nach Art. 11 und 12 des Digital Services Act: ${company.email} (Deutsch oder Englisch).`,
+      ],
+    },
+    {
+      heading: '8. Kündigung und Sperrung',
+      paragraphs: [
+        'Du kannst dein Konto jederzeit ohne Frist löschen: in der App unter Profil → „Konto löschen“. Damit endet der Nutzungsvertrag. Was dabei gelöscht wird, steht in der Datenschutzerklärung.',
+        'Wir können den Vertrag mit einer Frist von 30 Tagen kündigen; bei Unternehmenskonten teilen wir die Gründe mit. Bei schweren oder wiederholten Verstößen gegen diese Bedingungen oder gegen Gesetze dürfen wir ein Konto auch sofort sperren oder kündigen; Abschnitt 7 gilt entsprechend.',
+      ],
+    },
+    {
+      heading: '9. Verfügbarkeit',
+      paragraphs: [
+        'hyve up ist ein kostenloses Angebot im Aufbau. Wir bemühen uns um einen störungsfreien Betrieb, können aber keine ständige Verfügbarkeit zusagen. Wir dürfen Funktionen ändern oder einstellen, wenn es dafür einen guten Grund gibt (zum Beispiel Sicherheit, technische Entwicklung oder gesetzliche Vorgaben). Wesentliche Änderungen kündigen wir rechtzeitig an.',
+      ],
+    },
+    {
+      heading: '10. Haftung',
+      paragraphs: [
+        'Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit und nach dem Produkthaftungsgesetz. Bei leichter Fahrlässigkeit haften wir nur, wenn wir eine wesentliche Vertragspflicht verletzen (eine Pflicht, deren Erfüllung die Nutzung von hyve up erst möglich macht und auf die du vertrauen darfst), und dann begrenzt auf den typischen, vorhersehbaren Schaden.',
+        'Für Events und Deals sowie für die Inhalte der Veranstalter sind die Veranstalter verantwortlich. Wir prüfen diese Inhalte nicht vorab, entfernen aber rechtswidrige Inhalte, sobald wir davon erfahren.',
+        'Veranstalter stellen uns von Ansprüchen Dritter frei, die auf ihren Inhalten oder Deals beruhen und die sie zu vertreten haben, einschließlich angemessener Kosten der Rechtsverteidigung.',
+      ],
+    },
+    {
+      heading: '11. Änderungen dieser Bedingungen',
+      paragraphs: [
+        'Wir können diese Bedingungen ändern, wenn sich die App, die Rechtslage oder unser Angebot ändert. Änderungen teilen wir dir mindestens 15 Tage vorher per E-Mail oder in der App mit. Wenn du nicht einverstanden bist, kannst du dein Konto bis dahin löschen; die Änderung gilt, wenn du nach Ablauf der Frist weiter ein Konto hast. Auf diese Folge weisen wir in der Mitteilung hin. Die kostenlose Grundnutzung (Events einstellen, Deals anbieten) machen wir nicht ohne deine ausdrückliche Zustimmung kostenpflichtig.',
+      ],
+    },
+    {
+      heading: '12. Schlussbestimmungen',
+      paragraphs: [
+        'Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Wenn du Verbraucher bist, bleiben die zwingenden Schutzvorschriften des Landes, in dem du lebst, unberührt. Ist der Veranstalter Kaufmann, ist Gerichtsstand München.',
+        'Sollte eine Bestimmung unwirksam sein, bleibt der Rest wirksam. Wir nehmen nicht an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teil.',
+      ],
+    },
+  ],
+};
+
+export const legalPages = { impressum, datenschutz, nutzungsbedingungen } as const;
 export type LegalPageId = keyof typeof legalPages;

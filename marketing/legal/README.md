@@ -1,7 +1,8 @@
-# Impressum und Datenschutz: Entwurf und Checkliste
+# Impressum, Datenschutz und Nutzungsbedingungen: Entwurf und Checkliste
 
-Stand: 11.10.2026 (growth run). The texts live in `src/content/legal.ts` and are shown in the app under
-Profil → Datenschutz / Impressum (`/info/datenschutz`, `/info/impressum`). They are drafts written for
+Stand: 12.10.2026 (growth run). The texts live in `src/content/legal.ts` and are shown in the app under
+Profil → Datenschutz / Impressum / Nutzungsbedingungen (`/info/datenschutz`, `/info/impressum`,
+`/info/nutzungsbedingungen`). They are drafts written for
 the app as it is built today, not legal advice. Have them checked before the public launch (a lawyer,
 or compare with a generator such as eRecht24 / Datenschutz-Generator.de).
 
@@ -28,12 +29,47 @@ All in the `company` block at the top of `src/content/legal.ts`, so both pages s
 - [ ] **E-mail sender** (section 6): put in the real provider once chosen (Brevo suggested) and sign its DPA.
 - [ ] **OpenFreeMap** (section 8): operator and seat; alternatively self-host the tiles later.
 - [ ] **Minimum age 16** (section 12): fine for 18–30 target group; the sign-up already asks for the birthday.
-- [ ] **Nutzungsbedingungen (AGB)** don't exist yet; section 3 refers to them. Needed before launch too
-      (rules for organizers' content, deals, account deletion). Next growth step.
-- [ ] **Account deletion** (section 11): the in-app button is on the product roadmap (section 4);
-      until then deletion by e-mail.
+- [x] **Account deletion** (section 11): in the app under Profil → „Konto löschen“ (12.10.2026).
 
-## 3. Add when the service is introduced
+## 3. Nutzungsbedingungen (draft 12.10.2026): what to decide and check
+
+What the draft covers, and why:
+
+| Section | Why it is there |
+| --- | --- |
+| 1. Was hyve up ist | hyve up only lists; the contract for an event or a deal is between guest and organizer, so hyve up is not liable for events |
+| 2. Konto | Minimum age 16 (same as Datenschutz), true data, one account per person, verification of companies |
+| 3./4. Regeln | Forbidden content (App Store guideline 1.2 for user content), organizer duties: correct prices incl. VAT (PAngV), image rights, **Jugendschutz for alcohol deals** (beer/wine 16+, spirits 18+), licence to show events in the app and in weekly social posts |
+| 5. Deals | One claim per person, the organizer must honour a valid deal, not transferable |
+| 6. Reihenfolge | P2B Regulation Art. 5: organizers must know how events are ranked (today: date and time) |
+| 7. Melden und Moderation | Digital Services Act: notice-and-action (Art. 16), statement of reasons (Art. 17), contact point (Art. 11/12), content moderation rules in the terms (Art. 14) |
+| 8. Kündigung | In-app deletion; 30 days' notice and reasons for organizers (P2B Art. 4) |
+| 10. Haftung | Standard German consumer-safe liability clause (§ 309 Nr. 7 BGB) |
+| 11. Änderungen | 15 days' notice (P2B Art. 3), with the right to leave; no paid features without consent |
+
+To decide (owner):
+
+- [ ] **Publishing before verification** (section 2 has a placeholder): may unverified companies post?
+- [ ] **Social posts with organizers' photos** (section 4): the draft lets organizers object any time.
+      Fine for the content plan; ask partners anyway when you feature them.
+- [ ] **Consumer arbitration** (section 12): "we don't take part" is the usual choice for small companies.
+
+To check (lawyer, before launch):
+
+- [ ] The whole text, especially liability (10), the change clause (11) and the DSA wording (7).
+- [ ] Whether a separate "Veranstalter-Bedingungen" for business users is better once paid extras exist.
+
+Still missing in the app (product roadmap):
+
+- [ ] **Accept the terms at sign-up:** a line "Mit der Registrierung akzeptierst du die
+      Nutzungsbedingungen und hast die Datenschutzerklärung gelesen" with links on the last sign-up
+      step. Without it the terms are not part of the contract (§ 305 Abs. 2 BGB). Needs a small
+      design decision (the Figma sign-up frames have no such line).
+- [ ] **Report button on events and organizers** ("Melden"): Apple (guideline 1.2) and Google Play
+      require a way to report objectionable user content and to block abusive users before they
+      approve an app with user-generated content. Today reports go by e-mail only.
+
+## 4. Add when the service is introduced
 
 Each needs its own section in the Datenschutzerklärung *before* it goes live:
 
@@ -44,7 +80,7 @@ Each needs its own section in the Datenschutzerklärung *before* it goes live:
 - Waitlist form on the landing page
 - Instagram / TikTok links (plain links are fine; embedded posts need consent)
 
-## 4. Where the pages must be reachable
+## 5. Where the pages must be reachable
 
 The Impressum must be reachable "easily and directly" from every page of the public website and the
 store listings. Today the app links them only from Profil (after login). Before the web version goes
@@ -59,3 +95,9 @@ Datenschutz URL in App Store Connect and the Play Console.
 - § 25 TDDDG (formerly TTDSG) for storage on the device; local storage of the login is "strictly necessary".
 - Supervisory authority for private companies in Bavaria: BayLDA, Promenade 18, 91522 Ansbach.
 - Rubik fonts are bundled with the app (no Google Fonts request); the location is only turned into a city on the device.
+- Nutzungsbedingungen: DSA (Regulation (EU) 2022/2065) Art. 11, 12, 14, 16, 17 apply to every hosting
+  service incl. small ones; Art. 20 ff. (internal complaint system etc.) don't apply to micro and small
+  enterprises (Art. 19). P2B Regulation (EU) 2019/1150 Art. 3 (15 days' notice), 4 (reasons for
+  restriction), 5 (ranking) apply to services for business users; internal complaints and mediators
+  (Art. 11, 12) are not required for small enterprises. JuSchG § 9: beer, wine and sparkling wine from
+  16, spirits and drinks containing spirits from 18.
