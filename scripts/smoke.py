@@ -112,6 +112,23 @@ async def flow_onboarding(pg, base):
     await expect_path(pg, '/login')
 
 
+async def flow_legal_without_account(pg, base):
+    await pg.goto(base + '/login')
+    await expect_text(pg, 'Welcome Hyvers!', 15000)
+    await click_text(pg, 'Impressum')
+    await expect_path(pg, '/info/impressum')
+    await expect_text(pg, 'Angaben gemäß')
+    await pg.get_by_label('Zurück').first.click()
+    await expect_path(pg, '/login')
+    await click_text(pg, 'Datenschutz')
+    await expect_path(pg, '/info/datenschutz')
+    # A direct link (store listing, landing page) has no history: back leads into the app.
+    await pg.goto(base + '/info/datenschutz')
+    await expect_text(pg, '2. Website und Hosting', 15000)
+    await pg.get_by_label('Zurück').first.click()
+    await pg.wait_for_function("p => !location.pathname.startsWith(p)", arg='/info', timeout=8000)
+
+
 async def flow_user_tabs(pg, base):
     await login(pg, base, 'emma@hyve.de')
     await shot(pg, 'map')
@@ -292,6 +309,7 @@ FLOWS = [
     ('onboarding → login', flow_onboarding),
     ('user login, tabs and create event', flow_user_tabs),
     ('remembers the login after a restart, logout forgets it', flow_remembers_login),
+    ('legal pages from the login screen and by direct link', flow_legal_without_account),
     ('event page and organizer profile', flow_event),
     ('voucher code shows after claiming, needs a login, stays claimed', flow_voucher),
     ('user sign-up', flow_user_signup),
