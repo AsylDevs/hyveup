@@ -20,7 +20,15 @@ the owner needs to do.
   checks the "Sie" line); screenshots of both steps looked at.
 - Next: date and time pickers in Erstelle (roadmap 5), "Melden" on events and organizers
   (roadmap 7, needed for the store review), or the live walk-through once a real sign-up works.
-- Owner: nothing new. When the terms change in substance, bump `termsVersion`.
+- Owner merged "Nightly work" (#3) at 08:18, including this change; `nightly` caught up with `main`.
+- **Found afterwards:** the "Database migrations" workflow skipped (green, but "secrets not set"),
+  as it did after #1. The live database (checked read-only with the Supabase connector) has only
+  `20261010150000_initial_schema`: account deletion and the voucher-code lock aren't live, and the
+  nightly preview can't load signed-in people's likes and vouchers (`my_vouchers()` is missing).
+  Production still runs on the mock, so visitors aren't affected. Not applied by hand (STRATEGY).
+  `docs/SUPABASE_SETUP.md` corrected (it called the secrets optional).
+- Owner: add the GitHub secrets `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD`, then run
+  "Database migrations" once (Actions → Run workflow). When the terms change, bump `termsVersion`.
 
 ## 2026-10-13 (owner session, Tuesday 08:10)
 

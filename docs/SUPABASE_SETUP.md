@@ -25,10 +25,12 @@ through Brevo.
 
 ## Still to do (owner, in the dashboard)
 
-1. **Automatic migrations** (optional, for future database changes): besides the access token
-   above, the secrets `SUPABASE_PROJECT_ID` = `cgdslqefwhxfoqtcrktp` and `SUPABASE_DB_PASSWORD`
-   (Database settings → reset if unknown). Until then the nightly runs
-   apply new migrations with the Supabase connector.
+1. **Automatic migrations** (needed now): besides the access token above, the secrets
+   `SUPABASE_PROJECT_ID` = `cgdslqefwhxfoqtcrktp` and `SUPABASE_DB_PASSWORD` (Database settings →
+   reset if unknown). Then GitHub → Actions → "Database migrations" → "Run workflow" on `main`.
+   Without them the workflow skips (it still shows green): on 2026-10-13 the live database had only
+   the initial schema, so account deletion (`20261012010000`) and the voucher-code lock
+   (`20261013010000`) were merged but not live. The nightly runs don't apply migrations by hand.
 2. **Production:** once sign-up with a code works on the preview, add `EXPO_PUBLIC_SUPABASE_URL` and
    `EXPO_PUBLIC_SUPABASE_ANON_KEY` (values in `scripts/vercel-build.sh`) for Production in the Vercel
    project settings, or ask a session to do it.
