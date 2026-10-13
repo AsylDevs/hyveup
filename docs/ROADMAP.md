@@ -118,10 +118,15 @@ posted or sent to third parties by the nightly runs.
       minimum age; shown as a third `info` page (Profil → Nutzungsbedingungen). Covers the DSA
       (reporting, reasons for removals), the P2B rules for organizers (ranking, 15 days' notice) and
       Jugendschutz for alcohol deals; open decisions in `marketing/legal/README.md`. (2026-10-12)
-- [ ] Link Impressum and Datenschutz from the login/onboarding screens (small footer links) and later
-      the landing page, so they are reachable without an account.
-- [ ] Competitor notes: Rausgegangen, Fever, Eventbrite, Resident Advisor, Meetup (what they do well,
-      where hyve up is different) in `marketing/competitors.md`.
+- [x] Link Impressum and Datenschutz from the login/onboarding screens (small footer links) and later
+      the landing page, so they are reachable without an account. Login screen footer "Impressum ·
+      Datenschutz · Nutzungsbedingungen"; the info pages also work as direct links (back leads into
+      the app), so `/info/datenschutz` can be the privacy URL in the store listings. Onboarding left
+      as is (it always ends on the login screen). Landing page still to do. (2026-10-13)
+- [x] Competitor notes: Rausgegangen, Fever, Eventbrite, Resident Advisor, Meetup (what they do well,
+      where hyve up is different) in `marketing/competitors.md`, with four German pitch lines for the
+      outreach kit. Rausgegangen is the closest (free listing, ticketing, giveaways, in München).
+      (2026-10-13)
 - [ ] Organizer outreach kit: one-page pitch (PDF), three German e-mail templates (club, bar, student
       group), a list of 30 München organizers to approach with public contact pages, and the offer
       (free listing + deal + numbers).

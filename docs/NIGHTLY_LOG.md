@@ -3,6 +3,26 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-13 (growth run, Tuesday)
+
+- Chose the next two Growth items, both small: legal links reachable without an account (a launch
+  requirement: Impressum and Datenschutz must be one tap away, and the store listings need a
+  public privacy URL), then competitor notes, which the organizer outreach kit (next) builds on.
+  The 01:57 run had finished (voucher codes), so app code was safe to touch.
+- Login screen: small footer "Impressum · Datenschutz · Nutzungsbedingungen" under "Registrieren!",
+  in the muted hint style (no redesign). The info pages opened from a direct link now go back into
+  the app instead of nowhere, so https://hyve-up.vercel.app/info/datenschutz works as the privacy URL.
+- `marketing/competitors.md`: Rausgegangen (closest: free listing with same-day check, ticketing,
+  giveaways, paid placements, in München), Fever (own shows, €18.50–45 in München), Eventbrite,
+  Resident Advisor, Meetup, Instagram; where hyve up differs (map of tonight, deals that prove
+  guests came, 18–30) as four German pitch lines; risks; what to check later. Fees of Fever, RA and
+  Meetup are marked unverified (their pages couldn't be read from the cloud workspace).
+- Checks: typecheck, lint, 78 unit tests, 41 database tests, web export, smoke test 11/11 (new flow:
+  legal pages from the login screen and by direct link).
+- Next growth step: organizer outreach kit (one-pager, three e-mail templates, 30 München
+  organizers), split over two runs. Phase 1 starts in November.
+- Owner: nothing new.
+
 ## 2026-10-13 (nightly, Tuesday)
 
 - Chose "voucher code only after Voucher sichern" (roadmap 6): the owner decided it hours earlier,
