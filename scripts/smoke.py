@@ -141,19 +141,24 @@ async def flow_user_tabs(pg, base):
 
 
 async def flow_voucher(pg, base):
+    hint = 'Tippe hier und sichere dir den Code'
     await pg.goto(base + '/event/the-party')
-    await expect_text(pg, 'Code: drink up', 15000)
-    await click_text(pg, 'Code: drink up')
+    await expect_text(pg, hint, 15000)
+    # The code is only shown after "Voucher sichern".
+    assert await pg.get_by_text('drink up').count() == 0, 'voucher code visible before claiming'
+    await click_text(pg, hint)
+    await expect_text(pg, 'Code nach dem Sichern')
     await click_text(pg, 'Voucher sichern')
     await expect_text(pg, 'Bitte melde dich zuerst an.')
     await login(pg, base, 'emma@hyve.de')
     await pg.goto(base + '/event/the-party')
-    await expect_text(pg, 'Code: drink up', 15000)
-    await click_text(pg, 'Code: drink up')
+    await expect_text(pg, hint, 15000)
+    await click_text(pg, hint)
     await click_text(pg, 'Voucher sichern')
     await expect_text(pg, 'Voucher gesichert ✓')
+    await expect_text(pg, 'drink up')
     await shot(pg, 'voucher')
-    # Claimed vouchers stay claimed after a restart.
+    # Claimed vouchers stay claimed, with their code, after a restart.
     await pg.goto(base + '/event/the-party')
     await expect_text(pg, 'Code: drink up', 15000)
     await click_text(pg, 'Code: drink up')
@@ -288,7 +293,7 @@ FLOWS = [
     ('user login, tabs and create event', flow_user_tabs),
     ('remembers the login after a restart, logout forgets it', flow_remembers_login),
     ('event page and organizer profile', flow_event),
-    ('voucher needs a login and stays claimed', flow_voucher),
+    ('voucher code shows after claiming, needs a login, stays claimed', flow_voucher),
     ('user sign-up', flow_user_signup),
     ('company sign-up', flow_company_signup),
     ('password reset', flow_password_reset),

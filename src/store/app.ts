@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { api, type DealClaim, type NewEventInput, type Organizer, type Profile, type SignUpInput } from '@/api';
-import { events as sampleEvents, type HyveEvent } from '@/data/events';
+import { events as sampleEvents, withoutDealCode, type HyveEvent } from '@/data/events';
 import { defaultFilters, type Filters } from '@/lib/filters';
 
 export type { AccountType, Profile } from '@/api';
@@ -74,7 +74,7 @@ export const useApp = create<AppState>()(
         liked: {},
         claims: {},
         // The mock knows its sample events right away, so the first screen isn't empty.
-        events: api.kind === 'mock' ? sampleEvents : [],
+        events: api.kind === 'mock' ? sampleEvents.map(withoutDealCode) : [],
         eventsStatus: 'idle',
 
         // Resolves once the session is known; events, likes and vouchers keep loading in the background.

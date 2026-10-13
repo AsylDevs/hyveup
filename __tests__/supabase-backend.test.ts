@@ -213,6 +213,13 @@ describe('Supabase backend queries', () => {
     const api = createSupabaseBackend(URL, 'key', client);
     expect(await api.deals.claim('e1')).toEqual({ eventId: 'e1', code: 'drink up', claimedAt: '2026-10-11T00:00:00Z' });
   });
+
+  it('loads the own vouchers with their codes through my_vouchers()', async () => {
+    const { client, calls } = fakeClient({ data: [{ event_id: 'e1', code: 'drink up', claimed_at: '2026-10-11T00:00:00Z' }], error: null }, { user: { id: 'u1' } });
+    const api = createSupabaseBackend(URL, 'key', client);
+    expect(await api.deals.claims()).toEqual([{ eventId: 'e1', code: 'drink up', claimedAt: '2026-10-11T00:00:00Z' }]);
+    expect(calls).toContainEqual(['rpc', 'my_vouchers', undefined]);
+  });
 });
 
 describe('deleting the account on Supabase', () => {

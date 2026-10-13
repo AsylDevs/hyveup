@@ -381,13 +381,8 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
 
       async claims() {
         if (!(await currentUser())) return [];
-        const rows = unwrap(await supabase.from('voucher_claims').select('event_id, claimed_at, deals(code)')) as
-          | { event_id: string; claimed_at: string; deals: { code: string } | { code: string }[] | null }[]
-          | null;
-        return (rows ?? []).map((r): DealClaim => {
-          const deal = Array.isArray(r.deals) ? r.deals[0] : r.deals;
-          return { eventId: r.event_id, code: deal?.code ?? '', claimedAt: r.claimed_at };
-        });
+        const rows = unwrap(await supabase.rpc('my_vouchers')) as { event_id: string; code: string | null; claimed_at: string }[] | null;
+        return (rows ?? []).map((r): DealClaim => ({ eventId: r.event_id, code: r.code ?? '', claimedAt: r.claimed_at }));
       },
     },
   };

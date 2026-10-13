@@ -224,7 +224,7 @@ const nutzungsbedingungen: LegalPage = {
     {
       heading: '5. Deals und Voucher',
       paragraphs: [
-        'Deals (zum Beispiel ein Freigetränk oder 2 für 1) werden vom Veranstalter angeboten und eingelöst. Jeder Deal kann pro Person einmal gesichert werden. Ob und wie lange ein Deal gilt, legt der Veranstalter fest; die Bedingungen stehen beim Deal.',
+        'Deals (zum Beispiel ein Freigetränk oder 2 für 1) werden vom Veranstalter angeboten und eingelöst. Jeder Deal kann pro Person einmal gesichert werden; dafür brauchst du ein Konto. Den Code zeigen wir dir, sobald du den Deal gesichert hast. Ob und wie lange ein Deal gilt, legt der Veranstalter fest; die Bedingungen stehen beim Deal.',
         'Der Veranstalter muss einen gesicherten Deal einlösen, solange er gilt und der Vorrat reicht, wenn die Bedingungen erfüllt sind. Ansprüche aus einem Deal bestehen nur gegenüber dem Veranstalter, nicht gegenüber uns. Deals sind nicht übertragbar und können nicht in Geld ausgezahlt werden.',
       ],
     },

@@ -81,13 +81,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Search and filters run on the server; marker clustering on the map.
 - [ ] Likes saved per user.
 - [x] Voucher claims: one claim per person and deal, shown as claimed afterwards (mock backend). (2026-10-10)
-- [ ] Show the voucher code only after "Voucher sichern" (owner decision 2026-10-13): the event page
-      shows the deal (title, terms) but not the code; signing in and tapping "Voucher sichern" reveals
-      it, and it stays visible afterwards. In the database, take `code` out of what `anon` and
-      `authenticated` can read (`deals` select and the `event_cards` view) so it only comes back from
-      `claim_voucher()` and the person's own claims; organizers still see their own codes. New
-      migration plus db tests; same behaviour on the mock; update section 5 of the
-      Nutzungsbedingungen ("Den Code zeigen wir dir, sobald du den Deal gesichert hast").
+- [x] Show the voucher code only after "Voucher sichern" (owner decision 2026-10-13): the event page
+      shows the deal (title, terms) with "Tippe hier und sichere dir den Code"; the sheet shows a
+      locked box until the voucher is claimed, then the code (copyable), which stays visible. In the
+      database (migration `20261013010000`) `anon` and `authenticated` can no longer read
+      `deals.code`; `deal_code()` returns it only to the event's creator and people who claimed it
+      (used by `event_cards`, `claim_voucher()` and the new `my_vouchers()`). Same on the mock;
+      section 5 of the Nutzungsbedingungen updated. (2026-10-13) Reaches the live database when
+      "Nightly work" is merged into `main`.
 - [ ] Empty, loading and error states on every screen.
 
 ## 7. Release

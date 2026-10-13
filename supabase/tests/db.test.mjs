@@ -174,6 +174,8 @@ describe('schema and seed', () => {
     assert.equal(await can('anon', 'public.events_in_view(float8, float8, float8, float8, public.event_category[], date, numeric, numeric)'), true);
     assert.equal(await can('anon', 'public.claim_voucher(uuid)'), false);
     assert.equal(await can('authenticated', 'public.claim_voucher(uuid)'), true);
+    assert.equal(await can('anon', 'public.my_vouchers()'), false);
+    assert.equal(await can('authenticated', 'public.my_vouchers()'), true);
     for (const fn of ['handle_new_user()', 'prepare_event()', 'count_likes()', 'set_updated_at()']) {
       assert.equal(await can('authenticated', `public.${fn}`), false, fn);
       assert.equal(await can('anon', `public.${fn}`), false, fn);
@@ -283,7 +285,6 @@ describe('events', () => {
       type: 'drink',
       title: 'Freigetränk',
       description: 'Bestelle ein Getränk und erhalte ein weiteres gratis!',
-      code: 'drink up',
       terms: 'Gib den Code beim Kauf deines ersten Drinks an und sichere dir deinen Gratis-Voucher!',
     });
     assert.deepEqual(
@@ -378,7 +379,11 @@ describe('events', () => {
 
     const card = await cardOf(null, emmasEvent);
     assert.deepEqual(card.media.map((m) => m.url), ['a.jpg', 'b.jpg']);
-    assert.equal(card.deal.code, 'SPIEL');
+    assert.equal(card.deal.title, 'Freigetränk');
+    // The code is for the creator (and, after "Voucher sichern", for guests), not for visitors.
+    assert.equal(card.deal.code, undefined);
+    assert.equal((await cardOf(jonas, emmasEvent)).deal.code, undefined);
+    assert.equal((await cardOf(emma, emmasEvent)).deal.code, 'SPIEL');
   });
 });
 
@@ -405,6 +410,16 @@ describe('likes', () => {
 });
 
 describe('vouchers', () => {
+  it('keep their code hidden until claimed', async () => {
+    assert.equal((await cardOf(emma, SEED.theParty)).deal.code, undefined);
+    await fails(as(null, 'select code from public.deals'), PERMISSION_DENIED);
+    await fails(as(emma, 'select code from public.deals'), PERMISSION_DENIED);
+    const [deal] = await rows(null, 'select title, terms from public.deals where event_id = $1', [SEED.theParty]);
+    assert.equal(deal.title, 'Freigetränk');
+    assert.equal((await rows(emma, 'select public.deal_code($1) as code', [SEED.theParty]))[0].code, null);
+    assert.equal((await rows(null, 'select public.deal_code($1) as code', [SEED.theParty]))[0].code, null);
+  });
+
   it('are claimed once and return the code', async () => {
     const [first] = await rows(emma, 'select * from public.claim_voucher($1)', [SEED.theParty]);
     assert.equal(first.code, 'drink up');
@@ -414,10 +429,15 @@ describe('vouchers', () => {
       (await rows(emma, 'select event_id from public.voucher_claims')).map((r) => r.event_id),
       [SEED.theParty],
     );
+    assert.equal((await cardOf(emma, SEED.theParty)).deal.code, 'drink up');
+    const mine = await rows(emma, 'select * from public.my_vouchers()');
+    assert.deepEqual(mine.map((v) => [v.event_id, v.code]), [[SEED.theParty, 'drink up']]);
   });
 
   it('stay private', async () => {
     assert.deepEqual(await rows(jonas, 'select * from public.voucher_claims'), []);
+    assert.deepEqual(await rows(jonas, 'select * from public.my_vouchers()'), []);
+    assert.equal((await cardOf(jonas, SEED.theParty)).deal.code, undefined);
     await fails(as(jonas, 'insert into public.voucher_claims (user_id, event_id) values ($1, $2)', [emma, SEED.theParty]), PERMISSION_DENIED);
   });
 

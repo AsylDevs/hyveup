@@ -3,6 +3,35 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-13 (nightly, Tuesday)
+
+- Chose "voucher code only after Voucher sichern" (roadmap 6): the owner decided it hours earlier,
+  it is what lets organizers count guests who came through hyve up (the core of the organizer
+  offer for Phase 1), and it needs nothing from the owner. Before, every visitor could read every
+  code on the event page and straight from the database.
+- Event page: the deal card says "Tippe hier und sichere dir den Code" instead of the code; the
+  voucher sheet shows a locked box "Code nach dem Sichern" until the voucher is claimed, then the
+  code (tap to copy). After a restart the claimed code is still there. Built from the existing deal
+  styles, no new design.
+- Supabase (new migration `20261013010000_hide_voucher_codes.sql`): `deals.code` is no longer
+  readable by visitors or signed-in people; `deal_code()` (security definer) returns it only to the
+  event's creator and to people who claimed it. `event_cards` leaves `code` out for everyone else,
+  `claim_voucher()` uses it, and the new `my_vouchers()` replaces the old `voucher_claims → deals(code)`
+  read in the app.
+- Mock backend behaves the same (code only after claiming or for the event's own organizer, e.g. the
+  Club N! demo login); the store's start-up sample data has the codes stripped.
+- Nutzungsbedingungen section 5: "Den Code zeigen wir dir, sobald du den Deal gesichert hast."
+- Checks: typecheck, lint, 78 unit tests (2 new), 41 database tests (1 new, others extended: no code
+  for visitors or other people, direct `select code` denied, `my_vouchers()`), web export, smoke test
+  10/10 (the voucher flow now checks the code is absent before claiming and shown after).
+- Not applied to the live database by hand: the GitHub Action applies the migration when "Nightly
+  work" is merged into `main`. Until then, on the nightly preview (live project) the code still comes
+  with the event data and signed-in people's likes and vouchers don't load at start (the app asks
+  for `my_vouchers()`, which isn't there yet). Nobody has a live account yet; merging fixes both.
+- Next: accept the terms at sign-up (roadmap 7, small and legally needed), date and time pickers in
+  Erstelle (roadmap 5), or the live walk-through once a real sign-up works.
+- Owner: merge "Nightly work" when you're happy, so the migration reaches the live database.
+
 ## 2026-10-13 (owner session, 01:00)
 
 - Owner decisions: companies may publish before verification (only the check waits; the terms

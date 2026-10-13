@@ -22,7 +22,7 @@ import { messageOf } from '@/api';
 import { BottomSheet } from '@/components/BottomSheet';
 import { MiniMap } from '@/components/MiniMap';
 import { OrgAvatar, VerifiedBadge } from '@/components/Organizer';
-import { Calendar, Check, Clock, Copy, Link2, MapPin, Share2, type LucideIcon } from '@/components/icons';
+import { Calendar, Check, Clock, Copy, Link2, Lock, MapPin, Share2, type LucideIcon } from '@/components/icons';
 import { BackButton, Button, DrinkIcon, IconButton, Row } from '@/components/ui';
 import { formatDate, getOrganizer, type HyveEvent } from '@/data/events';
 import { useApp, useEvent } from '@/store/app';
@@ -199,8 +199,18 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+/**
+ * The voucher code, once the person may see it: after "Voucher sichern", or for the event's creator
+ * (the backend only sends the code to them).
+ */
+function useDealCode(event: HyveEvent): string | undefined {
+  const claimed = useApp((s) => s.claims[event.id]?.code);
+  return claimed || event.deal?.code || undefined;
+}
+
 function DealCard({ event, onPress }: { event: HyveEvent; onPress: () => void }) {
   const deal = event.deal!;
+  const code = useDealCode(event);
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityHint="Öffnet den Voucher" style={({ pressed }) => [styles.deal, pressed && { opacity: 0.92 }]}>
       <Row gap={10}>
@@ -209,7 +219,7 @@ function DealCard({ event, onPress }: { event: HyveEvent; onPress: () => void })
       </Row>
       <Text style={styles.dealText}>{deal.description}</Text>
       <View style={styles.dash} />
-      <Text style={styles.dealCode}>Code: {deal.code}</Text>
+      <Text style={styles.dealCode}>{code ? `Code: ${code}` : 'Tippe hier und sichere dir den Code'}</Text>
       <Text style={styles.dealTerms}>{deal.terms}</Text>
     </Pressable>
   );
@@ -219,6 +229,7 @@ function DealCard({ event, onPress }: { event: HyveEvent; onPress: () => void })
 function DealSheet({ event, visible, onClose }: { event: HyveEvent; visible: boolean; onClose: () => void }) {
   const deal = event.deal!;
   const claimed = useApp((s) => !!s.claims[event.id]);
+  const code = useDealCode(event);
   const claimDeal = useApp((s) => s.claimDeal);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -244,17 +255,24 @@ function DealSheet({ event, visible, onClose }: { event: HyveEvent; visible: boo
         <Text style={[styles.title, { fontSize: 24, marginTop: 16 }]}>{deal.title}</Text>
         <Text style={[styles.muted, { textAlign: 'center', marginTop: 6 }]}>{deal.description}</Text>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Code kopieren"
-          onPress={async () => {
-            await Clipboard.setStringAsync(deal.code);
-            setCopied(true);
-          }}
-          style={styles.codeBox}>
-          <Text style={styles.codeText}>{deal.code}</Text>
-          {copied ? <Check size={20} color={colors.primary} /> : <Copy size={20} color={colors.primary} />}
-        </Pressable>
+        {code ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Code kopieren"
+            onPress={async () => {
+              await Clipboard.setStringAsync(code);
+              setCopied(true);
+            }}
+            style={styles.codeBox}>
+            <Text style={styles.codeText}>{code}</Text>
+            {copied ? <Check size={20} color={colors.primary} /> : <Copy size={20} color={colors.primary} />}
+          </Pressable>
+        ) : (
+          <View style={styles.codeBox} accessibilityLabel="Den Code siehst du, sobald du den Voucher gesichert hast">
+            <Lock size={18} color={colors.primary} />
+            <Text style={styles.codeHidden}>Code nach dem Sichern</Text>
+          </View>
+        )}
         <Text style={[styles.muted, { fontSize: 12, textAlign: 'center' }]}>{deal.terms}</Text>
 
         <Button
@@ -335,4 +353,5 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   codeText: { fontFamily: fonts.bold, fontSize: 20, color: colors.primary, letterSpacing: 1 },
+  codeHidden: { fontFamily: fonts.semibold, fontSize: 16, color: colors.primary },
 });

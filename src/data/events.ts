@@ -41,9 +41,21 @@ export type Deal = {
   type: DealType;
   title: string;
   description: string;
-  code: string;
+  /**
+   * The code to show at the venue. The backend only sends it to the event's creator and to people
+   * who tapped "Voucher sichern"; everyone else sees the deal without it.
+   */
+  code?: string;
   terms: string;
 };
+
+/** The event without its voucher code (what people see before "Voucher sichern"). */
+export function withoutDealCode<T extends { deal?: Deal }>(event: T): T {
+  if (!event.deal?.code) return event;
+  const deal = { ...event.deal };
+  delete deal.code;
+  return { ...event, deal };
+}
 
 export type Organizer = {
   id: string;
