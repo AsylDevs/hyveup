@@ -69,10 +69,13 @@ To check (lawyer, before launch):
 
 Still missing in the app (product roadmap):
 
-- [ ] **Accept the terms at sign-up:** a line "Mit der Registrierung akzeptierst du die
-      Nutzungsbedingungen und hast die Datenschutzerklärung gelesen" with links on the last sign-up
-      step. Without it the terms are not part of the contract (§ 305 Abs. 2 BGB). Needs a small
-      design decision (the Figma sign-up frames have no such line).
+- [x] **Accept the terms at sign-up** (2026-10-13): a line under "Weiter" on the step that creates
+      the account, "Mit der Registrierung akzeptierst du unsere Nutzungsbedingungen. Wie wir deine
+      Daten verarbeiten, steht in der Datenschutzerklärung." (companies: "Sie"), both linked. The
+      Datenschutz is only pointed to, not "accepted": the account rests on Art. 6 Abs. 1 lit. b DSGVO,
+      not on consent. The account stores the accepted terms version (`termsVersion` in
+      `src/content/legal.ts`; change it when the terms change). The Figma frames have no such line;
+      it uses the small muted style of the login footer. Ask the lawyer whether this is enough.
 - [ ] **Report button on events and organizers** ("Melden"): Apple (guideline 1.2) and Google Play
       require a way to report objectionable user content and to block abusive users before they
       approve an app with user-generated content. Today reports go by e-mail only.

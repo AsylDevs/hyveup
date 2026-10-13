@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { lazyBackend, selectBackend } from '@/api';
 import { createSupabaseBackend, toApiError } from '@/api/supabase';
 import { eventFromCard, hhmm, mediaSource, profileFromRows, signUpMetadata, type EventCardRow } from '@/api/supabase-map';
+import { termsVersion } from '@/content/legal';
 import { eventImages, organizers } from '@/data/events';
 import { defaultFilters } from '@/lib/filters';
 
@@ -94,6 +95,7 @@ describe('mapping Supabase rows', () => {
     expect(signUpMetadata({ type: 'company', orgName: 'Pulse Loft', phone: ' ', birthday: undefined })).toEqual({
       account_type: 'company',
       org_name: 'Pulse Loft',
+      terms_version: termsVersion,
     });
   });
 });

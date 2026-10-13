@@ -33,6 +33,13 @@ export const company = {
   vatId: '',
 };
 
+/**
+ * Version of the Nutzungsbedingungen people accept at sign-up; saved with the account (sign-up
+ * metadata `terms_version`), so we can tell later which text someone agreed to. Change it whenever
+ * the terms change in substance (and give 15 days' notice to organizers, see section 2).
+ */
+export const termsVersion = '2026-10';
+
 const displayName = company.legalForm ? `${company.name} ${company.legalForm}` : company.name;
 const address = `${displayName}\n${company.street}\n${company.city}\nDeutschland`;
 
@@ -95,6 +102,7 @@ const datenschutz: LegalPage = {
       paragraphs: [
         'Für ein Nutzerkonto verarbeiten wir: E-Mail-Adresse, Passwort (nur verschlüsselt als Hash), Vor- und Nachname, Benutzername, Geburtsdatum, Stadt sowie freiwillig eine Profilbeschreibung und ein Profilbild. Für ein Unternehmenskonto zusätzlich: Name des Unternehmens, Telefonnummer und Adresse.',
         'Zur Bestätigung deiner E-Mail-Adresse und zum Zurücksetzen des Passworts schicken wir dir einen 6-stelligen Code per E-Mail.',
+        'Mit dem Konto speichern wir, welche Fassung der Nutzungsbedingungen du bei der Registrierung akzeptiert hast, und wann.',
         'Das Geburtsdatum nutzen wir, um sicherzustellen, dass du das Mindestalter erreicht hast und um dir passende Events zu zeigen. Dein Benutzername, Name, Profilbild und deine Beschreibung sind für andere Nutzer sichtbar; E-Mail-Adresse, Geburtsdatum und Telefonnummer nicht.',
         'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der App nach unseren Nutzungsbedingungen, zu finden in der App unter Profil → Nutzungsbedingungen).',
       ],

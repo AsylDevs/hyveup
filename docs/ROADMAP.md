@@ -99,9 +99,12 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
 - [ ] Accessibility pass: labels, contrast, larger font sizes.
-- [ ] Accept the terms at sign-up: "Mit der Registrierung akzeptierst du die Nutzungsbedingungen …"
-      with links on the last sign-up step (users and companies), otherwise the terms don't apply
-      (§ 305 BGB). Small text line under the button, styled like the existing hints.
+- [x] Accept the terms at sign-up: "Mit der Registrierung akzeptierst du unsere Nutzungsbedingungen.
+      Wie wir deine Daten verarbeiten, steht in der Datenschutzerklärung." with both links, under
+      "Weiter" on the step that creates the account (Anmeldedaten; "Sie" on the company's
+      Zugangsdaten), in the muted style of the login footer. The account records which version of
+      the terms was accepted (`terms_version` in the sign-up data, set in `src/content/legal.ts`);
+      Datenschutz section 3 says so. (2026-10-13)
 - [ ] "Melden" on event and organizer pages (opens an e-mail or a short form), and hiding a reported
       event for that person: Apple guideline 1.2 and Google Play require reporting and blocking for
       apps with user content.

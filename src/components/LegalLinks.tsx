@@ -20,7 +20,7 @@ export function LegalLinks() {
           <Text
             style={styles.link}
             accessibilityRole="link"
-            onPress={() => router.push({ pathname: '/info/[page]', params: { page: link.page } })}>
+            onPress={() => open(link.page)}>
             {link.label}
           </Text>
         </Text>
@@ -29,8 +29,33 @@ export function LegalLinks() {
   );
 }
 
+const open = (page: LegalPageId) => router.push({ pathname: '/info/[page]', params: { page } });
+
+/**
+ * Line under the button that creates the account: without it the Nutzungsbedingungen don't become
+ * part of the contract (§ 305 Abs. 2 BGB). The Datenschutzerklärung is only pointed to, not
+ * "accepted" (processing for the account rests on Art. 6 Abs. 1 lit. b DSGVO, not on consent).
+ * `formal` uses "Sie" for the company sign-up.
+ */
+export function TermsNotice({ formal = false }: { formal?: boolean }) {
+  const link = (page: LegalPageId, label: string) => (
+    <Text style={styles.link} accessibilityRole="link" onPress={() => open(page)}>
+      {label}
+    </Text>
+  );
+  return (
+    <Text style={[styles.text, styles.notice]}>
+      {formal ? 'Mit der Registrierung akzeptieren Sie unsere ' : 'Mit der Registrierung akzeptierst du unsere '}
+      {link('nutzungsbedingungen', 'Nutzungsbedingungen')}
+      {formal ? '. Wie wir Ihre Daten verarbeiten, steht in der ' : '. Wie wir deine Daten verarbeiten, steht in der '}
+      {link('datenschutz', 'Datenschutzerklärung')}.
+    </Text>
+  );
+}
+
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 28 },
   text: { fontFamily: fonts.regular, fontSize: 11, lineHeight: 18, color: colors.textMuted },
   link: { textDecorationLine: 'underline' },
+  notice: { textAlign: 'center' },
 });

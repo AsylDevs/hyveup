@@ -1,6 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 import type { Profile } from '@/api/types';
+import { termsVersion } from '@/content/legal';
 import { eventImages, organizers as sampleOrganizers, type CategoryId, type Deal, type HyveEvent, type Organizer } from '@/data/events';
 
 /**
@@ -158,7 +159,10 @@ export function profileFromRows(row: ProfileRow, email: string, organizer?: Orga
   };
 }
 
-/** Sign-up metadata read by the `handle_new_user` trigger. */
+/**
+ * Sign-up metadata read by the `handle_new_user` trigger. It stays on the auth user, so
+ * `terms_version` records which Nutzungsbedingungen were accepted (the user's `created_at` says when).
+ */
 export function signUpMetadata(input: {
   type: 'user' | 'company';
   firstName?: string;
@@ -181,5 +185,8 @@ export function signUpMetadata(input: {
     address: input.address,
     city: input.city,
   };
-  return Object.fromEntries(Object.entries(entries).filter(([, v]) => v != null && String(v).trim() !== ''));
+  return {
+    ...Object.fromEntries(Object.entries(entries).filter(([, v]) => v != null && String(v).trim() !== '')),
+    terms_version: termsVersion,
+  };
 }

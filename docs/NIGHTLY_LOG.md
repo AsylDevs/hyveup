@@ -3,6 +3,25 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-13 (daytime product run, Tuesday 08:15, owner request)
+
+- Chose "accept the terms at sign-up" (roadmap 7): small, needs nothing from the owner, and without
+  it the Nutzungsbedingungen aren't part of the contract with anyone who signs up (§ 305 Abs. 2 BGB),
+  so it has to be in before the first real sign-ups in November.
+- Sign-up: under "Weiter" on the step that creates the account (Anmeldedaten for users, Zugangsdaten
+  for companies with "Sie"): "Mit der Registrierung akzeptierst du unsere Nutzungsbedingungen. Wie
+  wir deine Daten verarbeiten, steht in der Datenschutzerklärung.", both linked to the info pages;
+  coming back keeps what was typed. Small muted text like the login footer, no redesign.
+- The account records which terms version was accepted: `terms_version` ('2026-10', from
+  `termsVersion` in `src/content/legal.ts`) goes with the sign-up data and stays on the Supabase
+  auth user (its `created_at` is the time). No migration needed. Datenschutz section 3 mentions it.
+- Checks: typecheck, lint, 78 unit tests (sign-up data test extended), 41 database tests, web export,
+  smoke test 11/11 (user sign-up opens the terms from the new line and comes back; company sign-up
+  checks the "Sie" line); screenshots of both steps looked at.
+- Next: date and time pickers in Erstelle (roadmap 5), "Melden" on events and organizers
+  (roadmap 7, needed for the store review), or the live walk-through once a real sign-up works.
+- Owner: nothing new. When the terms change in substance, bump `termsVersion`.
+
 ## 2026-10-13 (owner session, Tuesday 08:10)
 
 - Impressum details from the owner, filled into the `company` block of `src/content/legal.ts`:
