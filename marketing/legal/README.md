@@ -12,10 +12,13 @@ All in the `company` block at the top of `src/content/legal.ts`, so both pages s
 
 **Not founded yet (now):** the founder runs hyve up as a private person.
 
-- [ ] Full name (`name` and `representative`)
-- [ ] Street and postcode where post reaches you (no P.O. box; a paid "ladungsfähige Anschrift" /
-      c/o business address service is fine if you don't want your home address public)
-- [ ] E-mail and phone number (a second fast contact channel besides e-mail is required)
+- [x] Full name (`name` and `representative`): Assylbek Bugybay (13.10.2026; spelling as on the ID)
+- [x] Street and postcode where post reaches you (no P.O. box; a paid "ladungsfähige Anschrift" /
+      c/o business address service is fine if you don't want your home address public):
+      Apianstraße 7, 85774 Unterföhring (13.10.2026; check 7 vs. 7a/7b, the complex has several
+      house numbers, and that your name is on the mailbox)
+- [ ] E-mail and phone number (a second fast contact channel besides e-mail is required): e-mail
+      asylbekbug@gmail.com set (13.10.2026), **phone still missing**
 - Leave `legalForm`, `register` and `vatId` empty: the pages then drop those sections.
 
 **After founding (UG/GmbH):** company name, `legalForm`, managing director as `representative`,

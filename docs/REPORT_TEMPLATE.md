@@ -17,6 +17,9 @@ German; everything else is English.
 - Order is fixed. Leave a section out when it would be empty, except "Done tonight" and "Next".
 - **Needs you** items are numbered, most urgent first, each with: what to do, why it matters, how
   long it takes, by when, and a link to step-by-step instructions (a file on GitHub or a page).
+  Every Blockers row marked `Waiting on you` also appears here as an item, so nothing the owner has
+  to do is only in the table (owner request 2026-10-13). When the owner already sent part of what
+  an item needs, say what is still missing (e.g. "Impressum: only the phone number is missing").
 - **Blockers** shows the 2–4 things currently blocking the next phase, with a status:
   `Waiting on you`, `In progress`, or `Done`. Keep it identical night to night unless something changed,
   so the owner can see movement.

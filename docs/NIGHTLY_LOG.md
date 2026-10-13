@@ -3,6 +3,18 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-13 (owner session, Tuesday 08:10)
+
+- Impressum details from the owner, filled into the `company` block of `src/content/legal.ts`:
+  Assylbek Bugybay, Apianstraße 7, 85774 Unterföhring (not München: the old `[PLZ] München`
+  placeholder was wrong), e-mail asylbekbug@gmail.com. Shown on Impressum, Datenschutz and
+  Nutzungsbedingungen. **Only the phone number is still missing**; roadmap and
+  `marketing/legal/README.md` updated.
+- Report template: every Blockers row "Waiting on you" must also be a "Needs you" item (the
+  13 Oct report listed "First real sign-up on the preview" only in the table).
+- Checks: typecheck, lint, 78 unit tests, 41 database tests, web export, smoke test 11/11.
+- An extra daytime product run was started right after this entry (owner request).
+
 ## 2026-10-13 (growth run, Tuesday)
 
 - Chose the next two Growth items, both small: legal links reachable without an account (a launch

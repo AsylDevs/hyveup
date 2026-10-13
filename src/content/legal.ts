@@ -18,14 +18,14 @@ export type LegalPage = { title: string; updated: string; sections: LegalSection
  * After founding (UG/GmbH): company name, legal form, managing director, register and VAT ID.
  */
 export const company = {
-  name: '[Vor- und Nachname]',
+  name: 'Assylbek Bugybay',
   /** e.g. 'UG (haftungsbeschränkt)'; empty while not founded. */
   legalForm: '',
-  street: '[Straße und Hausnummer]',
-  city: '[PLZ] München',
+  street: 'Apianstraße 7',
+  city: '85774 Unterföhring',
   /** Person responsible for the content; the founder until a managing director exists. */
-  representative: '[Vor- und Nachname]',
-  email: '[kontakt@domain]',
+  representative: 'Assylbek Bugybay',
+  email: 'asylbekbug@gmail.com',
   phone: '[Telefonnummer]',
   /** e.g. 'Amtsgericht München, HRB 123456'; empty while not registered. */
   register: '',
