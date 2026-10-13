@@ -170,14 +170,14 @@ posted or sent to third parties by the nightly runs.
       testers opted in for 14 days in a row is required, so start recruiting testers early.
 - [ ] Google Maps API key for Android release builds.
 - [ ] Google and Apple sign-in setup (OAuth client IDs).
-- [ ] Company details for Impressum and Datenschutz (name, legal form, address, register entry,
-      VAT ID if any, responsible person). (2026-10-13: the owner runs hyve up as a private person for
-      now, so only full name, postal address, contact e-mail and phone are needed; legal form,
-      register and VAT ID stay empty.) 2026-10-13: name (Assylbek Bugybay), address (Apianstraße 7,
-      85774 Unterföhring) and e-mail (asylbekbug@gmail.com) received and filled in; **only the phone
-      number is missing** (Impressum shows "[Telefonnummer]" until then). Fill the `company` block in `src/content/legal.ts` (or paste
-      them into a Claude session; the nightly runs do not read e-mail), then work through `marketing/legal/README.md` (DPAs with Vercel
-      and Supabase, a legal check). The public site is hidden from search engines until then.
+- [x] Company details for Impressum and Datenschutz. (2026-10-14) The owner runs hyve up as a
+      private person for now, so legal form, register and VAT ID stay empty. Name (Assylbek
+      Bugybay), address (Apianstraße 7, 85774 Unterföhring) and e-mail (asylbekbug@gmail.com) were
+      filled in on 2026-10-13, the phone (+49 1521 0689361) on 2026-10-14. After founding, update the
+      `company` block in `src/content/legal.ts`.
+- [ ] Legal review before launch: work through `marketing/legal/README.md` sections 2–3 (DPAs with
+      Vercel and Supabase, OpenFreeMap, a lawyer's check of the texts). The public site stays hidden
+      from search engines (`noindex` in `public/index.html`) until then.
 - [ ] Domain for the website and app links (for example hyveup.app or hyve-up.de).
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
       content, posting stays with you.

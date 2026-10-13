@@ -26,7 +26,7 @@ export const company = {
   /** Person responsible for the content; the founder until a managing director exists. */
   representative: 'Assylbek Bugybay',
   email: 'asylbekbug@gmail.com',
-  phone: '[Telefonnummer]',
+  phone: '+49 1521 0689361',
   /** e.g. 'Amtsgericht München, HRB 123456'; empty while not registered. */
   register: '',
   /** USt-IdNr.; empty if there is none. */

@@ -3,6 +3,16 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-14 (owner session, Wednesday 01:10)
+
+- Impressum complete: the owner sent the phone number, now +49 1521 0689361 in the `company` block
+  of `src/content/legal.ts` (shown on Impressum under "Kontakt"). Roadmap blocker ticked; legal
+  checklist item ticked. What remains for the legal texts is the review before launch (DPAs with
+  Vercel and Supabase, a lawyer's check), now its own roadmap item; `noindex` stays until then.
+- Live database re-checked (read-only): still only `20261010150000_initial_schema`, so the GitHub
+  secrets `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD` are still the blocker.
+- Checks: typecheck, lint, 78 unit tests, web export (number present in the bundle), smoke test 11/11.
+
 ## 2026-10-13 (daytime product run, Tuesday 08:15, owner request)
 
 - Chose "accept the terms at sign-up" (roadmap 7): small, needs nothing from the owner, and without

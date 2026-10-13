@@ -68,5 +68,5 @@ Supporting code:
 
 Main gaps today: the app runs on mock data until a Supabase project is connected (schema in
 `supabase/`, client in `src/api/supabase.ts`, steps in `docs/SUPABASE_SETUP.md`), Android release builds need a Google Maps key, and
-Datenschutz, Impressum and Nutzungsbedingungen are drafts waiting for the company details
-(`marketing/legal/README.md`).
+Datenschutz, Impressum and Nutzungsbedingungen have the owner's details but still need a legal
+review before launch (`marketing/legal/README.md`).
