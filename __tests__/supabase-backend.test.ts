@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { lazyBackend, selectBackend } from '@/api';
 import { createSupabaseBackend, toApiError } from '@/api/supabase';
 import { eventFromCard, hhmm, mediaSource, profileFromRows, signUpMetadata, type EventCardRow } from '@/api/supabase-map';
+import { termsVersion } from '@/content/legal';
 import { eventImages, organizers } from '@/data/events';
 import { defaultFilters } from '@/lib/filters';
 
@@ -94,6 +95,7 @@ describe('mapping Supabase rows', () => {
     expect(signUpMetadata({ type: 'company', orgName: 'Pulse Loft', phone: ' ', birthday: undefined })).toEqual({
       account_type: 'company',
       org_name: 'Pulse Loft',
+      terms_version: termsVersion,
     });
   });
 });
@@ -212,6 +214,13 @@ describe('Supabase backend queries', () => {
     const { client } = fakeClient({ data: [{ event_id: 'e1', code: 'drink up', claimed_at: '2026-10-11T00:00:00Z' }], error: null }, { user: { id: 'u1' } });
     const api = createSupabaseBackend(URL, 'key', client);
     expect(await api.deals.claim('e1')).toEqual({ eventId: 'e1', code: 'drink up', claimedAt: '2026-10-11T00:00:00Z' });
+  });
+
+  it('loads the own vouchers with their codes through my_vouchers()', async () => {
+    const { client, calls } = fakeClient({ data: [{ event_id: 'e1', code: 'drink up', claimed_at: '2026-10-11T00:00:00Z' }], error: null }, { user: { id: 'u1' } });
+    const api = createSupabaseBackend(URL, 'key', client);
+    expect(await api.deals.claims()).toEqual([{ eventId: 'e1', code: 'drink up', claimedAt: '2026-10-11T00:00:00Z' }]);
+    expect(calls).toContainEqual(['rpc', 'my_vouchers', undefined]);
   });
 });
 

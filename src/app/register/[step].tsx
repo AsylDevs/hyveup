@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FormStep } from '@/components/FormStep';
+import { TermsNotice } from '@/components/LegalLinks';
 import { PersonFilled, PinFilled } from '@/components/Glyphs';
 import { VerifyCode } from '@/components/VerifyCode';
 import { WelcomeScreen } from '@/components/WelcomeScreen';
@@ -78,7 +79,7 @@ export default function RegisterStep() {
     case 'credentials':
       return <Credentials title="Anmeldedaten" onSubmit={advance} />;
     case 'access':
-      return <Credentials title="Zugangsdaten" icon={<BuildingBadge />} back="arrow" onSubmit={advance} />;
+      return <Credentials title="Zugangsdaten" icon={<BuildingBadge />} back="arrow" formal onSubmit={advance} />;
     case 'verify':
       return (
         <VerifyCode
@@ -214,11 +215,14 @@ function Credentials({
   onSubmit,
   icon = <PersonFilled size={56} />,
   back,
+  formal,
 }: {
   title: string;
   onSubmit: () => void;
   icon?: ReactNode;
   back?: 'button' | 'arrow';
+  /** Company sign-up: "Sie" in the terms line. */
+  formal?: boolean;
 }) {
   const signUp = useApp((s) => s.signUp);
   const [email, setEmail] = useState('');
@@ -234,6 +238,7 @@ function Credentials({
       title={title}
       cta="Weiter"
       canSubmit={ok}
+      footer={<TermsNotice formal={formal} />}
       onSubmit={async () => {
         // Creates the account and sends the confirmation code.
         await signUp(email, pw);

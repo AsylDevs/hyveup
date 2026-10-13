@@ -81,13 +81,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Search and filters run on the server; marker clustering on the map.
 - [ ] Likes saved per user.
 - [x] Voucher claims: one claim per person and deal, shown as claimed afterwards (mock backend). (2026-10-10)
-- [ ] Show the voucher code only after "Voucher sichern" (owner decision 2026-10-13): the event page
-      shows the deal (title, terms) but not the code; signing in and tapping "Voucher sichern" reveals
-      it, and it stays visible afterwards. In the database, take `code` out of what `anon` and
-      `authenticated` can read (`deals` select and the `event_cards` view) so it only comes back from
-      `claim_voucher()` and the person's own claims; organizers still see their own codes. New
-      migration plus db tests; same behaviour on the mock; update section 5 of the
-      Nutzungsbedingungen ("Den Code zeigen wir dir, sobald du den Deal gesichert hast").
+- [x] Show the voucher code only after "Voucher sichern" (owner decision 2026-10-13): the event page
+      shows the deal (title, terms) with "Tippe hier und sichere dir den Code"; the sheet shows a
+      locked box until the voucher is claimed, then the code (copyable), which stays visible. In the
+      database (migration `20261013010000`) `anon` and `authenticated` can no longer read
+      `deals.code`; `deal_code()` returns it only to the event's creator and people who claimed it
+      (used by `event_cards`, `claim_voucher()` and the new `my_vouchers()`). Same on the mock;
+      section 5 of the Nutzungsbedingungen updated. (2026-10-13) Reaches the live database when
+      "Nightly work" is merged into `main`.
 - [ ] Empty, loading and error states on every screen.
 
 ## 7. Release
@@ -98,9 +99,12 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
 - [ ] Accessibility pass: labels, contrast, larger font sizes.
-- [ ] Accept the terms at sign-up: "Mit der Registrierung akzeptierst du die Nutzungsbedingungen …"
-      with links on the last sign-up step (users and companies), otherwise the terms don't apply
-      (§ 305 BGB). Small text line under the button, styled like the existing hints.
+- [x] Accept the terms at sign-up: "Mit der Registrierung akzeptierst du unsere Nutzungsbedingungen.
+      Wie wir deine Daten verarbeiten, steht in der Datenschutzerklärung." with both links, under
+      "Weiter" on the step that creates the account (Anmeldedaten; "Sie" on the company's
+      Zugangsdaten), in the muted style of the login footer. The account records which version of
+      the terms was accepted (`terms_version` in the sign-up data, set in `src/content/legal.ts`);
+      Datenschutz section 3 says so. (2026-10-13)
 - [ ] "Melden" on event and organizer pages (opens an e-mail or a short form), and hiding a reported
       event for that person: Apple guideline 1.2 and Google Play require reporting and blocking for
       apps with user content.
@@ -117,10 +121,15 @@ posted or sent to third parties by the nightly runs.
       minimum age; shown as a third `info` page (Profil → Nutzungsbedingungen). Covers the DSA
       (reporting, reasons for removals), the P2B rules for organizers (ranking, 15 days' notice) and
       Jugendschutz for alcohol deals; open decisions in `marketing/legal/README.md`. (2026-10-12)
-- [ ] Link Impressum and Datenschutz from the login/onboarding screens (small footer links) and later
-      the landing page, so they are reachable without an account.
-- [ ] Competitor notes: Rausgegangen, Fever, Eventbrite, Resident Advisor, Meetup (what they do well,
-      where hyve up is different) in `marketing/competitors.md`.
+- [x] Link Impressum and Datenschutz from the login/onboarding screens (small footer links) and later
+      the landing page, so they are reachable without an account. Login screen footer "Impressum ·
+      Datenschutz · Nutzungsbedingungen"; the info pages also work as direct links (back leads into
+      the app), so `/info/datenschutz` can be the privacy URL in the store listings. Onboarding left
+      as is (it always ends on the login screen). Landing page still to do. (2026-10-13)
+- [x] Competitor notes: Rausgegangen, Fever, Eventbrite, Resident Advisor, Meetup (what they do well,
+      where hyve up is different) in `marketing/competitors.md`, with four German pitch lines for the
+      outreach kit. Rausgegangen is the closest (free listing, ticketing, giveaways, in München).
+      (2026-10-13)
 - [ ] Organizer outreach kit: one-page pitch (PDF), three German e-mail templates (club, bar, student
       group), a list of 30 München organizers to approach with public contact pages, and the offer
       (free listing + deal + numbers).
@@ -159,7 +168,9 @@ posted or sent to third parties by the nightly runs.
 - [ ] Company details for Impressum and Datenschutz (name, legal form, address, register entry,
       VAT ID if any, responsible person). (2026-10-13: the owner runs hyve up as a private person for
       now, so only full name, postal address, contact e-mail and phone are needed; legal form,
-      register and VAT ID stay empty.) fill the `company` block in `src/content/legal.ts` (or paste
+      register and VAT ID stay empty.) 2026-10-13: name (Assylbek Bugybay), address (Apianstraße 7,
+      85774 Unterföhring) and e-mail (asylbekbug@gmail.com) received and filled in; **only the phone
+      number is missing** (Impressum shows "[Telefonnummer]" until then). Fill the `company` block in `src/content/legal.ts` (or paste
       them into a Claude session; the nightly runs do not read e-mail), then work through `marketing/legal/README.md` (DPAs with Vercel
       and Supabase, a legal check). The public site is hidden from search engines until then.
 - [ ] Domain for the website and app links (for example hyveup.app or hyve-up.de).

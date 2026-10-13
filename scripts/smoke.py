@@ -112,6 +112,23 @@ async def flow_onboarding(pg, base):
     await expect_path(pg, '/login')
 
 
+async def flow_legal_without_account(pg, base):
+    await pg.goto(base + '/login')
+    await expect_text(pg, 'Welcome Hyvers!', 15000)
+    await click_text(pg, 'Impressum')
+    await expect_path(pg, '/info/impressum')
+    await expect_text(pg, 'Angaben gemäß')
+    await pg.get_by_label('Zurück').first.click()
+    await expect_path(pg, '/login')
+    await click_text(pg, 'Datenschutz')
+    await expect_path(pg, '/info/datenschutz')
+    # A direct link (store listing, landing page) has no history: back leads into the app.
+    await pg.goto(base + '/info/datenschutz')
+    await expect_text(pg, '2. Website und Hosting', 15000)
+    await pg.get_by_label('Zurück').first.click()
+    await pg.wait_for_function("p => !location.pathname.startsWith(p)", arg='/info', timeout=8000)
+
+
 async def flow_user_tabs(pg, base):
     await login(pg, base, 'emma@hyve.de')
     await shot(pg, 'map')
@@ -141,19 +158,24 @@ async def flow_user_tabs(pg, base):
 
 
 async def flow_voucher(pg, base):
+    hint = 'Tippe hier und sichere dir den Code'
     await pg.goto(base + '/event/the-party')
-    await expect_text(pg, 'Code: drink up', 15000)
-    await click_text(pg, 'Code: drink up')
+    await expect_text(pg, hint, 15000)
+    # The code is only shown after "Voucher sichern".
+    assert await pg.get_by_text('drink up').count() == 0, 'voucher code visible before claiming'
+    await click_text(pg, hint)
+    await expect_text(pg, 'Code nach dem Sichern')
     await click_text(pg, 'Voucher sichern')
     await expect_text(pg, 'Bitte melde dich zuerst an.')
     await login(pg, base, 'emma@hyve.de')
     await pg.goto(base + '/event/the-party')
-    await expect_text(pg, 'Code: drink up', 15000)
-    await click_text(pg, 'Code: drink up')
+    await expect_text(pg, hint, 15000)
+    await click_text(pg, hint)
     await click_text(pg, 'Voucher sichern')
     await expect_text(pg, 'Voucher gesichert ✓')
+    await expect_text(pg, 'drink up')
     await shot(pg, 'voucher')
-    # Claimed vouchers stay claimed after a restart.
+    # Claimed vouchers stay claimed, with their code, after a restart.
     await pg.goto(base + '/event/the-party')
     await expect_text(pg, 'Code: drink up', 15000)
     await click_text(pg, 'Code: drink up')
@@ -198,6 +220,13 @@ async def flow_user_signup(pg, base):
     await fill(pg, 'E-Mail', 'mia@hyve.de')
     await fill(pg, 'Passwort', 'supersecret')
     await fill(pg, 'Passwort wiederholen', 'supersecret')
+    # The terms line under the button links to the terms; back keeps what was typed.
+    await expect_text(pg, 'Mit der Registrierung akzeptierst du')
+    await pg.get_by_role('link', name='Nutzungsbedingungen').locator('visible=true').first.click()
+    await expect_path(pg, '/info/nutzungsbedingungen')
+    await expect_text(pg, '2. Konto')
+    await pg.get_by_label('Zurück').locator('visible=true').first.click()
+    await expect_path(pg, '/register/credentials')
     await click_text(pg, 'Weiter')
     await pg.get_by_label('Bestätigungscode eingeben').click()
     await pg.keyboard.type('123456')
@@ -220,6 +249,7 @@ async def flow_company_signup(pg, base):
     await fill(pg, 'E-Mail', 'hallo@kulturkeller.de')
     await fill(pg, 'Passwort', 'supersecret')
     await fill(pg, 'Passwort wiederholen', 'supersecret')
+    await expect_text(pg, 'Mit der Registrierung akzeptieren Sie')
     await click_text(pg, 'Weiter')
     await pg.get_by_label('Bestätigungscode eingeben').click()
     await pg.keyboard.type('123456')
@@ -287,8 +317,9 @@ FLOWS = [
     ('onboarding → login', flow_onboarding),
     ('user login, tabs and create event', flow_user_tabs),
     ('remembers the login after a restart, logout forgets it', flow_remembers_login),
+    ('legal pages from the login screen and by direct link', flow_legal_without_account),
     ('event page and organizer profile', flow_event),
-    ('voucher needs a login and stays claimed', flow_voucher),
+    ('voucher code shows after claiming, needs a login, stays claimed', flow_voucher),
     ('user sign-up', flow_user_signup),
     ('company sign-up', flow_company_signup),
     ('password reset', flow_password_reset),

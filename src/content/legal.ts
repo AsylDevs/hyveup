@@ -18,20 +18,27 @@ export type LegalPage = { title: string; updated: string; sections: LegalSection
  * After founding (UG/GmbH): company name, legal form, managing director, register and VAT ID.
  */
 export const company = {
-  name: '[Vor- und Nachname]',
+  name: 'Assylbek Bugybay',
   /** e.g. 'UG (haftungsbeschränkt)'; empty while not founded. */
   legalForm: '',
-  street: '[Straße und Hausnummer]',
-  city: '[PLZ] München',
+  street: 'Apianstraße 7',
+  city: '85774 Unterföhring',
   /** Person responsible for the content; the founder until a managing director exists. */
-  representative: '[Vor- und Nachname]',
-  email: '[kontakt@domain]',
+  representative: 'Assylbek Bugybay',
+  email: 'asylbekbug@gmail.com',
   phone: '[Telefonnummer]',
   /** e.g. 'Amtsgericht München, HRB 123456'; empty while not registered. */
   register: '',
   /** USt-IdNr.; empty if there is none. */
   vatId: '',
 };
+
+/**
+ * Version of the Nutzungsbedingungen people accept at sign-up; saved with the account (sign-up
+ * metadata `terms_version`), so we can tell later which text someone agreed to. Change it whenever
+ * the terms change in substance (and give 15 days' notice to organizers, see section 2).
+ */
+export const termsVersion = '2026-10';
 
 const displayName = company.legalForm ? `${company.name} ${company.legalForm}` : company.name;
 const address = `${displayName}\n${company.street}\n${company.city}\nDeutschland`;
@@ -95,6 +102,7 @@ const datenschutz: LegalPage = {
       paragraphs: [
         'Für ein Nutzerkonto verarbeiten wir: E-Mail-Adresse, Passwort (nur verschlüsselt als Hash), Vor- und Nachname, Benutzername, Geburtsdatum, Stadt sowie freiwillig eine Profilbeschreibung und ein Profilbild. Für ein Unternehmenskonto zusätzlich: Name des Unternehmens, Telefonnummer und Adresse.',
         'Zur Bestätigung deiner E-Mail-Adresse und zum Zurücksetzen des Passworts schicken wir dir einen 6-stelligen Code per E-Mail.',
+        'Mit dem Konto speichern wir, welche Fassung der Nutzungsbedingungen du bei der Registrierung akzeptiert hast, und wann.',
         'Das Geburtsdatum nutzen wir, um sicherzustellen, dass du das Mindestalter erreicht hast und um dir passende Events zu zeigen. Dein Benutzername, Name, Profilbild und deine Beschreibung sind für andere Nutzer sichtbar; E-Mail-Adresse, Geburtsdatum und Telefonnummer nicht.',
         'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der App nach unseren Nutzungsbedingungen, zu finden in der App unter Profil → Nutzungsbedingungen).',
       ],
@@ -224,7 +232,7 @@ const nutzungsbedingungen: LegalPage = {
     {
       heading: '5. Deals und Voucher',
       paragraphs: [
-        'Deals (zum Beispiel ein Freigetränk oder 2 für 1) werden vom Veranstalter angeboten und eingelöst. Jeder Deal kann pro Person einmal gesichert werden. Ob und wie lange ein Deal gilt, legt der Veranstalter fest; die Bedingungen stehen beim Deal.',
+        'Deals (zum Beispiel ein Freigetränk oder 2 für 1) werden vom Veranstalter angeboten und eingelöst. Jeder Deal kann pro Person einmal gesichert werden; dafür brauchst du ein Konto. Den Code zeigen wir dir, sobald du den Deal gesichert hast. Ob und wie lange ein Deal gilt, legt der Veranstalter fest; die Bedingungen stehen beim Deal.',
         'Der Veranstalter muss einen gesicherten Deal einlösen, solange er gilt und der Vorrat reicht, wenn die Bedingungen erfüllt sind. Ansprüche aus einem Deal bestehen nur gegenüber dem Veranstalter, nicht gegenüber uns. Deals sind nicht übertragbar und können nicht in Geld ausgezahlt werden.',
       ],
     },

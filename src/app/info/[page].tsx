@@ -13,7 +13,8 @@ export default function InfoPage() {
   return (
     <SafeAreaView style={styles.root}>
       <View style={{ paddingHorizontal: 16, marginTop: 16 }}>
-        <BackButton onPress={() => router.back()} />
+        {/* Opened from a direct link (landing page, store listing) there is no history to go back to. */}
+        <BackButton onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </View>
       <ScrollView contentContainerStyle={{ padding: 32 }}>
         <Text style={styles.title} role="heading">

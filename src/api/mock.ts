@@ -9,7 +9,7 @@ import {
   type Profile,
   type SignUpInput,
 } from '@/api/types';
-import { eventImages, events as seedEvents, organizers as seedOrganizers, type HyveEvent, type Organizer } from '@/data/events';
+import { eventImages, events as seedEvents, organizers as seedOrganizers, withoutDealCode, type HyveEvent, type Organizer } from '@/data/events';
 import { applyFilters } from '@/lib/filters';
 import { slug } from '@/lib/format';
 
@@ -126,6 +126,15 @@ export function createMockBackend(): Backend {
 
   const allOrganizers = (data: MockData) => [...seedOrganizers, ...data.organizers];
   const allEvents = (data: MockData) => [...data.events, ...seedEvents];
+
+  /** Like the database: a deal's code only goes to the event's creator and to people who claimed it. */
+  function withVisibleCode(data: MockData, event: HyveEvent): HyveEvent {
+    if (!event.deal?.code) return event;
+    const profile = data.session;
+    const owns = !!profile && (event.organizer.id === `user:${profile.id}` || (!!profile.organizerId && event.organizer.id === profile.organizerId));
+    const claimed = !!profile && (data.claims[profile.id] ?? []).some((c) => c.eventId === event.id);
+    return owns || claimed ? event : withoutDealCode(event);
+  }
 
   return {
     kind: 'mock',
@@ -267,11 +276,13 @@ export function createMockBackend(): Backend {
         if (query.organizerId) list = list.filter((e) => e.organizer.id === query.organizerId);
         if (query.filters) list = applyFilters(list, query.filters);
         if (query.bounds) list = list.filter((e) => inBounds(e, query.bounds!));
-        return list;
+        return list.map((e) => withVisibleCode(data, e));
       },
 
       async get(id) {
-        return allEvents(await load()).find((e) => e.id === id) ?? null;
+        const data = await load();
+        const event = allEvents(data).find((e) => e.id === id);
+        return event ? withVisibleCode(data, event) : null;
       },
 
       async create(input: NewEventInput) {
@@ -327,7 +338,7 @@ export function createMockBackend(): Backend {
         if (existing) return existing;
         const event = allEvents(data).find((e) => e.id === eventId);
         if (!event?.deal) throw new ApiError('Für dieses Event gibt es keinen Deal.', 'not_allowed');
-        const claim: DealClaim = { eventId, code: event.deal.code, claimedAt: new Date().toISOString() };
+        const claim: DealClaim = { eventId, code: event.deal.code ?? '', claimedAt: new Date().toISOString() };
         await save({ ...data, claims: { ...data.claims, [profile.id]: [...(data.claims[profile.id] ?? []), claim] } });
         return claim;
       },

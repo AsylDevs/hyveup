@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { messageOf } from '@/api';
 import { AppleIcon, GoogleIcon } from '@/components/BrandIcons';
+import { LegalLinks } from '@/components/LegalLinks';
 import { Button, TextField } from '@/components/ui';
 import { eventImages } from '@/data/events';
 import { useApp } from '@/store/app';
@@ -99,6 +100,7 @@ export default function Login() {
               Registrieren!
             </Text>
           </Text>
+          <LegalLinks />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

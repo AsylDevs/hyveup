@@ -186,6 +186,17 @@ describe('likes and vouchers', () => {
     expect(await api.deals.claims()).toEqual([first]);
   });
 
+  it('shows the voucher code only after claiming it', async () => {
+    expect((await api.events.get('the-party'))?.deal?.code).toBeUndefined();
+    await api.auth.signIn('mia@example.com', 'secret1');
+    expect((await api.events.list()).find((e) => e.id === 'the-party')?.deal?.code).toBeUndefined();
+    await api.deals.claim('the-party');
+    expect((await api.events.get('the-party'))?.deal).toMatchObject({ title: 'Freigetränk', code: 'drink up' });
+    // Signed out, the code is hidden again.
+    await api.auth.signOut();
+    expect((await api.events.get('the-party'))?.deal?.code).toBeUndefined();
+  });
+
   it('refuses vouchers without a session or without a deal', async () => {
     await expectApiError(api.deals.claim('the-party'), 'not_signed_in');
     await api.auth.signIn('mia@example.com', 'secret1');
