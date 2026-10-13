@@ -70,7 +70,9 @@ German; everything else is English.
   <p style="font-size:13px;color:#6e6e73;margin-top:24px">
     <a href="https://github.com/AsylDevs/hyveup/blob/nightly/docs/NIGHTLY_LOG.md">Full log</a> ·
     <a href="https://github.com/AsylDevs/hyveup/blob/nightly/docs/ROADMAP.md">Roadmap</a> ·
-    <a href="https://github.com/AsylDevs/hyveup/pull/1">Pull request</a>
+    <a href="https://github.com/AsylDevs/hyveup/pull/NUMBER">Pull request</a>
+    <!-- NUMBER = the open "Nightly work" PR (`gh api repos/AsylDevs/hyveup/pulls`); #1 is an old, merged one. -->
+
   </p>
 </div>
 ```
