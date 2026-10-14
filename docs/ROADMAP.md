@@ -90,6 +90,9 @@ The app must keep working on mock data until the owner connects a Supabase proje
       section 5 of the Nutzungsbedingungen updated. (2026-10-13) Reaches the live database when
       "Nightly work" is merged into `main`.
 - [ ] Empty, loading and error states on every screen.
+- [ ] Simple numbers for organizers on their own profile: how often each event was saved and how
+      many vouchers were claimed (the outreach kit promises these; until then the owner sends them
+      by hand).
 
 ## 7. Release
 
@@ -130,9 +133,13 @@ posted or sent to third parties by the nightly runs.
       where hyve up is different) in `marketing/competitors.md`, with four German pitch lines for the
       outreach kit. Rausgegangen is the closest (free listing, ticketing, giveaways, in München).
       (2026-10-13)
-- [ ] Organizer outreach kit: one-page pitch (PDF), three German e-mail templates (club, bar, student
-      group), a list of 30 München organizers to approach with public contact pages, and the offer
-      (free listing + deal + numbers).
+- [ ] Organizer outreach kit (`marketing/outreach/`), in two steps:
+  - [x] The offer (free listing + deal + "we post for you" + numbers sent by hand), a one-page pitch
+        (A4 PDF with app screenshots, "Sie"), German e-mail templates (club, bar, student group,
+        one follow-up, an Instagram DM), how to send them within § 7 UWG, decisions for the owner.
+        (2026-10-14)
+  - [ ] A list of 30 München organizers (clubs, bars, Fachschaften, ESN, workshop studios) with
+        their public contact page and one current event each, as `marketing/outreach/organizers.md`.
 - [ ] Landing page (German) for guests and organizers: what hyve up is, screenshots, "Für
       Veranstalter" section, waitlist form (stored in Supabase once connected).
 - [ ] App Store and Play Store listing: name, subtitle, description, keywords, and screenshots in the
@@ -188,6 +195,9 @@ posted or sent to third parties by the nightly runs.
 - [x] Decide: who sees a deal's voucher code? (2026-10-13) Only people who tapped "Voucher sichern"
       (sign-in needed), so organizers can see how many guests came through hyve up. Built in
       section 6.
+- [ ] Before sending the outreach kit: decide how long listing stays free for the first 30
+      partners ("in der Startphase" now; option: until the end of 2027), see
+      `marketing/outreach/README.md`.
 - [ ] Optional: install the official "Marketing" plugin (Anthropic) so the nightly runs can use its
       campaign, content and SEO skills.
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.

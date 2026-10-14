@@ -3,6 +3,24 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-14 (growth run, Wednesday)
+
+- No 01:57 product entry and no product commit tonight (the last commit is the owner's at 01:12),
+  so app code was free; this run stayed in `marketing/` and `docs/` anyway.
+- Chose the organizer outreach kit, step 1 (next Growth item, the core of Phase 1 which starts in
+  November, and something the owner can use right away). Split in two: tonight the offer, the
+  pitch and the e-mails; next growth run the list of 30 organizers.
+- `marketing/outreach/`: `one-pager.pdf` (A4, German, "Sie": headline, four offer cards, three
+  steps, why hyve up, timing, contact; app screenshots from the web build; source `one-pager.html`,
+  re-render with `python3 marketing/outreach/render.py`), `emails.md` (club, bar, student group,
+  follow-up, Instagram DM, each with one personal sentence to fill in), `README.md` (the offer,
+  what we deliberately don't promise, how to send within § 7 UWG, decisions for the owner).
+- Honest about the product: there's no organizer dashboard yet, so the kit says the numbers
+  (saves, claimed vouchers) come from us; new roadmap item 6 for showing them in the app.
+- Checks: web export and smoke test 11/11 (used for the screenshots); no app code changed.
+- Next growth step: the list of 30 München organizers with public contact pages.
+- Owner: decide how long listing stays free for founding partners before the first send.
+
 ## 2026-10-14 (owner session, Wednesday 01:10)
 
 - Impressum complete: the owner sent the phone number, now +49 1521 0689361 in the `company` block

@@ -1,0 +1,63 @@
+# Organizer outreach kit
+
+Status: 14.10.2026 (growth run), step 1 of 2. For the owner; nothing here has been sent to anyone.
+
+| File | What | For |
+| --- | --- | --- |
+| `one-pager.pdf` (source `one-pager.html`) | One A4 page in German: what hyve up is, the offer, how it works, contact | Attach to e-mails, show on the phone, print for visits |
+| `emails.md` | German templates: club, bar, student group, one follow-up, a short Instagram DM | Copy, personalise one sentence, send yourself |
+| `organizers.md` | *Step 2 (next growth run):* 30 München organizers with their public contact page | Who to contact first |
+
+## The offer (Phase 1, Nov 2026 – Jan 2027)
+
+1. **Free listing** on the map, with photos, for the whole start phase.
+2. **A deal they choose** (free drink, 2-for-1, free entry before 23:00). The code only appears
+   after "Voucher sichern", so each claim is a guest hyve up brought.
+3. **We post for them:** the owner enters their first events from their Instagram posts, so the
+   organizer has zero work. This is the answer to "not another platform to maintain".
+4. **Numbers:** how often their events were saved and how many vouchers were claimed. There is no
+   organizer dashboard in the app yet, so for now the owner sends these numbers by hand (a
+   weekly message), read from the database. A dashboard is a later product step.
+
+What we deliberately do **not** promise: guest numbers, ticketing, paid placements, a launch date
+in the stores. The pitch says "Wir starten richtig zum Sommersemester 2027".
+
+## Decisions for the owner before the first send
+
+- **How long is "kostenlos"?** The texts say "in der Startphase". Option: promise founding partners
+  (the first 30) free listing until at least the end of 2027. That is a strong hook and costs
+  nothing now, but it binds you; the Nutzungsbedingungen allow price changes with notice.
+- **Who redeems the code at the door?** The deal works on trust today (staff look at the code on
+  the guest's phone). Fine for a pilot; say so honestly if asked.
+- **Phone number in the signature:** it is already public in the Impressum, so it can go in.
+
+## How to run it (suggested)
+
+1. Start with 10 warm targets: places you or friends go to, student groups you know.
+2. Per organizer: find one current event on their Instagram, write the personal sentence, send
+   the matching template with the PDF. Max ~10 a day, each written individually.
+3. Prefer channels that are clearly fine: their contact form, a phone call, an Instagram DM, or
+   walking in on a quiet afternoon with the printed one-pager. Bars especially respond better in
+   person.
+4. One follow-up after 5–7 days, then stop. Note every answer (yes / later / no) in a simple
+   table; the next growth run can turn it into a tracker if useful.
+5. When someone says yes: ask for 3–5 photos, their next dates and the deal, and enter the events.
+
+## Legal (not legal advice)
+
+In Germany, an unsolicited advertising e-mail to a business needs at least its *presumed* consent
+(§ 7 Abs. 2 Nr. 2 UWG). A free offer that clearly fits the organizer's business, sent individually
+to the address they publish for inquiries, with a concrete reference to one of their events, is the
+defensible end of that; a mass mailing is not. If unsure, use the contact form, a DM or a call
+first and send the e-mail after they say "schick mal was". Never use bought lists or a
+newsletter tool for this, and stop at once when someone says no.
+
+## Pitch lines (from `marketing/competitors.md`)
+
+1. Karte statt Feed: was heute in deiner Nähe los ist, auf einen Blick.
+2. Deals, die Gäste bringen, und zeigen, wie viele über hyve up kamen.
+3. Für 18–30 in München: Studis und junge Berufstätige, nicht Touristen.
+4. Kostenlos für Veranstalter in der Startphase, wir stellen die ersten Events für Sie ein.
+
+If an organizer mentions Rausgegangen or Resident Advisor: we don't replace them, we add a
+map-and-deals channel for a young audience; cross-posting is welcome.
