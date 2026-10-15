@@ -5,8 +5,9 @@ the owner needs to do.
 
 ## 2026-10-15 (growth run, Thursday)
 
-- No 01:57 product entry and no product commit tonight (last commit: yesterday's growth run), so
-  the product run didn't run or didn't finish; this run stayed in `marketing/` and `docs/`.
+- No 01:57 product run tonight: its scheduled task is switched off since 14.10. 18:16 (its last
+  run, 14.10. 01:57, stopped at the usage limit), and the end-of-week sprint now runs Saturday
+  20:40. This run stayed in `marketing/` and `docs/`.
 - Chose the outreach kit, step 2: the list of 30 München organizers. It finishes the kit, so the
   owner can start Phase 1 outreach right away (Phase 1 starts in November).
 - `marketing/outreach/organizers.md`: 30 organizers in four groups (10 clubs and live venues,
