@@ -1,12 +1,12 @@
 # Organizer outreach kit
 
-Status: 14.10.2026 (growth run), step 1 of 2. For the owner; nothing here has been sent to anyone.
+Status: 15.10.2026 (growth run), both steps done. For the owner; nothing here has been sent to anyone.
 
 | File | What | For |
 | --- | --- | --- |
 | `one-pager.pdf` (source `one-pager.html`) | One A4 page in German: what hyve up is, the offer, how it works, contact | Attach to e-mails, show on the phone, print for visits |
 | `emails.md` | German templates: club, bar, student group, one follow-up, a short Instagram DM | Copy, personalise one sentence, send yourself |
-| `organizers.md` | *Step 2 (next growth run):* 30 München organizers with their public contact page | Who to contact first |
+| `organizers.md` | 30 München organizers (clubs, bars, student groups, workshop studios) with priority, public website, one current event where it could be checked, a deal idea and a status column | Who to contact first, in which order |
 
 ## The offer (Phase 1, Nov 2026 – Jan 2027)
 

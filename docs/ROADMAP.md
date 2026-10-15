@@ -133,13 +133,16 @@ posted or sent to third parties by the nightly runs.
       where hyve up is different) in `marketing/competitors.md`, with four German pitch lines for the
       outreach kit. Rausgegangen is the closest (free listing, ticketing, giveaways, in München).
       (2026-10-13)
-- [ ] Organizer outreach kit (`marketing/outreach/`), in two steps:
+- [x] Organizer outreach kit (`marketing/outreach/`), in two steps: (2026-10-15)
   - [x] The offer (free listing + deal + "we post for you" + numbers sent by hand), a one-page pitch
         (A4 PDF with app screenshots, "Sie"), German e-mail templates (club, bar, student group,
         one follow-up, an Instagram DM), how to send them within § 7 UWG, decisions for the owner.
         (2026-10-14)
-  - [ ] A list of 30 München organizers (clubs, bars, Fachschaften, ESN, workshop studios) with
+  - [x] A list of 30 München organizers (clubs, bars, Fachschaften, ESN, workshop studios) with
         their public contact page and one current event each, as `marketing/outreach/organizers.md`.
+        (2026-10-15) Priorities A/B/C, a suggested first 10, a deal idea and a status column per
+        row; 12 rows have an event checked in public listings, the rest say "Programm prüfen"
+        (venue sites and Instagram can't be opened from the cloud workspace).
 - [ ] Landing page (German) for guests and organizers: what hyve up is, screenshots, "Für
       Veranstalter" section, waitlist form (stored in Supabase once connected).
 - [ ] App Store and Play Store listing: name, subtitle, description, keywords, and screenshots in the

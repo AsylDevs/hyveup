@@ -3,6 +3,24 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-15 (growth run, Thursday)
+
+- No 01:57 product entry and no product commit tonight (last commit: yesterday's growth run), so
+  the product run didn't run or didn't finish; this run stayed in `marketing/` and `docs/`.
+- Chose the outreach kit, step 2: the list of 30 München organizers. It finishes the kit, so the
+  owner can start Phase 1 outreach right away (Phase 1 starts in November).
+- `marketing/outreach/organizers.md`: 30 organizers in four groups (10 clubs and live venues,
+  7 bars with events, 6 student groups, 7 workshop studios), each with priority A/B/C, area,
+  public website, a current event, a deal idea and a status column; a suggested first 10 with the
+  reason; gaps; sources. 12 rows have an event checked in public listings on 15.10. (regioactive,
+  eventfinder, in-muenchen, TUM pages); the other 18 say "Programm prüfen", because venue sites and
+  Instagram can't be opened from the cloud workspace. Blitz left out (closed for good in August).
+- Outreach README updated (both steps done); roadmap item ticked.
+- Checks: documents only, no app code changed.
+- Next growth step: landing page (German) for guests and organizers.
+- Owner: still open from yesterday: decide how long listing stays free for founding partners,
+  then start with the first 10 on the list.
+
 ## 2026-10-14 (growth run, Wednesday)
 
 - No 01:57 product entry and no product commit tonight (the last commit is the owner's at 01:12),
