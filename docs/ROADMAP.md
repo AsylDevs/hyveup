@@ -195,7 +195,9 @@ posted or sent to third parties by the nightly runs.
 - [ ] Legal review before launch: work through `marketing/legal/README.md` sections 2–3 (DPAs with
       Vercel and Supabase, OpenFreeMap, a lawyer's check of the texts). The public site stays hidden
       from search engines (`noindex` in `public/index.html`) until then.
-- [ ] Domain for the website and app links (for example hyveup.app or hyve-up.de).
+- [ ] Domain for the website and app links (for example hyveup.app or hyve-up.de). (2026-10-16) Not
+      a priority for the owner right now; hyveup.app is free and costs 9.99 USD the first year,
+      15 USD a year after that (Vercel). Buy only when the owner says so.
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
       content, posting stays with you.
 - [x] Decide: may companies publish events before they are verified? (2026-10-13) Yes: companies
@@ -205,9 +207,11 @@ posted or sent to third parties by the nightly runs.
 - [x] Decide: who sees a deal's voucher code? (2026-10-13) Only people who tapped "Voucher sichern"
       (sign-in needed), so organizers can see how many guests came through hyve up. Built in
       section 6.
-- [ ] Before sending the outreach kit: decide how long listing stays free for the first 30
-      partners ("in der Startphase" now; option: until the end of 2027), see
-      `marketing/outreach/README.md`.
+- [x] Before sending the outreach kit: decide how long listing stays free for the first 30
+      partners. (2026-10-16) Until at least the end of 2027. The owner leaves calls like this to
+      the runs from now on (`docs/STRATEGY.md`, "Decide, don't wait"). Next growth run: put it into
+      the e-mails, the one-pager (and PDF) and the landing page.
+- [x] Launch promise on the landing page: "zum Sommersemester 2027". (2026-10-16) Confirmed.
 - [ ] Optional: install the official "Marketing" plugin (Anthropic) so the nightly runs can use its
       campaign, content and SEO skills.
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.

@@ -36,8 +36,11 @@ Brand: violet `#620CF6` and Rubik, as in the app; works in light and dark mode a
 
 ## Decisions for the owner
 
-- **Launch promise:** the page says "zum Sommersemester 2027" with an earlier beta for the waitlist.
-  Change if you want to promise less.
-- **Domain:** a landing page is much more convincing on its own domain (hyveup.app, hyve-up.de, …).
-- **Founding partners:** "kostenlos in der Startphase" matches the outreach kit; same open decision
-  (how long free listing lasts).
+- [x] **Launch promise:** "zum Sommersemester 2027" with an earlier beta for the waitlist. Confirmed
+  by the owner 2026-10-16.
+- [ ] **Domain:** not a priority for now (owner, 2026-10-16); buy only when he says so. Checked
+  2026-10-16: hyveup.app and hyve-up.de are both free; hyveup.app costs 9.99 USD the first year and
+  15 USD a year after that through Vercel (which can't sell .de). Until then the page goes to
+  `/willkommen` on hyve-up.vercel.app.
+- [x] **Founding partners:** free listing until at least the end of 2027 (decided 2026-10-16, see
+  `marketing/outreach/README.md`). Update the "Kostenlos gelistet" box and the FAQ answer.

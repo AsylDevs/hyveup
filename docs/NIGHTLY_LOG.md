@@ -3,6 +3,19 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-16 (daytime session with the owner, Friday 17:10)
+
+- Owner's answers to tonight's report: the launch promise "zum Sommersemester 2027" is OK; the free
+  listing length doesn't matter to him, traction and first users come first, and the runs should
+  make calls like that themselves. Decided: founding partners free until at least the end of 2027.
+  New section "Decide, don't wait" in `docs/STRATEGY.md`; roadmap, outreach and landing READMEs
+  updated. Still to do: the wording in the e-mails, one-pager and landing page.
+- Domain: hyveup.app and hyve-up.de are both free; hyveup.app is 9.99 USD the first year, then
+  15 USD a year (Vercel). Not a priority for the owner; not bought.
+- Database secrets: the owner is adding `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD` in GitHub
+  (the session opened the pages and filled in the names and the project ref). Live database before:
+  only `20261010150000_initial_schema`.
+
 ## 2026-10-16 (growth run, Friday)
 
 - No 01:57 product run tonight (its scheduled task is still switched off), so this run stayed in

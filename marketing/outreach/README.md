@@ -10,7 +10,8 @@ Status: 15.10.2026 (growth run), both steps done. For the owner; nothing here ha
 
 ## The offer (Phase 1, Nov 2026 – Jan 2027)
 
-1. **Free listing** on the map, with photos, for the whole start phase.
+1. **Free listing** on the map, with photos. Founding partners (the first 30) stay free until at
+   least the end of 2027 ("Gründungspartner: kostenlos bis mindestens Ende 2027").
 2. **A deal they choose** (free drink, 2-for-1, free entry before 23:00). The code only appears
    after "Voucher sichern", so each claim is a guest hyve up brought.
 3. **We post for them:** the owner enters their first events from their Instagram posts, so the
@@ -24,9 +25,11 @@ in the stores. The pitch says "Wir starten richtig zum Sommersemester 2027".
 
 ## Decisions for the owner before the first send
 
-- **How long is "kostenlos"?** The texts say "in der Startphase". Option: promise founding partners
-  (the first 30) free listing until at least the end of 2027. That is a strong hook and costs
-  nothing now, but it binds you; the Nutzungsbedingungen allow price changes with notice.
+- [x] **How long is "kostenlos"?** Decided 2026-10-16: founding partners (the first 30) get free
+  listing until at least the end of 2027. The owner wants traction first and doesn't mind the
+  length; it is a strong hook and costs nothing now. Later partners: "in der Startphase". The
+  Nutzungsbedingungen allow price changes with notice. To do: say it in `emails.md`,
+  `one-pager.html` (and its PDF) and the landing page.
 - **Who redeems the code at the door?** The deal works on trust today (staff look at the code on
   the guest's phone). Fine for a pilot; say so honestly if asked.
 - **Phone number in the signature:** it is already public in the Impressum, so it can go in.

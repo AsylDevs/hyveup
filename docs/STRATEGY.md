@@ -91,6 +91,15 @@ A run can be stopped by the usage limit at any moment, so commit and push after 
   video scripts, short promo videos (rendered in the cloud workspace), competitor notes, pitch deck.
 - Research on the public web.
 
+### Decide, don't wait (owner, 2026-10-16)
+
+The main goal right now is **traction and first users**. For small product and marketing calls
+(offer details such as how long something stays free, wording, which feature or channel goes first,
+layout choices) the runs **make the decision themselves**: pick what most helps the first users and
+organizers, write it into `docs/ROADMAP.md` and the log, and list it under "Done tonight" so the owner
+can overrule it. Don't put such calls under "Needs you". Still for the owner: spending money, his
+accounts and secrets, anything that needs his identity or signature, and real legal risk.
+
 ### What they never do
 
 - Send messages to anyone except the owner, post on social media, or publish anything under the
