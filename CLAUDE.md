@@ -83,7 +83,12 @@ The web version is hosted on Vercel (project `hyve-up` in the owner's account, H
 to this GitHub repo. `vercel.json` holds the build (`expo export -p web` into `dist/`, single-page
 rewrites, long caching for hashed files).
 
-- **Production:** https://hyve-up.vercel.app, deployed on every push to `main`.
+- **Production:** https://hyveup.de (and https://hyve-up.vercel.app), deployed on every push to `main`.
+  `www.hyveup.de` redirects to the apex.
+- **Domain:** `hyveup.de`, registered by the owner at INWX (5,97 €/year); DNS stays at INWX: apex
+  `A 76.76.21.21`, `www CNAME cname.vercel-dns.com`, and the Brevo records (`TXT brevo-code:…` on
+  the apex, `brevo1._domainkey` and `brevo2._domainkey` CNAMEs, `_dmarc TXT v=DMARC1; p=none; …`).
+  Runs can't change DNS; note what's needed for the owner.
 - **Nightly preview:** https://hyve-up-git-nightly-asylbekbug-gmailcoms-projects.vercel.app, deployed
   on every push to `nightly`. Preview links need a Vercel login (the owner has one).
 - Every pull request gets its own preview link; Vercel reports the build as a GitHub commit status.
