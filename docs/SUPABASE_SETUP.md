@@ -22,9 +22,9 @@ through Brevo.
   Re-run the workflow after changing a secret. `settings.json` pins `mailer_otp_length` to 6
   because the project default was 8 and the app's code fields take 6 digits. Since 2026-10-16 the domain
   `hyveup.de` is authenticated in Brevo (brevo-code, DKIM and DMARC records at INWX) and the sender
-  "hyve up <noreply@hyveup.de>" is verified there. `SMTP_SENDER_EMAIL` must hold
-  `noreply@hyveup.de` (the owner sets it; sessions may not write secrets), then "Supabase auth
-  settings" runs once by hand. Before, the sender was a Gmail address, which Brevo can't
+  "hyve up <noreply@hyveup.de>" is verified there. `SMTP_SENDER_EMAIL` holds
+  `noreply@hyveup.de` (set by the owner; sessions may not write secrets), applied by run #5 of
+  "Supabase auth settings" on 2026-10-16. Before, the sender was a Gmail address, which Brevo can't
   authenticate, so recipients saw a brevosend.com address.
 
 ## Still to do (owner, in the dashboard)

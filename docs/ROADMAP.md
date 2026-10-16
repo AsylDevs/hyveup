@@ -204,8 +204,10 @@ posted or sent to third parties by the nightly runs.
       serves the app (www redirects), DNS at INWX (see CLAUDE.md, Hosting), authenticated in Brevo
       with the sender "hyve up <noreply@hyveup.de>". Why: Brevo can't authenticate a Gmail sender,
       and the outreach and landing page need a credible address. hyve-up.vercel.app keeps working.
-- [ ] Set the GitHub secret `SMTP_SENDER_EMAIL` to `noreply@hyveup.de` (sessions may not write
-      secrets), then run "Supabase auth settings" once, so the sign-up codes come from the domain.
+- [x] Set the GitHub secret `SMTP_SENDER_EMAIL` to `noreply@hyveup.de`, then run "Supabase auth
+      settings" once. (2026-10-16) The owner set the secret; run #5 on `main` applied sender and
+      templates (Supabase answered 200 twice). Sign-up and password codes now come from
+      "hyve up <noreply@hyveup.de>".
 - [ ] Later: use hyveup.de in the outreach kit, the one-pager, the landing page and the store
       listing texts; once the legal review is done, the landing page can take the root and the app
       move to `/app` or `app.hyveup.de`.

@@ -18,9 +18,10 @@ the owner needs to do.
   Brevo: domain added (manual setup, no branded subdomain), brevo-code TXT, two DKIM CNAMEs and
   DMARC (p=none) entered at INWX, all four verified, domain authenticated; new verified sender
   "hyve up <noreply@hyveup.de>" (Brevo marks it DKIM + DMARC compliant; the Gmail sender was
-  flagged "Freemail domain is not recommended"). Left for the owner: set the GitHub secret
-  `SMTP_SENDER_EMAIL` to noreply@hyveup.de (sessions may not write secrets); then "Supabase auth
-  settings" must run once.
+  flagged "Freemail domain is not recommended"). The owner then set the GitHub secret
+  `SMTP_SENDER_EMAIL` to noreply@hyveup.de (sessions may not write secrets), and the session ran
+  "Supabase auth settings" #5 on `main` (19:32, success, sender and templates answered 200).
+  Next check: a real sign-up on the preview, to see the code arrive from noreply@hyveup.de.
 - New later growth item from the owner: a Telegram community (roadmap section 8, strategy channels).
 - Database secrets: done. The owner added `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD` and ran
   "Database migrations" on `main` (18:19, success). Live database now: `initial_schema`,
