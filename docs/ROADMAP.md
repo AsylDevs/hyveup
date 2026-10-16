@@ -200,10 +200,12 @@ posted or sent to third parties by the nightly runs.
 - [ ] Legal review before launch: work through `marketing/legal/README.md` sections 2–3 (DPAs with
       Vercel and Supabase, OpenFreeMap, a lawyer's check of the texts). The public site stays hidden
       from search engines (`noindex` in `public/index.html`) until then.
-- [x] Domain for the website and app links. (2026-10-16) Decided: no paid domain for now; the
-      free address https://hyve-up.vercel.app is used for the app and the landing page
-      (`/willkommen`). Revisit when a website matters more (hyveup.app was free on 2026-10-16:
-      9.99 USD the first year, then 15 USD a year through Vercel). Buy only when the owner says so.
+- [ ] Domain: **hyveup.de** at INWX (5,97 € a year, German registrar, DNS stays at INWX). Decided
+      2026-10-16 after a second look: the sign-up codes need an authenticated sender (Brevo can't
+      authenticate a Gmail address, so mails show a brevosend.com sender), and the outreach and
+      landing page need a credible address. The owner buys it; then a session adds it to the Vercel
+      project, enters the DNS records at INWX, authenticates it in Brevo and switches
+      `SMTP_SENDER_EMAIL` to an address on the domain. hyve-up.vercel.app keeps working.
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
       content, posting stays with you.
 - [x] Decide: may companies publish events before they are verified? (2026-10-13) Yes: companies
