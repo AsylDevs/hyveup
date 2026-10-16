@@ -159,6 +159,10 @@ posted or sent to third parties by the nightly runs.
 - [ ] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
       the cloud workspace, plus two variants of the hook.
 - [ ] Pitch deck draft (problem, solution, market, traction plan, team, ask) for partners and investors.
+- [ ] Later: a Telegram community for early users and organizers (owner idea, 2026-10-16). The owner
+      creates the group (the runs never create accounts); the runs prepare the name, description,
+      rules, a welcome post and a weekly "Was geht dieses Wochenende" post format, and add the
+      invite link to the landing page and the outreach kit once it exists.
 
 ## Needs the owner
 
@@ -196,9 +200,10 @@ posted or sent to third parties by the nightly runs.
 - [ ] Legal review before launch: work through `marketing/legal/README.md` sections 2–3 (DPAs with
       Vercel and Supabase, OpenFreeMap, a lawyer's check of the texts). The public site stays hidden
       from search engines (`noindex` in `public/index.html`) until then.
-- [ ] Domain for the website and app links (for example hyveup.app or hyve-up.de). (2026-10-16) Not
-      a priority for the owner right now; hyveup.app is free and costs 9.99 USD the first year,
-      15 USD a year after that (Vercel). Buy only when the owner says so.
+- [x] Domain for the website and app links. (2026-10-16) Decided: no paid domain for now; the
+      free address https://hyve-up.vercel.app is used for the app and the landing page
+      (`/willkommen`). Revisit when a website matters more (hyveup.app was free on 2026-10-16:
+      9.99 USD the first year, then 15 USD a year through Vercel). Buy only when the owner says so.
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
       content, posting stays with you.
 - [x] Decide: may companies publish events before they are verified? (2026-10-13) Yes: companies

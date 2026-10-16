@@ -47,7 +47,8 @@ A discovery app is empty without events, and organizers won't post without guest
    scenes at partner venues. Cheap to make from the app's own data.
 3. **Student ambassadors and campus partnerships**: free drinks for the first 100 sign-ups per faculty.
 4. **Co-marketing with organizers**: their posts mention "Freigetränk mit hyve up".
-5. Later: search pages per event, paid ads only once a channel converts.
+5. Later: a **Telegram community** for early users and organizers (weekly "Was geht" posts, deal
+   drops), search pages per event, paid ads only once a channel converts.
 
 ## Competitors to learn from
 

@@ -10,8 +10,9 @@ the owner needs to do.
   make calls like that themselves. Decided: founding partners free until at least the end of 2027.
   New section "Decide, don't wait" in `docs/STRATEGY.md`; roadmap, outreach and landing READMEs
   updated. Still to do: the wording in the e-mails, one-pager and landing page.
-- Domain: hyveup.app and hyve-up.de are both free; hyveup.app is 9.99 USD the first year, then
-  15 USD a year (Vercel). Not a priority for the owner; not bought.
+- Domain: decided, no paid domain for now; the free hyve-up.vercel.app (landing page at
+  `/willkommen`). hyveup.app was free (9.99 USD first year, then 15 USD/year through Vercel).
+- New later growth item from the owner: a Telegram community (roadmap section 8, strategy channels).
 - Database secrets: done. The owner added `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD` and ran
   "Database migrations" on `main` (18:19, success). Live database now: `initial_schema`,
   `delete_account`, `hide_voucher_codes`. Checked read-only: the four functions exist, nobody can
