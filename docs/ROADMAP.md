@@ -143,8 +143,15 @@ posted or sent to third parties by the nightly runs.
         (2026-10-15) Priorities A/B/C, a suggested first 10, a deal idea and a status column per
         row; 12 rows have an event checked in public listings, the rest say "Programm prüfen"
         (venue sites and Instagram can't be opened from the cloud workspace).
-- [ ] Landing page (German) for guests and organizers: what hyve up is, screenshots, "Für
-      Veranstalter" section, waitlist form (stored in Supabase once connected).
+- [ ] Landing page (German) for guests and organizers (`marketing/landing/`), in two steps:
+  - [x] The page: hero for guests, three steps, deals, "Für Veranstalter" (the outreach offer),
+        waitlist form (guest or organizer, consent checkbox, FAQ), legal links; app screenshots,
+        light and dark, phone-ready; private preview page for the owner. The form saves nothing
+        yet. (2026-10-16)
+  - [ ] Make it real: `waitlist` table (insert-only for `anon`, migration + database tests),
+        double opt-in e-mail through Brevo, a "Warteliste" section in the Datenschutz, and serve the
+        page at `/willkommen` on Vercel (root once there is a domain). Plan in
+        `marketing/landing/README.md`.
 - [ ] App Store and Play Store listing: name, subtitle, description, keywords, and screenshots in the
       required sizes rendered from the web build.
 - [ ] Content plan for TikTok and Instagram Reels: 4 weeks of posts, hooks and captions, built around

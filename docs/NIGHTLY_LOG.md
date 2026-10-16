@@ -3,6 +3,25 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-16 (growth run, Friday)
+
+- No 01:57 product run tonight (its scheduled task is still switched off), so this run stayed in
+  `marketing/` and `docs/`.
+- Chose the landing page, step 1: the next Growth item, and the page organizers from the outreach
+  kit and future TikTok posts can be pointed to. Split in two: tonight the page; next the real
+  waitlist (database, double opt-in, Datenschutz section) and hosting.
+- `marketing/landing/`: `page.html` (German; "du" for guests, "Sie" for organizers): hero "Was geht
+  heute in München?" with two app screenshots and an example Friday evening, three steps, deals,
+  "Für Veranstalter" with the outreach offer, waitlist form (guest/organizer, e-mail, consent), FAQ,
+  legal links; brand violet and Rubik, light and dark, checked at 1280 px and 390 px (no sideways
+  scroll). `build.py` writes `index.html` (standalone, `noindex`) and a single-file copy. Private
+  preview: https://claude.ai/artifact/5sdcR9BVPGRfhUibA9tUKG. The form saves and sends nothing.
+- Checks: documents and a static page only, no app code changed.
+- Next growth step: landing page step 2 (waitlist table + double opt-in + `/willkommen` on Vercel);
+  it touches app code and the database, so it fits the end-of-week sprint or a product run.
+- Owner: look at the preview; decide on the launch promise ("zum Sommersemester 2027") and a domain.
+  Still open: how long listing stays free for founding partners.
+
 ## 2026-10-15 (growth run, Thursday)
 
 - No 01:57 product run tonight: its scheduled task is switched off since 14.10. 18:16 (its last
