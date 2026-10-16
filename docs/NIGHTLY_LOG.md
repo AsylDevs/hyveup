@@ -12,7 +12,15 @@ the owner needs to do.
   updated. Still to do: the wording in the e-mails, one-pager and landing page.
 - Domain: first "no paid domain", then, after weighing it with the owner, **hyveup.de** at INWX
   (5,97 €/year): authenticated sender for the sign-up codes, credible address for outreach.
-  The owner buys it; connecting Vercel, INWX DNS and Brevo follows.
+  The owner bought it at 18:56. Connected the same evening: hyveup.de and www (308 → apex) on the
+  Vercel project `hyve-up`; at INWX the apex A record now points to 76.76.21.21 and www is a CNAME
+  to cname.vercel-dns.com (Vercel: "configured", HTTPS works, the app loads on https://hyveup.de).
+  Brevo: domain added (manual setup, no branded subdomain), brevo-code TXT, two DKIM CNAMEs and
+  DMARC (p=none) entered at INWX, all four verified, domain authenticated; new verified sender
+  "hyve up <noreply@hyveup.de>" (Brevo marks it DKIM + DMARC compliant; the Gmail sender was
+  flagged "Freemail domain is not recommended"). Left for the owner: set the GitHub secret
+  `SMTP_SENDER_EMAIL` to noreply@hyveup.de (sessions may not write secrets); then "Supabase auth
+  settings" must run once.
 - New later growth item from the owner: a Telegram community (roadmap section 8, strategy channels).
 - Database secrets: done. The owner added `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD` and ran
   "Database migrations" on `main` (18:19, success). Live database now: `initial_schema`,

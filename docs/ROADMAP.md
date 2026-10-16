@@ -200,12 +200,15 @@ posted or sent to third parties by the nightly runs.
 - [ ] Legal review before launch: work through `marketing/legal/README.md` sections 2–3 (DPAs with
       Vercel and Supabase, OpenFreeMap, a lawyer's check of the texts). The public site stays hidden
       from search engines (`noindex` in `public/index.html`) until then.
-- [ ] Domain: **hyveup.de** at INWX (5,97 € a year, German registrar, DNS stays at INWX). Decided
-      2026-10-16 after a second look: the sign-up codes need an authenticated sender (Brevo can't
-      authenticate a Gmail address, so mails show a brevosend.com sender), and the outreach and
-      landing page need a credible address. The owner buys it; then a session adds it to the Vercel
-      project, enters the DNS records at INWX, authenticates it in Brevo and switches
-      `SMTP_SENDER_EMAIL` to an address on the domain. hyve-up.vercel.app keeps working.
+- [x] Domain: **hyveup.de** at INWX (5,97 € a year). (2026-10-16) Bought by the owner; https://hyveup.de
+      serves the app (www redirects), DNS at INWX (see CLAUDE.md, Hosting), authenticated in Brevo
+      with the sender "hyve up <noreply@hyveup.de>". Why: Brevo can't authenticate a Gmail sender,
+      and the outreach and landing page need a credible address. hyve-up.vercel.app keeps working.
+- [ ] Set the GitHub secret `SMTP_SENDER_EMAIL` to `noreply@hyveup.de` (sessions may not write
+      secrets), then run "Supabase auth settings" once, so the sign-up codes come from the domain.
+- [ ] Later: use hyveup.de in the outreach kit, the one-pager, the landing page and the store
+      listing texts; once the legal review is done, the landing page can take the root and the app
+      move to `/app` or `app.hyveup.de`.
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
       content, posting stays with you.
 - [x] Decide: may companies publish events before they are verified? (2026-10-13) Yes: companies
