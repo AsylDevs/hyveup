@@ -25,15 +25,16 @@ through Brevo.
 
 ## Still to do (owner, in the dashboard)
 
-1. **Automatic migrations** (needed now): besides the access token above, the secrets
-   `SUPABASE_PROJECT_ID` = `cgdslqefwhxfoqtcrktp` and `SUPABASE_DB_PASSWORD` (Database settings →
-   reset if unknown). Then GitHub → Actions → "Database migrations" → "Run workflow" on `main`.
-   Without them the workflow skips (it still shows green): on 2026-10-13 the live database had only
-   the initial schema, so account deletion (`20261012010000`) and the voucher-code lock
-   (`20261013010000`) were merged but not live. The nightly runs don't apply migrations by hand.
+1. [x] **Automatic migrations** (done 2026-10-16): the secrets `SUPABASE_PROJECT_ID` and
+   `SUPABASE_DB_PASSWORD` are set, and the first manual run of "Database migrations" applied
+   account deletion (`20261012010000`) and the voucher-code lock (`20261013010000`). From now on the
+   workflow runs **by itself** whenever a merge into `main` brings a new file in
+   `supabase/migrations/`; nobody needs to press "Run workflow". The database password lives only in
+   that GitHub secret; if it is ever needed again, reset it in Database settings and update the
+   secret. The nightly runs still never apply migrations by hand.
 2. **Production:** once sign-up with a code works on the preview, add `EXPO_PUBLIC_SUPABASE_URL` and
    `EXPO_PUBLIC_SUPABASE_ANON_KEY` (values in `scripts/vercel-build.sh`) for Production in the Vercel
    project settings, or ask a session to do it.
 
-Not on Supabase yet (they show a message or the default photo instead): Google/Apple sign-in, photo
-uploads from the device, account deletion. See `docs/ROADMAP.md`.
+Not on Supabase yet (they show a message or the default photo instead): Google/Apple sign-in and photo
+uploads from the device. See `docs/ROADMAP.md`.

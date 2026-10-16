@@ -12,9 +12,12 @@ the owner needs to do.
   updated. Still to do: the wording in the e-mails, one-pager and landing page.
 - Domain: hyveup.app and hyve-up.de are both free; hyveup.app is 9.99 USD the first year, then
   15 USD a year (Vercel). Not a priority for the owner; not bought.
-- Database secrets: the owner is adding `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD` in GitHub
-  (the session opened the pages and filled in the names and the project ref). Live database before:
-  only `20261010150000_initial_schema`.
+- Database secrets: done. The owner added `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD` and ran
+  "Database migrations" on `main` (18:19, success). Live database now: `initial_schema`,
+  `delete_account`, `hide_voucher_codes`. Checked read-only: the four functions exist, nobody can
+  read `deals.code` directly, deal titles stay public, only signed-in people can delete their
+  account. Future migrations apply automatically on merge into `main`; `docs/SUPABASE_SETUP.md`,
+  `docs/STRATEGY.md` and the roadmap say so.
 
 ## 2026-10-16 (growth run, Friday)
 

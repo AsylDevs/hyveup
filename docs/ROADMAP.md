@@ -174,8 +174,9 @@ posted or sent to third parties by the nightly runs.
       is authenticated in Brevo.
 - [ ] Remove connectors the scheduled runs don't need (Otto Travel, Microsoft 365, Google Calendar,
       Google Drive, Figma); they only need Gmail, Claude Docs and Claude Code Remote.
-- [ ] GitHub secrets `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD`, then run "Database
-      migrations" once by hand (`docs/SUPABASE_SETUP.md`, "Still to do" 1). Found 2026-10-13: the
+- [x] GitHub secrets `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD`, then run "Database
+      migrations" once by hand. (2026-10-16) Done; the live database has all three migrations, and
+      future ones apply automatically when "Nightly work" is merged. Before: (`docs/SUPABASE_SETUP.md`, "Still to do" 1). Found 2026-10-13: the
       workflow has skipped every time, so the live database still has only the first schema;
       account deletion and the voucher-code lock (merged with PR #3) are not live, and on the
       nightly preview signed-in people's likes and vouchers don't load.

@@ -85,8 +85,10 @@ A run can be stopped by the usage limit at any moment, so commit and push after 
 
 ### What the nightly runs may do on their own
 
-- Code, tests, the web version, database migrations (applied by the owner's GitHub Action, never by
-  hand), App Store screenshots and texts.
+- Code, tests, the web version, database migrations (applied automatically by the GitHub Action
+  when the owner merges "Nightly work" into `main`, never by hand), App Store screenshots and texts.
+  Don't ask the owner to run the workflow; after a merge with new migrations, check with the
+  Supabase connector (`list_migrations`) that they arrived.
 - Drafts for the owner to review and use: landing page, outreach emails, one-pager, content calendar,
   video scripts, short promo videos (rendered in the cloud workspace), competitor notes, pitch deck.
 - Research on the public web.
