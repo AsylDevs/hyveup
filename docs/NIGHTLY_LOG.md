@@ -3,6 +3,31 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-17 (nightly product run, Saturday, started late at 14:58)
+
+- The 01:57 run only started at 14:58, after the weekly limit had reset at 12:00, so it spent the
+  new week's budget: kept to one focused item instead of the usual bigger Saturday item.
+- Chose date and time pickers in Erstelle (roadmap 5, first item without the owner; the first
+  unchecked items above it need the live preview, which the cloud shell can't reach). Organizers
+  start creating events in Phase 1 (November), and typing "29.01.2025" and "18:00 Uhr - 22:00 Uhr"
+  by hand was the weakest part of the form: wrong formats, past dates and silent default times.
+- Datum opens the system calendar (Android dialog, iOS bottom sheet with "Übernehmen", the
+  browser's picker on the web, always shown as 29.01.2025); Zeit has a start and an end picker in
+  the same box, and picking the start suggests an end three hours later. Before creating, the
+  form checks: date set, not in the past, at most two years ahead, start and end set, today's
+  start not already over, start ≠ end. Parties past midnight work: 22:00–01:00 shows "Endet am
+  nächsten Tag um 01:00 Uhr." Decided myself (overrule if you like): end suggestion +3 h, 5-minute
+  steps, two years ahead as the limit.
+- New dependency `@react-native-community/datetimepicker` 9.1.0 (included in Expo Go; config
+  plugin added to `app.json`), so the next iOS/Android development build picks it up. Logic in
+  `src/lib/schedule.ts` with 6 unit tests.
+- Checks: typecheck, lint, 84 unit tests, 41 database tests, web export, smoke test 11/11 (the
+  create flow now first checks the "Bitte wähle ein Datum." message, then picks a date three days
+  ahead at 22:00 and expects "22:00 - 01:00 Uhr" on the new event); screenshot looked at.
+- Next: "Melden" on event and organizer pages (store requirement), or the address search with
+  coordinates (new events still land at a random spot near the centre).
+- Owner: nothing needed. Design question for later added to "Needs the owner" (the Zeit field).
+
 ## 2026-10-16 (daytime session with the owner, Friday 17:10)
 
 - Owner's answers to tonight's report: the launch promise "zum Sommersemester 2027" is OK; the free

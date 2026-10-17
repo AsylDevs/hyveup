@@ -71,7 +71,13 @@ The app must keep working on mock data until the owner connects a Supabase proje
 
 ## 5. Creating events for real
 
-- [ ] Date and time pickers in Erstelle, with validation messages.
+- [x] Date and time pickers in Erstelle, with validation messages. (2026-10-17) Datum opens the
+      system calendar (Android dialog, iOS sheet with "Übernehmen", the browser's picker on the
+      web), Zeit holds a start and an end picker in the same box; the end is suggested three hours
+      after the start. Checks: date set, not in the past, at most two years ahead, start and end
+      set, today's start not over, start ≠ end; an end before the start means "ends the next day"
+      and the form says so. Needs a new development build for iOS/Android
+      (`@react-native-community/datetimepicker`, also in Expo Go).
 - [ ] Upload the cover image and the feed image or video to storage.
 - [ ] Address search that returns coordinates for the map.
 - [ ] Edit and delete own events from the organizer profile.
@@ -230,3 +236,6 @@ posted or sent to third parties by the nightly runs.
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.
 - [ ] A design check of the screens built from notes (event page, Club N! profile, and the new
       "Konto löschen" screen, built from the form screens) once Figma access is available again.
+      Also the Erstelle "Zeit" field: Figma shows one text "18:00 Uhr - 22:00 Uhr"; it is now two
+      tappable times in that box ("18:00 – 22:00 Uhr") plus a muted line "Endet am nächsten Tag"
+      for events past midnight.
