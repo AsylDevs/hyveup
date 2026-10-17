@@ -28,5 +28,6 @@ describe('legal pages', () => {
     expect(terms).toContain('Reihenfolge der Events'); // ranking parameters (P2B Art. 5)
     expect(terms).toContain('mindestens 16 Jahre'); // same minimum age as the Datenschutz page
     expect(text('datenschutz')).toContain('ab 16 Jahren');
+    expect(text('datenschutz')).toContain('Double-Opt-in'); // waitlist on the landing page
   });
 });

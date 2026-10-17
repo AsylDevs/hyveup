@@ -128,14 +128,22 @@ const datenschutz: LegalPage = {
       ],
     },
     {
-      heading: '7. Standort',
+      heading: '7. Warteliste',
+      paragraphs: [
+        'Auf unserer Website (hyveup.de/willkommen) kannst du dich auf die Warteliste setzen. Dafür verarbeiten wir deine E-Mail-Adresse, ob du ausgehst oder Events veranstaltest, bei Veranstaltern den Namen der Location oder Gruppe, die Fassung des Einwilligungstextes sowie Zeitpunkt der Anmeldung und der Bestätigung.',
+        'Nach dem Absenden schicken wir dir eine E-Mail mit einem Bestätigungslink (Double-Opt-in). Erst wenn du darauf klickst, bist du auf der Liste. Dann schreiben wir dir zum Start von hyve up in München und zur Beta, sonst nichts. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 7 Abs. 2 UWG). Die Daten liegen bei Supabase in Frankfurt (Abschnitt 5), die E-Mails verschicken wir über Brevo (Abschnitt 6).',
+        'Du kannst dich jederzeit über den Link „Abmelden“ in jeder E-Mail oder per E-Mail an uns abmelden; dann löschen wir deinen Eintrag sofort. Nicht bestätigte Anmeldungen löschen wir nach 30 Tagen, alle übrigen spätestens sechs Monate nach dem Start der App.',
+      ],
+    },
+    {
+      heading: '8. Standort',
       paragraphs: [
         'Bei der Registrierung kannst du „Aktuellen Standort verwenden“ wählen. Nur wenn du das tust und die Standortfreigabe erlaubst, ermittelt dein Gerät deine Position und daraus die Stadt. Die genaue Position wird nicht an uns übertragen und nicht gespeichert; wir speichern nur die Stadt in deinem Profil. Für die Umwandlung in einen Stadtnamen nutzt dein Gerät den Dienst des Betriebssystems (Apple bzw. Google).',
         'Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du kannst die Standortfreigabe jederzeit in den Einstellungen deines Geräts widerrufen und die Stadt im Profil ändern.',
       ],
     },
     {
-      heading: '8. Karte',
+      heading: '9. Karte',
       paragraphs: [
         'In der Web-Version laden wir die Kartenausschnitte von OpenFreeMap (betrieben von Zsolt Ero, [Sitz prüfen]). Dabei wird technisch bedingt deine IP-Adresse an den Kartenserver übertragen. Die Kartendaten stammen von OpenStreetMap (© OpenStreetMap-Mitwirkende).',
         'In der iOS-App wird die Karte mit Apple Maps (Apple Inc.), in der Android-App mit Google Maps (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland) angezeigt. Dabei erhalten Apple bzw. Google deine IP-Adresse und den angezeigten Kartenausschnitt.',
@@ -143,37 +151,37 @@ const datenschutz: LegalPage = {
       ],
     },
     {
-      heading: '9. Speicherung auf deinem Gerät',
+      heading: '10. Speicherung auf deinem Gerät',
       paragraphs: [
         'Die App speichert auf deinem Gerät (im Browser im „Local Storage“) deine Anmeldung, deine Filter, Likes und gesicherten Deals, damit sie beim nächsten Öffnen noch da sind. Das ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Beim Abmelden werden die persönlichen Daten vom Gerät gelöscht.',
         'Wir verwenden keine Cookies oder Tracking-Tools für Werbung oder Analyse.',
       ],
     },
     {
-      heading: '10. Kontakt per E-Mail',
+      heading: '11. Kontakt per E-Mail',
       paragraphs: [
         'Wenn du uns schreibst, verarbeiten wir deine Nachricht und deine Kontaktdaten, um dein Anliegen zu beantworten (Art. 6 Abs. 1 lit. b oder f DSGVO). Wir löschen sie, wenn das Anliegen erledigt ist und keine Aufbewahrungspflichten bestehen.',
       ],
     },
     {
-      heading: '11. Speicherdauer und Löschung',
+      heading: '12. Speicherdauer und Löschung',
       paragraphs: [
         'Wir speichern deine Daten, solange dein Konto besteht. Du kannst dein Konto jederzeit selbst löschen (in der App unter Profil → „Konto löschen“) oder uns per E-Mail darum bitten. Dann löschen wir dein Profil, deine Likes, gesicherten Deals, deine eigenen Events mit ihren Bildern und bei Unternehmenskonten das Veranstalterprofil, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen. Server-Logfiles werden nach [30] Tagen gelöscht. [Prüfen: Log-Aufbewahrung bei Vercel und Supabase.]',
       ],
     },
     {
-      heading: '12. Mindestalter',
+      heading: '13. Mindestalter',
       paragraphs: ['hyve up richtet sich an Personen ab 16 Jahren. Wenn du jünger bist, nutze die App bitte nicht.'],
     },
     {
-      heading: '13. Deine Rechte',
+      heading: '14. Deine Rechte',
       paragraphs: [
         'Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3). Schreib uns dafür einfach eine E-Mail.',
         'Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Für uns zuständig ist das Bayerische Landesamt für Datenschutzaufsicht (BayLDA), Promenade 18, 91522 Ansbach.',
       ],
     },
     {
-      heading: '14. Änderungen',
+      heading: '15. Änderungen',
       paragraphs: [
         'Wenn sich die App oder die eingesetzten Dienste ändern, passen wir diese Erklärung an. Es gilt die jeweils in der App veröffentlichte Fassung.',
       ],
