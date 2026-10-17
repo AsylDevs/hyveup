@@ -10,6 +10,7 @@ breaks or the page throws. Keep the flows in sync when screens change.
 """
 import argparse
 import asyncio
+import datetime
 import functools
 import http.server
 import os
@@ -77,6 +78,13 @@ async def click_text(pg, text):
 
 async def fill(pg, placeholder, value):
     await pg.locator(f'input[placeholder="{placeholder}"] >> visible=true').fill(value)
+
+
+async def fill_schedule(pg, start='22:00'):
+    """Picks a date three days ahead and a start time in Erstelle; the end is suggested."""
+    day = (datetime.date.today() + datetime.timedelta(days=3)).isoformat()
+    await pg.locator('input[aria-label="Datum wählen"] >> visible=true').fill(day)
+    await pg.locator('input[aria-label="Beginn wählen"] >> visible=true').fill(start)
 
 
 async def expect_text(pg, text, timeout=8000):
@@ -148,10 +156,17 @@ async def flow_user_tabs(pg, base):
     await expect_path(pg, '/profil')
     await pg.get_by_role('tab', name='Erstelle').click()
     await fill(pg, 'Titel...', 'Smoke Test Event')
-    await fill(pg, '29.01.2025', '31.01.2025')
+    # Without a date the form asks for one.
+    await click_top(pg, 'div', 'Event erstellen')
+    await expect_text(pg, 'Bitte wähle ein Datum.')
+    await fill_schedule(pg)
+    # 22:00 + 3 h runs past midnight, so the form says when it ends.
+    await expect_text(pg, 'Endet am nächsten Tag um 01:00 Uhr.')
+    await shot(pg, 'create-schedule')
     await click_top(pg, 'div', 'Event erstellen')
     await expect_path(pg, '/event/')
     await expect_text(pg, 'Smoke Test Event')
+    await expect_text(pg, '22:00 - 01:00 Uhr')
     # The backend keeps it: a reload (deep link to the event) still finds it.
     await pg.reload()
     await expect_text(pg, 'Smoke Test Event', 15000)
@@ -288,7 +303,7 @@ async def flow_delete_account(pg, base):
     await login(pg, base, 'lea@hyve.de')
     await pg.get_by_role('tab', name='Erstelle').click()
     await fill(pg, 'Titel...', 'Lösch mich')
-    await fill(pg, '29.01.2025', '31.01.2025')
+    await fill_schedule(pg, '19:30')
     await click_top(pg, 'div', 'Event erstellen')
     await expect_path(pg, '/event/')
     event_path = await pg.evaluate('location.pathname')
