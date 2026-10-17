@@ -7,10 +7,13 @@
 <title>hyve up München</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="hyve up zeigt dir auf einer Karte, was heute in München los ist, mit Deals wie Freigetränk oder 2 für 1. Jetzt auf die Warteliste.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,700;0,800;1,800&display=swap">
 <style>
+  /* Rubik, self-hosted (subset to Latin): no request to Google Fonts. */
+  @font-face { font-family: "Rubik"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/rubik-400regular.woff2") format("woff2"); }
+  @font-face { font-family: "Rubik"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/rubik-500medium.woff2") format("woff2"); }
+  @font-face { font-family: "Rubik"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/rubik-700bold.woff2") format("woff2"); }
+  @font-face { font-family: "Rubik"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/rubik-800extrabold.woff2") format("woff2"); }
+  @font-face { font-family: "Rubik"; font-style: italic; font-weight: 800; font-display: swap; src: url("fonts/rubik-800extrabold-italic.woff2") format("woff2"); }
   /* Layout: violet night-sky hero with tilted phones, then alternating guest / organizer bands, waitlist last. */
   :root {
     --violet: #620CF6;          /* brand primary (src/theme) */
@@ -146,7 +149,11 @@
   .err { color: #c0174a; font-size: 14px; margin: -6px 0 0; }
   .thanks { text-align: center; padding: 26px 8px; display: grid; gap: 8px; }
   .thanks .big { font-size: 26px; font-weight: 800; }
-  .note { font-size: 13px; color: var(--muted); }
+  .note { font-size: 13px; color: var(--muted); margin: 0; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  button.btn { border: 0; cursor: pointer; }
+  button.btn[disabled] { opacity: .6; cursor: progress; transform: none; }
+  .thanks .btn { justify-self: center; margin-top: 8px; }
   .faq { display: grid; gap: 4px; margin-top: 28px; }
   details { border-bottom: 1px solid var(--line); padding-block: 14px; }
   summary { font-weight: 700; cursor: pointer; list-style-position: outside; }
@@ -244,7 +251,7 @@
       <h2>Mehr junge Gäste für Ihre Events</h2>
       <p class="lead">Clubs, Bars, Fachschaften und Workshop-Studios in München: Wir suchen 30 Gründungspartner für den Start.</p>
       <div class="org-grid">
-        <div class="offer"><h3>Kostenlos gelistet</h3><p>In der Startphase zahlen Sie nichts. Ihre Events stehen mit Fotos auf der Karte.</p></div>
+        <div class="offer"><h3>Kostenlos gelistet</h3><p>Für unsere 30 Gründungspartner bis mindestens Ende 2027. Ihre Events stehen mit Fotos auf der Karte.</p></div>
         <div class="offer"><h3>Ihr Deal, Ihre Regeln</h3><p>Freigetränk, 2 für 1 oder freier Eintritt: Sie bestimmen, was es gibt und wann.</p></div>
         <div class="offer"><h3>Messbar</h3><p>Der Code erscheint erst nach „Voucher sichern“. Jeder Code ist ein Gast, der über hyve up kam.</p></div>
         <div class="offer"><h3>Null Aufwand</h3><p>Wir stellen Ihre ersten Events aus Ihren Instagram-Posts ein. Sie schicken nur Termine und Fotos.</p></div>
@@ -265,15 +272,15 @@
         <p class="lead">Wir starten in München, richtig zum Sommersemester 2027. Wer auf der Warteliste steht, kommt vorher in die Beta
           und bekommt die ersten Deals.</p>
         <div class="faq">
-          <details><summary>Was kostet hyve up?</summary><p>Für dich nichts. Für Veranstalter ist das Listing in der Startphase kostenlos.</p></details>
+          <details><summary>Was kostet hyve up?</summary><p>Für dich nichts. Für Veranstalter ist das Listing kostenlos, für unsere Gründungspartner bis mindestens Ende 2027.</p></details>
           <details><summary>Wo gibt es die App?</summary><p>Für iPhone, Android und im Browser. Die Warteliste sagt dir Bescheid, sobald du sie laden kannst.</p></details>
           <details><summary>Nur München?</summary><p>Erst mal ja. Wir wollen eine Stadt richtig gut machen, bevor die nächste kommt.</p></details>
-          <details><summary>Was passiert mit meiner E-Mail?</summary><p>Wir nutzen sie nur, um dir zum Start Bescheid zu sagen. Du kannst dich jederzeit abmelden.
-            Details stehen in der <a href="https://hyve-up.vercel.app/info/datenschutz">Datenschutzerklärung</a>.</p></details>
+          <details><summary>Was passiert mit meiner E-Mail?</summary><p>Wir schicken dir eine E-Mail mit einem Bestätigungslink. Erst danach bist du auf der Liste, und wir schreiben dir nur zum Start und zur Beta. Abmelden geht mit einem Klick in jeder E-Mail.
+            Details stehen in der <a href="https://hyveup.de/info/datenschutz">Datenschutzerklärung</a>.</p></details>
         </div>
       </div>
 
-      <form id="wl-form" novalidate>
+      <form id="wl-form" novalidate data-endpoint="https://cgdslqefwhxfoqtcrktp.supabase.co/functions/v1/waitlist" data-consent-version="2026-10">
         <fieldset>
           <legend>Ich …</legend>
           <div class="seg">
@@ -291,15 +298,17 @@
         </div>
         <label class="consent" for="wl-consent"><input type="checkbox" id="wl-consent" name="consent">
           <span>Ja, schreibt mir zum Start von hyve up. Abmelden geht jederzeit. Mehr in der
-            <a href="https://hyve-up.vercel.app/info/datenschutz">Datenschutzerklärung</a>.</span></label>
-        <p class="err" id="wl-err" hidden></p>
-        <button class="btn btn-violet" type="submit">Auf die Warteliste</button>
-        <p class="note">Entwurf: Das Formular speichert noch nichts. Es wird mit der Datenbank verbunden, bevor die Seite online geht.</p>
+            <a href="https://hyveup.de/info/datenschutz">Datenschutzerklärung</a>.</span></label>
+        <div class="hp" aria-hidden="true"><label for="wl-website">Website (bitte leer lassen)</label>
+          <input type="text" id="wl-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <p class="err" id="wl-err" role="alert" hidden></p>
+        <button class="btn btn-violet" type="submit" id="wl-submit">Auf die Warteliste</button>
+        <p class="note">Du bekommst gleich eine E-Mail mit einem Bestätigungslink (Double-Opt-in).</p>
       </form>
-      <div class="thanks" id="wl-thanks" hidden>
-        <div class="big">Danke, du bist dabei!</div>
-        <p>Wir melden uns, sobald hyve up in München startet.</p>
-        <p class="note">(Entwurf: Es wurde nichts gespeichert oder verschickt.)</p>
+      <div class="thanks" id="wl-thanks" role="status" hidden>
+        <div class="big" id="wl-thanks-title"></div>
+        <p id="wl-thanks-text"></p>
+        <button class="btn btn-violet" type="button" id="wl-unsub" hidden>Ja, abmelden</button>
       </div>
     </div>
   </section>
@@ -309,9 +318,9 @@
   <div class="wrap">
     <span>© 2026 hyve up · München</span>
     <nav aria-label="Rechtliches">
-      <a href="https://hyve-up.vercel.app/info/impressum">Impressum</a>
-      <a href="https://hyve-up.vercel.app/info/datenschutz">Datenschutz</a>
-      <a href="https://hyve-up.vercel.app/info/nutzungsbedingungen">Nutzungsbedingungen</a>
+      <a href="https://hyveup.de/info/impressum">Impressum</a>
+      <a href="https://hyveup.de/info/datenschutz">Datenschutz</a>
+      <a href="https://hyveup.de/info/nutzungsbedingungen">Nutzungsbedingungen</a>
     </nav>
   </div>
 </footer>
@@ -321,6 +330,12 @@
     var form = document.getElementById('wl-form');
     var orgField = document.getElementById('org-field');
     var err = document.getElementById('wl-err');
+    var submit = document.getElementById('wl-submit');
+    var thanks = document.getElementById('wl-thanks');
+    var unsub = document.getElementById('wl-unsub');
+    var endpoint = form.getAttribute('data-endpoint');
+    var FAILED = 'Da ist etwas schiefgelaufen. Bitte versuch es später noch einmal.';
+
     function syncRole() {
       var r = form.querySelector('input[name=role]:checked');
       orgField.hidden = !r || r.value !== 'veranstalter';
@@ -329,6 +344,25 @@
     document.querySelectorAll('[data-role=veranstalter]').forEach(function (a) {
       a.addEventListener('click', function () { document.getElementById('role-veranstalter').checked = true; syncRole(); });
     });
+
+    // Talks to the Edge Function "waitlist" (supabase/functions/waitlist); answers carry a German message.
+    function call(body) {
+      return fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            return { ok: res.ok, status: data.status, message: data.message || FAILED };
+          });
+        })
+        .catch(function () { return { ok: false, message: FAILED }; });
+    }
+
+    function show(title, text) {
+      form.hidden = true;
+      document.getElementById('wl-thanks-title').textContent = title;
+      document.getElementById('wl-thanks-text').textContent = text;
+      thanks.hidden = false;
+    }
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var email = form.email.value.trim();
@@ -337,10 +371,49 @@
       else if (!form.consent.checked) msg = 'Bitte bestätige, dass wir dir schreiben dürfen.';
       err.textContent = msg; err.hidden = !msg;
       if (msg) return;
-      // Later: insert { email, role, organization } into the Supabase table `waitlist`, then send a confirmation e-mail (double opt-in).
-      form.hidden = true;
-      document.getElementById('wl-thanks').hidden = false;
+      var role = form.querySelector('input[name=role]:checked').value;
+      submit.disabled = true;
+      submit.textContent = 'Wird gesendet …';
+      call({
+        action: 'join', email: email, role: role,
+        organization: role === 'veranstalter' ? form.organization.value.trim() : '',
+        consent: true, consentVersion: form.getAttribute('data-consent-version'),
+        website: form.website.value
+      }).then(function (r) {
+        submit.disabled = false;
+        submit.textContent = 'Auf die Warteliste';
+        if (r.ok) { show('Schau in dein Postfach', r.message); return; }
+        err.textContent = r.message; err.hidden = false;
+      });
     });
+
+    // Links from the e-mails: ?bestaetigen=<token> confirms right away; ?abmelden=<token> asks first.
+    var params = new URLSearchParams(location.search);
+    var confirmToken = params.get('bestaetigen');
+    var unsubToken = params.get('abmelden');
+    function openList() {
+      if (history.replaceState) history.replaceState(null, '', location.pathname + '#warteliste');
+      document.getElementById('warteliste').scrollIntoView();
+    }
+    if (confirmToken) {
+      openList();
+      show('Einen Moment …', 'Wir bestätigen deine Anmeldung.');
+      call({ action: 'confirm', token: confirmToken }).then(function (r) {
+        show(r.ok ? 'Du bist dabei!' : 'Das hat nicht geklappt', r.message);
+        if (!r.ok && r.status === 'unknown') { form.hidden = false; }
+      });
+    } else if (unsubToken) {
+      openList();
+      show('Von der Warteliste abmelden?', 'Wir löschen deine E-Mail-Adresse und schreiben dir nicht mehr.');
+      unsub.hidden = false;
+      unsub.addEventListener('click', function () {
+        unsub.disabled = true;
+        call({ action: 'unsubscribe', token: unsubToken }).then(function (r) {
+          unsub.hidden = true;
+          show(r.ok ? 'Abgemeldet' : 'Das hat nicht geklappt', r.message);
+        });
+      });
+    }
     syncRole();
   })();
 </script>

@@ -328,6 +328,65 @@ async def flow_delete_account(pg, base):
     await expect_text(pg, 'Event nicht gefunden.', 15000)
 
 
+
+WAITLIST_FN = 'https://cgdslqefwhxfoqtcrktp.supabase.co/functions/v1/waitlist'
+
+
+async def flow_landing(pg, base):
+    """Landing page at /willkommen: waitlist form, confirm and unsubscribe links (function mocked)."""
+    import json
+    requests, outside = [], []
+    pg.on('request', lambda r: outside.append(r.url) if not r.url.startswith(base) and not r.url.startswith('data:') else None)
+
+    async def fake_function(route):
+        body = json.loads(route.request.post_data or '{}')
+        requests.append(body)
+        answers = {
+            'join': {'status': 'pending', 'message': 'Fast geschafft! Wir haben dir eine E-Mail geschickt.'},
+            'confirm': {'status': 'confirmed', 'message': 'Danke, du bist auf der Warteliste!'},
+            'unsubscribe': {'status': 'unsubscribed', 'message': 'Du bist abgemeldet.'},
+        }
+        await route.fulfill(status=200, content_type='application/json',
+                            headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps(answers[body['action']]))
+    await pg.route(WAITLIST_FN, fake_function)
+
+    await pg.goto(base + '/willkommen')
+    await expect_text(pg, 'Sei dabei, wenn’s losgeht', 15000)
+    font_ok = await pg.evaluate("document.fonts.ready.then(() => document.fonts.check('800 20px Rubik'))")
+    assert font_ok, 'Rubik did not load from /willkommen/fonts'
+    wide = await pg.evaluate('document.documentElement.scrollWidth - window.innerWidth')
+    assert wide <= 0, f'page scrolls sideways by {wide}px'
+    await shot(pg, 'landing')
+
+    await pg.locator('#role-veranstalter').check(force=True)
+    await pg.fill('#wl-email', 'kontakt@club-test.de')
+    await pg.fill('#wl-org', 'Club Test')
+    await pg.click('#wl-submit')
+    await expect_text(pg, 'Bitte bestätige, dass wir dir schreiben dürfen.')
+    assert not requests, 'sent without consent'
+    await pg.locator('#wl-consent').check()
+    await pg.click('#wl-submit')
+    await expect_text(pg, 'Fast geschafft! Wir haben dir eine E-Mail geschickt.')
+    assert requests[-1] == {'action': 'join', 'email': 'kontakt@club-test.de', 'role': 'veranstalter',
+                            'organization': 'Club Test', 'consent': True, 'consentVersion': '2026-10',
+                            'website': ''}, requests[-1]
+
+    token = '3f2b8c1e-5d4a-4e6f-9a0b-1c2d3e4f5a6b'
+    await pg.goto(base + '/willkommen?bestaetigen=' + token)
+    await expect_text(pg, 'Danke, du bist auf der Warteliste!')
+    assert requests[-1] == {'action': 'confirm', 'token': token}
+    assert 'bestaetigen' not in pg.url, 'token stays in the address bar'
+
+    await pg.goto(base + '/willkommen?abmelden=' + token)
+    await expect_text(pg, 'Von der Warteliste abmelden?')
+    assert requests[-1]['action'] == 'confirm', 'unsubscribed without a click'
+    await pg.click('#wl-unsub')
+    await expect_text(pg, 'Du bist abgemeldet.')
+    assert requests[-1] == {'action': 'unsubscribe', 'token': token}
+
+    others = [u for u in outside if not u.startswith(WAITLIST_FN)]
+    assert not others, f'requests to other sites: {others[:3]}'
+
 FLOWS = [
     ('onboarding → login', flow_onboarding),
     ('user login, tabs and create event', flow_user_tabs),
@@ -340,6 +399,7 @@ FLOWS = [
     ('password reset', flow_password_reset),
     ('company demo login (info@club-n.de)', flow_company_demo),
     ('account deletion removes the account and its events', flow_delete_account),
+    ('landing page: waitlist, confirm and unsubscribe links', flow_landing),
 ]
 
 
