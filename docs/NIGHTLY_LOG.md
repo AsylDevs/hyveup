@@ -3,6 +3,45 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-17 (end-of-week sprint, Saturday 20:40)
+
+- Chose the landing page, step 2 ("make it real"): the biggest open growth item, flagged by the
+  growth run as sprint-sized (database + app code), and the place the outreach kit and future
+  posts point to. Without a working waitlist every visitor is lost; with it, Phase 2's "1,000 on
+  the waitlist" can start counting. Nothing above it in the roadmap could be finished without the
+  live preview or the owner.
+- Database (migration `20261017200000_waitlist`): table `waitlist`, closed to visitors and
+  signed-in people; three functions only the Edge Function may call: request (add/update, decides
+  whether to send), confirm, unsubscribe (deletes the row). Limits: 1 e-mail per address per
+  10 minutes and 3 in total, 100 waitlist e-mails a day overall (Brevo free plan: 300/day shared
+  with sign-up codes); unconfirmed entries are deleted after 30 days.
+- Edge Function `waitlist` (`supabase/functions/waitlist/`): validates input, origin and a
+  honeypot, sends the double opt-in e-mail from noreply@hyveup.de through Brevo (SMTP on port
+  465, since Supabase blocks 587; optional `BREVO_API_KEY` for the HTTP API). "du" for guests,
+  "Sie" for organizers. Same answer whether an address is new or already on the list. The links
+  open the landing page, which posts the token, so mail scanners can't confirm or unsubscribe.
+  New workflow "Supabase functions" deploys it and sets its secrets from the existing `SMTP_*`
+  GitHub secrets on merge to `main`; no new secret needed.
+- Landing page served at `/willkommen` (`public/willkommen/`, built by `marketing/landing/build.py`):
+  the real form with a sending state and German answers, confirm/unsubscribe pages, Rubik
+  self-hosted (Google Fonts would send visitors' IP addresses to Google), legal links on
+  hyveup.de, founding partners "bis mindestens Ende 2027" in the offer box and FAQ. `noindex` stays.
+- Datenschutz: new section 7 "Warteliste" (consent, double opt-in, deletion); later sections
+  renumbered.
+- Decided myself (overrule if you like): the limits above; unsubscribing deletes the entry instead
+  of keeping a blocklist; confirmed entries are deleted at the latest six months after launch.
+- Checks: typecheck, lint, 94 unit tests (10 new for the function), 50 database tests (9 new),
+  web export, smoke test 12/12 (new flow: form without consent is blocked, join, confirm link,
+  unsubscribe asks first; no requests to other sites, no sideways scroll at 414 px); function
+  type-checked with Deno and its e-mail path tried against a local SMTP server; screenshots at
+  1280 px light and 390 px dark looked at. Vercel build of the nightly preview: success (the
+  preview itself can't be opened from the cloud shell).
+- Not tested: the real e-mail from Supabase through Brevo (only possible after the merge).
+- Next for the 01:57 run: "Melden" on event and organizer pages (store requirement), or the
+  address search with coordinates.
+- Owner: merge "Nightly work" so the table, function and page go live, then sign up once on
+  https://hyveup.de/willkommen with your own address to check the e-mail arrives.
+
 ## 2026-10-17 (nightly product run, Saturday, started late at 14:58)
 
 - The 01:57 run only started at 14:58, after the weekly limit had reset at 12:00, so it spent the

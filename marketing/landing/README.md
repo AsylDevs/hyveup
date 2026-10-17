@@ -1,6 +1,6 @@
 # Landing page (draft)
 
-Status: 16.10.2026 (growth run), step 1 of 2 done. Nothing is online; the page is not linked from the app.
+Status: 17.10.2026 (end-of-week sprint), both steps done. The page is served at `/willkommen` (nightly preview now, https://hyveup.de/willkommen once "Nightly work" is merged); `noindex` stays until the legal review.
 
 - Preview for the owner (private claude.ai page): https://claude.ai/artifact/5sdcR9BVPGRfhUibA9tUKG
 - Source: `page.html` (copy, styles, script). `python3 marketing/landing/build.py [OUT_DIR]` writes
@@ -21,18 +21,34 @@ Status: 16.10.2026 (growth run), step 1 of 2 done. Nothing is online; the page i
 
 Brand: violet `#620CF6` and Rubik, as in the app; works in light and dark mode and on phones.
 
-## Step 2 (next): make the waitlist real and put the page online
+## Step 2 (done 2026-10-17): the waitlist is real
 
-- Database: new migration with a `waitlist` table (email, role, organization, consent text version,
-  created_at, confirmed_at); `anon` may only insert (RLS, no select), one row per e-mail; database tests.
-- Double opt-in: a confirmation e-mail through the existing Brevo sender before the address counts
-  (needed under § 7 UWG for later e-mails), and an unsubscribe link in every e-mail.
-- Datenschutz: add a "Warteliste" section (purpose, legal basis Art. 6 (1) a DSGVO, deletion when
-  the person unsubscribes or after launch).
-- Hosting: the app owns `/` on hyve-up.vercel.app. Until there is a domain, serve the page at
-  `/willkommen` (static file in `public/`); with a domain, the landing page takes the root and the
-  web app moves to `app.<domain>` or `/app`.
-- Keep `noindex` until the legal review is done (see the roadmap).
+How it works:
+
+1. The form posts `{action: "join", email, role, organization, consent, consentVersion}` to the Edge
+   Function `waitlist` (`supabase/functions/waitlist/`, logic in `handler.ts`).
+2. The function asks the database (`waitlist_request()`, migration `20261017200000_waitlist.sql`)
+   whether to send; if yes it e-mails a confirmation link through Brevo from `SMTP_SENDER_EMAIL`
+   (noreply@hyveup.de). The answer is the same for new, waiting and already confirmed addresses.
+3. The link opens `/willkommen?bestaetigen=<token>`; the page posts the token and shows the result.
+   Every e-mail has `/willkommen?abmelden=<token>`, which asks once ("Ja, abmelden") and then
+   deletes the entry. Links go to the page, not the function, so mail scanners can't confirm or
+   unsubscribe anybody.
+
+Limits: one e-mail per address every 10 minutes and 3 in total; 100 waitlist e-mails a day overall
+(Brevo's free plan has 300 a day, shared with the sign-up codes); a hidden honeypot field; only the
+hyve up origins may call the function from a browser. Unconfirmed entries are deleted after 30 days.
+
+Deploying: the workflow "Supabase functions" deploys the function and sets its secrets (the same
+`SMTP_*` GitHub secrets as the sign-up codes) when it changes on `main`; "Database migrations" adds
+the table. Supabase blocks outgoing SMTP on port 587, so the function uses 465; if that ever fails,
+create a Brevo API key and add it as the GitHub secret `BREVO_API_KEY` (then the HTTP API is used).
+
+Reading the list: Supabase dashboard → Table editor → `waitlist` (only confirmed rows, `confirmed_at`
+set, may receive the launch e-mail). The runs never send to the list.
+
+Editing the page: change `page.html`, then `python3 marketing/landing/build.py` (writes `index.html`
+and `public/willkommen/`) and commit both. Fonts: Rubik, Latin subset, in `fonts/` (OFL licence).
 
 ## Decisions for the owner
 

@@ -149,15 +149,21 @@ posted or sent to third parties by the nightly runs.
         (2026-10-15) Priorities A/B/C, a suggested first 10, a deal idea and a status column per
         row; 12 rows have an event checked in public listings, the rest say "Programm prüfen"
         (venue sites and Instagram can't be opened from the cloud workspace).
-- [ ] Landing page (German) for guests and organizers (`marketing/landing/`), in two steps:
+- [x] Landing page (German) for guests and organizers (`marketing/landing/`), in two steps: (2026-10-17)
   - [x] The page: hero for guests, three steps, deals, "Für Veranstalter" (the outreach offer),
         waitlist form (guest or organizer, consent checkbox, FAQ), legal links; app screenshots,
         light and dark, phone-ready; private preview page for the owner. The form saves nothing
         yet. (2026-10-16)
-  - [ ] Make it real: `waitlist` table (insert-only for `anon`, migration + database tests),
-        double opt-in e-mail through Brevo, a "Warteliste" section in the Datenschutz, and serve the
-        page at `/willkommen` on Vercel (root once there is a domain). Plan in
-        `marketing/landing/README.md`.
+  - [x] Make it real (end-of-week sprint 2026-10-17): `waitlist` table closed to visitors
+        (migration `20261017200000`, 9 database tests), Edge Function `waitlist` that sends the
+        double opt-in e-mail through Brevo ("du" for guests, "Sie" for organizers; limits: 1 mail per
+        10 min and 3 per address, 100 a day overall; unconfirmed entries deleted after 30 days;
+        10 unit tests), deployed by the new workflow "Supabase functions" on merge to `main`; the
+        page served at `/willkommen` (`public/willkommen/`, built by `build.py`) with the real form,
+        confirm and unsubscribe links, self-hosted Rubik instead of Google Fonts; Datenschutz
+        section 7 "Warteliste"; smoke test flow. Goes live when "Nightly work" is merged.
+  - [ ] After the merge: one real sign-up on https://hyveup.de/willkommen to see the e-mail
+        arrive from noreply@hyveup.de, then link the page from the outreach e-mails and one-pager.
 - [ ] App Store and Play Store listing: name, subtitle, description, keywords, and screenshots in the
       required sizes rendered from the web build.
 - [ ] Content plan for TikTok and Instagram Reels: 4 weeks of posts, hooks and captions, built around
