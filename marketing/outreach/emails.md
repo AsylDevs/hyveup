@@ -1,0 +1,134 @@
+# E-Mail-Vorlagen für Veranstalter (München)
+
+Stand: 14.10.2026 (growth run). Entwürfe für den Owner: **nichts davon ist verschickt**. Vor dem
+Senden die Stellen in `[eckigen Klammern]` ausfüllen und den One-Pager (`one-pager.pdf`) anhängen.
+
+Grundregeln (siehe `README.md`):
+
+- Kurz halten: in 30 Sekunden gelesen. Eine konkrete Bitte am Ende (10 Minuten Telefonat oder
+  "Antworten Sie einfach mit Ja").
+- Ein persönlicher Satz pro Empfänger (ein Event, das sie gerade beworben haben). Ohne ihn wirkt
+  die Mail wie Werbung, und bei Firmen ist ein konkreter Bezug auch rechtlich die bessere Basis
+  für eine erste Anfrage (siehe README, "Rechtliches").
+- Nur an öffentliche Geschäftsadressen (Impressum, Kontaktseite). Keine gekauften Listen, kein
+  Newsletter-Tool, jede Mail einzeln.
+- Clubs und Bars siezen (wie in der App), Studi-Gruppen und Fachschaften duzen bzw. "ihr".
+  Wenn ein Club auf Instagram konsequent duzt, darf die Mail auch "ihr" sagen.
+
+---
+
+## 1. Club
+
+**Betreff:** Freigetränk-Deal für [Clubname] auf hyve up, kostenlos
+
+Hallo [Vorname / Team von Clubname],
+
+ich bin Assylbek, Gründer von hyve up: eine App aus München, die jungen Leuten (18–30) auf einer
+Karte zeigt, was heute Abend los ist, und jedes Event mit einem kleinen Deal verbindet, zum
+Beispiel einem Freigetränk.
+
+[Persönlicher Satz, z. B.: "Ihre Reihe ‚[Partyname]' am [Datum] habe ich auf Instagram gesehen,
+genau solche Abende suchen unsere Nutzer."]
+
+Mein Vorschlag:
+
+- Ihre Partys erscheinen kostenlos auf der Karte, mit Fotos und Line-up.
+- Sie wählen einen Deal (z. B. Freigetränk vor 0 Uhr oder Eintritt 2 für 1).
+- Den Code sehen Gäste erst, wenn sie in der App auf "Voucher sichern" tippen. So sehen Sie schwarz auf weiß,
+  wie viele Gäste über hyve up kamen.
+- In der Startphase stellen wir Ihre ersten Events selbst ein, aus Ihren Instagram-Posts. Sie
+  müssen nichts tun.
+
+Wir suchen gerade die ersten 30 Partner in München. Im Anhang ist eine Seite mit allem Wichtigen.
+Hätten Sie diese oder nächste Woche 10 Minuten für ein kurzes Telefonat?
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+asylbekbug@gmail.com · [Telefon]
+https://hyve-up.vercel.app
+
+---
+
+## 2. Bar
+
+**Betreff:** Mehr Gäste unter der Woche: [Barname] auf hyve up
+
+Hallo [Vorname / Team von Barname],
+
+ich bin Assylbek und baue in München hyve up, eine App, in der Studierende und junge Berufstätige
+sehen, wo sie heute Abend hingehen können, auf einer Karte und mit Deals wie "2 Drinks zum Preis
+von einem".
+
+[Persönlicher Satz, z. B.: "Ihr Pub-Quiz am Dienstag klingt nach genau dem, was bei uns gesucht
+wird."]
+
+Für Bars ist das vor allem an ruhigeren Abenden interessant:
+
+- Ihr Abend (Quiz, Happy Hour, Live-Musik) steht kostenlos auf der Karte.
+- Sie bestimmen den Deal und wann er gilt, z. B. nur Montag bis Mittwoch.
+- Gäste zeigen an der Bar einen Code, den es nur nach "Voucher sichern" in der App gibt. So zählen
+  Sie, wer über hyve up kam.
+- Wir stellen die ersten Termine für Sie ein; Sie schicken uns nur Fotos oder einen Link.
+
+Im Anhang finden Sie eine kurze Übersicht. Darf ich Sie für 10 Minuten anrufen, oder passt es,
+wenn ich in den nächsten Tagen kurz vorbeikomme?
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+asylbekbug@gmail.com · [Telefon]
+https://hyve-up.vercel.app
+
+---
+
+## 3. Studi-Gruppe (Fachschaft, ESN, Hochschulgruppe)
+
+**Betreff:** Eure Partys und Events auf der hyve-up-Karte (kostenlos)
+
+Hey [Name / liebes Team von Gruppe],
+
+ich bin Assylbek und baue hyve up, eine App für München, die auf einer Karte zeigt, was heute los
+ist: Partys, Workshops, Kneipentouren. Gemacht für Leute wie eure Mitglieder, 18 bis 30.
+
+[Persönlicher Satz, z. B.: "Eure Erstiparty am [Datum] wäre perfekt für den Start."]
+
+Was wir euch anbieten:
+
+- Eure Events stehen kostenlos auf der Karte und erreichen auch Studis außerhalb eurer
+  WhatsApp-Gruppen.
+- Wenn ihr mit einer Bar oder einem Club zusammenarbeitet, hängen wir einen Deal dran
+  (z. B. Freigetränk für die ersten 50).
+- Wir tragen eure Termine selbst ein, ihr schickt uns einfach den Instagram-Post.
+- Ihr seht, wie viele Leute euer Event gespeichert und den Deal gesichert haben.
+
+Wir starten richtig zum Sommersemester 2027 und suchen jetzt die ersten Partner. Habt ihr Lust auf
+ein kurzes Gespräch oder einen Call? Im Anhang ist eine Seite mit allem Wichtigen.
+
+Liebe Grüße
+Assylbek
+hyve up · asylbekbug@gmail.com
+https://hyve-up.vercel.app
+
+---
+
+## 4. Nachfass-Mail (nach 5–7 Tagen ohne Antwort, nur einmal)
+
+**Betreff:** Re: [ursprünglicher Betreff]
+
+Hallo [Vorname],
+
+kurze Nachfrage zu meiner Mail von letzter Woche. Falls es gerade nicht passt, ist das völlig in
+Ordnung, dann melde ich mich nicht mehr. Wenn Sie es ausprobieren möchten, reicht eine Antwort mit
+"Ja", und wir stellen Ihr nächstes Event ein.
+
+Viele Grüße
+Assylbek
+
+---
+
+## 5. Instagram-DM (wenn keine E-Mail-Adresse zu finden ist)
+
+Hey [Name]! Ich bin Assylbek von hyve up, einer neuen App für München: Karte mit allem, was heute
+los ist, plus Deals wie Freigetränk. Wir würden [Event] gern kostenlos listen und einstellen,
+ihr müsst nichts tun. Darf ich euch eine kurze Info schicken?

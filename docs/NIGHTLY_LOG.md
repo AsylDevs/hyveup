@@ -3,6 +3,163 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-17 (end-of-week sprint, Saturday 20:40)
+
+- Chose the landing page, step 2 ("make it real"): the biggest open growth item, flagged by the
+  growth run as sprint-sized (database + app code), and the place the outreach kit and future
+  posts point to. Without a working waitlist every visitor is lost; with it, Phase 2's "1,000 on
+  the waitlist" can start counting. Nothing above it in the roadmap could be finished without the
+  live preview or the owner.
+- Database (migration `20261017200000_waitlist`): table `waitlist`, closed to visitors and
+  signed-in people; three functions only the Edge Function may call: request (add/update, decides
+  whether to send), confirm, unsubscribe (deletes the row). Limits: 1 e-mail per address per
+  10 minutes and 3 in total, 100 waitlist e-mails a day overall (Brevo free plan: 300/day shared
+  with sign-up codes); unconfirmed entries are deleted after 30 days.
+- Edge Function `waitlist` (`supabase/functions/waitlist/`): validates input, origin and a
+  honeypot, sends the double opt-in e-mail from noreply@hyveup.de through Brevo (SMTP on port
+  465, since Supabase blocks 587; optional `BREVO_API_KEY` for the HTTP API). "du" for guests,
+  "Sie" for organizers. Same answer whether an address is new or already on the list. The links
+  open the landing page, which posts the token, so mail scanners can't confirm or unsubscribe.
+  New workflow "Supabase functions" deploys it and sets its secrets from the existing `SMTP_*`
+  GitHub secrets on merge to `main`; no new secret needed.
+- Landing page served at `/willkommen` (`public/willkommen/`, built by `marketing/landing/build.py`):
+  the real form with a sending state and German answers, confirm/unsubscribe pages, Rubik
+  self-hosted (Google Fonts would send visitors' IP addresses to Google), legal links on
+  hyveup.de, founding partners "bis mindestens Ende 2027" in the offer box and FAQ. `noindex` stays.
+- Datenschutz: new section 7 "Warteliste" (consent, double opt-in, deletion); later sections
+  renumbered.
+- Decided myself (overrule if you like): the limits above; unsubscribing deletes the entry instead
+  of keeping a blocklist; confirmed entries are deleted at the latest six months after launch.
+- Checks: typecheck, lint, 94 unit tests (10 new for the function), 50 database tests (9 new),
+  web export, smoke test 12/12 (new flow: form without consent is blocked, join, confirm link,
+  unsubscribe asks first; no requests to other sites, no sideways scroll at 414 px); function
+  type-checked with Deno and its e-mail path tried against a local SMTP server; screenshots at
+  1280 px light and 390 px dark looked at. Vercel build of the nightly preview: success (the
+  preview itself can't be opened from the cloud shell).
+- Not tested: the real e-mail from Supabase through Brevo (only possible after the merge).
+- Next for the 01:57 run: "Melden" on event and organizer pages (store requirement), or the
+  address search with coordinates.
+- Owner: merge "Nightly work" so the table, function and page go live, then sign up once on
+  https://hyveup.de/willkommen with your own address to check the e-mail arrives.
+
+## 2026-10-17 (nightly product run, Saturday, started late at 14:58)
+
+- The 01:57 run only started at 14:58, after the weekly limit had reset at 12:00, so it spent the
+  new week's budget: kept to one focused item instead of the usual bigger Saturday item.
+- Chose date and time pickers in Erstelle (roadmap 5, first item without the owner; the first
+  unchecked items above it need the live preview, which the cloud shell can't reach). Organizers
+  start creating events in Phase 1 (November), and typing "29.01.2025" and "18:00 Uhr - 22:00 Uhr"
+  by hand was the weakest part of the form: wrong formats, past dates and silent default times.
+- Datum opens the system calendar (Android dialog, iOS bottom sheet with "Übernehmen", the
+  browser's picker on the web, always shown as 29.01.2025); Zeit has a start and an end picker in
+  the same box, and picking the start suggests an end three hours later. Before creating, the
+  form checks: date set, not in the past, at most two years ahead, start and end set, today's
+  start not already over, start ≠ end. Parties past midnight work: 22:00–01:00 shows "Endet am
+  nächsten Tag um 01:00 Uhr." Decided myself (overrule if you like): end suggestion +3 h, 5-minute
+  steps, two years ahead as the limit.
+- New dependency `@react-native-community/datetimepicker` 9.1.0 (included in Expo Go; config
+  plugin added to `app.json`), so the next iOS/Android development build picks it up. Logic in
+  `src/lib/schedule.ts` with 6 unit tests.
+- Checks: typecheck, lint, 84 unit tests, 41 database tests, web export, smoke test 11/11 (the
+  create flow now first checks the "Bitte wähle ein Datum." message, then picks a date three days
+  ahead at 22:00 and expects "22:00 - 01:00 Uhr" on the new event); screenshot looked at.
+- Next: "Melden" on event and organizer pages (store requirement), or the address search with
+  coordinates (new events still land at a random spot near the centre).
+- Owner: nothing needed. Design question for later added to "Needs the owner" (the Zeit field).
+
+## 2026-10-16 (daytime session with the owner, Friday 17:10)
+
+- Owner's answers to tonight's report: the launch promise "zum Sommersemester 2027" is OK; the free
+  listing length doesn't matter to him, traction and first users come first, and the runs should
+  make calls like that themselves. Decided: founding partners free until at least the end of 2027.
+  New section "Decide, don't wait" in `docs/STRATEGY.md`; roadmap, outreach and landing READMEs
+  updated. Still to do: the wording in the e-mails, one-pager and landing page.
+- Domain: first "no paid domain", then, after weighing it with the owner, **hyveup.de** at INWX
+  (5,97 €/year): authenticated sender for the sign-up codes, credible address for outreach.
+  The owner bought it at 18:56. Connected the same evening: hyveup.de and www (308 → apex) on the
+  Vercel project `hyve-up`; at INWX the apex A record now points to 76.76.21.21 and www is a CNAME
+  to cname.vercel-dns.com (Vercel: "configured", HTTPS works, the app loads on https://hyveup.de).
+  Brevo: domain added (manual setup, no branded subdomain), brevo-code TXT, two DKIM CNAMEs and
+  DMARC (p=none) entered at INWX, all four verified, domain authenticated; new verified sender
+  "hyve up <noreply@hyveup.de>" (Brevo marks it DKIM + DMARC compliant; the Gmail sender was
+  flagged "Freemail domain is not recommended"). The owner then set the GitHub secret
+  `SMTP_SENDER_EMAIL` to noreply@hyveup.de (sessions may not write secrets), and the session ran
+  "Supabase auth settings" #5 on `main` (19:32, success, sender and templates answered 200).
+  Next check: a real sign-up on the preview, to see the code arrive from noreply@hyveup.de.
+- New later growth item from the owner: a Telegram community (roadmap section 8, strategy channels).
+- Database secrets: done. The owner added `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD` and ran
+  "Database migrations" on `main` (18:19, success). Live database now: `initial_schema`,
+  `delete_account`, `hide_voucher_codes`. Checked read-only: the four functions exist, nobody can
+  read `deals.code` directly, deal titles stay public, only signed-in people can delete their
+  account. Future migrations apply automatically on merge into `main`; `docs/SUPABASE_SETUP.md`,
+  `docs/STRATEGY.md` and the roadmap say so.
+
+## 2026-10-16 (growth run, Friday)
+
+- No 01:57 product run tonight (its scheduled task is still switched off), so this run stayed in
+  `marketing/` and `docs/`.
+- Chose the landing page, step 1: the next Growth item, and the page organizers from the outreach
+  kit and future TikTok posts can be pointed to. Split in two: tonight the page; next the real
+  waitlist (database, double opt-in, Datenschutz section) and hosting.
+- `marketing/landing/`: `page.html` (German; "du" for guests, "Sie" for organizers): hero "Was geht
+  heute in München?" with two app screenshots and an example Friday evening, three steps, deals,
+  "Für Veranstalter" with the outreach offer, waitlist form (guest/organizer, e-mail, consent), FAQ,
+  legal links; brand violet and Rubik, light and dark, checked at 1280 px and 390 px (no sideways
+  scroll). `build.py` writes `index.html` (standalone, `noindex`) and a single-file copy. Private
+  preview: https://claude.ai/artifact/5sdcR9BVPGRfhUibA9tUKG. The form saves and sends nothing.
+- Checks: documents and a static page only, no app code changed.
+- Next growth step: landing page step 2 (waitlist table + double opt-in + `/willkommen` on Vercel);
+  it touches app code and the database, so it fits the end-of-week sprint or a product run.
+- Owner: look at the preview; decide on the launch promise ("zum Sommersemester 2027") and a domain.
+  Still open: how long listing stays free for founding partners.
+
+## 2026-10-15 (growth run, Thursday)
+
+- No 01:57 product run tonight: its scheduled task is switched off since 14.10. 18:16 (its last
+  run, 14.10. 01:57, stopped at the usage limit), and the end-of-week sprint now runs Saturday
+  20:40. This run stayed in `marketing/` and `docs/`.
+- Chose the outreach kit, step 2: the list of 30 München organizers. It finishes the kit, so the
+  owner can start Phase 1 outreach right away (Phase 1 starts in November).
+- `marketing/outreach/organizers.md`: 30 organizers in four groups (10 clubs and live venues,
+  7 bars with events, 6 student groups, 7 workshop studios), each with priority A/B/C, area,
+  public website, a current event, a deal idea and a status column; a suggested first 10 with the
+  reason; gaps; sources. 12 rows have an event checked in public listings on 15.10. (regioactive,
+  eventfinder, in-muenchen, TUM pages); the other 18 say "Programm prüfen", because venue sites and
+  Instagram can't be opened from the cloud workspace. Blitz left out (closed for good in August).
+- Outreach README updated (both steps done); roadmap item ticked.
+- Checks: documents only, no app code changed.
+- Next growth step: landing page (German) for guests and organizers.
+- Owner: still open from yesterday: decide how long listing stays free for founding partners,
+  then start with the first 10 on the list.
+
+## 2026-10-14 (growth run, Wednesday)
+
+- No 01:57 product entry and no product commit tonight (the last commit is the owner's at 01:12),
+  so app code was free; this run stayed in `marketing/` and `docs/` anyway.
+- Chose the organizer outreach kit, step 1 (next Growth item, the core of Phase 1 which starts in
+  November, and something the owner can use right away). Split in two: tonight the offer, the
+  pitch and the e-mails; next growth run the list of 30 organizers.
+- `marketing/outreach/`: `one-pager.pdf` (A4, German, "Sie": headline, four offer cards, three
+  steps, why hyve up, timing, contact; app screenshots from the web build; source `one-pager.html`,
+  re-render with `python3 marketing/outreach/render.py`), `emails.md` (club, bar, student group,
+  follow-up, Instagram DM, each with one personal sentence to fill in), `README.md` (the offer,
+  what we deliberately don't promise, how to send within § 7 UWG, decisions for the owner).
+- Honest about the product: there's no organizer dashboard yet, so the kit says the numbers
+  (saves, claimed vouchers) come from us; new roadmap item 6 for showing them in the app.
+- Checks: web export and smoke test 11/11 (used for the screenshots); no app code changed.
+- Next growth step: the list of 30 München organizers with public contact pages.
+- Owner: decide how long listing stays free for founding partners before the first send.
+
+## 2026-10-14 (owner session, Wednesday 01:10)
+
+- Impressum complete: the owner sent the phone number, now +49 1521 0689361 in the `company` block
+  of `src/content/legal.ts` (shown on Impressum under "Kontakt"). Roadmap blocker ticked; legal
+  checklist item ticked. What remains for the legal texts is the review before launch (DPAs with
+  Vercel and Supabase, a lawyer's check), now its own roadmap item; `noindex` stays until then.
+- Live database re-checked (read-only): still only `20261010150000_initial_schema`, so the GitHub
+  secrets `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD` are still the blocker.
+- Checks: typecheck, lint, 78 unit tests, web export (number present in the bundle), smoke test 11/11.
+
 ## 2026-10-13 (daytime product run, Tuesday 08:15, owner request)
 
 - Chose "accept the terms at sign-up" (roadmap 7): small, needs nothing from the owner, and without
@@ -20,7 +177,15 @@ the owner needs to do.
   checks the "Sie" line); screenshots of both steps looked at.
 - Next: date and time pickers in Erstelle (roadmap 5), "Melden" on events and organizers
   (roadmap 7, needed for the store review), or the live walk-through once a real sign-up works.
-- Owner: nothing new. When the terms change in substance, bump `termsVersion`.
+- Owner merged "Nightly work" (#3) at 08:18, including this change; `nightly` caught up with `main`.
+- **Found afterwards:** the "Database migrations" workflow skipped (green, but "secrets not set"),
+  as it did after #1. The live database (checked read-only with the Supabase connector) has only
+  `20261010150000_initial_schema`: account deletion and the voucher-code lock aren't live, and the
+  nightly preview can't load signed-in people's likes and vouchers (`my_vouchers()` is missing).
+  Production still runs on the mock, so visitors aren't affected. Not applied by hand (STRATEGY).
+  `docs/SUPABASE_SETUP.md` corrected (it called the secrets optional).
+- Owner: add the GitHub secrets `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD`, then run
+  "Database migrations" once (Actions → Run workflow). When the terms change, bump `termsVersion`.
 
 ## 2026-10-13 (owner session, Tuesday 08:10)
 

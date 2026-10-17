@@ -71,7 +71,13 @@ The app must keep working on mock data until the owner connects a Supabase proje
 
 ## 5. Creating events for real
 
-- [ ] Date and time pickers in Erstelle, with validation messages.
+- [x] Date and time pickers in Erstelle, with validation messages. (2026-10-17) Datum opens the
+      system calendar (Android dialog, iOS sheet with "Übernehmen", the browser's picker on the
+      web), Zeit holds a start and an end picker in the same box; the end is suggested three hours
+      after the start. Checks: date set, not in the past, at most two years ahead, start and end
+      set, today's start not over, start ≠ end; an end before the start means "ends the next day"
+      and the form says so. Needs a new development build for iOS/Android
+      (`@react-native-community/datetimepicker`, also in Expo Go).
 - [ ] Upload the cover image and the feed image or video to storage.
 - [ ] Address search that returns coordinates for the map.
 - [ ] Edit and delete own events from the organizer profile.
@@ -90,6 +96,9 @@ The app must keep working on mock data until the owner connects a Supabase proje
       section 5 of the Nutzungsbedingungen updated. (2026-10-13) Reaches the live database when
       "Nightly work" is merged into `main`.
 - [ ] Empty, loading and error states on every screen.
+- [ ] Simple numbers for organizers on their own profile: how often each event was saved and how
+      many vouchers were claimed (the outreach kit promises these; until then the owner sends them
+      by hand).
 
 ## 7. Release
 
@@ -130,11 +139,31 @@ posted or sent to third parties by the nightly runs.
       where hyve up is different) in `marketing/competitors.md`, with four German pitch lines for the
       outreach kit. Rausgegangen is the closest (free listing, ticketing, giveaways, in München).
       (2026-10-13)
-- [ ] Organizer outreach kit: one-page pitch (PDF), three German e-mail templates (club, bar, student
-      group), a list of 30 München organizers to approach with public contact pages, and the offer
-      (free listing + deal + numbers).
-- [ ] Landing page (German) for guests and organizers: what hyve up is, screenshots, "Für
-      Veranstalter" section, waitlist form (stored in Supabase once connected).
+- [x] Organizer outreach kit (`marketing/outreach/`), in two steps: (2026-10-15)
+  - [x] The offer (free listing + deal + "we post for you" + numbers sent by hand), a one-page pitch
+        (A4 PDF with app screenshots, "Sie"), German e-mail templates (club, bar, student group,
+        one follow-up, an Instagram DM), how to send them within § 7 UWG, decisions for the owner.
+        (2026-10-14)
+  - [x] A list of 30 München organizers (clubs, bars, Fachschaften, ESN, workshop studios) with
+        their public contact page and one current event each, as `marketing/outreach/organizers.md`.
+        (2026-10-15) Priorities A/B/C, a suggested first 10, a deal idea and a status column per
+        row; 12 rows have an event checked in public listings, the rest say "Programm prüfen"
+        (venue sites and Instagram can't be opened from the cloud workspace).
+- [x] Landing page (German) for guests and organizers (`marketing/landing/`), in two steps: (2026-10-17)
+  - [x] The page: hero for guests, three steps, deals, "Für Veranstalter" (the outreach offer),
+        waitlist form (guest or organizer, consent checkbox, FAQ), legal links; app screenshots,
+        light and dark, phone-ready; private preview page for the owner. The form saves nothing
+        yet. (2026-10-16)
+  - [x] Make it real (end-of-week sprint 2026-10-17): `waitlist` table closed to visitors
+        (migration `20261017200000`, 9 database tests), Edge Function `waitlist` that sends the
+        double opt-in e-mail through Brevo ("du" for guests, "Sie" for organizers; limits: 1 mail per
+        10 min and 3 per address, 100 a day overall; unconfirmed entries deleted after 30 days;
+        10 unit tests), deployed by the new workflow "Supabase functions" on merge to `main`; the
+        page served at `/willkommen` (`public/willkommen/`, built by `build.py`) with the real form,
+        confirm and unsubscribe links, self-hosted Rubik instead of Google Fonts; Datenschutz
+        section 7 "Warteliste"; smoke test flow. Goes live when "Nightly work" is merged.
+  - [ ] After the merge: one real sign-up on https://hyveup.de/willkommen to see the e-mail
+        arrive from noreply@hyveup.de, then link the page from the outreach e-mails and one-pager.
 - [ ] App Store and Play Store listing: name, subtitle, description, keywords, and screenshots in the
       required sizes rendered from the web build.
 - [ ] Content plan for TikTok and Instagram Reels: 4 weeks of posts, hooks and captions, built around
@@ -142,6 +171,10 @@ posted or sent to third parties by the nightly runs.
 - [ ] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
       the cloud workspace, plus two variants of the hook.
 - [ ] Pitch deck draft (problem, solution, market, traction plan, team, ask) for partners and investors.
+- [ ] Later: a Telegram community for early users and organizers (owner idea, 2026-10-16). The owner
+      creates the group (the runs never create accounts); the runs prepare the name, description,
+      rules, a welcome post and a weekly "Was geht dieses Wochenende" post format, and add the
+      invite link to the landing page and the outreach kit once it exists.
 
 ## Needs the owner
 
@@ -157,6 +190,12 @@ posted or sent to third parties by the nightly runs.
       is authenticated in Brevo.
 - [ ] Remove connectors the scheduled runs don't need (Otto Travel, Microsoft 365, Google Calendar,
       Google Drive, Figma); they only need Gmail, Claude Docs and Claude Code Remote.
+- [x] GitHub secrets `SUPABASE_PROJECT_ID` and `SUPABASE_DB_PASSWORD`, then run "Database
+      migrations" once by hand. (2026-10-16) Done; the live database has all three migrations, and
+      future ones apply automatically when "Nightly work" is merged. Before: (`docs/SUPABASE_SETUP.md`, "Still to do" 1). Found 2026-10-13: the
+      workflow has skipped every time, so the live database still has only the first schema;
+      account deletion and the voucher-code lock (merged with PR #3) are not live, and on the
+      nightly preview signed-in people's likes and vouchers don't load.
 - [ ] Apple Developer account, Google Play Console account and an Expo account for store builds.
       (2026-10-13: the owner opens them as a private person for now.) Expo: free. Apple Developer
       Program as an individual: about 99 €/year; in the EU, App Store Connect asks for "trader"
@@ -165,15 +204,25 @@ posted or sent to third parties by the nightly runs.
       testers opted in for 14 days in a row is required, so start recruiting testers early.
 - [ ] Google Maps API key for Android release builds.
 - [ ] Google and Apple sign-in setup (OAuth client IDs).
-- [ ] Company details for Impressum and Datenschutz (name, legal form, address, register entry,
-      VAT ID if any, responsible person). (2026-10-13: the owner runs hyve up as a private person for
-      now, so only full name, postal address, contact e-mail and phone are needed; legal form,
-      register and VAT ID stay empty.) 2026-10-13: name (Assylbek Bugybay), address (Apianstraße 7,
-      85774 Unterföhring) and e-mail (asylbekbug@gmail.com) received and filled in; **only the phone
-      number is missing** (Impressum shows "[Telefonnummer]" until then). Fill the `company` block in `src/content/legal.ts` (or paste
-      them into a Claude session; the nightly runs do not read e-mail), then work through `marketing/legal/README.md` (DPAs with Vercel
-      and Supabase, a legal check). The public site is hidden from search engines until then.
-- [ ] Domain for the website and app links (for example hyveup.app or hyve-up.de).
+- [x] Company details for Impressum and Datenschutz. (2026-10-14) The owner runs hyve up as a
+      private person for now, so legal form, register and VAT ID stay empty. Name (Assylbek
+      Bugybay), address (Apianstraße 7, 85774 Unterföhring) and e-mail (asylbekbug@gmail.com) were
+      filled in on 2026-10-13, the phone (+49 1521 0689361) on 2026-10-14. After founding, update the
+      `company` block in `src/content/legal.ts`.
+- [ ] Legal review before launch: work through `marketing/legal/README.md` sections 2–3 (DPAs with
+      Vercel and Supabase, OpenFreeMap, a lawyer's check of the texts). The public site stays hidden
+      from search engines (`noindex` in `public/index.html`) until then.
+- [x] Domain: **hyveup.de** at INWX (5,97 € a year). (2026-10-16) Bought by the owner; https://hyveup.de
+      serves the app (www redirects), DNS at INWX (see CLAUDE.md, Hosting), authenticated in Brevo
+      with the sender "hyve up <noreply@hyveup.de>". Why: Brevo can't authenticate a Gmail sender,
+      and the outreach and landing page need a credible address. hyve-up.vercel.app keeps working.
+- [x] Set the GitHub secret `SMTP_SENDER_EMAIL` to `noreply@hyveup.de`, then run "Supabase auth
+      settings" once. (2026-10-16) The owner set the secret; run #5 on `main` applied sender and
+      templates (Supabase answered 200 twice). Sign-up and password codes now come from
+      "hyve up <noreply@hyveup.de>".
+- [ ] Later: use hyveup.de in the outreach kit, the one-pager, the landing page and the store
+      listing texts; once the legal review is done, the landing page can take the root and the app
+      move to `/app` or `app.hyveup.de`.
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
       content, posting stays with you.
 - [x] Decide: may companies publish events before they are verified? (2026-10-13) Yes: companies
@@ -183,8 +232,16 @@ posted or sent to third parties by the nightly runs.
 - [x] Decide: who sees a deal's voucher code? (2026-10-13) Only people who tapped "Voucher sichern"
       (sign-in needed), so organizers can see how many guests came through hyve up. Built in
       section 6.
+- [x] Before sending the outreach kit: decide how long listing stays free for the first 30
+      partners. (2026-10-16) Until at least the end of 2027. The owner leaves calls like this to
+      the runs from now on (`docs/STRATEGY.md`, "Decide, don't wait"). Next growth run: put it into
+      the e-mails, the one-pager (and PDF) and the landing page.
+- [x] Launch promise on the landing page: "zum Sommersemester 2027". (2026-10-16) Confirmed.
 - [ ] Optional: install the official "Marketing" plugin (Anthropic) so the nightly runs can use its
       campaign, content and SEO skills.
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.
 - [ ] A design check of the screens built from notes (event page, Club N! profile, and the new
       "Konto löschen" screen, built from the form screens) once Figma access is available again.
+      Also the Erstelle "Zeit" field: Figma shows one text "18:00 Uhr - 22:00 Uhr"; it is now two
+      tappable times in that box ("18:00 – 22:00 Uhr") plus a muted line "Endet am nächsten Tag"
+      for events past midnight.

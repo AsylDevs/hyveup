@@ -8,11 +8,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { messageOf, type NewEventInput } from '@/api';
 import { categoryIcons, dealTypes } from '@/components/categoryIcons';
 import { MiniMap } from '@/components/MiniMap';
+import { DateTimeField } from '@/components/DateTimeField';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { ImagePlus, Plus, Search, Upload } from '@/components/icons';
 import { BackButton, Button, Chip, TextField } from '@/components/ui';
 import { MUNICH, categories, type CategoryId, type DealType } from '@/data/events';
-import { parsePrice, parseTimeRange, toIsoDate } from '@/lib/format';
+import { parsePrice } from '@/lib/format';
+import { checkSchedule, endsNextDay, isoDay, MAX_YEARS_AHEAD, suggestEnd } from '@/lib/schedule';
 import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
@@ -28,8 +30,9 @@ export default function ErstelleScreen() {
   const [cover, setCover] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [date, setDate] = useState('');
-  const [time, setTime] = useState('');
+  const [date, setDate] = useState<string | null>(null);
+  const [start, setStart] = useState<string | null>(null);
+  const [end, setEnd] = useState<string | null>(null);
   const [prices, setPrices] = useState<PriceRow[]>([{ group: '', amount: '' }]);
   const [address, setAddress] = useState('');
   const [category, setCategory] = useState<CategoryId>('bildung');
@@ -42,6 +45,10 @@ export default function ErstelleScreen() {
   const [media, setMedia] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const now = new Date();
+  const today = isoDay(now);
+  const lastDay = isoDay(new Date(now.getFullYear() + MAX_YEARS_AHEAD, now.getMonth(), now.getDate()));
+
   const pick = async (set: (uri: string) => void) => {
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], quality: 0.8 });
     if (!res.canceled && res.assets[0]) set(res.assets[0].uri);
@@ -49,24 +56,23 @@ export default function ErstelleScreen() {
 
   const submit = async () => {
     if (busy) return;
-    if (!title.trim() || !date.trim()) {
-      setError('Bitte gib mindestens einen Titel und ein Datum an.');
+    if (!title.trim()) {
+      setError('Bitte gib einen Titel an.');
       return;
     }
-    const iso = toIsoDate(date);
-    if (!iso) {
-      setError('Bitte gib das Datum im Format TT.MM.JJJJ an, z. B. 29.01.2025.');
+    const problem = checkSchedule({ date, start, end });
+    if (problem || !date || !start || !end) {
+      setError(problem);
       return;
     }
     setError(null);
-    const [start, end] = parseTimeRange(time);
     const place = address.split(',')[0]?.trim();
     const input: NewEventInput = {
       title: title.trim(),
       tagline: description.slice(0, 80),
       description: description.trim() || 'Weitere Infos folgen.',
       category,
-      date: iso,
+      date,
       start,
       end,
       venue: (profile?.type === 'company' ? profile.orgName : place) || 'Mein Event',
@@ -112,12 +118,37 @@ export default function ErstelleScreen() {
 
           <View style={styles.row}>
             <Field label="Datum" flex={1}>
-              <TextField variant="filled" placeholder="29.01.2025" value={date} onChangeText={setDate} />
+              <DateTimeField
+                mode="date"
+                value={date}
+                onChange={setDate}
+                placeholder="29.01.2025"
+                accessibilityLabel="Datum wählen"
+                minimumDate={today}
+                maximumDate={lastDay}
+              />
             </Field>
             <Field label="Zeit" flex={1.35}>
-              <TextField variant="filled" placeholder="18:00 Uhr - 22:00 Uhr" value={time} onChangeText={setTime} />
+              <View style={styles.timeBox}>
+                <DateTimeField
+                  bare
+                  mode="time"
+                  value={start}
+                  onChange={(value) => {
+                    setStart(value);
+                    if (value && !end) setEnd(suggestEnd(value));
+                  }}
+                  placeholder="18:00"
+                  accessibilityLabel="Beginn wählen"
+                  style={styles.timePart}
+                />
+                <Text style={[styles.timeUnit, !start && !end && { color: colors.textMuted }]}>–</Text>
+                <DateTimeField bare mode="time" value={end} onChange={setEnd} placeholder="22:00" accessibilityLabel="Ende wählen" style={styles.timePart} />
+                <Text style={[styles.timeUnit, !start && !end && { color: colors.textMuted }]}>Uhr</Text>
+              </View>
             </Field>
           </View>
+          {endsNextDay(start, end) ? <Text style={styles.hint}>Endet am nächsten Tag um {end} Uhr.</Text> : null}
 
           {prices.map((p, i) => (
             <View key={i} style={styles.row}>
@@ -245,5 +276,9 @@ const styles = StyleSheet.create({
   dealType: { width: 44, height: 40, borderRadius: 10, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   upload: { height: 48, borderRadius: 10, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18 },
   uploadText: { fontFamily: fonts.regular, fontSize: 15, color: colors.textMuted },
+  timeBox: { minHeight: 48, borderRadius: 10, backgroundColor: colors.white, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  timePart: { minWidth: 44 },
+  timeUnit: { fontFamily: fonts.regular, fontSize: 15, color: colors.text },
+  hint: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted, marginTop: -8 },
   error: { fontFamily: fonts.regular, fontSize: 13, color: '#D92D20' },
 });

@@ -47,7 +47,8 @@ A discovery app is empty without events, and organizers won't post without guest
    scenes at partner venues. Cheap to make from the app's own data.
 3. **Student ambassadors and campus partnerships**: free drinks for the first 100 sign-ups per faculty.
 4. **Co-marketing with organizers**: their posts mention "Freigetränk mit hyve up".
-5. Later: search pages per event, paid ads only once a channel converts.
+5. Later: a **Telegram community** for early users and organizers (weekly "Was geht" posts, deal
+   drops), search pages per event, paid ads only once a channel converts.
 
 ## Competitors to learn from
 
@@ -85,11 +86,22 @@ A run can be stopped by the usage limit at any moment, so commit and push after 
 
 ### What the nightly runs may do on their own
 
-- Code, tests, the web version, database migrations (applied by the owner's GitHub Action, never by
-  hand), App Store screenshots and texts.
+- Code, tests, the web version, database migrations (applied automatically by the GitHub Action
+  when the owner merges "Nightly work" into `main`, never by hand), App Store screenshots and texts.
+  Don't ask the owner to run the workflow; after a merge with new migrations, check with the
+  Supabase connector (`list_migrations`) that they arrived.
 - Drafts for the owner to review and use: landing page, outreach emails, one-pager, content calendar,
   video scripts, short promo videos (rendered in the cloud workspace), competitor notes, pitch deck.
 - Research on the public web.
+
+### Decide, don't wait (owner, 2026-10-16)
+
+The main goal right now is **traction and first users**. For small product and marketing calls
+(offer details such as how long something stays free, wording, which feature or channel goes first,
+layout choices) the runs **make the decision themselves**: pick what most helps the first users and
+organizers, write it into `docs/ROADMAP.md` and the log, and list it under "Done tonight" so the owner
+can overrule it. Don't put such calls under "Needs you". Still for the owner: spending money, his
+accounts and secrets, anything that needs his identity or signature, and real legal risk.
 
 ### What they never do
 

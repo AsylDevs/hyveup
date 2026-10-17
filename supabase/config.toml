@@ -1,3 +1,8 @@
 # Settings for the Supabase CLI (used by .github/workflows/db-migrate.yml). Everything else keeps the
 # CLI defaults; the real project is chosen with `supabase link` in the workflow.
 project_id = "hyveup"
+
+# The landing page's waitlist has no signed-in session, so the function checks the origin and its
+# own limits instead of a JWT (deployed by .github/workflows/supabase-functions.yml).
+[functions.waitlist]
+verify_jwt = false

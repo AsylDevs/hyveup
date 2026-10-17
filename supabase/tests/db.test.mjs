@@ -567,3 +567,119 @@ describe('deleting an account', () => {
     assert.equal((await db.query('select count(*)::int as n from auth.users')).rows[0].n, before);
   });
 });
+
+describe('waitlist', () => {
+  /** Runs one statement like the Edge Function does: with the service-role key. */
+  const asService = (sql, params = []) =>
+    db.transaction(async (tx) => {
+      await tx.exec('set local role service_role');
+      return (await tx.query(sql, params)).rows;
+    });
+  const request = async (email, role = 'gast', organization = null) =>
+    (
+      await asService('select public.waitlist_request($1, $2, $3, $4) as r', [email, role, organization, '2026-10'])
+    )[0].r;
+  const entry = async (email) => (await db.query('select * from public.waitlist where email = $1', [email])).rows[0];
+  const CHECK_VIOLATION = '23514';
+
+  it('is closed to visitors and signed-in people', async () => {
+    for (const user of [null, jonas]) {
+      await fails(as(user, 'select * from public.waitlist'), PERMISSION_DENIED);
+      await fails(
+        as(user, `insert into public.waitlist (email, role, consent_version) values ('x@example.com', 'gast', '2026-10')`),
+        PERMISSION_DENIED,
+      );
+    }
+    const can = async (role, fn) =>
+      (await db.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, fn])).rows[0].ok;
+    for (const fn of ['waitlist_request(text, text, text, text)', 'waitlist_confirm(uuid)', 'waitlist_unsubscribe(uuid)']) {
+      assert.equal(await can('anon', `public.${fn}`), false, fn);
+      assert.equal(await can('authenticated', `public.${fn}`), false, fn);
+      assert.equal(await can('service_role', `public.${fn}`), true, fn);
+    }
+  });
+
+  it('adds an address once and asks for a confirmation e-mail', async () => {
+    const first = await request('  Lena@Example.com ');
+    assert.equal(first.action, 'send');
+    assert.match(first.token, /^[0-9a-f-]{36}$/);
+    const row = await entry('lena@example.com');
+    assert.equal(row.role, 'gast');
+    assert.equal(row.organization, null);
+    assert.equal(row.consent_version, '2026-10');
+    assert.equal(row.confirmed_at, null);
+    assert.equal(row.send_count, 1);
+    // Asking again right away sends nothing (one e-mail per 10 minutes) and adds no second row.
+    assert.deepEqual(await request('lena@example.com'), { action: 'wait' });
+    assert.equal((await db.query(`select count(*)::int as n from public.waitlist where email = 'lena@example.com'`)).rows[0].n, 1);
+  });
+
+  it('keeps the organization only for organizers and takes the latest answers', async () => {
+    await request('gast@example.com', 'gast', 'Sollte weg');
+    assert.equal((await entry('gast@example.com')).organization, null);
+    await db.query(`update public.waitlist set last_sent_at = now() - interval '1 hour' where email = 'gast@example.com'`);
+    assert.equal((await request('gast@example.com', 'veranstalter', '  Club Test  ')).action, 'send');
+    const row = await entry('gast@example.com');
+    assert.equal(row.role, 'veranstalter');
+    assert.equal(row.organization, 'Club Test');
+    assert.equal(row.send_count, 2);
+  });
+
+  it('sends at most three confirmation e-mails per address', async () => {
+    await request('oft@example.com');
+    for (let i = 0; i < 2; i++) {
+      await db.query(`update public.waitlist set last_sent_at = now() - interval '1 hour' where email = 'oft@example.com'`);
+      assert.equal((await request('oft@example.com')).action, 'send');
+    }
+    await db.query(`update public.waitlist set last_sent_at = now() - interval '1 hour' where email = 'oft@example.com'`);
+    assert.deepEqual(await request('oft@example.com'), { action: 'wait' });
+  });
+
+  it('confirms with the link, once', async () => {
+    const { token } = await request('mia@example.com');
+    assert.equal((await asService('select public.waitlist_confirm($1) as r', [token]))[0].r, 'confirmed');
+    assert.notEqual((await entry('mia@example.com')).confirmed_at, null);
+    assert.equal((await asService('select public.waitlist_confirm($1) as r', [token]))[0].r, 'already');
+    assert.equal(
+      (await asService('select public.waitlist_confirm($1) as r', ['00000000-0000-4000-8000-000000000000']))[0].r,
+      'unknown',
+    );
+    // A confirmed address sends nothing new and keeps its answers.
+    assert.deepEqual(await request('mia@example.com', 'veranstalter', 'Neu'), { action: 'confirmed' });
+    assert.equal((await entry('mia@example.com')).role, 'gast');
+  });
+
+  it('removes the entry on unsubscribe', async () => {
+    const { token } = await request('weg@example.com');
+    assert.equal((await asService('select public.waitlist_unsubscribe($1) as r', [token]))[0].r, true);
+    assert.equal(await entry('weg@example.com'), undefined);
+    assert.equal((await asService('select public.waitlist_unsubscribe($1) as r', [token]))[0].r, false);
+  });
+
+  it('forgets unconfirmed addresses after 30 days', async () => {
+    await request('alt@example.com');
+    await request('alt-bestaetigt@example.com');
+    await db.query(`update public.waitlist set confirmed_at = now() where email = 'alt-bestaetigt@example.com'`);
+    await db.query(
+      `update public.waitlist set created_at = now() - interval '31 days' where email in ('alt@example.com', 'alt-bestaetigt@example.com')`,
+    );
+    await request('neu@example.com');
+    assert.equal(await entry('alt@example.com'), undefined);
+    assert.notEqual(await entry('alt-bestaetigt@example.com'), undefined);
+  });
+
+  it('rejects broken input', async () => {
+    await fails(asService('select public.waitlist_request($1, $2, $3, $4)', ['kein-at', 'gast', null, '2026-10']), CHECK_VIOLATION);
+    await fails(asService('select public.waitlist_request($1, $2, $3, $4)', ['a@b.de', 'admin', null, '2026-10']), CHECK_VIOLATION);
+    await fails(asService('select public.waitlist_request($1, $2, $3, $4)', ['a@b.de', 'gast', null, '']), CHECK_VIOLATION);
+  });
+
+  it('stops after 100 e-mails a day', async () => {
+    await db.query(`insert into public.waitlist (email, role, consent_version, last_sent_at, send_count)
+      select 'massen' || i || '@example.com', 'gast', '2026-10', now() - interval '1 hour', 1 from generate_series(1, 100) i`);
+    assert.deepEqual(await request('spaet@example.com'), { action: 'limit' });
+    // The entry stays, so the person can ask again tomorrow.
+    assert.notEqual(await entry('spaet@example.com'), undefined);
+    await db.query(`delete from public.waitlist where email like 'massen%'`);
+  });
+});

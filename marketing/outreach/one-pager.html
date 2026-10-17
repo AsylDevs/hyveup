@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- One-pager for organizers (A4). Render to PDF: python3 marketing/outreach/render.py -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>hyve up für Veranstalter</title>
+<style>
+  @font-face { font-family: Rubik; font-weight: 400; src: url(../../node_modules/@expo-google-fonts/rubik/400Regular/Rubik_400Regular.ttf); }
+  @font-face { font-family: Rubik; font-weight: 500; src: url(../../node_modules/@expo-google-fonts/rubik/500Medium/Rubik_500Medium.ttf); }
+  @font-face { font-family: Rubik; font-weight: 700; src: url(../../node_modules/@expo-google-fonts/rubik/700Bold/Rubik_700Bold.ttf); }
+  @page { size: A4; margin: 0; }
+  :root { --p: #620CF6; --ink: #1b1530; --muted: #625b73; --soft: #f2ecff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { font-family: Rubik, sans-serif; color: var(--ink); width: 210mm; height: 297mm; overflow: hidden; font-size: 9.5pt; line-height: 1.4; }
+  header { background: var(--p); color: #fff; padding: 13mm 14mm 11mm; position: relative; }
+  .brand { display: flex; align-items: center; gap: 4mm; font-weight: 700; font-size: 15pt; letter-spacing: .2px; }
+  .brand img { height: 17mm; }
+  h1 { font-size: 23pt; line-height: 1.12; margin: 6mm 0 3mm; font-weight: 700; max-width: 105mm; }
+  header p { margin: 0; font-size: 11pt; max-width: 105mm; opacity: .92; }
+  .phones { position: absolute; right: 12mm; top: 11mm; display: flex; gap: 3mm; }
+  .phones img { width: 31mm; border-radius: 4mm; border: 1.2mm solid #fff; box-shadow: 0 2mm 6mm rgba(0,0,0,.25); }
+  .phones img:nth-child(2) { margin-top: 9mm; }
+  main { padding: 8mm 14mm 0; }
+  h2 { font-size: 13pt; color: var(--p); margin: 0 0 3mm; }
+  .offer { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin-bottom: 6mm; }
+  .card { background: var(--soft); border-radius: 3mm; padding: 4mm 4.5mm; }
+  .card b { display: block; font-size: 11.5pt; margin-bottom: 1mm; }
+  .card span { color: var(--muted); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-bottom: 6mm; }
+  .step .n { width: 8mm; height: 8mm; border-radius: 50%; background: var(--p); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 2mm; }
+  .step b { display: block; margin-bottom: .8mm; }
+  .step span { color: var(--muted); }
+  .why { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-bottom: 6mm; }
+  .why ul { margin: 0; padding-left: 4.5mm; }
+  .why li { margin-bottom: 1.2mm; }
+  .quote { border-left: 1.2mm solid var(--p); padding: 1mm 0 1mm 4mm; font-size: 12pt; font-weight: 500; }
+  footer { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ink); color: #fff; padding: 7mm 14mm; display: flex; justify-content: space-between; align-items: center; }
+  footer .cta { font-size: 13pt; font-weight: 700; }
+  footer .cta small { display: block; font-weight: 400; font-size: 10pt; opacity: .8; }
+  footer .contact { text-align: right; font-size: 10.5pt; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="img/logo-white.png" alt="hyve up"></div>
+  <h1>Mehr junge Gäste für Ihre Events in München</h1>
+  <p>hyve up zeigt Studierenden und jungen Berufstätigen auf einer Karte, was heute los ist, und gibt
+    ihnen mit einem Deal einen Grund, genau zu Ihnen zu kommen.</p>
+  <div class="phones">
+    <img src="img/app-list.jpg" alt="Event-Liste">
+    <img src="img/app-voucher.jpg" alt="Voucher">
+  </div>
+</header>
+
+<main>
+  <h2>Unser Angebot für Gründungspartner</h2>
+  <div class="offer">
+    <div class="card"><b>Kostenlos gelistet</b><span>In der Startphase zahlen Sie nichts: Ihre Events stehen mit Fotos auf der Karte und in der Liste.</span></div>
+    <div class="card"><b>Ihr Deal, Ihre Regeln</b><span>Freigetränk, 2 für 1 oder freier Eintritt vor 23 Uhr: Sie bestimmen, was es gibt und wann.</span></div>
+    <div class="card"><b>Messbar statt Bauchgefühl</b><span>Der Code erscheint erst nach „Voucher sichern“. Jeder gezeigte Code ist ein Gast, der über hyve up kam.</span></div>
+    <div class="card"><b>Null Aufwand</b><span>Wir stellen Ihre ersten Events selbst ein, aus Ihren Instagram-Posts. Sie schicken nur Termine und Fotos.</span></div>
+  </div>
+
+  <h2>So funktioniert’s</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><b>Event auf die Karte</b><span>Party, Quiz-Abend, Workshop: mit Ort, Zeit, Preis und Bildern.</span></div>
+    <div class="step"><div class="n">2</div><b>Gäste sichern den Deal</b><span>Wer kommen will, tippt „Voucher sichern“ und bekommt den Code.</span></div>
+    <div class="step"><div class="n">3</div><b>Code an der Tür zeigen</b><span>Ihr Team sieht den Code, der Gast bekommt den Deal. Sie erfahren von uns, wie viele es waren.</span></div>
+  </div>
+
+  <div class="why">
+    <div>
+      <h2>Warum hyve up</h2>
+      <ul>
+        <li><b>Karte statt Feed:</b> was heute in der Nähe los ist, auf einen Blick.</li>
+        <li><b>Für 18–30:</b> Studis und junge Berufstätige aus München, keine Touristen.</li>
+        <li><b>Ergänzt, was Sie schon nutzen:</b> Instagram, Resident Advisor oder Ticketshops bleiben, wie sie sind.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Wann</h2>
+      <p style="margin:0 0 4mm">Jetzt suchen wir die ersten 30 Partner in München. Der große Start ist zum
+        Sommersemester 2027 mit den Erstiwochen von LMU und TUM.</p>
+      <div class="quote">„Sie posten sowieso. Bei uns landet es auf der Karte.“</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="cta">Dabei sein? Einfach antworten.<small>10 Minuten am Telefon reichen, den Rest machen wir.</small></div>
+  <div class="contact">Assylbek Bugybay, Gründer<br>asylbekbug@gmail.com<br>hyve-up.vercel.app</div>
+</footer>
+</body>
+</html>

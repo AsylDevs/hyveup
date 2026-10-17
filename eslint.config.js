@@ -5,7 +5,8 @@ const expoConfig = require("eslint-config-expo/flat");
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ["dist/*", "preview/*"],
+    // Edge Functions run on Deno (npm: imports); handler.ts files stay linted and tested with Jest.
+    ignores: ["dist/*", "preview/*", "supabase/functions/*/index.ts"],
   },
   {
     rules: {

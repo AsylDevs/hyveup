@@ -17,8 +17,9 @@ All in the `company` block at the top of `src/content/legal.ts`, so both pages s
       c/o business address service is fine if you don't want your home address public):
       Apianstraße 7, 85774 Unterföhring (13.10.2026; check 7 vs. 7a/7b, the complex has several
       house numbers, and that your name is on the mailbox)
-- [ ] E-mail and phone number (a second fast contact channel besides e-mail is required): e-mail
-      asylbekbug@gmail.com set (13.10.2026), **phone still missing**
+- [x] E-mail and phone number (a second fast contact channel besides e-mail is required): e-mail
+      asylbekbug@gmail.com (13.10.2026), phone +49 1521 0689361 (14.10.2026; a mobile number is
+      fine, it should be reachable or have a voicemail)
 - Leave `legalForm`, `register` and `vatId` empty: the pages then drop those sections.
 
 **After founding (UG/GmbH):** company name, `legalForm`, managing director as `representative`,
