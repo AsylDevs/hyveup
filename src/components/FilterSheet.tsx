@@ -7,7 +7,7 @@ import { CalendarDays, MapPin } from '@/components/icons';
 import { Button, Chip, Label, TextField } from '@/components/ui';
 import { categories, formatDate, type CategoryId, type HyveEvent } from '@/data/events';
 import { PRICE_MAX, lowestPrice, type Filters } from '@/lib/filters';
-import { useApp } from '@/store/app';
+import { useApp, useEvents } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 /** Bucketed price distribution of all events, drawn as the histogram above the slider. */
@@ -36,7 +36,7 @@ function FilterContent({ onClose }: { onClose: () => void }) {
   const setFilters = useApp((s) => s.setFilters);
   const [draft, setDraft] = useState<Filters>(stored);
   const [datesOpen, setDatesOpen] = useState(false);
-  const events = useApp((s) => s.events);
+  const events = useEvents();
   const histogram = useMemo(() => priceHistogram(events), [events]);
   const eventDates = useMemo(() => Array.from(new Set(events.map((e) => e.date))).sort(), [events]);
 

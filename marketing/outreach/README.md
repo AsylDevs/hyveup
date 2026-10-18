@@ -1,6 +1,9 @@
 # Organizer outreach kit
 
-Status: 15.10.2026 (growth run), both steps done. For the owner; nothing here has been sent to anyone.
+Status: 18.10.2026 (growth run): ready to send. For the owner; nothing here has been sent to anyone.
+On 18.10. the e-mails, the DM and the one-pager got the founding-partner offer (free until at least
+the end of 2027), the phone number, and links to https://hyveup.de/willkommen#veranstalter, where
+organizers can read the offer and put themselves on the waitlist.
 
 | File | What | For |
 | --- | --- | --- |
@@ -28,11 +31,15 @@ in the stores. The pitch says "Wir starten richtig zum Sommersemester 2027".
 - [x] **How long is "kostenlos"?** Decided 2026-10-16: founding partners (the first 30) get free
   listing until at least the end of 2027. The owner wants traction first and doesn't mind the
   length; it is a strong hook and costs nothing now. Later partners: "in der Startphase". The
-  Nutzungsbedingungen allow price changes with notice. To do: say it in `emails.md`,
-  `one-pager.html` (and its PDF) and the landing page.
+  Nutzungsbedingungen allow price changes with notice. Done 2026-10-18: in `emails.md`,
+  `one-pager.html` (and its PDF) and, since 17.10., the landing page.
 - **Who redeems the code at the door?** The deal works on trust today (staff look at the code on
   the guest's phone). Fine for a pilot; say so honestly if asked.
-- **Phone number in the signature:** it is already public in the Impressum, so it can go in.
+- **Phone number in the signature:** it is already public in the Impressum, so it is in (18.10.).
+- **Sender address:** the e-mails are signed with asylbekbug@gmail.com, because hyveup.de has no
+  mailbox yet (Brevo only sends). A reply-able address like hallo@hyveup.de looks more credible;
+  a forwarding to the Gmail address at INWX would do (check whether it is included in the
+  domain price). Optional, not a blocker.
 
 ## How to run it (suggested)
 
@@ -60,7 +67,8 @@ newsletter tool for this, and stop at once when someone says no.
 1. Karte statt Feed: was heute in deiner Nähe los ist, auf einen Blick.
 2. Deals, die Gäste bringen, und zeigen, wie viele über hyve up kamen.
 3. Für 18–30 in München: Studis und junge Berufstätige, nicht Touristen.
-4. Kostenlos für Veranstalter in der Startphase, wir stellen die ersten Events für Sie ein.
+4. Kostenlos für unsere ersten 30 Partner bis mindestens Ende 2027, wir stellen die ersten Events
+   für Sie ein.
 
 If an organizer mentions Rausgegangen or Resident Advisor: we don't replace them, we add a
 map-and-deals channel for a young audience; cross-posting is welcome.

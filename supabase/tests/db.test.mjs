@@ -683,3 +683,83 @@ describe('waitlist', () => {
     await db.query(`delete from public.waitlist where email like 'massen%'`);
   });
 });
+
+describe('reports', () => {
+  const report = (user, type, id, reason = 'misleading', details = null) =>
+    as(user, 'select public.report_content($1, $2, $3, $4)', [type, id, reason, details]);
+  const reportsOf = async (user) =>
+    (await db.query('select * from public.reports where reporter_id = $1 order by created_at', [user])).rows;
+  const LIMIT_EXCEEDED = '54000';
+
+  it('is closed to visitors and signed-in people, except through report_content()', async () => {
+    for (const user of [null, jonas]) {
+      await fails(as(user, 'select * from public.reports'), PERMISSION_DENIED);
+      await fails(
+        as(user, `insert into public.reports (target_type, target_id, reason) values ('event', 'x', 'other')`),
+        PERMISSION_DENIED,
+      );
+    }
+    const can = async (role) =>
+      (await db.query(`select has_function_privilege($1, 'public.report_content(text, text, text, text)', 'execute') as ok`, [role]))
+        .rows[0].ok;
+    assert.equal(await can('anon'), false);
+    assert.equal(await can('authenticated'), true);
+    await fails(report(null, 'event', SEED.theParty), PERMISSION_DENIED);
+  });
+
+  it('records a report of an event or an organizer', async () => {
+    await report(jonas, 'event', SEED.theParty, 'scam', '  Ticketlink führt auf eine fremde Seite.  ');
+    await report(jonas, 'organizer', SEED.clubN.toUpperCase(), 'offensive');
+    const [first, second] = await reportsOf(jonas);
+    assert.equal(first.target_type, 'event');
+    assert.equal(first.target_id, SEED.theParty);
+    assert.equal(first.reason, 'scam');
+    assert.equal(first.details, 'Ticketlink führt auf eine fremde Seite.');
+    assert.equal(first.status, 'open');
+    assert.equal(second.target_type, 'organizer');
+    assert.equal(second.target_id, SEED.clubN);
+    assert.equal(second.details, null);
+  });
+
+  it('updates an open report instead of adding a second one', async () => {
+    await report(jonas, 'event', SEED.theParty, 'illegal');
+    const list = (await reportsOf(jonas)).filter((r) => r.target_id === SEED.theParty);
+    assert.equal(list.length, 1);
+    assert.equal(list[0].reason, 'illegal');
+    // Details stay when the new report has none.
+    assert.equal(list[0].details, 'Ticketlink führt auf eine fremde Seite.');
+  });
+
+  it('accepts organizers without an organizer profile ("user:<id>")', async () => {
+    const lea = await signUp('lea@example.com', { first_name: 'Lea', last_name: 'Kurz', username: 'lea' });
+    await report(jonas, 'organizer', `user:${lea}`, 'other', 'Fake-Profil');
+    assert.ok((await reportsOf(jonas)).some((r) => r.target_id === `user:${lea}`));
+  });
+
+  it('rejects unknown targets and reasons', async () => {
+    await fails(report(jonas, 'event', '00000000-0000-0000-0000-000000000000'), NO_DATA_FOUND);
+    await fails(report(jonas, 'event', 'the-party'), NO_DATA_FOUND);
+    await fails(report(jonas, 'organizer', 'user:00000000-0000-0000-0000-000000000000'), NO_DATA_FOUND);
+    await fails(report(jonas, 'event', SEED.runAndBrunch, 'langweilig'), INVALID_PARAMETER);
+    await fails(report(jonas, 'profile', SEED.runAndBrunch), INVALID_PARAMETER);
+  });
+
+  it('allows 20 new reports a day per person', async () => {
+    const mia = await signUp('mia-reports@example.com', { first_name: 'Mia', last_name: 'Lang', username: 'mia_r' });
+    const ids = [];
+    for (let i = 0; i < 20; i++) ids.push(await createEvent(jonas, { title: `Testevent ${i}` }));
+    for (const id of ids) await report(mia, 'event', id);
+    await fails(report(mia, 'event', SEED.theParty), LIMIT_EXCEEDED);
+    // Updating an open report still works.
+    await report(mia, 'event', ids[0], 'other');
+  });
+
+  it('keeps the report when the reporter deletes their account', async () => {
+    const tim = await signUp('tim-reports@example.com', { first_name: 'Tim', last_name: 'Berg', username: 'tim_r' });
+    await report(tim, 'event', SEED.runAndBrunch, 'minors');
+    await rows(tim, 'select public.delete_my_account()');
+    const left = (await db.query(`select reporter_id from public.reports where target_id = $1 and reason = 'minors'`, [SEED.runAndBrunch]))
+      .rows;
+    assert.deepEqual(left, [{ reporter_id: null }]);
+  });
+});

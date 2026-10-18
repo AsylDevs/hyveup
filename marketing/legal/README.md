@@ -36,6 +36,9 @@ All in the `company` block at the top of `src/content/legal.ts`, so both pages s
       without a separate signature. (13.10.2026)
 - [ ] **OpenFreeMap** (section 8): operator and seat; alternatively self-host the tiles later.
 - [ ] **Minimum age 16** (section 12): fine for 18–30 target group; the sign-up already asks for the birthday.
+- [ ] **Reports ("Melden", Datenschutz section 4, Nutzungsbedingungen section 7, added 18.10.2026):**
+      how long reports are kept after the decision (placeholder "[sechs Monate]"); the reporter's
+      name and e-mail come from the account, which Art. 16 DSA asks for.
 - [x] **Account deletion** (section 11): in the app under Profil → „Konto löschen“ (12.10.2026).
 
 ## 3. Nutzungsbedingungen (draft 12.10.2026): what to decide and check

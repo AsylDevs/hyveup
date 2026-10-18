@@ -114,9 +114,19 @@ The app must keep working on mock data until the owner connects a Supabase proje
       Zugangsdaten), in the muted style of the login footer. The account records which version of
       the terms was accepted (`terms_version` in the sign-up data, set in `src/content/legal.ts`);
       Datenschutz section 3 says so. (2026-10-13)
-- [ ] "Melden" on event and organizer pages (opens an e-mail or a short form), and hiding a reported
-      event for that person: Apple guideline 1.2 and Google Play require reporting and blocking for
-      apps with user content.
+- [x] "Melden" on event and organizer pages, and hiding a reported event for that person: Apple
+      guideline 1.2 and Google Play require reporting and blocking for apps with user content.
+      (2026-10-18) A flag (top right on the event page and on other organizers' profiles) opens a
+      sheet: six reasons, optional details, "Event für mich ausblenden" / "<Name> blockieren" (on by
+      default). Signed in: saved in the database (`reports`, migration `20261018010000`, only through
+      `report_content()`; one open report per person and target, 20 a day; 7 database tests).
+      Signed out: a prefilled e-mail. Hidden events and blocked organizers disappear on this device
+      (map, feed, filter, organizer lists); their pages say so and offer to undo.
+- [ ] Reports reach the owner: an e-mail to the owner for each new report (database webhook or
+      Edge Function through Brevo), and a short answer template to the reporter. Until then the
+      owner looks at the table `reports` in the Supabase dashboard.
+- [ ] Hidden events and blocks saved with the account (today only on the device), and a list of
+      blocked organizers in Profil to undo them.
 
 ## 8. Growth (see `docs/STRATEGY.md`)
 
@@ -163,9 +173,17 @@ posted or sent to third parties by the nightly runs.
         confirm and unsubscribe links, self-hosted Rubik instead of Google Fonts; Datenschutz
         section 7 "Warteliste"; smoke test flow. Goes live when "Nightly work" is merged.
   - [ ] After the merge: one real sign-up on https://hyveup.de/willkommen to see the e-mail
-        arrive from noreply@hyveup.de, then link the page from the outreach e-mails and one-pager.
-- [ ] App Store and Play Store listing: name, subtitle, description, keywords, and screenshots in the
-      required sizes rendered from the web build.
+        arrive from noreply@hyveup.de (owner). Linking the page from the outreach e-mails and the
+        one-pager is done (2026-10-18).
+- [ ] App Store and Play Store listing (`marketing/store/`), in two steps:
+  - [x] German texts within the limits (name, subtitle, promotional text, keywords, description,
+        Play short description; `check_listing.py`), category, URLs, what to answer in Apple's App
+        Privacy / Play's Data safety and the age ratings, App Review notes; 5 framed screenshots
+        per store (iPhone 1290×2796, Android 1080×1920) rendered from the web build by
+        `capture.py` + `compose.py`. (2026-10-18)
+  - [ ] Play feature graphic (1024×500) and 512 px icon; a real map screenshot (tiles don't load
+        in the cloud workspace, take it from a phone); demo accounts for Apple's review on the live
+        backend; re-shoot with real partner events once they exist.
 - [ ] Content plan for TikTok and Instagram Reels: 4 weeks of posts, hooks and captions, built around
       weekly event roundups and voucher giveaways.
 - [ ] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
@@ -221,7 +239,7 @@ posted or sent to third parties by the nightly runs.
       templates (Supabase answered 200 twice). Sign-up and password codes now come from
       "hyve up <noreply@hyveup.de>".
 - [ ] Later: use hyveup.de in the outreach kit, the one-pager, the landing page and the store
-      listing texts; once the legal review is done, the landing page can take the root and the app
+      listing texts (done for all four, 2026-10-18); once the legal review is done, the landing page can take the root and the app
       move to `/app` or `app.hyveup.de`.
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
       content, posting stays with you.
@@ -239,9 +257,14 @@ posted or sent to third parties by the nightly runs.
 - [x] Launch promise on the landing page: "zum Sommersemester 2027". (2026-10-16) Confirmed.
 - [ ] Optional: install the official "Marketing" plugin (Anthropic) so the nightly runs can use its
       campaign, content and SEO skills.
+- [ ] Look at reports now and then: Supabase dashboard → Table Editor → `reports` (status `open`),
+      answer the reporter by e-mail, then set `status` to `resolved` or `rejected`. Apple and Google
+      expect a reaction within about 24 hours once the app is in the stores; an e-mail per report is
+      on the roadmap (section 7).
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.
 - [ ] A design check of the screens built from notes (event page, Club N! profile, and the new
       "Konto löschen" screen, built from the form screens) once Figma access is available again.
       Also the Erstelle "Zeit" field: Figma shows one text "18:00 Uhr - 22:00 Uhr"; it is now two
       tappable times in that box ("18:00 – 22:00 Uhr") plus a muted line "Endet am nächsten Tag"
-      for events past midnight.
+      for events past midnight. And the "Melden" flag: a fourth white button next to link and share
+      on the event page, and a flag where the pencil sits on other organizers' profiles.

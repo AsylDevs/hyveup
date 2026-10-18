@@ -7,11 +7,13 @@ import {
   type EventQuery,
   type NewEventInput,
   type Profile,
+  type ReportInput,
   type SignUpInput,
 } from '@/api/types';
 import { eventImages, events as seedEvents, organizers as seedOrganizers, withoutDealCode, type HyveEvent, type Organizer } from '@/data/events';
 import { applyFilters } from '@/lib/filters';
 import { slug } from '@/lib/format';
+import { REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 
 /**
  * Backend stand-in that runs on the device: sample events and organizers plus whatever people create,
@@ -32,9 +34,11 @@ type MockData = {
   likes: Record<string, string[]>;
   /** Voucher claims per account id. */
   claims: Record<string, DealClaim[]>;
+  /** Reports sent from the app (kept so the demo behaves like the database). */
+  reports: (ReportInput & { reporterId: string; createdAt: string })[];
 };
 
-const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, claims: {} });
+const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, claims: {}, reports: [] });
 
 const demoUser = (email: string): Profile => ({
   id: 'demo-emma',
@@ -346,6 +350,25 @@ export function createMockBackend(): Backend {
       async claims() {
         const data = await load();
         return data.session ? data.claims[data.session.id] ?? [] : [];
+      },
+    },
+
+    reports: {
+      async send(input) {
+        const { data, profile } = await requireSession();
+        const known =
+          input.target === 'event'
+            ? allEvents(data).some((e) => e.id === input.id)
+            : allOrganizers(data).some((o) => o.id === input.id) || allEvents(data).some((e) => e.organizer.id === input.id);
+        if (!known) throw new ApiError(REPORT_TARGET_GONE, 'not_allowed');
+        const details = input.details?.trim().slice(0, 1000) || undefined;
+        const others = data.reports.filter((r) => !(r.reporterId === profile.id && r.target === input.target && r.id === input.id));
+        const today = others.filter((r) => r.reporterId === profile.id && Date.now() - Date.parse(r.createdAt) < 24 * 3600 * 1000);
+        if (others.length === data.reports.length && today.length >= 20) throw new ApiError(REPORT_LIMIT, 'not_allowed');
+        await save({
+          ...data,
+          reports: [...others, { ...input, details, reporterId: profile.id, createdAt: new Date().toISOString() }],
+        });
       },
     },
   };

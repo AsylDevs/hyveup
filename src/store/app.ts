@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { api, type DealClaim, type NewEventInput, type Organizer, type Profile, type SignUpInput } from '@/api';
+import { api, type DealClaim, type NewEventInput, type Organizer, type Profile, type ReportInput, type SignUpInput } from '@/api';
 import { events as sampleEvents, withoutDealCode, type HyveEvent } from '@/data/events';
 import { defaultFilters, type Filters } from '@/lib/filters';
+import { withoutHidden } from '@/lib/reports';
 
 export type { AccountType, Profile } from '@/api';
 export type { Filters } from '@/lib/filters';
@@ -23,6 +24,10 @@ type AppState = {
   liked: Record<string, boolean>;
   /** Claimed vouchers by event id. */
   claims: Record<string, DealClaim>;
+  /** Events this person hid (after "Melden"), by id. Kept on the device. */
+  hidden: Record<string, boolean>;
+  /** Organizers this person blocked, by id: their events and profile no longer show. Kept on the device. */
+  blocked: Record<string, boolean>;
   /** Events from the backend (cached for the map, list and feed). */
   events: HyveEvent[];
   eventsStatus: LoadStatus;
@@ -48,10 +53,14 @@ type AppState = {
   toggleLike: (eventId: string) => Promise<void>;
   createEvent: (input: NewEventInput) => Promise<HyveEvent>;
   claimDeal: (eventId: string) => Promise<DealClaim>;
+  /** Sends a report; nothing is hidden here (use `setHidden` / `setBlocked`). */
+  report: (input: ReportInput) => Promise<void>;
+  setHidden: (eventId: string, hidden: boolean) => void;
+  setBlocked: (organizerId: string, blocked: boolean) => void;
 };
 
 /** The parts of the state that survive an app restart (AsyncStorage; localStorage on the web). */
-type Persisted = Pick<AppState, 'hasOnboarded' | 'profile' | 'filters' | 'liked' | 'claims'>;
+type Persisted = Pick<AppState, 'hasOnboarded' | 'profile' | 'filters' | 'liked' | 'claims' | 'hidden' | 'blocked'>;
 
 export const useApp = create<AppState>()(
   persist(
@@ -73,6 +82,8 @@ export const useApp = create<AppState>()(
         filters: defaultFilters,
         liked: {},
         claims: {},
+        hidden: {},
+        blocked: {},
         // The mock knows its sample events right away, so the first screen isn't empty.
         events: api.kind === 'mock' ? sampleEvents.map(withoutDealCode) : [],
         eventsStatus: 'idle',
@@ -141,7 +152,7 @@ export const useApp = create<AppState>()(
 
         deleteAccount: async () => {
           await api.auth.deleteAccount();
-          set({ profile: null, draft: {}, liked: {}, claims: {} });
+          set({ profile: null, draft: {}, liked: {}, claims: {}, hidden: {}, blocked: {} });
           // The account's own events are gone too.
           void get().loadEvents();
         },
@@ -171,21 +182,42 @@ export const useApp = create<AppState>()(
           set({ claims: { ...get().claims, [eventId]: claim } });
           return claim;
         },
+
+        report: (input) => api.reports.send(input),
+
+        setHidden: (eventId, hidden) => {
+          const { [eventId]: _, ...rest } = get().hidden;
+          set({ hidden: hidden ? { ...rest, [eventId]: true } : rest });
+        },
+
+        setBlocked: (organizerId, blocked) => {
+          const { [organizerId]: _, ...rest } = get().blocked;
+          set({ blocked: blocked ? { ...rest, [organizerId]: true } : rest });
+        },
       };
     },
     {
       name: 'hyveup-app',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ hasOnboarded, profile, filters, liked, claims }): Persisted => ({ hasOnboarded, profile, filters, liked, claims }),
-      // v1 kept created events in the app state; they now live in the backend.
+      partialize: ({ hasOnboarded, profile, filters, liked, claims, hidden, blocked }): Persisted => ({
+        hasOnboarded,
+        profile,
+        filters,
+        liked,
+        claims,
+        hidden,
+        blocked,
+      }),
+      // v1 kept created events in the app state; they now live in the backend. v3 added hidden and
+      // blocked (empty when missing, see merge).
       migrate: (saved) => {
         const { created: _created, ...rest } = (saved ?? {}) as Partial<Persisted> & { created?: unknown };
         return rest as Persisted;
       },
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<Persisted>;
-        return { ...current, ...saved, filters: { ...defaultFilters, ...saved.filters }, claims: saved.claims ?? {} };
+        return { ...current, ...saved, filters: { ...defaultFilters, ...saved.filters }, claims: saved.claims ?? {}, hidden: saved.hidden ?? {}, blocked: saved.blocked ?? {} };
       },
     },
   ),
@@ -210,9 +242,12 @@ export function startApp() {
   return started;
 }
 
-/** Events for the map, list and feed. */
+/** Events for the map, list and feed, without the ones this person hid or blocked. */
 export function useEvents() {
-  return useApp((s) => s.events);
+  const events = useApp((s) => s.events);
+  const hidden = useApp((s) => s.hidden);
+  const blocked = useApp((s) => s.blocked);
+  return useMemo(() => withoutHidden(events, hidden, blocked), [events, hidden, blocked]);
 }
 
 /** One event: from the loaded list, or fetched by id (deep links). `undefined` while loading, `null` if missing. */
@@ -258,7 +293,10 @@ export function useOrganizer(id: string | undefined) {
     // Reload when the event list changes, e.g. after creating an event.
   }, [id, events]);
 
+  const hidden = useApp((s) => s.hidden);
+  const visible = useMemo(() => (result ? result.events.filter((e) => !hidden[e.id]) : []), [result, hidden]);
+
   if (!id) return { organizer: null, events: [] as HyveEvent[] };
   if (result?.id !== id) return { organizer: undefined, events: [] as HyveEvent[] };
-  return { organizer: result.organizer, events: result.events };
+  return { organizer: result.organizer, events: visible };
 }

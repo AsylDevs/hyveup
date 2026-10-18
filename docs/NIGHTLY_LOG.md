@@ -3,6 +3,72 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-18 (growth run, Sunday 04:17)
+
+- The 01:57 run had finished (log entry and last commit at 02:10), so this run could work freely;
+  it stayed in `marketing/` and `docs/` anyway.
+- Chose two things the owner can use right away. (1) The outreach kit still said "in der
+  Startphase" and linked hyve-up.vercel.app, while the decision (free until at least the end of 2027)
+  and the landing page with its waitlist are live since Saturday; Phase 1 outreach starts in
+  November, so the kit had to be ready to send. (2) The store listing: the next Growth item, and
+  needed for TestFlight and the Play closed test in Phase 0.
+- Outreach kit: e-mails, Instagram DM and one-pager (PDF re-rendered) now say "Gründungspartner:
+  kostenlos bis mindestens Ende 2027", link https://hyveup.de/willkommen#veranstalter and carry
+  the phone number (already public in the Impressum). README updated; optional idea for the owner:
+  a hallo@hyveup.de forwarding instead of the Gmail address.
+- Store listing (`marketing/store/listing.md`): name "hyve up: Events in München", subtitle
+  "Partys, Deals & Events heute", promotional text, 100-byte keyword list, one German description
+  for both stores, Play short description, categories (Unterhaltung / Lifestyle), URLs, what to
+  answer in App Privacy / Data safety (no tracking; the city from location at sign-up), age rating
+  (expect 16+ or 18+ because of alcohol deals and user content), Apple review notes. Screenshots:
+  5 per store (feed, list, event, voucher, organizer) with German captions on violet, as JPEG,
+  rebuilt from the web build with `capture.py` + `compose.py`; `check_listing.py` checks the limits.
+- Decided myself (overrule if you like): the app name with "Events in München" for search, the
+  five screens and captions, categories Unterhaltung + Lifestyle.
+- Checks: documents, scripts and images only, no app code changed; limits checked by the script;
+  all screenshots looked at and their sizes verified.
+- Gaps: no map screenshot (tiles blocked here), sample events still show January 2025 dates.
+- Next growth step: Play feature graphic and icon (store listing step 2), or the 4-week TikTok/
+  Instagram content plan.
+- Owner: sign up once on https://hyveup.de/willkommen to see the confirmation e-mail arrive; then
+  the outreach kit can go out (start with the first 10 in `marketing/outreach/organizers.md`).
+
+## 2026-10-18 (nightly product run, Sunday 01:57)
+
+- After the merge of "Nightly work" on Saturday evening: checked the live project. The `waitlist`
+  migration is applied (4 migrations), the Edge Function `waitlist` is active, and the "Supabase
+  functions", "Database migrations" and CI runs on `main` all succeeded.
+- Chose "Melden" on event and organizer pages (roadmap 7): the first unchecked item that needs
+  neither the owner nor the live preview, and a store requirement (Apple 1.2, Google Play UGC
+  policy) plus the DSA reporting channel the Nutzungsbedingungen already promise. Organizers start
+  posting in Phase 1, so this must exist before the TestFlight and Play tests.
+- Event page: a flag next to link and share; organizer profile: a flag top right (not on your own
+  event or profile). The sheet asks for a reason (six choices), optional details, and has "Event für
+  mich ausblenden" / "<Name> blockieren" ticked by default; "Meldung senden" stays off until a
+  reason is picked. Thank-you screen, then back to the map. Signed-out people (direct links) get
+  "Per E-Mail melden" with a prefilled e-mail to the contact address.
+- Database: migration `20261018010000_reports`, table `reports` closed to the app, written only by
+  `report_content()` (signed in only; checks that the event or organizer exists; one open report
+  per person and target, a repeat updates it; 20 new reports a day). Reports stay when the reporter
+  deletes their account, without the link to them.
+- Device: hidden events and blocked organizers are saved in the app state (persist version 3) and
+  removed from map, feed, filter and organizer lists; a hidden event's or blocked organizer's page
+  says so with "Wieder anzeigen" / "Blockierung aufheben". They survive logout and are cleared with
+  account deletion.
+- Also: shared event links now use https://hyveup.de/event/… instead of hyveup.app (not ours).
+  Datenschutz sections 4 and 10 and Nutzungsbedingungen section 7 describe the in-app reporting;
+  new checklist item in `marketing/legal/README.md` (how long reports are kept: "[sechs Monate]").
+- Decided myself (overrule if you like): reporting needs an account (signed-out people use
+  e-mail); hiding/blocking is on by default and lives on the device for now; limit 20 reports a day.
+- Checks: typecheck, lint, 105 unit tests (11 new), 57 database tests (7 new), web export, smoke
+  test 13/13 (new flow: signed-out e-mail option, button off without a reason, report and hide,
+  undo, report and block the organizer, undo); screenshots of the sheet, thank-you and blocked
+  screens looked at.
+- Next: e-mail to the owner for each new report (roadmap 7), then the address search with
+  coordinates or cover image upload (roadmap 5).
+- Owner: nothing urgent. Reports land in the Supabase table `reports` once "Nightly work" is merged;
+  see "Needs the owner".
+
 ## 2026-10-17 (end-of-week sprint, Saturday 20:40)
 
 - Chose the landing page, step 2 ("make it real"): the biggest open growth item, flagged by the

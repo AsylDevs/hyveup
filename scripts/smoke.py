@@ -225,6 +225,59 @@ async def flow_event(pg, base):
     await shot(pg, 'organizer')
 
 
+async def flow_report(pg, base):
+    state = "k => JSON.parse(localStorage.getItem('hyveup-app')).state[k]"
+    # Signed out (direct link), the report goes out by e-mail.
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Informationen', 15000)
+    await pg.get_by_label('Melden', exact=True).click()
+    await expect_text(pg, 'Event melden')
+    await click_text(pg, 'Betrug oder Spam')
+    await expect_text(pg, 'Per E-Mail melden')
+    await click_text(pg, 'Abbrechen')
+
+    await login(pg, base, 'emma@hyve.de')
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Informationen', 15000)
+    await pg.get_by_label('Melden', exact=True).click()
+    await expect_text(pg, 'Event melden')
+    await pg.locator('textarea[placeholder="Was ist das Problem? (optional)"] >> visible=true').fill('Ticketlink wirkt unseriös.')
+    # "Meldung senden" stays disabled until a reason is picked.
+    disabled = pg.locator('[role=button][aria-disabled=true] >> visible=true', has_text='Meldung senden')
+    assert await disabled.count() == 1, 'report button enabled without a reason'
+    await click_text(pg, 'Falsche oder irreführende Angaben')
+    await shot(pg, 'report')
+    await click_text(pg, 'Meldung senden')
+    await expect_text(pg, 'Danke für deine Meldung')
+    await click_text(pg, 'Fertig')
+    await expect_path(pg, '/karte')
+    hidden = await pg.evaluate(state, 'hidden')
+    assert hidden == {'the-party': True}, f'event not hidden: {hidden}'
+    reports = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend')).reports")
+    assert len(reports) == 1 and reports[0]['reason'] == 'misleading', f'report not saved: {reports}'
+    # A direct link says it is hidden and can undo it.
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Du hast dieses Event ausgeblendet.', 15000)
+    await click_text(pg, 'Wieder anzeigen')
+    await expect_text(pg, 'Informationen')
+
+    # Blocking an organizer hides their events and profile.
+    await pg.goto(base + '/organizer/n-club')
+    await expect_text(pg, 'Events', 15000)
+    await pg.get_by_label('Veranstalter melden').click()
+    await expect_text(pg, 'Club N! blockieren', 8000)
+    await click_text(pg, 'Etwas anderes')
+    await click_text(pg, 'Meldung senden')
+    await click_text(pg, 'Fertig')
+    await expect_path(pg, '/karte')
+    blocked = await pg.evaluate(state, 'blocked')
+    assert blocked == {'n-club': True}, f'organizer not blocked: {blocked}'
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Du hast Club N! blockiert.', 15000)
+    await click_text(pg, 'Blockierung aufheben')
+    await expect_text(pg, 'Informationen')
+
+
 async def flow_user_signup(pg, base):
     await pg.goto(base + '/register/role')
     await expect_text(pg, 'Profil anlegen', 15000)
@@ -394,6 +447,7 @@ FLOWS = [
     ('legal pages from the login screen and by direct link', flow_legal_without_account),
     ('event page and organizer profile', flow_event),
     ('voucher code shows after claiming, needs a login, stays claimed', flow_voucher),
+    ('report an event and an organizer, hide and block, undo', flow_report),
     ('user sign-up', flow_user_signup),
     ('company sign-up', flow_company_signup),
     ('password reset', flow_password_reset),

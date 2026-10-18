@@ -13,6 +13,7 @@ import {
 } from '@/api/supabase-map';
 import { ApiError, type Backend, type DealClaim, type EventQuery, type NewEventInput, type Profile } from '@/api/types';
 import { PRICE_MAX } from '@/lib/filters';
+import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 
 /**
  * The backend on Supabase (EU, Frankfurt). Selected in `src/api/index.ts` when
@@ -383,6 +384,23 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         if (!(await currentUser())) return [];
         const rows = unwrap(await supabase.rpc('my_vouchers')) as { event_id: string; code: string | null; claimed_at: string }[] | null;
         return (rows ?? []).map((r): DealClaim => ({ eventId: r.event_id, code: r.code ?? '', claimedAt: r.claimed_at }));
+      },
+    },
+
+    reports: {
+      async send({ target, id, reason, details }) {
+        await requireUser();
+        const { error } = await supabase.rpc('report_content', {
+          p_target_type: target,
+          p_target_id: id,
+          p_reason: reason,
+          p_details: details?.trim().slice(0, REPORT_DETAILS_MAX) || null,
+        });
+        if (!error) return;
+        const code = (error as { code?: string }).code;
+        if (code === 'P0002') throw new ApiError(REPORT_TARGET_GONE, 'not_allowed');
+        if (code === '54000') throw new ApiError(REPORT_LIMIT, 'not_allowed');
+        throw toApiError(error);
       },
     },
   };

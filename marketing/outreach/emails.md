@@ -1,7 +1,12 @@
 # E-Mail-Vorlagen für Veranstalter (München)
 
-Stand: 14.10.2026 (growth run). Entwürfe für den Owner: **nichts davon ist verschickt**. Vor dem
-Senden die Stellen in `[eckigen Klammern]` ausfüllen und den One-Pager (`one-pager.pdf`) anhängen.
+Stand: 18.10.2026 (growth run): versandbereit. Entwürfe für den Owner: **nichts davon ist
+verschickt**. Vor dem Senden die Stellen in `[eckigen Klammern]` ausfüllen und den One-Pager
+(`one-pager.pdf`) anhängen.
+
+Neu seit 18.10.: das Angebot für Gründungspartner (kostenlos bis mindestens Ende 2027), der Link
+auf die Seite für Veranstalter (https://hyveup.de/willkommen#veranstalter, dort können sie sich
+auch selbst eintragen) und die Telefonnummer in der Signatur (steht ohnehin im Impressum).
 
 Grundregeln (siehe `README.md`):
 
@@ -19,7 +24,7 @@ Grundregeln (siehe `README.md`):
 
 ## 1. Club
 
-**Betreff:** Freigetränk-Deal für [Clubname] auf hyve up, kostenlos
+**Betreff:** Freigetränk-Deal für [Clubname] auf hyve up, als Gründungspartner kostenlos
 
 Hallo [Vorname / Team von Clubname],
 
@@ -32,21 +37,23 @@ genau solche Abende suchen unsere Nutzer."]
 
 Mein Vorschlag:
 
-- Ihre Partys erscheinen kostenlos auf der Karte, mit Fotos und Line-up.
+- Ihre Partys erscheinen kostenlos auf der Karte, mit Fotos und Line-up. Für unsere ersten 30
+  Gründungspartner bleibt das bis mindestens Ende 2027 so.
 - Sie wählen einen Deal (z. B. Freigetränk vor 0 Uhr oder Eintritt 2 für 1).
 - Den Code sehen Gäste erst, wenn sie in der App auf "Voucher sichern" tippen. So sehen Sie schwarz auf weiß,
   wie viele Gäste über hyve up kamen.
 - In der Startphase stellen wir Ihre ersten Events selbst ein, aus Ihren Instagram-Posts. Sie
   müssen nichts tun.
 
-Wir suchen gerade die ersten 30 Partner in München. Im Anhang ist eine Seite mit allem Wichtigen.
-Hätten Sie diese oder nächste Woche 10 Minuten für ein kurzes Telefonat?
+Wir suchen gerade die ersten 30 Partner in München. Im Anhang ist eine Seite mit allem Wichtigen,
+mehr steht unter https://hyveup.de/willkommen#veranstalter. Hätten Sie diese oder nächste Woche
+10 Minuten für ein kurzes Telefonat?
 
 Viele Grüße
 Assylbek Bugybay
 Gründer, hyve up
-asylbekbug@gmail.com · [Telefon]
-https://hyve-up.vercel.app
+asylbekbug@gmail.com · +49 1521 0689361
+https://hyveup.de
 
 ---
 
@@ -65,20 +72,22 @@ wird."]
 
 Für Bars ist das vor allem an ruhigeren Abenden interessant:
 
-- Ihr Abend (Quiz, Happy Hour, Live-Musik) steht kostenlos auf der Karte.
+- Ihr Abend (Quiz, Happy Hour, Live-Musik) steht kostenlos auf der Karte, als einer unserer
+  ersten 30 Gründungspartner bis mindestens Ende 2027.
 - Sie bestimmen den Deal und wann er gilt, z. B. nur Montag bis Mittwoch.
 - Gäste zeigen an der Bar einen Code, den es nur nach "Voucher sichern" in der App gibt. So zählen
   Sie, wer über hyve up kam.
 - Wir stellen die ersten Termine für Sie ein; Sie schicken uns nur Fotos oder einen Link.
 
-Im Anhang finden Sie eine kurze Übersicht. Darf ich Sie für 10 Minuten anrufen, oder passt es,
+Im Anhang finden Sie eine kurze Übersicht (online: https://hyveup.de/willkommen#veranstalter).
+Darf ich Sie für 10 Minuten anrufen, oder passt es,
 wenn ich in den nächsten Tagen kurz vorbeikomme?
 
 Viele Grüße
 Assylbek Bugybay
 Gründer, hyve up
-asylbekbug@gmail.com · [Telefon]
-https://hyve-up.vercel.app
+asylbekbug@gmail.com · +49 1521 0689361
+https://hyveup.de
 
 ---
 
@@ -96,19 +105,20 @@ ist: Partys, Workshops, Kneipentouren. Gemacht für Leute wie eure Mitglieder, 1
 Was wir euch anbieten:
 
 - Eure Events stehen kostenlos auf der Karte und erreichen auch Studis außerhalb eurer
-  WhatsApp-Gruppen.
+  WhatsApp-Gruppen. Als einer der ersten 30 Partner bleibt das bis mindestens Ende 2027 so.
 - Wenn ihr mit einer Bar oder einem Club zusammenarbeitet, hängen wir einen Deal dran
   (z. B. Freigetränk für die ersten 50).
 - Wir tragen eure Termine selbst ein, ihr schickt uns einfach den Instagram-Post.
 - Ihr seht, wie viele Leute euer Event gespeichert und den Deal gesichert haben.
 
 Wir starten richtig zum Sommersemester 2027 und suchen jetzt die ersten Partner. Habt ihr Lust auf
-ein kurzes Gespräch oder einen Call? Im Anhang ist eine Seite mit allem Wichtigen.
+ein kurzes Gespräch oder einen Call? Im Anhang ist eine Seite mit allem Wichtigen, mehr unter
+https://hyveup.de/willkommen#veranstalter.
 
 Liebe Grüße
 Assylbek
 hyve up · asylbekbug@gmail.com
-https://hyve-up.vercel.app
+https://hyveup.de
 
 ---
 
@@ -131,4 +141,5 @@ Assylbek
 
 Hey [Name]! Ich bin Assylbek von hyve up, einer neuen App für München: Karte mit allem, was heute
 los ist, plus Deals wie Freigetränk. Wir würden [Event] gern kostenlos listen und einstellen,
-ihr müsst nichts tun. Darf ich euch eine kurze Info schicken?
+ihr müsst nichts tun (für die ersten 30 Partner bis mindestens Ende 2027). Infos:
+hyveup.de/willkommen. Darf ich euch eine kurze Info schicken?

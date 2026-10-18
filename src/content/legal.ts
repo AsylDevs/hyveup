@@ -113,6 +113,7 @@ const datenschutz: LegalPage = {
         'Wenn du ein Event likest oder einen Deal sicherst, speichern wir das mit deinem Konto, damit du es wiederfindest und jeder Deal pro Person nur einmal genutzt wird. Veranstalter sehen nur zusammengefasste Zahlen (zum Beispiel wie oft ein Event gespeichert oder ein Deal gesichert wurde), nicht wer das war.',
         'Veranstalter, die Events einstellen, veröffentlichen die Angaben zum Event, zum Veranstalter und die hochgeladenen Bilder. Diese Inhalte sind für alle Nutzer sichtbar.',
         'Unternehmenskonten prüfen wir vor der Verifizierung anhand der angegebenen Daten. Rechtsgrundlage ist jeweils Art. 6 Abs. 1 lit. b DSGVO.',
+        'Wenn du ein Event oder einen Veranstalter über „Melden“ meldest, speichern wir die Meldung (was du meldest, den Grund, deine Beschreibung und den Zeitpunkt) mit deinem Konto, damit wir sie prüfen und dir per E-Mail antworten können. Der Veranstalter erfährt nicht, wer gemeldet hat. Rechtsgrundlage ist Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit Art. 16 des Digital Services Act und Art. 6 Abs. 1 lit. f DSGVO (eine sichere Plattform). Meldungen löschen wir [sechs Monate] nach unserer Entscheidung; löschst du vorher dein Konto, bleibt die Meldung ohne Verbindung zu dir bis dahin erhalten.',
       ],
     },
     {
@@ -153,7 +154,7 @@ const datenschutz: LegalPage = {
     {
       heading: '10. Speicherung auf deinem Gerät',
       paragraphs: [
-        'Die App speichert auf deinem Gerät (im Browser im „Local Storage“) deine Anmeldung, deine Filter, Likes und gesicherten Deals, damit sie beim nächsten Öffnen noch da sind. Das ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Beim Abmelden werden die persönlichen Daten vom Gerät gelöscht.',
+        'Die App speichert auf deinem Gerät (im Browser im „Local Storage“) deine Anmeldung, deine Filter, Likes und gesicherten Deals sowie die Events, die du ausgeblendet, und die Veranstalter, die du blockiert hast, damit sie beim nächsten Öffnen noch da sind. Das ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Beim Abmelden werden die persönlichen Daten vom Gerät gelöscht; ausgeblendete Events und Blockierungen bleiben, bis du sie aufhebst oder dein Konto löschst.',
         'Wir verwenden keine Cookies oder Tracking-Tools für Werbung oder Analyse.',
       ],
     },
@@ -253,7 +254,7 @@ const nutzungsbedingungen: LegalPage = {
     {
       heading: '7. Inhalte melden und Moderation',
       paragraphs: [
-        `Wenn du einen Inhalt für rechtswidrig oder regelwidrig hältst, melde ihn uns an ${company.email}. Nenne dabei möglichst den Link oder den Namen des Events, warum der Inhalt aus deiner Sicht rechtswidrig ist, und deinen Namen und deine E-Mail-Adresse (außer bei bestimmten Straftaten, bei denen du anonym bleiben darfst). Wir prüfen jede Meldung zeitnah, sorgfältig und unvoreingenommen und sagen dir, wie wir entschieden haben.`,
+        `Wenn du einen Inhalt für rechtswidrig oder regelwidrig hältst, melde ihn uns in der App über „Melden“ (die Fahne oben auf der Seite des Events oder Veranstalters) oder an ${company.email}. Dabei kannst du das Event für dich ausblenden oder den Veranstalter blockieren; das kannst du jederzeit auf derselben Seite rückgängig machen. Nenne dabei möglichst den Link oder den Namen des Events, warum der Inhalt aus deiner Sicht rechtswidrig ist, und deinen Namen und deine E-Mail-Adresse (außer bei bestimmten Straftaten, bei denen du anonym bleiben darfst). Wir prüfen jede Meldung zeitnah, sorgfältig und unvoreingenommen und sagen dir, wie wir entschieden haben.`,
         'Wir prüfen Inhalte von Menschen, nicht automatisiert. Je nach Schwere eines Verstoßes können wir einen Inhalt ausblenden oder löschen, einen Deal deaktivieren, die Verifizierung entziehen oder ein Konto vorübergehend oder dauerhaft sperren. Wir berücksichtigen dabei die Rechte und berechtigten Interessen aller Beteiligten, auch die Meinungsfreiheit.',
         'Wenn wir einen deiner Inhalte einschränken oder dein Konto sperren, teilen wir dir das mit einer Begründung mit (außer bei offensichtlichem Spam oder wenn eine Behörde es verbietet). Du kannst innerhalb von sechs Monaten per E-Mail widersprechen; wir prüfen die Entscheidung dann erneut. Außerdem kannst du dich an eine zertifizierte außergerichtliche Streitbeilegungsstelle wenden oder den Rechtsweg beschreiten.',
         `Kontaktstelle für Behörden und Nutzer nach Art. 11 und 12 des Digital Services Act: ${company.email} (Deutsch oder Englisch).`,
