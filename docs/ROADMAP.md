@@ -114,9 +114,19 @@ The app must keep working on mock data until the owner connects a Supabase proje
       Zugangsdaten), in the muted style of the login footer. The account records which version of
       the terms was accepted (`terms_version` in the sign-up data, set in `src/content/legal.ts`);
       Datenschutz section 3 says so. (2026-10-13)
-- [ ] "Melden" on event and organizer pages (opens an e-mail or a short form), and hiding a reported
-      event for that person: Apple guideline 1.2 and Google Play require reporting and blocking for
-      apps with user content.
+- [x] "Melden" on event and organizer pages, and hiding a reported event for that person: Apple
+      guideline 1.2 and Google Play require reporting and blocking for apps with user content.
+      (2026-10-18) A flag (top right on the event page and on other organizers' profiles) opens a
+      sheet: six reasons, optional details, "Event für mich ausblenden" / "<Name> blockieren" (on by
+      default). Signed in: saved in the database (`reports`, migration `20261018010000`, only through
+      `report_content()`; one open report per person and target, 20 a day; 7 database tests).
+      Signed out: a prefilled e-mail. Hidden events and blocked organizers disappear on this device
+      (map, feed, filter, organizer lists); their pages say so and offer to undo.
+- [ ] Reports reach the owner: an e-mail to the owner for each new report (database webhook or
+      Edge Function through Brevo), and a short answer template to the reporter. Until then the
+      owner looks at the table `reports` in the Supabase dashboard.
+- [ ] Hidden events and blocks saved with the account (today only on the device), and a list of
+      blocked organizers in Profil to undo them.
 
 ## 8. Growth (see `docs/STRATEGY.md`)
 
@@ -239,9 +249,14 @@ posted or sent to third parties by the nightly runs.
 - [x] Launch promise on the landing page: "zum Sommersemester 2027". (2026-10-16) Confirmed.
 - [ ] Optional: install the official "Marketing" plugin (Anthropic) so the nightly runs can use its
       campaign, content and SEO skills.
+- [ ] Look at reports now and then: Supabase dashboard → Table Editor → `reports` (status `open`),
+      answer the reporter by e-mail, then set `status` to `resolved` or `rejected`. Apple and Google
+      expect a reaction within about 24 hours once the app is in the stores; an e-mail per report is
+      on the roadmap (section 7).
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.
 - [ ] A design check of the screens built from notes (event page, Club N! profile, and the new
       "Konto löschen" screen, built from the form screens) once Figma access is available again.
       Also the Erstelle "Zeit" field: Figma shows one text "18:00 Uhr - 22:00 Uhr"; it is now two
       tappable times in that box ("18:00 – 22:00 Uhr") plus a muted line "Endet am nächsten Tag"
-      for events past midnight.
+      for events past midnight. And the "Melden" flag: a fourth white button next to link and share
+      on the event page, and a flag where the pencil sits on other organizers' profiles.
