@@ -22,7 +22,8 @@ import { messageOf } from '@/api';
 import { BottomSheet } from '@/components/BottomSheet';
 import { MiniMap } from '@/components/MiniMap';
 import { OrgAvatar, VerifiedBadge } from '@/components/Organizer';
-import { Calendar, Check, Clock, Copy, Link2, Lock, MapPin, Share2, type LucideIcon } from '@/components/icons';
+import { ReportSheet } from '@/components/ReportSheet';
+import { Calendar, Check, Clock, Copy, EyeOff, Flag, Link2, Lock, MapPin, Share2, type LucideIcon } from '@/components/icons';
 import { BackButton, Button, DrinkIcon, IconButton, Row } from '@/components/ui';
 import { formatDate, getOrganizer, type HyveEvent } from '@/data/events';
 import { useApp, useEvent } from '@/store/app';
@@ -38,6 +39,12 @@ export default function EventDetail() {
   const [page, setPage] = useState(0);
   const [dealOpen, setDealOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const blockedOrg = useApp((s) => !!event && !!s.blocked[event.organizer.id]);
+  const hidden = useApp((s) => !!event && !!s.hidden[event.id]) || blockedOrg;
+  const own = useApp((s) => !!event && !!s.profile && (s.profile.organizerId === event.organizer.id || `user:${s.profile.id}` === event.organizer.id));
+  const setHidden = useApp((s) => s.setHidden);
+  const setBlocked = useApp((s) => s.setBlocked);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/karte'));
 
   if (event === undefined) {
@@ -59,7 +66,26 @@ export default function EventDetail() {
   }
 
   const organizer = getOrganizer(event.organizer.id) ?? event.organizer;
-  const link = `https://hyveup.app/event/${event.id}`;
+  const link = `https://hyveup.de/event/${event.id}`;
+
+  // Hidden after "Melden" (or the organizer is blocked): say so instead of showing the content.
+  if (hidden && !reportOpen) {
+    return (
+      <View style={[styles.missing, { paddingTop: insets.top + 16 }]}>
+        <BackButton onPress={back} />
+        <View style={styles.hiddenBox}>
+          <EyeOff size={28} color={colors.textMuted} strokeWidth={1.8} />
+          <Text style={styles.h2}>{blockedOrg ? `Du hast ${organizer.name} blockiert.` : 'Du hast dieses Event ausgeblendet.'}</Text>
+          <Button
+            variant="outline"
+            title={blockedOrg ? 'Blockierung aufheben' : 'Wieder anzeigen'}
+            onPress={() => (blockedOrg ? setBlocked(event.organizer.id, false) : setHidden(event.id, false))}
+            style={{ alignSelf: 'stretch' }}
+          />
+        </View>
+      </View>
+    );
+  }
 
   const share = async () => {
     try {
@@ -173,8 +199,16 @@ export default function EventDetail() {
         <Row gap={12}>
           <IconButton icon={copied ? Check : Link2} tone="white" label={copied ? 'Link kopiert' : 'Link kopieren'} onPress={copyLink} />
           <IconButton icon={Share2} tone="white" label="Teilen" onPress={share} />
+          {own ? null : <IconButton icon={Flag} tone="white" label="Melden" onPress={() => setReportOpen(true)} />}
         </Row>
       </View>
+
+      <ReportSheet
+        target={{ kind: 'event', id: event.id, name: event.title, link }}
+        visible={reportOpen}
+        onClose={() => setReportOpen(false)}
+        onHidden={back}
+      />
 
       {event.deal ? <DealSheet event={event} visible={dealOpen} onClose={() => setDealOpen(false)} /> : null}
     </View>
@@ -298,6 +332,7 @@ const styles = StyleSheet.create({
   missing: { flex: 1, paddingHorizontal: 16, gap: 24, backgroundColor: colors.white },
   claimError: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: '#D92D20', textAlign: 'center', marginTop: 10 },
   h2: { fontFamily: fonts.bold, fontSize: 20, color: colors.text },
+  hiddenBox: { marginTop: 48, alignItems: 'center', gap: 16, paddingHorizontal: 16 },
   topBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
   dots: { position: 'absolute', bottom: 46, alignSelf: 'center', flexDirection: 'row', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.white },

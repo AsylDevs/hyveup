@@ -56,6 +56,17 @@ export type EventQuery = {
 
 export type DealClaim = { eventId: string; code: string; claimedAt: string };
 
+/** Why something is reported ("Melden"). Labels in `src/lib/reports.ts`. */
+export type ReportReason = 'misleading' | 'offensive' | 'scam' | 'illegal' | 'minors' | 'other';
+
+export type ReportInput = {
+  target: 'event' | 'organizer';
+  /** Event id or organizer id (as in `HyveEvent.organizer.id`). */
+  id: string;
+  reason: ReportReason;
+  details?: string;
+};
+
 /** A message the screens can show as is (German). */
 export class ApiError extends Error {
   constructor(
@@ -119,6 +130,11 @@ export interface DealsApi {
   claims(): Promise<DealClaim[]>;
 }
 
+export interface ReportsApi {
+  /** Sends a report to the hyve up team. Needs a signed-in person. */
+  send(input: ReportInput): Promise<void>;
+}
+
 export type Backend = {
   kind: 'mock' | 'supabase';
   auth: AuthApi;
@@ -126,6 +142,7 @@ export type Backend = {
   organizers: OrganizersApi;
   likes: LikesApi;
   deals: DealsApi;
+  reports: ReportsApi;
 };
 
 export type { CategoryId, Deal, HyveEvent, Organizer };

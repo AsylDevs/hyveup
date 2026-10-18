@@ -153,7 +153,7 @@ describe('saved state', () => {
     await app().login('mia@example.com', 'secret1');
     app().updateDraft({ firstName: 'Entwurf' });
     const { state, version } = await saved();
-    expect(version).toBe(2);
+    expect(version).toBe(3);
     expect(state.profile.email).toBe('mia@example.com');
     expect(state.draft).toBeUndefined();
     expect(state.events).toBeUndefined();
@@ -169,5 +169,31 @@ describe('saved state', () => {
     expect(app().liked).toEqual({ x: true });
     expect(app().filters).toMatchObject({ city: 'Ulm', categories: [], date: null });
     expect((app() as unknown as { created?: unknown }).created).toBeUndefined();
+  });
+});
+
+describe('hiding and blocking', () => {
+  it('hides an event and blocks an organizer on this device, and undoes both', async () => {
+    await store.startApp();
+    await app().login('mia@example.com', 'secret1');
+    const party = app().events.find((e) => e.id === 'the-party')!;
+    app().setHidden('the-party', true);
+    app().setBlocked(party.organizer.id === 'n-club' ? 'kreativ-studio' : 'n-club', true);
+    expect(app().hidden).toEqual({ 'the-party': true });
+    const saved1 = (await saved()).state;
+    expect(saved1.hidden).toEqual({ 'the-party': true });
+    expect(Object.keys(saved1.blocked)).toHaveLength(1);
+    // Survives logging out (the device keeps it), forgotten when the account is deleted.
+    await app().logout();
+    expect(app().hidden).toEqual({ 'the-party': true });
+    app().setHidden('the-party', false);
+    expect(app().hidden).toEqual({});
+  });
+
+  it('sends a report through the backend', async () => {
+    await store.startApp();
+    await expect(app().report({ target: 'event', id: 'the-party', reason: 'scam' })).rejects.toMatchObject({ code: 'not_signed_in' });
+    await app().login('mia@example.com', 'secret1');
+    await app().report({ target: 'event', id: 'the-party', reason: 'scam' });
   });
 });

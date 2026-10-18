@@ -268,3 +268,30 @@ describe('lazy Supabase backend', () => {
     expect(loads).toBe(1);
   });
 });
+
+describe('reports on Supabase', () => {
+  it('sends a report through report_content()', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1' } });
+    const api = createSupabaseBackend(URL, 'key', client);
+    await api.reports.send({ target: 'event', id: 'e1', reason: 'scam', details: '  Fake-Tickets  ' });
+    await api.reports.send({ target: 'organizer', id: 'o1', reason: 'other', details: '   ' });
+    expect(calls).toContainEqual(['rpc', 'report_content', { p_target_type: 'event', p_target_id: 'e1', p_reason: 'scam', p_details: 'Fake-Tickets' }]);
+    expect(calls).toContainEqual(['rpc', 'report_content', { p_target_type: 'organizer', p_target_id: 'o1', p_reason: 'other', p_details: null }]);
+  });
+
+  it('explains a missing target and the daily limit in German', async () => {
+    const send = (code: string) =>
+      createSupabaseBackend(URL, 'key', fakeClient({ data: null, error: { code, message: 'x' } }, { user: { id: 'u1' } }).client).reports.send({
+        target: 'event',
+        id: 'e1',
+        reason: 'scam',
+      });
+    await expect(send('P0002')).rejects.toMatchObject({ message: 'Diesen Inhalt gibt es nicht mehr.' });
+    await expect(send('54000')).rejects.toMatchObject({ message: expect.stringContaining('viele Meldungen') });
+  });
+
+  it('needs a signed-in person', async () => {
+    const api = createSupabaseBackend(URL, 'key', fakeClient({ data: null, error: null }).client);
+    await expect(api.reports.send({ target: 'event', id: 'e1', reason: 'scam' })).rejects.toMatchObject({ code: 'not_signed_in' });
+  });
+});

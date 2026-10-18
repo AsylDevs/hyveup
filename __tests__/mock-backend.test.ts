@@ -240,3 +240,26 @@ describe('deleting the account', () => {
     expect(await api.events.get('the-party')).not.toBeNull();
   });
 });
+
+describe('reports', () => {
+  it('needs a session', async () => {
+    await expectApiError(api.reports.send({ target: 'event', id: 'the-party', reason: 'scam' }), 'not_signed_in');
+  });
+
+  it('accepts reports of events and organizers that exist', async () => {
+    await api.auth.signIn('mia@example.com', 'secret1');
+    await api.reports.send({ target: 'event', id: 'the-party', reason: 'scam', details: ' Fake ' });
+    await api.reports.send({ target: 'organizer', id: organizers[0].id, reason: 'offensive' });
+    await expectApiError(api.reports.send({ target: 'event', id: 'gibt-es-nicht', reason: 'other' }), 'not_allowed');
+    await expectApiError(api.reports.send({ target: 'organizer', id: 'gibt-es-nicht', reason: 'other' }), 'not_allowed');
+  });
+
+  it('allows 20 new reports a day, and updating an open one after that', async () => {
+    await api.auth.signIn('mia@example.com', 'secret1');
+    const created = [];
+    for (let i = 0; i < 20; i++) created.push(await api.events.create(newEvent({ title: `Event ${i}` })));
+    for (const e of created) await api.reports.send({ target: 'event', id: e.id, reason: 'misleading' });
+    await expectApiError(api.reports.send({ target: 'event', id: 'the-party', reason: 'scam' }), 'not_allowed');
+    await api.reports.send({ target: 'event', id: created[0].id, reason: 'other' });
+  });
+});

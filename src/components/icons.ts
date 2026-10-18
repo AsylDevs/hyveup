@@ -24,6 +24,7 @@ export { default as Copy } from 'lucide-react-native/icons/copy';
 export { default as Drama } from 'lucide-react-native/icons/drama';
 export { default as Eye } from 'lucide-react-native/icons/eye';
 export { default as EyeOff } from 'lucide-react-native/icons/eye-off';
+export { default as Flag } from 'lucide-react-native/icons/flag';
 export { default as Gift } from 'lucide-react-native/icons/gift';
 export { default as GraduationCap } from 'lucide-react-native/icons/graduation-cap';
 export { default as HandHeart } from 'lucide-react-native/icons/hand-heart';

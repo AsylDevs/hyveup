@@ -5,7 +5,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourc
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OrganizerEventCard } from '@/components/EventCards';
-import { CircleCheck, Pencil } from '@/components/icons';
+import { CircleCheck, Flag, Pencil } from '@/components/icons';
 import { BackButton, Button } from '@/components/ui';
 import type { HyveEvent, Organizer } from '@/data/events';
 import { colors, fonts } from '@/theme';
@@ -55,6 +55,8 @@ type Props = {
   onBack: () => void;
   /** Shows the pencil (own company profile). */
   onEdit?: () => void;
+  /** Shows the flag ("Melden") on other organizers' profiles. */
+  onReport?: () => void;
   /** Rendered under the events, e.g. Datenschutz / Impressum / Logout on the own profile. */
   footer?: ReactNode;
   /** Shown instead of the list when the organizer has no events yet. */
@@ -63,7 +65,7 @@ type Props = {
 };
 
 /** Organizer ("Club N!") profile: logo, name with verified check, contact lines and the organizer's events. */
-export function OrganizerProfile({ organizer, events, onBack, onEdit, footer, empty, bottomSpace = 32 }: Props) {
+export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, footer, empty, bottomSpace = 32 }: Props) {
   const open = (id: string) => router.push({ pathname: '/event/[id]', params: { id } });
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
@@ -73,6 +75,10 @@ export function OrganizerProfile({ organizer, events, onBack, onEdit, footer, em
           {onEdit ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Profil bearbeiten" hitSlop={10} onPress={onEdit}>
               <Pencil size={22} color={colors.text} strokeWidth={1.8} />
+            </Pressable>
+          ) : onReport ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Veranstalter melden" hitSlop={10} onPress={onReport}>
+              <Flag size={22} color={colors.text} strokeWidth={1.8} />
             </Pressable>
           ) : null}
         </View>
