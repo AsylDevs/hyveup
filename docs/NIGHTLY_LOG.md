@@ -3,6 +3,36 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-18 (growth run, Sunday 04:17)
+
+- The 01:57 run had finished (log entry and last commit at 02:10), so this run could work freely;
+  it stayed in `marketing/` and `docs/` anyway.
+- Chose two things the owner can use right away. (1) The outreach kit still said "in der
+  Startphase" and linked hyve-up.vercel.app, while the decision (free until at least the end of 2027)
+  and the landing page with its waitlist are live since Saturday; Phase 1 outreach starts in
+  November, so the kit had to be ready to send. (2) The store listing: the next Growth item, and
+  needed for TestFlight and the Play closed test in Phase 0.
+- Outreach kit: e-mails, Instagram DM and one-pager (PDF re-rendered) now say "Gründungspartner:
+  kostenlos bis mindestens Ende 2027", link https://hyveup.de/willkommen#veranstalter and carry
+  the phone number (already public in the Impressum). README updated; optional idea for the owner:
+  a hallo@hyveup.de forwarding instead of the Gmail address.
+- Store listing (`marketing/store/listing.md`): name "hyve up: Events in München", subtitle
+  "Partys, Deals & Events heute", promotional text, 100-byte keyword list, one German description
+  for both stores, Play short description, categories (Unterhaltung / Lifestyle), URLs, what to
+  answer in App Privacy / Data safety (no tracking; the city from location at sign-up), age rating
+  (expect 16+ or 18+ because of alcohol deals and user content), Apple review notes. Screenshots:
+  5 per store (feed, list, event, voucher, organizer) with German captions on violet, as JPEG,
+  rebuilt from the web build with `capture.py` + `compose.py`; `check_listing.py` checks the limits.
+- Decided myself (overrule if you like): the app name with "Events in München" for search, the
+  five screens and captions, categories Unterhaltung + Lifestyle.
+- Checks: documents, scripts and images only, no app code changed; limits checked by the script;
+  all screenshots looked at and their sizes verified.
+- Gaps: no map screenshot (tiles blocked here), sample events still show January 2025 dates.
+- Next growth step: Play feature graphic and icon (store listing step 2), or the 4-week TikTok/
+  Instagram content plan.
+- Owner: sign up once on https://hyveup.de/willkommen to see the confirmation e-mail arrive; then
+  the outreach kit can go out (start with the first 10 in `marketing/outreach/organizers.md`).
+
 ## 2026-10-18 (nightly product run, Sunday 01:57)
 
 - After the merge of "Nightly work" on Saturday evening: checked the live project. The `waitlist`

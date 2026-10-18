@@ -173,9 +173,17 @@ posted or sent to third parties by the nightly runs.
         confirm and unsubscribe links, self-hosted Rubik instead of Google Fonts; Datenschutz
         section 7 "Warteliste"; smoke test flow. Goes live when "Nightly work" is merged.
   - [ ] After the merge: one real sign-up on https://hyveup.de/willkommen to see the e-mail
-        arrive from noreply@hyveup.de, then link the page from the outreach e-mails and one-pager.
-- [ ] App Store and Play Store listing: name, subtitle, description, keywords, and screenshots in the
-      required sizes rendered from the web build.
+        arrive from noreply@hyveup.de (owner). Linking the page from the outreach e-mails and the
+        one-pager is done (2026-10-18).
+- [ ] App Store and Play Store listing (`marketing/store/`), in two steps:
+  - [x] German texts within the limits (name, subtitle, promotional text, keywords, description,
+        Play short description; `check_listing.py`), category, URLs, what to answer in Apple's App
+        Privacy / Play's Data safety and the age ratings, App Review notes; 5 framed screenshots
+        per store (iPhone 1290×2796, Android 1080×1920) rendered from the web build by
+        `capture.py` + `compose.py`. (2026-10-18)
+  - [ ] Play feature graphic (1024×500) and 512 px icon; a real map screenshot (tiles don't load
+        in the cloud workspace, take it from a phone); demo accounts for Apple's review on the live
+        backend; re-shoot with real partner events once they exist.
 - [ ] Content plan for TikTok and Instagram Reels: 4 weeks of posts, hooks and captions, built around
       weekly event roundups and voucher giveaways.
 - [ ] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
@@ -231,7 +239,7 @@ posted or sent to third parties by the nightly runs.
       templates (Supabase answered 200 twice). Sign-up and password codes now come from
       "hyve up <noreply@hyveup.de>".
 - [ ] Later: use hyveup.de in the outreach kit, the one-pager, the landing page and the store
-      listing texts; once the legal review is done, the landing page can take the root and the app
+      listing texts (done for all four, 2026-10-18); once the legal review is done, the landing page can take the root and the app
       move to `/app` or `app.hyveup.de`.
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
       content, posting stays with you.
