@@ -293,7 +293,8 @@ export function createMockBackend(): Backend {
         const { data, profile } = await requireSession();
         const companyOrganizer = allOrganizers(data).find((o) => o.id === profile.organizerId);
         const organizer: Organizer = companyOrganizer ?? { id: `user:${profile.id}`, name: profile.firstName || 'Hyver' };
-        const { coverUri, ...fields } = input;
+        // The mock keeps the photo on the device (its local URI) instead of uploading it.
+        const { coverUri, coverData: _coverData, ...fields } = input;
         const event: HyveEvent = {
           ...fields,
           id: `${slug(input.title) || 'event'}-${Date.now().toString(36)}`,

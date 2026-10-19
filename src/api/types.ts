@@ -44,6 +44,11 @@ export type SignUpInput = {
 export type NewEventInput = Omit<HyveEvent, 'id' | 'organizer' | 'likes' | 'images' | 'popular' | 'eventOfTheDay'> & {
   /** Local file or remote URL of the cover image; the default photo when missing. */
   coverUri?: string | null;
+  /**
+   * The cover photo as base64 JPEG, already scaled down (`prepareCover`). Backends that store files
+   * upload it; without it a remote `coverUri` is linked as is.
+   */
+  coverData?: string | null;
 };
 
 export type MapBounds = { north: number; south: number; east: number; west: number };

@@ -14,6 +14,7 @@ import {
 import { ApiError, type Backend, type DealClaim, type EventQuery, type NewEventInput, type Profile } from '@/api/types';
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
+import { base64ToBytes, coverPath } from '@/lib/upload';
 
 /**
  * The backend on Supabase (EU, Frankfurt). Selected in `src/api/index.ts` when
@@ -107,6 +108,18 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
     const row = unwrap(profile) as ProfileRow | null;
     if (!row) throw new ApiError('Dein Profil wurde nicht gefunden. Bitte melde dich noch einmal an.', 'unknown');
     return profileFromRows(row, user.email ?? '', unwrap(organizer) as OrganizerRow | null);
+  }
+
+  /** Uploads a prepared cover photo (base64 JPEG) into the account's folder; returns its path. */
+  async function uploadCover(userId: string, base64: string) {
+    const path = coverPath(userId);
+    const { error } = await supabase.storage
+      .from('event-media')
+      .upload(path, base64ToBytes(base64), { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+    if (error) {
+      throw new ApiError('Das Titelbild konnte nicht hochgeladen werden. Bitte prüfe deine Verbindung und versuche es noch einmal.', 'network');
+    }
+    return path;
   }
 
   /** Every file below `prefix` in a bucket (the Storage API lists one folder level at a time). */
@@ -290,36 +303,44 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
       async create(input: NewEventInput) {
         const user = await requireUser();
         const profile = await loadProfile(user);
-        const inserted = unwrap(
-          await supabase
-            .from('events')
-            .insert({
-              organizer_id: profile.organizerId ?? null,
-              title: input.title,
-              tagline: input.tagline,
-              description: input.description,
-              category: input.category,
-              starts_on: input.date,
-              start_time: input.start,
-              end_time: input.end || null,
-              venue: input.venue,
-              district: input.district,
-              city: input.city,
-              address: input.address,
-              latitude: input.coordinate.latitude,
-              longitude: input.coordinate.longitude,
-              prices: input.prices,
-            })
-            .select('id')
-            .single(),
-        ) as { id: string };
+        // The photo goes up first: if that fails, no event without its photo is left behind.
+        const coverFile = input.coverData ? await uploadCover(user.id, input.coverData) : null;
+        let inserted: { id: string };
+        try {
+          inserted = unwrap(
+            await supabase
+              .from('events')
+              .insert({
+                organizer_id: profile.organizerId ?? null,
+                title: input.title,
+                tagline: input.tagline,
+                description: input.description,
+                category: input.category,
+                starts_on: input.date,
+                start_time: input.start,
+                end_time: input.end || null,
+                venue: input.venue,
+                district: input.district,
+                city: input.city,
+                address: input.address,
+                latitude: input.coordinate.latitude,
+                longitude: input.coordinate.longitude,
+                prices: input.prices,
+              })
+              .select('id')
+              .single(),
+          ) as { id: string };
+        } catch (e) {
+          if (coverFile) await supabase.storage.from('event-media').remove([coverFile]).catch(() => undefined);
+          throw e;
+        }
         if (input.deal) {
           unwrap(await supabase.from('deals').insert({ event_id: inserted.id, ...input.deal }));
         }
-        // Remote images are linked directly; uploading photos from the device comes with the storage
-        // step (roadmap 5). Until then such events show the default photo.
-        if (input.coverUri && /^https?:\/\//.test(input.coverUri)) {
-          unwrap(await supabase.from('event_media').insert({ event_id: inserted.id, url: input.coverUri, position: 0 }));
+        // Uploaded photos are stored as their path in the bucket; remote images are linked directly.
+        const coverUrl = coverFile ?? (input.coverUri && /^https?:\/\//.test(input.coverUri) ? input.coverUri : null);
+        if (coverUrl) {
+          unwrap(await supabase.from('event_media').insert({ event_id: inserted.id, url: coverUrl, position: 0 }));
         }
         const event = await getEvent(inserted.id);
         if (!event) throw new ApiError('Das Event wurde gespeichert, konnte aber nicht geladen werden.', 'unknown');
