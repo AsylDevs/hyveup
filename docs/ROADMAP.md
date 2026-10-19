@@ -78,7 +78,15 @@ The app must keep working on mock data until the owner connects a Supabase proje
       set, today's start not over, start ≠ end; an end before the start means "ends the next day"
       and the form says so. Needs a new development build for iOS/Android
       (`@react-native-community/datetimepicker`, also in Expo Go).
-- [ ] Upload the cover image and the feed image or video to storage.
+- [ ] Upload the cover image and the feed image or video to storage, in two steps:
+  - [x] Cover photo (2026-10-19): Erstelle picks an image, scales it to 1600 px on the longest
+        side and saves it as JPEG (`expo-image-manipulator`, a few hundred kB instead of several MB),
+        uploads it into the account's folder in `event-media` before the event is created, and
+        removes it again if the event is refused. Bucket limits (migration `20261019010000`):
+        10 MB images/videos for event media, 5 MB images for avatars and logos. Needs a new
+        development build for iOS/Android (image manipulator). Live once "Nightly work" is merged.
+  - [ ] The "Feed" image or video (second media item), and changing the cover of an existing event
+        (with the edit item below).
 - [ ] Address search that returns coordinates for the map.
 - [ ] Edit and delete own events from the organizer profile.
 
@@ -184,8 +192,13 @@ posted or sent to third parties by the nightly runs.
   - [ ] Play feature graphic (1024×500) and 512 px icon; a real map screenshot (tiles don't load
         in the cloud workspace, take it from a phone); demo accounts for Apple's review on the live
         backend; re-shoot with real partner events once they exist.
-- [ ] Content plan for TikTok and Instagram Reels: 4 weeks of posts, hooks and captions, built around
-      weekly event roundups and voucher giveaways.
+- [x] Content plan for TikTok and Instagram Reels: 4 weeks of posts, hooks and captions, built around
+      weekly event roundups and voucher giveaways (`marketing/content/plan.md`). (2026-10-19) Five
+      formats (Thursday roundup, Deal-Drop, Spot-Check, Studi-Hacks, build in public), 11 Reels with
+      hooks, scripts and captions from Thu 5 Nov, a giveaway with Teilnahmebedingungen, rules for
+      photos, alcohol and "Werbung", answers for comments, a weekly numbers table. Starts once the
+      owner creates the accounts (see "Needs the owner"). Next: a CapCut template (violet cards,
+      logo end card) with the promo video below.
 - [ ] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
       the cloud workspace, plus two variants of the hook.
 - [ ] Pitch deck draft (problem, solution, market, traction plan, team, ask) for partners and investors.
@@ -242,7 +255,9 @@ posted or sent to third parties by the nightly runs.
       listing texts (done for all four, 2026-10-18); once the legal review is done, the landing page can take the root and the app
       move to `/app` or `app.hyveup.de`.
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
-      content, posting stays with you.
+      content, posting stays with you. Suggested: @hyveup.muc, Instagram as a Creator account, bio
+      and link in `marketing/content/plan.md` ("Before the first post"); the plan's first post is
+      Thursday 5 November.
 - [x] Decide: may companies publish events before they are verified? (2026-10-13) Yes: companies
       publish right away, only the purple check waits for verification (that is how the database
       already works). The terms reserve the switch to "only after verification" with 15 days' notice,

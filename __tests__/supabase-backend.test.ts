@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { lazyBackend, selectBackend } from '@/api';
 import { createSupabaseBackend, toApiError } from '@/api/supabase';
+import type { NewEventInput } from '@/api/types';
 import { eventFromCard, hhmm, mediaSource, profileFromRows, signUpMetadata, type EventCardRow } from '@/api/supabase-map';
 import { termsVersion } from '@/content/legal';
 import { eventImages, organizers } from '@/data/events';
@@ -119,23 +120,38 @@ describe('choosing the backend', () => {
   });
 });
 
-/** Records every query-builder call and answers with the given result. */
-function fakeClient(result: { data: unknown; error: unknown }, session: unknown = null, files: Record<string, { name: string; id: string | null }[]> = {}) {
+type Result = { data: unknown; error: unknown };
+
+/**
+ * Records every query-builder call and answers with the given result (or the one for the table in
+ * `options.tables`). Storage uploads are recorded too and fail with `options.uploadError`.
+ */
+function fakeClient(
+  result: Result,
+  session: unknown = null,
+  files: Record<string, { name: string; id: string | null }[]> = {},
+  options: { tables?: Record<string, Result>; uploadError?: unknown } = {},
+) {
   const calls: unknown[][] = [];
-  const builder: Record<string, unknown> = {};
-  const chain = new Proxy(builder, {
-    get(_t, prop) {
-      if (prop === 'then') return (resolve: (v: unknown) => void) => resolve(result);
-      return (...args: unknown[]) => {
-        calls.push([prop, ...args]);
-        return chain;
-      };
-    },
-  });
+  const chainFor = (answer: Result): unknown => {
+    const chain: unknown = new Proxy(
+      {},
+      {
+        get(_t, prop) {
+          if (prop === 'then') return (resolve: (v: unknown) => void) => resolve(answer);
+          return (...args: unknown[]) => {
+            calls.push([prop, ...args]);
+            return chain;
+          };
+        },
+      },
+    );
+    return chain;
+  };
   const client = {
     from: (table: string) => {
       calls.push(['from', table]);
-      return chain;
+      return chainFor(options.tables?.[table] ?? result);
     },
     rpc: async (name: string, params: unknown) => {
       calls.push(['rpc', name, params]);
@@ -156,6 +172,10 @@ function fakeClient(result: { data: unknown; error: unknown }, session: unknown 
         remove: async (paths: string[]) => {
           calls.push(['remove', bucket, paths]);
           return { data: [], error: null };
+        },
+        upload: async (path: string, body: Uint8Array, opts: unknown) => {
+          calls.push(['upload', bucket, path, Array.from(body), opts]);
+          return options.uploadError ? { data: null, error: options.uploadError } : { data: { path }, error: null };
         },
       }),
     },
@@ -221,6 +241,69 @@ describe('Supabase backend queries', () => {
     const api = createSupabaseBackend(URL, 'key', client);
     expect(await api.deals.claims()).toEqual([{ eventId: 'e1', code: 'drink up', claimedAt: '2026-10-11T00:00:00Z' }]);
     expect(calls).toContainEqual(['rpc', 'my_vouchers', undefined]);
+  });
+});
+
+describe('creating an event with a photo on Supabase', () => {
+  const input: NewEventInput = {
+    title: 'Fotoabend',
+    tagline: '',
+    description: 'Mit Bild',
+    category: 'kultur',
+    date: '2026-11-14',
+    start: '19:00',
+    end: '23:00',
+    venue: 'Café Kosmos',
+    district: 'Maxvorstadt',
+    city: 'München',
+    address: 'Dachauer Str. 7, 80335 München',
+    coordinate: { latitude: 48.1445, longitude: 11.5568 },
+    prices: [{ label: 'Eintritt', amount: 0 }],
+    coverUri: 'file:///tmp/cover.jpg',
+    coverData: 'AQID', // bytes 1, 2, 3
+  };
+  const eventId = '11111111-2222-3333-4444-555555555555';
+  const tables = {
+    profiles: { data: { id: 'u1', account_type: 'user', first_name: 'Emma', last_name: 'S', username: 'emma', bio: '', city: 'München' }, error: null },
+    organizers: { data: null, error: null },
+    events: { data: { id: eventId }, error: null },
+    event_media: { data: null, error: null },
+    event_cards: { data: card({ id: eventId, title: 'Fotoabend' }), error: null },
+  };
+
+  it('uploads the photo into the own folder first and links it as the cover', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1', email: 'e@x.de' } }, {}, { tables });
+    const event = await createSupabaseBackend(URL, 'key', client).events.create(input);
+    expect(event.id).toBe(eventId);
+    const upload = calls.find(([name]) => name === 'upload')!;
+    expect(upload[1]).toBe('event-media');
+    expect(upload[2]).toMatch(/^u1\/cover-[0-9a-z]+-[0-9a-z]{6}\.jpg$/);
+    expect(upload[3]).toEqual([1, 2, 3]);
+    expect(upload[4]).toMatchObject({ contentType: 'image/jpeg', upsert: false });
+    expect(calls.indexOf(upload)).toBeLessThan(calls.findIndex((c) => c[0] === 'from' && c[1] === 'events'));
+    expect(calls).toContainEqual(['insert', { event_id: eventId, url: upload[2], position: 0 }]);
+  });
+
+  it('creates no event when the upload fails', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1' } }, {}, { tables, uploadError: { message: 'Payload too large' } });
+    await expect(createSupabaseBackend(URL, 'key', client).events.create(input)).rejects.toMatchObject({ code: 'network' });
+    expect(calls).not.toContainEqual(['from', 'events']);
+  });
+
+  it('removes the uploaded photo again when the event is refused', async () => {
+    const refused = { ...tables, events: { data: null, error: { code: '42501', message: 'denied' } } };
+    const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1' } }, {}, { tables: refused });
+    await expect(createSupabaseBackend(URL, 'key', client).events.create(input)).rejects.toBeTruthy();
+    const path = calls.find(([name]) => name === 'upload')![2];
+    expect(calls).toContainEqual(['remove', 'event-media', [path]]);
+    expect(calls).not.toContainEqual(['from', 'event_media']);
+  });
+
+  it('links a remote image without uploading', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1' } }, {}, { tables });
+    await createSupabaseBackend(URL, 'key', client).events.create({ ...input, coverUri: 'https://example.com/a.jpg', coverData: null });
+    expect(calls.some(([name]) => name === 'upload')).toBe(false);
+    expect(calls).toContainEqual(['insert', { event_id: eventId, url: 'https://example.com/a.jpg', position: 0 }]);
   });
 });
 

@@ -3,6 +3,58 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-19 (growth run, Monday 04:17)
+
+- The 01:57 run had finished (log entry, last commit at 02:04), so this run worked freely; it
+  stayed in `marketing/` and `docs/`.
+- Chose the 4-week TikTok/Instagram content plan: the outreach kit promises organizers that hyve up
+  posts for them, Phase 1 outreach starts in November, and a running account with local followers
+  makes that promise believable (and is the main channel for Phase 2's 1,000 waitlist sign-ups).
+  The Play feature graphic was smaller but helps nobody before store builds exist.
+- `marketing/content/plan.md`: setup for the owner (handle, Creator account, bio, waitlist link
+  with `utm_source`), safety rules (photo rights and KUG, no drinking shown, "Werbung" label for
+  partner deals, music from the app libraries), five formats with days and times, a 90-minute
+  weekly routine, 11 Reels over four weeks from Thu 5 Nov (hooks with alternatives, shot lists,
+  scripts, German captions and hashtags), a giveaway with Teilnahmebedingungen, story polls,
+  answers for comments/DMs, a weekly numbers table.
+- Decided myself (overrule if you like): handle @hyveup.muc; three Reels a week, same Reel on both
+  platforms; deals before the app exists are shown as "Code im Story-Highlight"; the plan names no
+  specific event dates (roundups are filled each Wednesday; Christmas-market dates checked that week,
+  since muenchen.de didn't show 2026 dates in search).
+- Checks: document only, no app code changed; weekdays of the calendar checked (5 Nov is a Thursday,
+  first Advent 29 Nov).
+- Next growth step: CapCut template + first 15–30 s promo video from app screens, or the Play
+  feature graphic and icon.
+- Owner: create the TikTok and Instagram accounts (handle suggestion in the plan) when you want the
+  plan to start; nothing urgent.
+
+## 2026-10-19 (nightly product run, Monday 01:57)
+
+- Checked first: "Nightly work" (PR #5) was merged Sunday morning; the "Database migrations" and CI
+  runs on `main` succeeded, so `reports` is live. (The Supabase connector in this session only sees
+  another project, "qnav-intel", so I checked through the GitHub Actions runs instead and touched
+  nothing there.)
+- Chose the cover photo upload (roadmap 5): Phase 0 is "done" only when organizers can post events
+  with photos, and on the live backend a new event so far always showed the default workshop photo.
+  Before Phase 1 outreach in November, a partner's first event must look like theirs.
+- Erstelle: tapping the purple header picks a photo (images only); on "Event erstellen" it is scaled
+  to 1600 px and re-encoded as JPEG, then uploaded into the person's own folder in the `event-media`
+  bucket before the event is saved. If the upload fails, no event is created and the form says
+  "Das Titelbild konnte nicht hochgeladen werden…"; if the event is refused, the photo is removed
+  again. Account deletion already empties that folder.
+- Database: migration `20261019010000_upload_limits` sets size and type limits on the buckets
+  (event media 10 MB, images and videos; avatars and logos 5 MB, images only).
+- Decided myself (overrule if you like): 1600 px / JPEG quality 0.8 for covers; the "Feed" image or
+  video field is still not uploaded (next step).
+- Checks: typecheck, lint, 115 unit tests (10 new), 59 database tests (2 new), web export, smoke
+  test 13/13 (the create flow now picks a cover photo and checks it shows on the event page); a
+  4000×3000 test image came out as 1600×1200 on the event page (screenshot looked at).
+- Not tested: the real upload to Supabase Storage (the cloud shell can't reach supabase.co); try it
+  on the nightly preview once Vercel has built it.
+- Needs a new development build for iOS/Android (new native module `expo-image-manipulator`).
+- Next: the Feed image/video upload, address search with coordinates, or the e-mail per report.
+- Owner: nothing urgent. After merging "Nightly work": create one event with a photo on hyveup.de.
+
 ## 2026-10-18 (growth run, Sunday 04:17)
 
 - The 01:57 run had finished (log entry and last commit at 02:10), so this run could work freely;

@@ -26,6 +26,7 @@ _parser.add_argument('--shots', help='folder for screenshots of the main screens
 _args = _parser.parse_args()
 ROOT = os.path.abspath(_args.dist)
 SHOTS = _args.shots
+REPO = os.path.dirname(HERE)
 
 
 class SpaHandler(http.server.SimpleHTTPRequestHandler):
@@ -163,10 +164,19 @@ async def flow_user_tabs(pg, base):
     # 22:00 + 3 h runs past midnight, so the form says when it ends.
     await expect_text(pg, 'Endet am nächsten Tag um 01:00 Uhr.')
     await shot(pg, 'create-schedule')
+    # Cover photo: picked from a file, scaled and re-encoded as JPEG before the event is created.
+    async with pg.expect_file_chooser() as chooser:
+        await pg.get_by_label('Titelbild hinzufügen').click()
+    await (await chooser.value).set_files(os.path.join(REPO, 'assets/images/events/concert.jpg'))
+    await pg.get_by_label('Titelbild ändern').wait_for()
     await click_top(pg, 'div', 'Event erstellen')
     await expect_path(pg, '/event/')
     await expect_text(pg, 'Smoke Test Event')
     await expect_text(pg, '22:00 - 01:00 Uhr')
+    await pg.wait_for_function(
+        "() => [...document.querySelectorAll('img')].some(i => /^(data:image\\/jpeg|blob:)/.test(i.src) && i.naturalWidth > 0)",
+        timeout=8000,
+    )
     # The backend keeps it: a reload (deep link to the event) still finds it.
     await pg.reload()
     await expect_text(pg, 'Smoke Test Event', 15000)

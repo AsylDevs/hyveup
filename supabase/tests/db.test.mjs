@@ -522,6 +522,33 @@ describe('storage', () => {
     assert.equal(await affected(jonas, `delete from storage.objects where name = $1`, [`${emma}/spieleabend.jpg`]), 0);
     assert.equal(await affected(emma, `delete from storage.objects where name = $1`, [`${emma}/spieleabend.jpg`]), 1);
   });
+
+  it('limits the size and type of uploads per bucket', async () => {
+    const buckets = (await db.query('select id, public, file_size_limit, allowed_mime_types from storage.buckets order by id')).rows;
+    assert.deepEqual(
+      buckets.map((b) => [b.id, b.public, Number(b.file_size_limit)]),
+      [
+        ['avatars', true, 5 * 1024 * 1024],
+        ['event-media', true, 10 * 1024 * 1024],
+        ['logos', true, 5 * 1024 * 1024],
+      ],
+    );
+    for (const bucket of buckets) {
+      assert.ok(bucket.allowed_mime_types.includes('image/jpeg'), bucket.id);
+      assert.ok(bucket.allowed_mime_types.every((type) => /^(image|video)\//.test(type)), bucket.id);
+      assert.equal(bucket.allowed_mime_types.some((type) => type.startsWith('video/')), bucket.id === 'event-media', bucket.id);
+    }
+  });
+
+  it('stores an uploaded cover as its path, shown on the event card', async () => {
+    const eventId = await createEvent(emma, { title: 'Fotoabend' });
+    const path = `${emma}/cover-abc123-xyz789.jpg`;
+    await upload(emma, 'event-media', path);
+    await as(emma, 'insert into public.event_media (event_id, url, position) values ($1, $2, 0)', [eventId, path]);
+    const card = await cardOf(null, eventId);
+    assert.deepEqual(card.media.map((m) => m.url), [path]);
+    await fails(as(jonas, 'insert into public.event_media (event_id, url, position) values ($1, $2, 1)', [eventId, `${jonas}/x.jpg`]), PERMISSION_DENIED);
+  });
 });
 
 describe('deleting an account', () => {

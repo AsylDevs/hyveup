@@ -14,11 +14,13 @@ import { ImagePlus, Plus, Search, Upload } from '@/components/icons';
 import { BackButton, Button, Chip, TextField } from '@/components/ui';
 import { MUNICH, categories, type CategoryId, type DealType } from '@/data/events';
 import { parsePrice } from '@/lib/format';
+import { prepareCover } from '@/lib/prepareImage';
 import { checkSchedule, endsNextDay, isoDay, MAX_YEARS_AHEAD, suggestEnd } from '@/lib/schedule';
 import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 type PriceRow = { group: string; amount: string };
+type PickedImage = { uri: string; width?: number; height?: number };
 
 /** "Erstelle" tab: the Create Event form from Figma. */
 export default function ErstelleScreen() {
@@ -27,7 +29,7 @@ export default function ErstelleScreen() {
   const profile = useApp((s) => s.profile);
   const [busy, setBusy] = useState(false);
 
-  const [cover, setCover] = useState<string | null>(null);
+  const [cover, setCover] = useState<PickedImage | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState<string | null>(null);
@@ -52,6 +54,12 @@ export default function ErstelleScreen() {
   const pick = async (set: (uri: string) => void) => {
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], quality: 0.8 });
     if (!res.canceled && res.assets[0]) set(res.assets[0].uri);
+  };
+
+  const pickCover = async () => {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+    const asset = !res.canceled ? res.assets[0] : undefined;
+    if (asset) setCover({ uri: asset.uri, width: asset.width, height: asset.height });
   };
 
   const submit = async () => {
@@ -87,11 +95,16 @@ export default function ErstelleScreen() {
       deal: dealTitle.trim()
         ? { type: dealType, title: dealTitle.trim(), description: dealText.trim(), code: dealCode.trim(), terms: dealTerms.trim() }
         : undefined,
-      coverUri: cover,
     };
     if (!input.prices.length) input.prices = [{ label: 'Eintritt', amount: 0 }];
     setBusy(true);
     try {
+      if (cover) {
+        // Scaled to 1600 px and saved as JPEG before the upload.
+        const photo = await prepareCover(cover.uri, cover.width, cover.height);
+        input.coverUri = photo.uri;
+        input.coverData = photo.base64;
+      }
       const event = await createEvent(input);
       router.push({ pathname: '/event/[id]', params: { id: event.id } });
     } catch (e) {
@@ -104,8 +117,8 @@ export default function ErstelleScreen() {
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom + 8 }} keyboardShouldPersistTaps="handled">
-        <Pressable onPress={() => pick(setCover)} accessibilityRole="button" accessibilityLabel="Titelbild hinzufügen" style={[styles.header, { paddingTop: insets.top + 16 }]}>
-          {cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+        <Pressable onPress={pickCover} accessibilityRole="button" accessibilityLabel={cover ? 'Titelbild ändern' : 'Titelbild hinzufügen'} style={[styles.header, { paddingTop: insets.top + 16 }]}>
+          {cover ? <Image source={{ uri: cover.uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
           <View style={styles.headerTop}>
             <BackButton tone="white" onPress={() => router.navigate('/karte')} />
           </View>
