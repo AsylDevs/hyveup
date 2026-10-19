@@ -78,7 +78,15 @@ The app must keep working on mock data until the owner connects a Supabase proje
       set, today's start not over, start ≠ end; an end before the start means "ends the next day"
       and the form says so. Needs a new development build for iOS/Android
       (`@react-native-community/datetimepicker`, also in Expo Go).
-- [ ] Upload the cover image and the feed image or video to storage.
+- [ ] Upload the cover image and the feed image or video to storage, in two steps:
+  - [x] Cover photo (2026-10-19): Erstelle picks an image, scales it to 1600 px on the longest
+        side and saves it as JPEG (`expo-image-manipulator`, a few hundred kB instead of several MB),
+        uploads it into the account's folder in `event-media` before the event is created, and
+        removes it again if the event is refused. Bucket limits (migration `20261019010000`):
+        10 MB images/videos for event media, 5 MB images for avatars and logos. Needs a new
+        development build for iOS/Android (image manipulator). Live once "Nightly work" is merged.
+  - [ ] The "Feed" image or video (second media item), and changing the cover of an existing event
+        (with the edit item below).
 - [ ] Address search that returns coordinates for the map.
 - [ ] Edit and delete own events from the organizer profile.
 
