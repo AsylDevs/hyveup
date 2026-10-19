@@ -3,6 +3,31 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-19 (growth run, Monday 04:17)
+
+- The 01:57 run had finished (log entry, last commit at 02:04), so this run worked freely; it
+  stayed in `marketing/` and `docs/`.
+- Chose the 4-week TikTok/Instagram content plan: the outreach kit promises organizers that hyve up
+  posts for them, Phase 1 outreach starts in November, and a running account with local followers
+  makes that promise believable (and is the main channel for Phase 2's 1,000 waitlist sign-ups).
+  The Play feature graphic was smaller but helps nobody before store builds exist.
+- `marketing/content/plan.md`: setup for the owner (handle, Creator account, bio, waitlist link
+  with `utm_source`), safety rules (photo rights and KUG, no drinking shown, "Werbung" label for
+  partner deals, music from the app libraries), five formats with days and times, a 90-minute
+  weekly routine, 11 Reels over four weeks from Thu 5 Nov (hooks with alternatives, shot lists,
+  scripts, German captions and hashtags), a giveaway with Teilnahmebedingungen, story polls,
+  answers for comments/DMs, a weekly numbers table.
+- Decided myself (overrule if you like): handle @hyveup.muc; three Reels a week, same Reel on both
+  platforms; deals before the app exists are shown as "Code im Story-Highlight"; the plan names no
+  specific event dates (roundups are filled each Wednesday; Christmas-market dates checked that week,
+  since muenchen.de didn't show 2026 dates in search).
+- Checks: document only, no app code changed; weekdays of the calendar checked (5 Nov is a Thursday,
+  first Advent 29 Nov).
+- Next growth step: CapCut template + first 15–30 s promo video from app screens, or the Play
+  feature graphic and icon.
+- Owner: create the TikTok and Instagram accounts (handle suggestion in the plan) when you want the
+  plan to start; nothing urgent.
+
 ## 2026-10-19 (nightly product run, Monday 01:57)
 
 - Checked first: "Nightly work" (PR #5) was merged Sunday morning; the "Database migrations" and CI
