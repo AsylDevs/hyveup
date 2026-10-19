@@ -209,6 +209,11 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
+- [ ] Renew the GitHub secret `SUPABASE_ACCESS_TOKEN` (found 2026-10-19): after the merge of PR #6
+      the "Database migrations" run failed at "Link the project" with "Invalid access token" (also on
+      a re-run), so migration `20261019010000_upload_limits` is not live yet. Supabase → Account →
+      Access Tokens → new token, update the secret, then run "Database migrations" on `main` by hand.
+      The same token deploys the `waitlist` function and the auth settings.
 - [x] Supabase project `hyve-up` (Frankfurt) created, schema and sample data applied, nightly
       preview connected. (2026-10-11) The e-mail templates are applied by GitHub Actions
       (access token set); left for you: an e-mail sender (Brevo account + 3 GitHub secrets,
