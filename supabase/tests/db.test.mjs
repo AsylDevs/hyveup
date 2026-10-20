@@ -385,6 +385,45 @@ describe('events', () => {
     assert.equal((await cardOf(jonas, emmasEvent)).deal.code, undefined);
     assert.equal((await cardOf(emma, emmasEvent)).deal.code, 'SPIEL');
   });
+
+  it('can have their deal and cover changed by the creator, as the app does when editing', async () => {
+    // The app updates the deal in place (an upsert would need SELECT on the hidden code column),
+    // so vouchers guests already claimed stay valid and show the new code.
+    const change = `update public.deals set type = 'discount', title = $2, code = $3 where event_id = $1`;
+    await as(jonas, 'select * from public.claim_voucher($1)', [emmasEvent]);
+    assert.equal(await affected(emma, change, [emmasEvent, '2 für 1', 'SPIEL2']), 1);
+    const card = await cardOf(emma, emmasEvent);
+    assert.equal(card.deal.title, '2 für 1');
+    assert.equal(card.deal.code, 'SPIEL2');
+    assert.deepEqual((await rows(jonas, 'select * from public.my_vouchers()')).map((v) => [v.event_id, v.code]), [[emmasEvent, 'SPIEL2']]);
+    assert.equal(await affected(jonas, change, [emmasEvent, 'Gehackt', 'X']), 0);
+
+    const [cover] = await rows(emma, 'select id from public.event_media where event_id = $1 and position = 0', [emmasEvent]);
+    assert.equal(await affected(jonas, 'delete from public.event_media where id = $1', [cover.id]), 0);
+    assert.equal(await affected(emma, 'delete from public.event_media where id = $1', [cover.id]), 1);
+    await as(emma, `insert into public.event_media (event_id, url, position) values ($1, 'neu.jpg', 0)`, [emmasEvent]);
+    assert.deepEqual((await cardOf(null, emmasEvent)).media.map((m) => m.url), ['neu.jpg', 'b.jpg']);
+
+    // Clearing the deal takes the claimed vouchers with it.
+    assert.equal(await affected(jonas, 'delete from public.deals where event_id = $1', [emmasEvent]), 0);
+    assert.equal(await affected(emma, 'delete from public.deals where event_id = $1', [emmasEvent]), 1);
+    assert.deepEqual(await rows(jonas, 'select * from public.my_vouchers()'), []);
+  });
+
+  it('take their photos, deal, likes and vouchers along when deleted', async () => {
+    const gone = await createEvent(emma, { title: 'Wird gelöscht' });
+    await as(emma, `insert into public.event_media (event_id, url) values ($1, 'x.jpg')`, [gone]);
+    await as(emma, `insert into public.deals (event_id, title, code) values ($1, 'Gratis', 'WEG')`, [gone]);
+    await as(jonas, 'insert into public.likes (event_id) values ($1)', [gone]);
+    await as(jonas, 'select * from public.claim_voucher($1)', [gone]);
+    assert.equal(await affected(emma, 'delete from public.events where id = $1', [gone]), 1);
+    const left = await db.query(
+      `select (select count(*) from public.event_media where event_id = $1) + (select count(*) from public.deals where event_id = $1)
+        + (select count(*) from public.likes where event_id = $1) + (select count(*) from public.voucher_claims where event_id = $1) as n`,
+      [gone],
+    );
+    assert.equal(Number(left.rows[0].n), 0);
+  });
 });
 
 describe('likes', () => {

@@ -307,6 +307,92 @@ describe('creating an event with a photo on Supabase', () => {
   });
 });
 
+describe('editing and deleting an event on Supabase', () => {
+  const eventId = '11111111-2222-3333-4444-555555555555';
+  const input: NewEventInput = {
+    title: 'Fotoabend XL',
+    tagline: '',
+    description: 'Mit Bild',
+    category: 'kultur',
+    date: '2026-11-14',
+    start: '19:00',
+    end: '23:00',
+    venue: 'Café Kosmos',
+    district: 'Maxvorstadt',
+    city: 'München',
+    address: 'Dachauer Str. 7, 80335 München',
+    coordinate: { latitude: 48.1445, longitude: 11.5568 },
+    prices: [{ label: 'Eintritt', amount: 0 }],
+  };
+  const tables = (createdBy: string | null) => ({
+    events: { data: null, error: null },
+    deals: { data: null, error: null },
+    event_media: {
+      data: [
+        { id: 'm0', url: 'u1/cover-old.jpg', position: 0 },
+        { id: 'm1', url: 'bundled:party', position: 1 },
+      ],
+      error: null,
+    },
+    event_cards: { data: card({ id: eventId, created_by: createdBy, deal: null }), error: null },
+  });
+  const session = { user: { id: 'u1' } };
+
+  it('updates the columns and keeps the cover', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, session, {}, { tables: tables('u1') });
+    const event = await createSupabaseBackend(URL, 'key', client).events.update(eventId, input);
+    expect(event.id).toBe(eventId);
+    expect(calls).toContainEqual(['update', expect.objectContaining({ title: 'Fotoabend XL', starts_on: '2026-11-14', end_time: '23:00' })]);
+    expect(calls.find((c) => c[0] === 'update')![1]).not.toHaveProperty('organizer_id');
+    expect(calls.some(([name]) => name === 'upload')).toBe(false);
+    expect(calls.some(([name]) => name === 'remove')).toBe(false);
+  });
+
+  it('changes the deal in place, or adds it, and replaces the cover, removing the old file', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, session, {}, { tables: tables('u1') });
+    const deal = { type: 'drink' as const, title: 'Freigetränk', description: '', code: 'FOTO', terms: '' };
+    await createSupabaseBackend(URL, 'key', client).events.update(eventId, { ...input, deal, coverUri: 'file:///c.jpg', coverData: 'AQID' });
+    // The event had no deal yet (see card()), so it is added.
+    expect(calls).toContainEqual(['insert', { event_id: eventId, ...deal }]);
+    const path = calls.find(([name]) => name === 'upload')![2];
+    expect(calls).toContainEqual(['in', 'id', ['m0']]);
+    expect(calls).toContainEqual(['insert', { event_id: eventId, url: path, position: 0 }]);
+    expect(calls).toContainEqual(['remove', 'event-media', ['u1/cover-old.jpg']]);
+  });
+
+  it('deletes the event, then its uploaded files (not bundled photos)', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, session, {}, { tables: tables('u1') });
+    await createSupabaseBackend(URL, 'key', client).events.remove(eventId);
+    const deleteAt = calls.findIndex((c) => c[0] === 'delete');
+    expect(deleteAt).toBeGreaterThan(-1);
+    const removeAt = calls.findIndex((c) => c[0] === 'remove');
+    expect(calls[removeAt]).toEqual(['remove', 'event-media', ['u1/cover-old.jpg']]);
+    expect(removeAt).toBeGreaterThan(deleteAt);
+  });
+
+  it('changes an existing deal in place and removes a cleared one', async () => {
+    const withDeal = { ...tables('u1'), event_cards: { data: card({ id: eventId, created_by: 'u1', deal: { type: 'drink', title: 'Alt', description: '', code: 'ALT', terms: '' } }), error: null } };
+    const deal = { type: 'discount' as const, title: 'Neu', description: '', code: 'NEU', terms: '' };
+    const first = fakeClient({ data: null, error: null }, session, {}, { tables: withDeal });
+    await createSupabaseBackend(URL, 'key', first.client).events.update(eventId, { ...input, deal });
+    expect(first.calls).toContainEqual(['update', deal]);
+    expect(first.calls).not.toContainEqual(['insert', { event_id: eventId, ...deal }]);
+
+    const second = fakeClient({ data: null, error: null }, session, {}, { tables: withDeal });
+    await createSupabaseBackend(URL, 'key', second.client).events.update(eventId, input);
+    const from = second.calls.findIndex((c) => c[0] === 'from' && c[1] === 'deals');
+    expect(second.calls[from + 1]).toEqual(['delete']);
+  });
+
+  it("refuses someone else's event before changing anything", async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, session, {}, { tables: tables('someone-else') });
+    const api = createSupabaseBackend(URL, 'key', client);
+    await expect(api.events.update(eventId, input)).rejects.toMatchObject({ code: 'not_allowed' });
+    await expect(api.events.remove(eventId)).rejects.toMatchObject({ code: 'not_allowed' });
+    expect(calls.some(([name]) => name === 'update' || name === 'delete')).toBe(false);
+  });
+});
+
 describe('deleting the account on Supabase', () => {
   it('removes the uploaded files first, then the account, then forgets the session', async () => {
     const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1' } }, {

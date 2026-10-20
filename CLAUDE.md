@@ -25,8 +25,8 @@ Read `AGENTS.md` as well (Expo rules). This file covers the project specifics.
 
 | Path | What |
 | --- | --- |
-| `src/app/` | Screens: splash, onboarding, login, `register/[step]`, `password/[step]`, tabs (`karte`, `entdecke`, `erstelle`, `profil`), `event/[id]`, `organizer/[id]`, `profile-edit`, `account-delete`, `info/[page]` |
-| `src/components/` | UI kit (`ui.tsx`), `FormStep`, `VerifyCode`, `WelcomeScreen`, `EventCards`, `Organizer`, maps, sheets, filter |
+| `src/app/` | Screens: splash, onboarding, login, `register/[step]`, `password/[step]`, tabs (`karte`, `entdecke`, `erstelle`, `profil`), `event/[id]`, `event-edit/[id]`, `organizer/[id]`, `profile-edit`, `account-delete`, `info/[page]` |
+| `src/components/` | UI kit (`ui.tsx`), `EventForm` (Erstelle and editing), `FormStep`, `VerifyCode`, `WelcomeScreen`, `EventCards`, `Organizer`, maps, sheets, filter |
 | `src/theme/` | Colors (primary `#620CF6`), Rubik font names, radii, shadows |
 | `assets/images/events/` | Original 1080 px photos from Figma (party, concert, workshop, dancing), Club N! logo, avatars |
 | `src/api/` | Backend contract (`types.ts`), the on-device mock (`mock.ts`), Supabase (`supabase.ts`, row mapping in `supabase-map.ts`, loaded lazily) and the `api` instance (`index.ts`, picks Supabase when both env vars are set) |

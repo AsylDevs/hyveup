@@ -146,6 +146,49 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
     return row ? eventFromCard(row, url) : null;
   }
 
+  /** The columns of `events` the app writes, from the form's input. */
+  function eventColumns(input: NewEventInput) {
+    return {
+      title: input.title,
+      tagline: input.tagline,
+      description: input.description,
+      category: input.category,
+      starts_on: input.date,
+      start_time: input.start,
+      end_time: input.end || null,
+      venue: input.venue,
+      district: input.district,
+      city: input.city,
+      address: input.address,
+      latitude: input.coordinate.latitude,
+      longitude: input.coordinate.longitude,
+      prices: input.prices,
+    };
+  }
+
+  /** Paths of uploaded files (not bundled photos or remote links) among an event's media URLs. */
+  const uploadedPaths = (urls: string[]) => urls.filter((u) => !u.startsWith('bundled:') && !/^https?:\/\//.test(u));
+
+  async function mediaOf(eventId: string) {
+    const rows = unwrap(await supabase.from('event_media').select('id, url, position').eq('event_id', eventId)) as
+      | { id: string; url: string; position: number }[]
+      | null;
+    return rows ?? [];
+  }
+
+  /** Removes files from the event-media bucket; a leftover file is not worth failing over. */
+  async function removeFiles(paths: string[]) {
+    if (paths.length) await supabase.storage.from('event-media').remove(paths).catch(() => undefined);
+  }
+
+  /** The event if the signed-in person created it; otherwise a German "not yours" error. */
+  async function ownEvent(id: string, userId: string) {
+    const event = await getEvent(id);
+    if (!event) throw new ApiError('Dieses Event gibt es nicht mehr.', 'not_allowed');
+    if (event.createdBy !== userId) throw new ApiError('Nur wer das Event erstellt hat, kann es ändern.', 'not_allowed');
+    return event;
+  }
+
   return {
     kind: 'supabase',
 
@@ -310,23 +353,7 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
           inserted = unwrap(
             await supabase
               .from('events')
-              .insert({
-                organizer_id: profile.organizerId ?? null,
-                title: input.title,
-                tagline: input.tagline,
-                description: input.description,
-                category: input.category,
-                starts_on: input.date,
-                start_time: input.start,
-                end_time: input.end || null,
-                venue: input.venue,
-                district: input.district,
-                city: input.city,
-                address: input.address,
-                latitude: input.coordinate.latitude,
-                longitude: input.coordinate.longitude,
-                prices: input.prices,
-              })
+              .insert({ organizer_id: profile.organizerId ?? null, ...eventColumns(input) })
               .select('id')
               .single(),
           ) as { id: string };
@@ -345,6 +372,46 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         const event = await getEvent(inserted.id);
         if (!event) throw new ApiError('Das Event wurde gespeichert, konnte aber nicht geladen werden.', 'unknown');
         return event;
+      },
+
+      async update(id: string, input: NewEventInput) {
+        const user = await requireUser();
+        const current = await ownEvent(id, user.id);
+        // A new photo goes up first, so a failed upload changes nothing.
+        const coverFile = input.coverData ? await uploadCover(user.id, input.coverData) : null;
+        try {
+          unwrap(await supabase.from('events').update(eventColumns(input)).eq('id', id));
+        } catch (e) {
+          if (coverFile) await removeFiles([coverFile]);
+          throw e;
+        }
+        if (input.deal) {
+          // Changed in place, so vouchers guests already claimed stay valid (an upsert would need read
+          // access to the hidden code column); inserted when the event had no deal yet.
+          if (current.deal) unwrap(await supabase.from('deals').update(input.deal).eq('event_id', id));
+          else unwrap(await supabase.from('deals').insert({ event_id: id, ...input.deal }));
+        } else if (current.deal) {
+          unwrap(await supabase.from('deals').delete().eq('event_id', id));
+        }
+        const coverUrl = coverFile ?? (input.coverUri && /^https?:\/\//.test(input.coverUri) ? input.coverUri : null);
+        if (coverUrl) {
+          const old = (await mediaOf(id)).filter((m) => m.position === 0);
+          if (old.length) unwrap(await supabase.from('event_media').delete().in('id', old.map((m) => m.id)));
+          unwrap(await supabase.from('event_media').insert({ event_id: id, url: coverUrl, position: 0 }));
+          await removeFiles(uploadedPaths(old.map((m) => m.url)));
+        }
+        const event = await getEvent(id);
+        if (!event) throw new ApiError('Das Event wurde gespeichert, konnte aber nicht geladen werden.', 'unknown');
+        return event;
+      },
+
+      async remove(id: string) {
+        const user = await requireUser();
+        await ownEvent(id, user.id);
+        const media = await mediaOf(id);
+        unwrap(await supabase.from('events').delete().eq('id', id));
+        // The rows went with the event (cascade); the files in storage have to be removed by hand.
+        await removeFiles(uploadedPaths(media.map((m) => m.url)));
       },
     },
 

@@ -38,9 +38,10 @@ Build: `expo export -p web`, output `dist/`.
 | Password reset | `src/app/password/[step].tsx` | Passwort vergessen? / Code eingeben / Neues Passwort erstellen |
 | **Karte**: map with pins, card carousel (with category badge), filter sheet, list view | `src/app/(tabs)/karte.tsx` | Map, Map List |
 | **Entdecke**: full-screen vertical feed | `src/app/(tabs)/entdecke.tsx` | Discover |
-| **Erstelle**: create event form | `src/app/(tabs)/erstelle.tsx` | Create Event |
+| **Erstelle**: create event form (form in `src/components/EventForm.tsx`) | `src/app/(tabs)/erstelle.tsx` | Create Event |
+| Edit or delete an own event (pencil on the event page) | `src/app/event-edit/[id].tsx` | Create Event (same form) |
 | **Profil**: user profile, or the organizer profile for company accounts | `src/app/(tabs)/profil.tsx` | Profil, Club N! |
-| Event detail + deal voucher, "Melden" (report, hide) | `src/app/event/[id].tsx` | Event |
+| Event detail + deal voucher, "Melden" (report, hide), pencil on own events | `src/app/event/[id].tsx` | Event |
 | Organizer profile with its events, "Melden" (report, block) | `src/app/organizer/[id].tsx` | Club N! |
 | Edit profile / company contact details | `src/app/profile-edit.tsx` | Persönliche Daten, Kontaktdaten |
 | Delete account (type LÖSCHEN to confirm) | `src/app/account-delete.tsx` | none (built from the form screens; needs a design check) |

@@ -89,6 +89,8 @@ export type HyveEvent = {
   organizer: Organizer;
   images: ImageSourcePropType[];
   likes: number;
+  /** Account id of the person who created the event in the app; missing for the sample events. */
+  createdBy?: string;
   popular?: boolean;
   eventOfTheDay?: boolean;
 };

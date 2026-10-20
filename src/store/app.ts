@@ -52,6 +52,8 @@ type AppState = {
   resetFilters: () => void;
   toggleLike: (eventId: string) => Promise<void>;
   createEvent: (input: NewEventInput) => Promise<HyveEvent>;
+  updateEvent: (id: string, input: NewEventInput) => Promise<HyveEvent>;
+  deleteEvent: (id: string) => Promise<void>;
   claimDeal: (eventId: string) => Promise<DealClaim>;
   /** Sends a report; nothing is hidden here (use `setHidden` / `setBlocked`). */
   report: (input: ReportInput) => Promise<void>;
@@ -175,6 +177,23 @@ export const useApp = create<AppState>()(
           const event = await api.events.create(input);
           set({ events: [event, ...get().events.filter((e) => e.id !== event.id)] });
           return event;
+        },
+
+        updateEvent: async (id, input) => {
+          const event = await api.events.update(id, input);
+          set({ events: get().events.map((e) => (e.id === id ? event : e)) });
+          if (!event.deal) {
+            const { [id]: _, ...claims } = get().claims;
+            set({ claims });
+          }
+          return event;
+        },
+
+        deleteEvent: async (id) => {
+          await api.events.remove(id);
+          const { [id]: _like, ...liked } = get().liked;
+          const { [id]: _claim, ...claims } = get().claims;
+          set({ events: get().events.filter((e) => e.id !== id), liked, claims });
         },
 
         claimDeal: async (eventId) => {
