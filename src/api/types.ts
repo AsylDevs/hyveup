@@ -41,7 +41,7 @@ export type SignUpInput = {
   city?: string;
 };
 
-export type NewEventInput = Omit<HyveEvent, 'id' | 'organizer' | 'likes' | 'images' | 'popular' | 'eventOfTheDay'> & {
+export type NewEventInput = Omit<HyveEvent, 'id' | 'organizer' | 'likes' | 'images' | 'popular' | 'eventOfTheDay' | 'createdBy'> & {
   /** Local file or remote URL of the cover image; the default photo when missing. */
   coverUri?: string | null;
   /**
@@ -117,6 +117,13 @@ export interface EventsApi {
   list(query?: EventQuery): Promise<HyveEvent[]>;
   get(id: string): Promise<HyveEvent | null>;
   create(input: NewEventInput): Promise<HyveEvent>;
+  /**
+   * Changes an own event. Without `coverData`/`coverUri` the cover stays as it is; without `deal`
+   * the voucher is removed (with the claims of it).
+   */
+  update(id: string, input: NewEventInput): Promise<HyveEvent>;
+  /** Deletes an own event with its photos, deal and vouchers. */
+  remove(id: string): Promise<void>;
 }
 
 export interface OrganizersApi {

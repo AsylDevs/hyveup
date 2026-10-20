@@ -132,6 +132,7 @@ export function eventFromCard(row: EventCardRow, supabaseUrl: string): HyveEvent
     organizer: organizerFromCard(row, supabaseUrl),
     images: images.length ? images : [eventImages.workshop],
     likes: row.likes_count,
+    ...(row.created_by ? { createdBy: row.created_by } : {}),
     popular: row.is_popular,
     eventOfTheDay: row.is_event_of_the_day,
   };

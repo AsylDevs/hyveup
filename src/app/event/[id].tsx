@@ -23,7 +23,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { MiniMap } from '@/components/MiniMap';
 import { OrgAvatar, VerifiedBadge } from '@/components/Organizer';
 import { ReportSheet } from '@/components/ReportSheet';
-import { Calendar, Check, Clock, Copy, EyeOff, Flag, Link2, Lock, MapPin, Share2, type LucideIcon } from '@/components/icons';
+import { Calendar, Check, Clock, Copy, EyeOff, Flag, Link2, Lock, MapPin, Pencil, Share2, type LucideIcon } from '@/components/icons';
 import { BackButton, Button, DrinkIcon, IconButton, Row } from '@/components/ui';
 import { formatDate, getOrganizer, type HyveEvent } from '@/data/events';
 import { useApp, useEvent } from '@/store/app';
@@ -43,6 +43,7 @@ export default function EventDetail() {
   const blockedOrg = useApp((s) => !!event && !!s.blocked[event.organizer.id]);
   const hidden = useApp((s) => !!event && !!s.hidden[event.id]) || blockedOrg;
   const own = useApp((s) => !!event && !!s.profile && (s.profile.organizerId === event.organizer.id || `user:${s.profile.id}` === event.organizer.id));
+  const created = useApp((s) => !!event?.createdBy && s.profile?.id === event.createdBy);
   const setHidden = useApp((s) => s.setHidden);
   const setBlocked = useApp((s) => s.setBlocked);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/karte'));
@@ -199,7 +200,11 @@ export default function EventDetail() {
         <Row gap={12}>
           <IconButton icon={copied ? Check : Link2} tone="white" label={copied ? 'Link kopiert' : 'Link kopieren'} onPress={copyLink} />
           <IconButton icon={Share2} tone="white" label="Teilen" onPress={share} />
-          {own ? null : <IconButton icon={Flag} tone="white" label="Melden" onPress={() => setReportOpen(true)} />}
+          {created ? (
+            <IconButton icon={Pencil} tone="white" label="Event bearbeiten" onPress={() => router.push({ pathname: '/event-edit/[id]', params: { id: event.id } })} />
+          ) : own ? null : (
+            <IconButton icon={Flag} tone="white" label="Melden" onPress={() => setReportOpen(true)} />
+          )}
         </Row>
       </View>
 

@@ -182,6 +182,44 @@ async def flow_user_tabs(pg, base):
     await expect_text(pg, 'Smoke Test Event', 15000)
 
 
+async def flow_edit_delete_event(pg, base):
+    await login(pg, base, 'emma@hyve.de')
+    await pg.get_by_role('tab', name='Erstelle').click()
+    await fill(pg, 'Titel...', 'Edit Test Event')
+    await fill_schedule(pg, '19:00')
+    await fill(pg, 'Titel', 'Freigetränk')
+    await fill(pg, 'Code', 'EDIT1')
+    await click_top(pg, 'div', 'Event erstellen')
+    await expect_path(pg, '/event/')
+    event_path = await pg.evaluate('location.pathname')
+    # Own events show the pencil instead of "Melden".
+    assert await pg.get_by_label('Melden').count() == 0, 'own event shows Melden'
+    await pg.get_by_label('Event bearbeiten').click()
+    await expect_path(pg, '/event-edit/')
+    await expect_text(pg, 'Änderungen speichern')
+    title = pg.locator('input[placeholder="Titel..."] >> visible=true')
+    assert await title.input_value() == 'Edit Test Event', 'edit form not filled'
+    assert await pg.locator('input[placeholder="Code"] >> visible=true').input_value() == 'EDIT1', 'deal code not filled'
+    await title.fill('Edited Test Event')
+    await shot(pg, 'event-edit')
+    await click_top(pg, 'div', 'Änderungen speichern')
+    await pg.wait_for_function('p => location.pathname === p', arg=event_path, timeout=8000)
+    await expect_text(pg, 'Edited Test Event')
+    await expect_text(pg, '19:00 - 22:00 Uhr')
+    # Delete asks once more, then the event is gone.
+    await pg.get_by_label('Event bearbeiten').click()
+    await expect_path(pg, '/event-edit/')
+    await click_top(pg, 'div', 'Event löschen')
+    await expect_text(pg, 'Möchtest du dieses Event wirklich löschen?')
+    await click_top(pg, 'div', 'Endgültig löschen')
+    await expect_path(pg, '/karte')
+    await pg.goto(base + event_path)
+    await expect_text(pg, 'Event nicht gefunden.', 15000)
+    # Sample events can't be edited.
+    await pg.goto(base + '/event-edit/the-party')
+    await expect_text(pg, 'Nur wer das Event erstellt hat, kann es bearbeiten.', 15000)
+
+
 async def flow_voucher(pg, base):
     hint = 'Tippe hier und sichere dir den Code'
     await pg.goto(base + '/event/the-party')
@@ -453,6 +491,7 @@ async def flow_landing(pg, base):
 FLOWS = [
     ('onboarding → login', flow_onboarding),
     ('user login, tabs and create event', flow_user_tabs),
+    ('edit and delete an own event', flow_edit_delete_event),
     ('remembers the login after a restart, logout forgets it', flow_remembers_login),
     ('legal pages from the login screen and by direct link', flow_legal_without_account),
     ('event page and organizer profile', flow_event),

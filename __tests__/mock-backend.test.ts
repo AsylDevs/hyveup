@@ -167,6 +167,56 @@ describe('events', () => {
   });
 });
 
+describe('editing and deleting own events', () => {
+  const deal = { type: 'drink' as const, title: 'Freigetränk', description: '', code: 'JAZZ', terms: '' };
+
+  it('changes an own event and keeps its cover unless a new one is given', async () => {
+    await api.auth.signIn('mia@example.com', 'secret1');
+    const created = await api.events.create(newEvent({ coverUri: 'file:///cover.jpg', deal }));
+    expect(created.createdBy).toBe('demo-emma');
+
+    const changed = await api.events.update(created.id, newEvent({ title: 'Jazz im Hof', deal }));
+    expect(changed).toMatchObject({ id: created.id, title: 'Jazz im Hof', createdBy: 'demo-emma', images: [{ uri: 'file:///cover.jpg' }] });
+    expect((await api.events.get(created.id))?.title).toBe('Jazz im Hof');
+
+    const recovered = await api.events.update(created.id, newEvent({ coverUri: 'file:///new.jpg', deal }));
+    expect(recovered.images).toEqual([{ uri: 'file:///new.jpg' }]);
+  });
+
+  it('removes the deal and its vouchers when the deal is cleared', async () => {
+    await api.auth.signIn('mia@example.com', 'secret1');
+    const created = await api.events.create(newEvent({ deal }));
+    await api.deals.claim(created.id);
+    const changed = await api.events.update(created.id, newEvent({ deal: undefined }));
+    expect(changed.deal).toBeUndefined();
+    expect(await api.deals.claims()).toEqual([]);
+  });
+
+  it('deletes an own event with its likes and vouchers', async () => {
+    await api.auth.signIn('mia@example.com', 'secret1');
+    const created = await api.events.create(newEvent({ deal }));
+    await api.likes.set(created.id, true);
+    await api.deals.claim(created.id);
+    await api.events.remove(created.id);
+    expect(await api.events.get(created.id)).toBeNull();
+    expect(await api.likes.list()).toEqual([]);
+    expect(await api.deals.claims()).toEqual([]);
+  });
+
+  it("refuses sample events, other people's events and visitors", async () => {
+    await expectApiError(api.events.update(events[0].id, newEvent()), 'not_signed_in');
+    await api.auth.signIn('info@club-n.de', 'secret1');
+    const clubEvent = await api.events.create(newEvent());
+    await expectApiError(api.events.update(events[0].id, newEvent()), 'not_allowed');
+    await expectApiError(api.events.remove(events[0].id), 'not_allowed');
+    await api.auth.signOut();
+    await api.auth.signIn('mia@example.com', 'secret1');
+    await expectApiError(api.events.update(clubEvent.id, newEvent()), 'not_allowed');
+    await expectApiError(api.events.remove(clubEvent.id), 'not_allowed');
+    await expectApiError(api.events.remove('gibt-es-nicht'), 'not_allowed');
+  });
+});
+
 describe('likes and vouchers', () => {
   it('keeps likes per person', async () => {
     await api.auth.signIn('mia@example.com', 'secret1');

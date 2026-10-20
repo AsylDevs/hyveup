@@ -1,0 +1,323 @@
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
+import { useState, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { messageOf, type NewEventInput } from '@/api';
+import { categoryIcons, dealTypes } from '@/components/categoryIcons';
+import { MiniMap } from '@/components/MiniMap';
+import { DateTimeField } from '@/components/DateTimeField';
+import { TAB_BAR_SPACE } from '@/components/TabBar';
+import { ImagePlus, Plus, Search, Upload } from '@/components/icons';
+import { BackButton, Button, Chip, TextField } from '@/components/ui';
+import { MUNICH, categories, type CategoryId, type DealType, type HyveEvent } from '@/data/events';
+import { parsePrice } from '@/lib/format';
+import { prepareCover } from '@/lib/prepareImage';
+import { checkSchedule, endsNextDay, isoDay, MAX_YEARS_AHEAD, suggestEnd } from '@/lib/schedule';
+import { useApp } from '@/store/app';
+import { colors, fonts } from '@/theme';
+
+type PriceRow = { group: string; amount: string };
+type PickedImage = { uri: string; width?: number; height?: number };
+
+type Props = {
+  /** The event being edited; empty form when missing. */
+  initial?: HyveEvent;
+  submitLabel: string;
+  /** Saves the event; a thrown error is shown above the button. */
+  onSubmit: (input: NewEventInput) => Promise<void>;
+  onBack: () => void;
+  /** Under the button, e.g. "Event löschen" when editing. */
+  footer?: ReactNode;
+};
+
+/** Saved when the description is left empty. */
+const NO_DESCRIPTION = 'Weitere Infos folgen.';
+
+const formatAmount = (amount: number) => String(amount).replace('.', ',');
+
+/**
+ * The Create Event form from Figma ("Erstelle"), also used to edit an own event. Keeps the cover
+ * and the map position of an edited event unless they are changed.
+ */
+export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Props) {
+  const insets = useSafeAreaInsets();
+  const profile = useApp((s) => s.profile);
+  const [busy, setBusy] = useState(false);
+
+  const [cover, setCover] = useState<PickedImage | null>(null);
+  const [title, setTitle] = useState(initial?.title ?? '');
+  const [description, setDescription] = useState(initial && initial.description !== NO_DESCRIPTION ? initial.description : '');
+  const [date, setDate] = useState<string | null>(initial?.date ?? null);
+  const [start, setStart] = useState<string | null>(initial?.start || null);
+  const [end, setEnd] = useState<string | null>(initial?.end || null);
+  const [prices, setPrices] = useState<PriceRow[]>(
+    initial?.prices.length ? initial.prices.map((p) => ({ group: p.label, amount: formatAmount(p.amount) })) : [{ group: '', amount: '' }],
+  );
+  const [address, setAddress] = useState(initial?.address ?? '');
+  const [category, setCategory] = useState<CategoryId>(initial?.category ?? 'bildung');
+  const [website, setWebsite] = useState('');
+  const [dealType, setDealType] = useState<DealType>(initial?.deal?.type ?? 'drink');
+  const [dealTitle, setDealTitle] = useState(initial?.deal?.title ?? '');
+  const [dealText, setDealText] = useState(initial?.deal?.description ?? '');
+  const [dealCode, setDealCode] = useState(initial?.deal?.code ?? '');
+  const [dealTerms, setDealTerms] = useState(initial?.deal?.terms ?? '');
+  const [media, setMedia] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const now = new Date();
+  const today = isoDay(now);
+  const lastDay = isoDay(new Date(now.getFullYear() + MAX_YEARS_AHEAD, now.getMonth(), now.getDate()));
+
+  const pick = async (set: (uri: string) => void) => {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], quality: 0.8 });
+    if (!res.canceled && res.assets[0]) set(res.assets[0].uri);
+  };
+
+  const pickCover = async () => {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+    const asset = !res.canceled ? res.assets[0] : undefined;
+    if (asset) setCover({ uri: asset.uri, width: asset.width, height: asset.height });
+  };
+
+  const submit = async () => {
+    if (busy) return;
+    if (!title.trim()) {
+      setError('Bitte gib einen Titel an.');
+      return;
+    }
+    const problem = checkSchedule({ date, start, end });
+    if (problem || !date || !start || !end) {
+      setError(problem);
+      return;
+    }
+    if (dealTitle.trim() && !dealCode.trim()) {
+      setError('Bitte gib einen Code für den Deal an.');
+      return;
+    }
+    setError(null);
+    const place = address.split(',')[0]?.trim();
+    const sameAddress = !!initial && address.trim() === initial.address;
+    const input: NewEventInput = {
+      title: title.trim(),
+      tagline: description.slice(0, 80),
+      description: description.trim() || NO_DESCRIPTION,
+      category,
+      date,
+      start,
+      end,
+      venue: sameAddress ? initial.venue : (profile?.type === 'company' ? profile.orgName : place) || 'Mein Event',
+      district: sameAddress ? initial.district : place || 'München',
+      city: 'München',
+      address: address.trim() || 'München',
+      // Until the address search exists, new events land near the centre of München.
+      coordinate: sameAddress ? initial.coordinate : { latitude: MUNICH.latitude + (Math.random() - 0.5) * 0.04, longitude: MUNICH.longitude + (Math.random() - 0.5) * 0.06 },
+      prices: prices
+        .filter((p) => p.amount.trim())
+        .map((p) => ({ label: p.group || 'Ticket', amount: parsePrice(p.amount) })),
+      deal: dealTitle.trim()
+        ? { type: dealType, title: dealTitle.trim(), description: dealText.trim(), code: dealCode.trim(), terms: dealTerms.trim() }
+        : undefined,
+    };
+    if (!input.prices.length) input.prices = [{ label: 'Eintritt', amount: 0 }];
+    setBusy(true);
+    try {
+      if (cover) {
+        // Scaled to 1600 px and saved as JPEG before the upload.
+        const photo = await prepareCover(cover.uri, cover.width, cover.height);
+        input.coverUri = photo.uri;
+        input.coverData = photo.base64;
+      }
+      await onSubmit(input);
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const shownCover = cover ? { uri: cover.uri } : initial?.images[0];
+
+  return (
+    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom + 8 }} keyboardShouldPersistTaps="handled">
+        <Pressable onPress={pickCover} accessibilityRole="button" accessibilityLabel={shownCover ? 'Titelbild ändern' : 'Titelbild hinzufügen'} style={[styles.header, { paddingTop: insets.top + 16 }]}>
+          {shownCover ? <Image source={shownCover} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+          <View style={styles.headerTop}>
+            <BackButton tone="white" onPress={onBack} />
+          </View>
+          {!shownCover ? <ImagePlus size={48} color={colors.white} strokeWidth={1.6} style={{ marginTop: 24 }} /> : null}
+        </Pressable>
+
+        <View style={styles.form}>
+          <TextField variant="filled" placeholder="Titel..." value={title} onChangeText={setTitle} />
+          <TextField variant="filled" placeholder="Beschreibung..." value={description} onChangeText={setDescription} multilineHeight={190} />
+
+          <View style={styles.row}>
+            <Field label="Datum" flex={1}>
+              <DateTimeField
+                mode="date"
+                value={date}
+                onChange={setDate}
+                placeholder="29.01.2025"
+                accessibilityLabel="Datum wählen"
+                minimumDate={today}
+                maximumDate={lastDay}
+              />
+            </Field>
+            <Field label="Zeit" flex={1.35}>
+              <View style={styles.timeBox}>
+                <DateTimeField
+                  bare
+                  mode="time"
+                  value={start}
+                  onChange={(value) => {
+                    setStart(value);
+                    if (value && !end) setEnd(suggestEnd(value));
+                  }}
+                  placeholder="18:00"
+                  accessibilityLabel="Beginn wählen"
+                  style={styles.timePart}
+                />
+                <Text style={[styles.timeUnit, !start && !end && { color: colors.textMuted }]}>–</Text>
+                <DateTimeField bare mode="time" value={end} onChange={setEnd} placeholder="22:00" accessibilityLabel="Ende wählen" style={styles.timePart} />
+                <Text style={[styles.timeUnit, !start && !end && { color: colors.textMuted }]}>Uhr</Text>
+              </View>
+            </Field>
+          </View>
+          {endsNextDay(start, end) ? <Text style={styles.hint}>Endet am nächsten Tag um {end} Uhr.</Text> : null}
+
+          {prices.map((p, i) => (
+            <View key={i} style={styles.row}>
+              <Field label={i === 0 ? 'Zielgruppe' : undefined} flex={2.4}>
+                <TextField
+                  variant="filled"
+                  placeholder="z. B. Studierende"
+                  value={p.group}
+                  onChangeText={(group) => setPrices(prices.map((x, j) => (j === i ? { ...x, group } : x)))}
+                />
+              </Field>
+              <Field label={i === 0 ? 'Preis' : undefined} flex={1}>
+                <TextField
+                  variant="filled"
+                  placeholder="5 €"
+                  keyboardType="decimal-pad"
+                  value={p.amount}
+                  onChangeText={(amount) => setPrices(prices.map((x, j) => (j === i ? { ...x, amount } : x)))}
+                />
+              </Field>
+            </View>
+          ))}
+          <Button
+            compact
+            variant="outline"
+            title="Preis hinzufügen"
+            icon={<Plus size={16} color={colors.textMuted} />}
+            onPress={() => setPrices([...prices, { group: '', amount: '' }])}
+            style={styles.addPrice}
+            textStyle={styles.addPriceText}
+          />
+
+          <Field label="Adresse">
+            <TextField variant="filled" placeholder="Location" value={address} onChangeText={setAddress} leading={<Search size={18} color={colors.textMuted} />} />
+          </Field>
+          <MiniMap coordinate={MUNICH} style={{ marginTop: -4 }} />
+
+          <Field label="Kategorie">
+            <View style={styles.wrap}>
+              {categories.map((c) => {
+                const Icon = categoryIcons[c.id];
+                const active = c.id === category;
+                return (
+                  <Chip
+                    key={c.id}
+                    tone="outline"
+                    label={c.label}
+                    active={active}
+                    onPress={() => setCategory(c.id)}
+                    icon={<Icon size={14} color={active ? colors.white : colors.text} strokeWidth={1.6} />}
+                    style={{ flexDirection: 'row-reverse' }}
+                  />
+                );
+              })}
+            </View>
+          </Field>
+
+          <Field label="Website">
+            <TextField variant="filled" placeholder="Link" value={website} onChangeText={setWebsite} autoCapitalize="none" keyboardType="url" />
+          </Field>
+
+          <Field label="Deal">
+            <View style={styles.dealRow}>
+              {dealTypes.map((d) => {
+                const Icon = d.icon;
+                const active = d.id === dealType;
+                return (
+                  <Pressable
+                    key={d.id}
+                    accessibilityRole="radio"
+                    accessibilityLabel={d.label}
+                    accessibilityState={{ checked: active }}
+                    onPress={() => setDealType(d.id)}
+                    style={[styles.dealType, active && { backgroundColor: colors.primary }]}>
+                    <Icon size={20} color={active ? colors.white : colors.text} strokeWidth={1.6} />
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Field>
+          <TextField variant="filled" placeholder="Titel" value={dealTitle} onChangeText={setDealTitle} />
+          <TextField variant="filled" placeholder="Beschreibung..." value={dealText} onChangeText={setDealText} multilineHeight={110} />
+          <TextField variant="filled" placeholder="Code" value={dealCode} onChangeText={setDealCode} autoCapitalize="none" />
+          <TextField variant="filled" placeholder="Einlösbedingung..." value={dealTerms} onChangeText={setDealTerms} multilineHeight={110} />
+
+          <Field label="Feed">
+            <Pressable onPress={() => pick(setMedia)} accessibilityRole="button" style={styles.upload}>
+              <Upload size={18} color={colors.textMuted} />
+              <Text style={styles.uploadText}>{media ? 'Datei ausgewählt ✓' : 'Bild / Video hochladen'}</Text>
+            </Pressable>
+          </Field>
+
+          {error ? (
+            <Text style={styles.error} accessibilityRole="alert">
+              {error}
+            </Text>
+          ) : null}
+          <Button title={submitLabel} onPress={submit} loading={busy} style={{ marginTop: 20 }} />
+          {footer}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+function Field({ label, children, flex }: { label?: string; children: React.ReactNode; flex?: number }) {
+  return (
+    <View style={flex ? { flex } : undefined}>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.background },
+  header: { height: 296, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  headerTop: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 40 },
+  form: { paddingHorizontal: 24, paddingTop: 28, gap: 16 },
+  row: { flexDirection: 'row', gap: 12 },
+  label: { fontFamily: fonts.medium, fontSize: 14, color: colors.text, marginBottom: 10, marginTop: 8 },
+  addPrice: { marginTop: -2, borderColor: colors.border },
+  addPriceText: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  dealRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  dealType: { width: 44, height: 40, borderRadius: 10, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  upload: { height: 48, borderRadius: 10, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18 },
+  uploadText: { fontFamily: fonts.regular, fontSize: 15, color: colors.textMuted },
+  timeBox: { minHeight: 48, borderRadius: 10, backgroundColor: colors.white, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  timePart: { minWidth: 44 },
+  timeUnit: { fontFamily: fonts.regular, fontSize: 15, color: colors.text },
+  hint: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted, marginTop: -8 },
+  error: { fontFamily: fonts.regular, fontSize: 13, color: '#D92D20' },
+});

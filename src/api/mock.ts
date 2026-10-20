@@ -131,6 +131,22 @@ export function createMockBackend(): Backend {
   const allOrganizers = (data: MockData) => [...seedOrganizers, ...data.organizers];
   const allEvents = (data: MockData) => [...data.events, ...seedEvents];
 
+  /** An event the signed-in person created (only those can be changed), or a German error. */
+  function ownEvent(data: MockData, profile: Profile, id: string): HyveEvent {
+    const event = data.events.find((e) => e.id === id);
+    if (!event) {
+      if (seedEvents.some((e) => e.id === id)) throw new ApiError('Nur wer das Event erstellt hat, kann es ändern.', 'not_allowed');
+      throw new ApiError('Dieses Event gibt es nicht mehr.', 'not_allowed');
+    }
+    // Events saved before `createdBy` existed belong to whoever hosts them.
+    const owner = event.createdBy ?? (event.organizer.id === `user:${profile.id}` || event.organizer.id === profile.organizerId ? profile.id : null);
+    if (owner !== profile.id) throw new ApiError('Nur wer das Event erstellt hat, kann es ändern.', 'not_allowed');
+    return event;
+  }
+
+  const withoutEvent = (claims: MockData['claims'], id: string) =>
+    Object.fromEntries(Object.entries(claims).map(([account, list]) => [account, list.filter((c) => c.eventId !== id)]));
+
   /** Like the database: a deal's code only goes to the event's creator and to people who claimed it. */
   function withVisibleCode(data: MockData, event: HyveEvent): HyveEvent {
     if (!event.deal?.code) return event;
@@ -301,9 +317,37 @@ export function createMockBackend(): Backend {
           organizer,
           images: [coverUri ? { uri: coverUri } : eventImages.workshop],
           likes: 0,
+          createdBy: profile.id,
         };
         await save({ ...data, events: [event, ...data.events] });
         return event;
+      },
+
+      async update(id, input) {
+        const { data, profile } = await requireSession();
+        const current = ownEvent(data, profile, id);
+        const { coverUri, coverData: _coverData, ...fields } = input;
+        const event: HyveEvent = {
+          ...current,
+          ...fields,
+          deal: fields.deal,
+          images: coverUri ? [{ uri: coverUri }, ...current.images.slice(1)] : current.images,
+        };
+        // Without a deal, the vouchers claimed for it go too (like the database's cascade).
+        const claims = event.deal ? data.claims : withoutEvent(data.claims, id);
+        await save({ ...data, claims, events: data.events.map((e) => (e.id === id ? event : e)) });
+        return event;
+      },
+
+      async remove(id) {
+        const { data, profile } = await requireSession();
+        ownEvent(data, profile, id);
+        await save({
+          ...data,
+          events: data.events.filter((e) => e.id !== id),
+          claims: withoutEvent(data.claims, id),
+          likes: Object.fromEntries(Object.entries(data.likes).map(([account, ids]) => [account, ids.filter((x) => x !== id)])),
+        });
       },
     },
 

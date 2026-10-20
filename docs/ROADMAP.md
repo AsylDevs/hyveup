@@ -85,10 +85,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
         removes it again if the event is refused. Bucket limits (migration `20261019010000`):
         10 MB images/videos for event media, 5 MB images for avatars and logos. Needs a new
         development build for iOS/Android (image manipulator). Live once "Nightly work" is merged.
-  - [ ] The "Feed" image or video (second media item), and changing the cover of an existing event
-        (with the edit item below).
+  - [ ] The "Feed" image or video (second media item). (Changing the cover of an existing event
+        works since 2026-10-20, with the edit item below.)
 - [ ] Address search that returns coordinates for the map.
-- [ ] Edit and delete own events from the organizer profile.
+- [x] Edit and delete own events (2026-10-20): the pencil on an own event's page (reached from the
+      organizer profile or anywhere else) opens "Event bearbeiten", the Erstelle form filled with the
+      event, its cover and voucher code; "Änderungen speichern" or "Event löschen" (asks once more).
+      Changing the deal keeps vouchers guests already claimed (they see the new code); removing it
+      or the event removes them. A new cover replaces the old photo file; deleting removes the
+      uploaded files. Only the creator sees the pencil (sample events have none). No migration
+      needed: the database already allowed this (now covered by 2 more database tests).
 
 ## 6. Discovery
 
@@ -199,8 +205,12 @@ posted or sent to third parties by the nightly runs.
       photos, alcohol and "Werbung", answers for comments, a weekly numbers table. Starts once the
       owner creates the accounts (see "Needs the owner"). Next: a CapCut template (violet cards,
       logo end card) with the promo video below.
-- [ ] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
-      the cloud workspace, plus two variants of the hook.
+- [x] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
+      the cloud workspace, plus two variants of the hook. (2026-10-20) 21 s, three hooks
+      (`marketing/video/out/promo-A|B|C.mp4` + covers), storyboard, caption and posting checklist in
+      `marketing/video/README.md`, re-render with `render.py`. No sound on purpose (trending sound is
+      added in the app). Next: check the photo licences (owner), re-render with real partner events;
+      a CapCut template is no longer needed for this format (`render.py` is the template).
 - [ ] Pitch deck draft (problem, solution, market, traction plan, team, ask) for partners and investors.
 - [ ] Later: a Telegram community for early users and organizers (owner idea, 2026-10-16). The owner
       creates the group (the runs never create accounts); the runs prepare the name, description,
@@ -209,6 +219,13 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
+- [ ] Before posting the promo video (`marketing/video/`): check the licence of the event photos from
+      the Figma design (party, dancing, concert), or tell the runs to use other photos. (2026-10-20)
+- [ ] Renew the GitHub secret `SUPABASE_ACCESS_TOKEN` (found 2026-10-19): after the merge of PR #6
+      the "Database migrations" run failed at "Link the project" with "Invalid access token" (also on
+      a re-run), so migration `20261019010000_upload_limits` is not live yet. Supabase → Account →
+      Access Tokens → new token, update the secret, then run "Database migrations" on `main` by hand.
+      The same token deploys the `waitlist` function and the auth settings.
 - [x] Supabase project `hyve-up` (Frankfurt) created, schema and sample data applied, nightly
       preview connected. (2026-10-11) The e-mail templates are applied by GitHub Actions
       (access token set); left for you: an e-mail sender (Brevo account + 3 GitHub secrets,

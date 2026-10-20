@@ -3,6 +3,59 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-20 (growth run, Tuesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:08), so this run worked freely; it stayed in
+  `marketing/` and `docs/` (no app code changed).
+- Chose the first promo video (roadmap 8): yesterday's content plan needs something to post, the
+  waitlist page needs traffic before outreach starts in November, and a video of the real app makes
+  "we post for you" believable for organizers. It is usable tomorrow, the Play graphic is not.
+- `marketing/video/render.py` renders it from the web build's app screens and the event photos (Pillow
+  + ffmpeg, Rubik font, brand violet): 3 s hook on a photo, four app scenes (feed, list, voucher,
+  organizer page) with one headline each, end card with logo and hyveup.de/willkommen. Three versions
+  differ only in the hook: A „Freitag, 22 Uhr. Und du hast noch keinen Plan?“, B „Was geht am
+  Wochenende in München?“, C „Stop. Bevor du wieder zuhause bleibst …“. `marketing/video/README.md`
+  has the storyboard with cut points, a German caption, the bio link with `utm_source`, and a checklist.
+- Decided myself (overrule if you like): 21 s, no music (licensed trending sounds only work when added
+  inside TikTok/Instagram), A as the first post, voucher scene says „Gratis-Extras“ rather than
+  alcohol; dropped the separate CapCut template, `render.py` is the reusable template.
+- Checks: watched frames of all three videos (hook, each scene, end card); text inside the Reels safe
+  zone; duration 21 s, 3.4–3.6 MB each.
+- Next growth step: Play feature graphic and icon, or the pitch deck draft.
+- Owner: check where the event photos from the Figma design come from (stock licence) before posting;
+  create the TikTok/Instagram accounts when you want to start (already in "Needs the owner").
+
+## 2026-10-20 (nightly product run, Tuesday 01:57)
+
+- Checked first: the only blocker is still the expired `SUPABASE_ACCESS_TOKEN` (owner, in the
+  roadmap); nothing else stops the next merge.
+- Chose "edit and delete own events" (roadmap 5): Phase 1 outreach starts in November, and an
+  organizer who can't fix a typo, a wrong time or a sold-out deal after posting won't post again.
+  It also finishes the open half of "change the cover of an existing event".
+- Event page: own events show a pencil instead of "Melden". It opens "Event bearbeiten" (new screen
+  `event-edit/[id]`), the same form as Erstelle (moved into `EventForm`), filled with title, text,
+  date, times, prices, address, category, deal with its code, and the current cover.
+  "Änderungen speichern" goes back to the event; "Event löschen" at the bottom asks once more.
+- Backend: `events.update` and `events.remove` on the mock and on Supabase. A changed deal is
+  updated in place, so vouchers guests already claimed stay valid and show the new code; a cleared
+  deal or a deleted event removes them (and likes). A new cover replaces the old photo and its
+  file; deleting removes the uploaded files from storage. No migration: the database rules already
+  allowed creators to do this. The form now asks for a code when a deal has a title (the database
+  refuses deals without one, which would have failed with a generic error).
+- Decided myself (overrule if you like): deleting asks for one extra tap (not a typed word like
+  account deletion); edit stays on the event page rather than a list in Profil; when the address
+  text is unchanged the map pin stays where it was.
+- Checks: typecheck, lint, 124 unit tests (9 new), 61 database tests (2 new, they caught that a
+  Supabase "upsert" of the deal would be refused because the code column is hidden, so the app
+  updates instead), web export, smoke test 14/14 with a new flow (create with deal → edit title →
+  saved → delete → "Event nicht gefunden"; sample events can't be edited). Edit screen screenshot
+  looked at.
+- Not tested: against the live Supabase project (the cloud shell can't reach supabase.co).
+- Next: the Feed image/video upload, address search with coordinates, or simple numbers for
+  organizers (saves and vouchers per event).
+- Owner: nothing new. The token renewal from yesterday is still open; after the merge, try editing
+  one of your own events on hyveup.de.
+
 ## 2026-10-19 (growth run, Monday 04:17)
 
 - The 01:57 run had finished (log entry, last commit at 02:04), so this run worked freely; it
