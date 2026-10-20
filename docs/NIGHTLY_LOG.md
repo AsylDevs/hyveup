@@ -3,6 +3,37 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-20 (nightly product run, Tuesday 01:57)
+
+- Checked first: the only blocker is still the expired `SUPABASE_ACCESS_TOKEN` (owner, in the
+  roadmap); nothing else stops the next merge.
+- Chose "edit and delete own events" (roadmap 5): Phase 1 outreach starts in November, and an
+  organizer who can't fix a typo, a wrong time or a sold-out deal after posting won't post again.
+  It also finishes the open half of "change the cover of an existing event".
+- Event page: own events show a pencil instead of "Melden". It opens "Event bearbeiten" (new screen
+  `event-edit/[id]`), the same form as Erstelle (moved into `EventForm`), filled with title, text,
+  date, times, prices, address, category, deal with its code, and the current cover.
+  "Änderungen speichern" goes back to the event; "Event löschen" at the bottom asks once more.
+- Backend: `events.update` and `events.remove` on the mock and on Supabase. A changed deal is
+  updated in place, so vouchers guests already claimed stay valid and show the new code; a cleared
+  deal or a deleted event removes them (and likes). A new cover replaces the old photo and its
+  file; deleting removes the uploaded files from storage. No migration: the database rules already
+  allowed creators to do this. The form now asks for a code when a deal has a title (the database
+  refuses deals without one, which would have failed with a generic error).
+- Decided myself (overrule if you like): deleting asks for one extra tap (not a typed word like
+  account deletion); edit stays on the event page rather than a list in Profil; when the address
+  text is unchanged the map pin stays where it was.
+- Checks: typecheck, lint, 124 unit tests (9 new), 61 database tests (2 new, they caught that a
+  Supabase "upsert" of the deal would be refused because the code column is hidden, so the app
+  updates instead), web export, smoke test 14/14 with a new flow (create with deal → edit title →
+  saved → delete → "Event nicht gefunden"; sample events can't be edited). Edit screen screenshot
+  looked at.
+- Not tested: against the live Supabase project (the cloud shell can't reach supabase.co).
+- Next: the Feed image/video upload, address search with coordinates, or simple numbers for
+  organizers (saves and vouchers per event).
+- Owner: nothing new. The token renewal from yesterday is still open; after the merge, try editing
+  one of your own events on hyveup.de.
+
 ## 2026-10-19 (growth run, Monday 04:17)
 
 - The 01:57 run had finished (log entry, last commit at 02:04), so this run worked freely; it

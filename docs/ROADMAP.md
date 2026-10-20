@@ -85,10 +85,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
         removes it again if the event is refused. Bucket limits (migration `20261019010000`):
         10 MB images/videos for event media, 5 MB images for avatars and logos. Needs a new
         development build for iOS/Android (image manipulator). Live once "Nightly work" is merged.
-  - [ ] The "Feed" image or video (second media item), and changing the cover of an existing event
-        (with the edit item below).
+  - [ ] The "Feed" image or video (second media item). (Changing the cover of an existing event
+        works since 2026-10-20, with the edit item below.)
 - [ ] Address search that returns coordinates for the map.
-- [ ] Edit and delete own events from the organizer profile.
+- [x] Edit and delete own events (2026-10-20): the pencil on an own event's page (reached from the
+      organizer profile or anywhere else) opens "Event bearbeiten", the Erstelle form filled with the
+      event, its cover and voucher code; "Änderungen speichern" or "Event löschen" (asks once more).
+      Changing the deal keeps vouchers guests already claimed (they see the new code); removing it
+      or the event removes them. A new cover replaces the old photo file; deleting removes the
+      uploaded files. Only the creator sees the pencil (sample events have none). No migration
+      needed: the database already allowed this (now covered by 2 more database tests).
 
 ## 6. Discovery
 
