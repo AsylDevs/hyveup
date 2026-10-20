@@ -205,8 +205,12 @@ posted or sent to third parties by the nightly runs.
       photos, alcohol and "Werbung", answers for comments, a weekly numbers table. Starts once the
       owner creates the accounts (see "Needs the owner"). Next: a CapCut template (violet cards,
       logo end card) with the promo video below.
-- [ ] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
-      the cloud workspace, plus two variants of the hook.
+- [x] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
+      the cloud workspace, plus two variants of the hook. (2026-10-20) 21 s, three hooks
+      (`marketing/video/out/promo-A|B|C.mp4` + covers), storyboard, caption and posting checklist in
+      `marketing/video/README.md`, re-render with `render.py`. No sound on purpose (trending sound is
+      added in the app). Next: check the photo licences (owner), re-render with real partner events;
+      a CapCut template is no longer needed for this format (`render.py` is the template).
 - [ ] Pitch deck draft (problem, solution, market, traction plan, team, ask) for partners and investors.
 - [ ] Later: a Telegram community for early users and organizers (owner idea, 2026-10-16). The owner
       creates the group (the runs never create accounts); the runs prepare the name, description,

@@ -3,6 +3,28 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-20 (growth run, Tuesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:08), so this run worked freely; it stayed in
+  `marketing/` and `docs/` (no app code changed).
+- Chose the first promo video (roadmap 8): yesterday's content plan needs something to post, the
+  waitlist page needs traffic before outreach starts in November, and a video of the real app makes
+  "we post for you" believable for organizers. It is usable tomorrow, the Play graphic is not.
+- `marketing/video/render.py` renders it from the web build's app screens and the event photos (Pillow
+  + ffmpeg, Rubik font, brand violet): 3 s hook on a photo, four app scenes (feed, list, voucher,
+  organizer page) with one headline each, end card with logo and hyveup.de/willkommen. Three versions
+  differ only in the hook: A „Freitag, 22 Uhr. Und du hast noch keinen Plan?“, B „Was geht am
+  Wochenende in München?“, C „Stop. Bevor du wieder zuhause bleibst …“. `marketing/video/README.md`
+  has the storyboard with cut points, a German caption, the bio link with `utm_source`, and a checklist.
+- Decided myself (overrule if you like): 21 s, no music (licensed trending sounds only work when added
+  inside TikTok/Instagram), A as the first post, voucher scene says „Gratis-Extras“ rather than
+  alcohol; dropped the separate CapCut template, `render.py` is the reusable template.
+- Checks: watched frames of all three videos (hook, each scene, end card); text inside the Reels safe
+  zone; duration 21 s, 3.4–3.6 MB each.
+- Next growth step: Play feature graphic and icon, or the pitch deck draft.
+- Owner: check where the event photos from the Figma design come from (stock licence) before posting;
+  create the TikTok/Instagram accounts when you want to start (already in "Needs the owner").
+
 ## 2026-10-20 (nightly product run, Tuesday 01:57)
 
 - Checked first: the only blocker is still the expired `SUPABASE_ACCESS_TOKEN` (owner, in the
