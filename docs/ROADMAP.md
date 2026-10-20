@@ -219,6 +219,8 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
+- [ ] Before posting the promo video (`marketing/video/`): check the licence of the event photos from
+      the Figma design (party, dancing, concert), or tell the runs to use other photos. (2026-10-20)
 - [ ] Renew the GitHub secret `SUPABASE_ACCESS_TOKEN` (found 2026-10-19): after the merge of PR #6
       the "Database migrations" run failed at "Link the project" with "Invalid access token" (also on
       a re-run), so migration `20261019010000_upload_limits` is not live yet. Supabase → Account →
