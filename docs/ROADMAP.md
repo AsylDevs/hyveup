@@ -216,7 +216,11 @@ posted or sent to third parties by the nightly runs.
       `marketing/video/README.md`, re-render with `render.py`. No sound on purpose (trending sound is
       added in the app). Next: check the photo licences (owner), re-render with real partner events;
       a CapCut template is no longer needed for this format (`render.py` is the template).
-- [ ] Pitch deck draft (problem, solution, market, traction plan, team, ask) for partners and investors.
+- [x] Pitch deck draft (problem, solution, market, traction plan, team, ask) for partners and investors.
+      (2026-10-21) 12 German slides as a private claude.ai deck (editable, presentable, downloads
+      as PowerPoint or PDF), sources copied to `marketing/pitch/deck/`, notes in
+      `marketing/pitch/README.md`. Placeholders for traction, team backgrounds and the amount.
+      Next: fill them (owner) and update traction monthly.
 - [ ] Later: a Telegram community for early users and organizers (owner idea, 2026-10-16). The owner
       creates the group (the runs never create accounts); the runs prepare the name, description,
       rules, a welcome post and a weekly "Was geht dieses Wochenende" post format, and add the
@@ -299,6 +303,9 @@ posted or sent to third parties by the nightly runs.
       answer the reporter by e-mail, then set `status` to `resolved` or `rejected`. Apple and Google
       expect a reaction within about 24 hours once the app is in the stores; an e-mail per report is
       on the roadmap (section 7).
+- [ ] Pitch deck (`marketing/pitch/README.md`): fill traction numbers, team backgrounds and the
+      supporter amount; check the LMU/TUM student figures once. Share the deck from its Share menu
+      when you want to send it. (2026-10-21)
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.
 - [ ] A design check of the screens built from notes (event page, Club N! profile, and the new
       "Konto löschen" screen, built from the form screens) once Figma access is available again.
