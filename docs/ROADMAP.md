@@ -110,9 +110,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
       section 5 of the Nutzungsbedingungen updated. (2026-10-13) Reaches the live database when
       "Nightly work" is merged into `main`.
 - [ ] Empty, loading and error states on every screen.
-- [ ] Simple numbers for organizers on their own profile: how often each event was saved and how
-      many vouchers were claimed (the outreach kit promises these; until then the owner sends them
-      by hand).
+- [x] Simple numbers for organizers on their own profile: how often each event was saved and how
+      many vouchers were claimed (the outreach kit promises these). (2026-10-21) The company Profil
+      shows "Ihre Events wurden 642× gespeichert und 1 Voucher geholt." above the events and a
+      purple line per card ("412× gespeichert", "1 Voucher geholt" when the event has a deal).
+      Database function `my_event_stats()` (migration `20261021010000`, 2 database tests): counts
+      only, for events the caller created or published under their organizer. Live once "Nightly
+      work" is merged. Next: the same numbers for private people's events, and per week.
+      Until partners have accounts, the owner can still send them by hand.
 
 ## 7. Release
 
@@ -221,7 +226,8 @@ posted or sent to third parties by the nightly runs.
 
 - [ ] Before posting the promo video (`marketing/video/`): check the licence of the event photos from
       the Figma design (party, dancing, concert), or tell the runs to use other photos. (2026-10-20)
-- [ ] Renew the GitHub secret `SUPABASE_ACCESS_TOKEN` (found 2026-10-19): after the merge of PR #6
+- [x] Renew the GitHub secret `SUPABASE_ACCESS_TOKEN` (found 2026-10-19). (Done: the re-run of
+      "Database migrations" on `main` succeeded on 2026-10-20, so `upload_limits` is live.) Was: after the merge of PR #6
       the "Database migrations" run failed at "Link the project" with "Invalid access token" (also on
       a re-run), so migration `20261019010000_upload_limits` is not live yet. Supabase → Account →
       Access Tokens → new token, update the secret, then run "Database migrations" on `main` by hand.
@@ -299,4 +305,6 @@ posted or sent to third parties by the nightly runs.
       Also the Erstelle "Zeit" field: Figma shows one text "18:00 Uhr - 22:00 Uhr"; it is now two
       tappable times in that box ("18:00 – 22:00 Uhr") plus a muted line "Endet am nächsten Tag"
       for events past midnight. And the "Melden" flag: a fourth white button next to link and share
-      on the event page, and a flag where the pencil sits on other organizers' profiles.
+      on the event page, and a flag where the pencil sits on other organizers' profiles. And the
+      organizer numbers on the company profile (2026-10-21): a muted total under "Events" and a
+      purple line with heart/ticket icons on each event card.

@@ -3,6 +3,31 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-21 (nightly product run, Wednesday 01:57)
+
+- Checked first: no blockers left. The Supabase token was renewed: the re-run of "Database
+  migrations" on `main` succeeded on 20 Oct, so the upload limits are live (ticked in the roadmap).
+  PR #7 was merged; this run opens a new "Nightly work".
+- Chose "simple numbers for organizers" (roadmap 6): Phase 1 outreach starts in November and the
+  outreach kit promises partners numbers; seeing "412× gespeichert, 3 Voucher geholt" in the app is
+  the reason a club keeps posting, and it saves the owner counting by hand.
+- Company Profil: under "Events" a total ("Ihre Events wurden 642× gespeichert und 1 Voucher
+  geholt."), and on each event card a purple line with a heart ("412× gespeichert") and, for events
+  with a deal, a ticket ("1 Voucher geholt"). Only on the own profile; the public organizer page
+  shows nothing new.
+- Backend: `events.stats()` on the mock and on Supabase. New database function `my_event_stats()`
+  (migration `20261021010000_event_stats`): counts only, never who, for events the caller created or
+  published under their organizer; closed to visitors. If loading fails, the numbers just don't show.
+- Decided myself (overrule if you like): saves = likes; all-time numbers (no "this week" yet);
+  private people don't get numbers yet (their Profil has no event list).
+- Checks: typecheck, lint, 128 unit tests (4 new), 63 database tests (2 new), web export, smoke test
+  14/14 (the company demo flow now has a guest claim a Club N! voucher first and checks the club sees
+  "1 Voucher geholt"). Screenshot of the Club N! profile looked at.
+- Not tested: against the live Supabase project (unreachable from the cloud shell).
+- Next: the Feed image/video upload, address search with coordinates, or weekly numbers. Growth: the
+  outreach kit can now say partners see their numbers in the app.
+- Owner: nothing new. After merging "Nightly work", log in as a company on hyveup.de and look at Profil.
+
 ## 2026-10-20 (growth run, Tuesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:08), so this run worked freely; it stayed in
