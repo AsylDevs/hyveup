@@ -393,10 +393,20 @@ async def flow_password_reset(pg, base):
 
 
 async def flow_company_demo(pg, base):
+    # A guest claims the voucher of a Club N! event first, so the club sees it in its numbers.
+    await login(pg, base, 'emma@hyve.de')
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Tippe hier und sichere dir den Code', 15000)
+    await click_text(pg, 'Tippe hier und sichere dir den Code')
+    await click_text(pg, 'Voucher sichern')
+    await expect_text(pg, 'Voucher gesichert ✓')
     await login(pg, base, 'info@club-n.de')
     await pg.get_by_role('tab', name='Profil').click()
     await expect_text(pg, 'Club N!')
     await expect_text(pg, 'Logout')
+    # Numbers for organizers: saves and vouchers per event and in total.
+    await expect_text(pg, 'Ihre Events wurden')
+    await expect_text(pg, '1 Voucher geholt')
     await shot(pg, 'company-profile')
 
 

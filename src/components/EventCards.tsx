@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { categoryIcons } from '@/components/categoryIcons';
-import { Calendar, Clock, MapPin, PartyPopper, Ticket } from '@/components/icons';
+import { Calendar, Clock, Heart, MapPin, PartyPopper, Ticket } from '@/components/icons';
 import { Chip, DrinkIcon, Row } from '@/components/ui';
 import { badgeDate, categoryLabel, formatDate, priceFrom, type CategoryId, type HyveEvent } from '@/data/events';
 import { colors, fonts, radius, shadow } from '@/theme';
@@ -65,7 +65,29 @@ export function MapEventCard({ event, onPress, width }: { event: HyveEvent; onPr
 }
 
 /** Light-grey event row on an organizer's profile ("Events"). */
-export function OrganizerEventCard({ event, onPress }: { event: HyveEvent; onPress: () => void }) {
+/** Numbers shown on an own event's card (company profile). */
+export type CardStats = { saves: number; vouchers: number };
+
+/** "12× gespeichert · 3 Voucher": on own events only, the voucher count only when there is a deal. */
+function StatsLine({ event, stats }: { event: HyveEvent; stats: CardStats }) {
+  const voucherText = `${stats.vouchers} Voucher geholt`;
+  return (
+    <Row gap={12} style={{ flexWrap: 'wrap' }}>
+      <View style={styles.statItem} accessible accessibilityLabel={`${stats.saves}-mal gespeichert`}>
+        <Heart size={13} color={colors.primary} strokeWidth={2} />
+        <Text style={styles.stat}>{stats.saves}× gespeichert</Text>
+      </View>
+      {event.deal ? (
+        <View style={styles.statItem} accessible accessibilityLabel={voucherText}>
+          <Ticket size={13} color={colors.primary} strokeWidth={2} />
+          <Text style={styles.stat}>{voucherText}</Text>
+        </View>
+      ) : null}
+    </Row>
+  );
+}
+
+export function OrganizerEventCard({ event, onPress, stats }: { event: HyveEvent; onPress: () => void; stats?: CardStats }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.orgCard, pressed && { opacity: 0.85 }]}>
       <Image source={event.images[0]} style={styles.orgCardImage} contentFit="cover" />
@@ -75,6 +97,7 @@ export function OrganizerEventCard({ event, onPress }: { event: HyveEvent; onPre
         </Text>
         <DateTime event={event} size={12} />
         <Meta icon="pin" text={event.address} size={12} />
+        {stats ? <StatsLine event={event} stats={stats} /> : null}
       </View>
       <CategoryBadge category={event.category} size={28} style={styles.cornerBadge} />
     </Pressable>
@@ -168,6 +191,8 @@ export function DealPill({ title, onPress }: { title: string; onPress?: () => vo
 
 const styles = StyleSheet.create({
   meta: { fontFamily: fonts.regular, color: colors.text, flexShrink: 1 },
+  statItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  stat: { fontFamily: fonts.medium, fontSize: 12, color: colors.primary },
   cornerBadge: { position: 'absolute', top: 10, right: 10 },
   orgCard: {
     backgroundColor: '#F4F4F4',

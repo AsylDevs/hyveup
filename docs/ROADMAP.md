@@ -110,9 +110,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
       section 5 of the Nutzungsbedingungen updated. (2026-10-13) Reaches the live database when
       "Nightly work" is merged into `main`.
 - [ ] Empty, loading and error states on every screen.
-- [ ] Simple numbers for organizers on their own profile: how often each event was saved and how
-      many vouchers were claimed (the outreach kit promises these; until then the owner sends them
-      by hand).
+- [x] Simple numbers for organizers on their own profile: how often each event was saved and how
+      many vouchers were claimed (the outreach kit promises these). (2026-10-21) The company Profil
+      shows "Ihre Events wurden 642× gespeichert und 1 Voucher geholt." above the events and a
+      purple line per card ("412× gespeichert", "1 Voucher geholt" when the event has a deal).
+      Database function `my_event_stats()` (migration `20261021010000`, 2 database tests): counts
+      only, for events the caller created or published under their organizer. Live once "Nightly
+      work" is merged. Next: the same numbers for private people's events, and per week.
+      Until partners have accounts, the owner can still send them by hand.
 
 ## 7. Release
 
@@ -211,7 +216,11 @@ posted or sent to third parties by the nightly runs.
       `marketing/video/README.md`, re-render with `render.py`. No sound on purpose (trending sound is
       added in the app). Next: check the photo licences (owner), re-render with real partner events;
       a CapCut template is no longer needed for this format (`render.py` is the template).
-- [ ] Pitch deck draft (problem, solution, market, traction plan, team, ask) for partners and investors.
+- [x] Pitch deck draft (problem, solution, market, traction plan, team, ask) for partners and investors.
+      (2026-10-21) 12 German slides as a private claude.ai deck (editable, presentable, downloads
+      as PowerPoint or PDF), sources copied to `marketing/pitch/deck/`, notes in
+      `marketing/pitch/README.md`. Placeholders for traction, team backgrounds and the amount.
+      Next: fill them (owner) and update traction monthly.
 - [ ] Later: a Telegram community for early users and organizers (owner idea, 2026-10-16). The owner
       creates the group (the runs never create accounts); the runs prepare the name, description,
       rules, a welcome post and a weekly "Was geht dieses Wochenende" post format, and add the
@@ -221,7 +230,8 @@ posted or sent to third parties by the nightly runs.
 
 - [ ] Before posting the promo video (`marketing/video/`): check the licence of the event photos from
       the Figma design (party, dancing, concert), or tell the runs to use other photos. (2026-10-20)
-- [ ] Renew the GitHub secret `SUPABASE_ACCESS_TOKEN` (found 2026-10-19): after the merge of PR #6
+- [x] Renew the GitHub secret `SUPABASE_ACCESS_TOKEN` (found 2026-10-19). (Done: the re-run of
+      "Database migrations" on `main` succeeded on 2026-10-20, so `upload_limits` is live.) Was: after the merge of PR #6
       the "Database migrations" run failed at "Link the project" with "Invalid access token" (also on
       a re-run), so migration `20261019010000_upload_limits` is not live yet. Supabase → Account →
       Access Tokens → new token, update the secret, then run "Database migrations" on `main` by hand.
@@ -293,10 +303,15 @@ posted or sent to third parties by the nightly runs.
       answer the reporter by e-mail, then set `status` to `resolved` or `rejected`. Apple and Google
       expect a reaction within about 24 hours once the app is in the stores; an e-mail per report is
       on the roadmap (section 7).
+- [ ] Pitch deck (`marketing/pitch/README.md`): fill traction numbers, team backgrounds and the
+      supporter amount; check the LMU/TUM student figures once. Share the deck from its Share menu
+      when you want to send it. (2026-10-21)
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.
 - [ ] A design check of the screens built from notes (event page, Club N! profile, and the new
       "Konto löschen" screen, built from the form screens) once Figma access is available again.
       Also the Erstelle "Zeit" field: Figma shows one text "18:00 Uhr - 22:00 Uhr"; it is now two
       tappable times in that box ("18:00 – 22:00 Uhr") plus a muted line "Endet am nächsten Tag"
       for events past midnight. And the "Melden" flag: a fourth white button next to link and share
-      on the event page, and a flag where the pencil sits on other organizers' profiles.
+      on the event page, and a flag where the pencil sits on other organizers' profiles. And the
+      organizer numbers on the company profile (2026-10-21): a muted total under "Events" and a
+      purple line with heart/ticket icons on each event card.

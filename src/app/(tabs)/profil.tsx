@@ -8,7 +8,7 @@ import { OrganizerProfile } from '@/components/Organizer';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { ChevronRight, MapPin, Pencil, Power } from '@/components/icons';
 import { BackButton, HyveLogo } from '@/components/ui';
-import { useApp, useOrganizer, type Profile } from '@/store/app';
+import { useApp, useEventStats, useOrganizer, type Profile } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 /** "Profil" tab: the user profile, or the organizer profile for company accounts. */
@@ -53,6 +53,7 @@ function UserProfile({ profile }: { profile: Profile | null }) {
 
 function CompanyProfile({ profile }: { profile: Profile }) {
   const { organizer: published, events } = useOrganizer(profile.organizerId);
+  const stats = useEventStats();
   // Contact details come from the profile (edited here); logo and verification from the organizer.
   const organizer: Organizer = {
     id: profile.organizerId ?? `user:${profile.id}`,
@@ -67,6 +68,7 @@ function CompanyProfile({ profile }: { profile: Profile }) {
     <OrganizerProfile
       organizer={organizer}
       events={events}
+      stats={stats}
       onBack={() => router.navigate('/karte')}
       onEdit={() => router.push('/profile-edit')}
       empty={{ text: 'Sie haben noch keine Events erstellt.', action: 'Event erstellen', onAction: () => router.navigate('/erstelle') }}

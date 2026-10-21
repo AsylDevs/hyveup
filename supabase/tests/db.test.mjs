@@ -176,6 +176,8 @@ describe('schema and seed', () => {
     assert.equal(await can('authenticated', 'public.claim_voucher(uuid)'), true);
     assert.equal(await can('anon', 'public.my_vouchers()'), false);
     assert.equal(await can('authenticated', 'public.my_vouchers()'), true);
+    assert.equal(await can('anon', 'public.my_event_stats()'), false);
+    assert.equal(await can('authenticated', 'public.my_event_stats()'), true);
     for (const fn of ['handle_new_user()', 'prepare_event()', 'count_likes()', 'set_updated_at()']) {
       assert.equal(await can('authenticated', `public.${fn}`), false, fn);
       assert.equal(await can('anon', `public.${fn}`), false, fn);
@@ -483,6 +485,39 @@ describe('vouchers', () => {
   it('need a deal and a signed-in person', async () => {
     await fails(as(emma, 'select * from public.claim_voucher($1)', [SEED.runAndBrunch]), NO_DATA_FOUND);
     await fails(as(null, 'select * from public.claim_voucher($1)', [SEED.theParty]), PERMISSION_DENIED);
+  });
+});
+
+describe('event stats', () => {
+  const stats = async (userId) =>
+    Object.fromEntries((await rows(userId, 'select * from public.my_event_stats()')).map((r) => [r.event_id, [r.saves, r.vouchers]]));
+
+  it('count saves and vouchers of own events, without saying who', async () => {
+    const quiz = await createEvent(club, { organizer_id: clubOrganizer, title: 'Quiz-Abend' });
+    await as(club, `insert into public.deals (event_id, title, code) values ($1, 'Freigetränk', 'QUIZ')`, [quiz]);
+    await as(emma, 'insert into public.likes (event_id) values ($1)', [quiz]);
+    await as(jonas, 'insert into public.likes (event_id) values ($1)', [quiz]);
+    await as(emma, 'select * from public.claim_voucher($1)', [quiz]);
+
+    const mine = await stats(club);
+    assert.deepEqual(mine[quiz], [2, 1]);
+    // Only the club's own events, never the sample events or other people's.
+    assert.equal(mine[SEED.theParty], undefined);
+    const own = await rows(club, `select count(*)::int as n from public.events where organizer_id = $1 or created_by = $2`, [clubOrganizer, club]);
+    assert.equal(Object.keys(mine).length, own[0].n);
+    assert.equal((await rows(club, 'select * from public.my_event_stats()'))[0].user_id, undefined);
+
+    assert.equal((await stats(jonas))[quiz], undefined);
+    await as(emma, 'delete from public.likes where event_id = $1', [quiz]);
+    assert.deepEqual((await stats(club))[quiz], [1, 1]);
+    // Keep the map query counts below as they were.
+    assert.equal(await affected(club, 'delete from public.events where id = $1', [quiz]), 1);
+  });
+
+  it('are empty for people without events and closed to visitors', async () => {
+    const newcomer = await signUp('neu@example.com', { first_name: 'Neu' });
+    assert.deepEqual(await stats(newcomer), {});
+    await fails(as(null, 'select * from public.my_event_stats()'), PERMISSION_DENIED);
   });
 });
 

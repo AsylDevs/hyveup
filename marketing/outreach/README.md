@@ -19,9 +19,10 @@ organizers can read the offer and put themselves on the waitlist.
    after "Voucher sichern", so each claim is a guest hyve up brought.
 3. **We post for them:** the owner enters their first events from their Instagram posts, so the
    organizer has zero work. This is the answer to "not another platform to maintain".
-4. **Numbers:** how often their events were saved and how many vouchers were claimed. There is no
-   organizer dashboard in the app yet, so for now the owner sends these numbers by hand (a
-   weekly message), read from the database. A dashboard is a later product step.
+4. **Numbers:** how often their events were saved and how many vouchers were claimed. Since
+   21.10.2026 organizers see these all-time numbers on their own company profile in the app
+   (live once "Nightly work" is merged). Until partners have their own accounts, or for weekly
+   numbers, the owner sends them by hand from the database.
 
 What we deliberately do **not** promise: guest numbers, ticketing, paid placements, a launch date
 in the stores. The pitch says "Wir starten richtig zum Sommersemester 2027".
