@@ -24,6 +24,9 @@ the owner needs to do.
   14/14 (the company demo flow now has a guest claim a Club N! voucher first and checks the club sees
   "1 Voucher geholt"). Screenshot of the Club N! profile looked at.
 - Not tested: against the live Supabase project (unreachable from the cloud shell).
+- Also fixed: GitHub's "ubuntu-latest" runner moved to Ubuntu 26.04, where Playwright 1.56 can't
+  install Chromium, so CI failed before the smoke test. CI now runs on Ubuntu 24.04 (would have hit
+  `main` on the next merge too).
 - Next: the Feed image/video upload, address search with coordinates, or weekly numbers. Growth: the
   outreach kit can now say partners see their numbers in the app.
 - Owner: nothing new. After merging "Nightly work", log in as a company on hyveup.de and look at Profil.
