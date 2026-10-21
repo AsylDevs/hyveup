@@ -24,6 +24,10 @@ the owner needs to do.
 - Next growth step: Play feature graphic and icon, or the Telegram community kit.
 - Owner: fill the placeholders (traction, team, amount) before showing the deck (added to "Needs the
   owner").
+- Merge: CI and Vercel green on the head, last "Database migrations" run succeeded, the new migration
+  only adds a function (63/63 database tests re-run), but the merge call was refused by the
+  session's permission check, so PR #8 stays open for the owner to merge (report sent as ACTION
+  NEEDED).
 
 ## 2026-10-21 (nightly product run, Wednesday 01:57)
 
