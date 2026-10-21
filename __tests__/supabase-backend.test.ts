@@ -463,4 +463,18 @@ describe('reports on Supabase', () => {
     const api = createSupabaseBackend(URL, 'key', fakeClient({ data: null, error: null }).client);
     await expect(api.reports.send({ target: 'event', id: 'e1', reason: 'scam' })).rejects.toMatchObject({ code: 'not_signed_in' });
   });
+
+  it('loads the numbers of own events through my_event_stats()', async () => {
+    const { client, calls } = fakeClient({ data: [{ event_id: 'e1', saves: 12, vouchers: 3 }], error: null }, { user: { id: 'u1' } });
+    const api = createSupabaseBackend(URL, 'key', client);
+    expect(await api.events.stats()).toEqual([{ eventId: 'e1', saves: 12, vouchers: 3 }]);
+    expect(calls).toContainEqual(['rpc', 'my_event_stats', undefined]);
+  });
+
+  it('has no numbers when signed out', async () => {
+    const { client, calls } = fakeClient({ data: [{ event_id: 'e1', saves: 12, vouchers: 3 }], error: null });
+    const api = createSupabaseBackend(URL, 'key', client);
+    expect(await api.events.stats()).toEqual([]);
+    expect(calls.some((c) => c[1] === 'my_event_stats')).toBe(false);
+  });
 });

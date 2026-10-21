@@ -59,6 +59,9 @@ export type EventQuery = {
   organizerId?: string;
 };
 
+/** Numbers for an own event: how often it was saved (liked) and how many vouchers were claimed. */
+export type EventStats = { eventId: string; saves: number; vouchers: number };
+
 export type DealClaim = { eventId: string; code: string; claimedAt: string };
 
 /** Why something is reported ("Melden"). Labels in `src/lib/reports.ts`. */
@@ -124,6 +127,11 @@ export interface EventsApi {
   update(id: string, input: NewEventInput): Promise<HyveEvent>;
   /** Deletes an own event with its photos, deal and vouchers. */
   remove(id: string): Promise<void>;
+  /**
+   * Saves and claimed vouchers of the signed-in person's own events (for companies: every event
+   * under their organizer). Counts only, never who. Empty when signed out.
+   */
+  stats(): Promise<EventStats[]>;
 }
 
 export interface OrganizersApi {

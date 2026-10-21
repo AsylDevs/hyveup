@@ -349,6 +349,21 @@ export function createMockBackend(): Backend {
           likes: Object.fromEntries(Object.entries(data.likes).map(([account, ids]) => [account, ids.filter((x) => x !== id)])),
         });
       },
+
+      async stats() {
+        const data = await load();
+        const profile = data.session;
+        if (!profile) return [];
+        const hosts = new Set([`user:${profile.id}`, ...(profile.organizerId ? [profile.organizerId] : [])]);
+        return allEvents(data)
+          .filter((e) => e.createdBy === profile.id || hosts.has(e.organizer.id))
+          .map((e) => ({
+            eventId: e.id,
+            // The sample count plus everyone who saved it on this device.
+            saves: e.likes + Object.values(data.likes).filter((ids) => ids.includes(e.id)).length,
+            vouchers: Object.values(data.claims).filter((list) => list.some((c) => c.eventId === e.id)).length,
+          }));
+      },
     },
 
     organizers: {

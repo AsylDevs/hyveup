@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { OrganizerEventCard } from '@/components/EventCards';
+import { OrganizerEventCard, type CardStats } from '@/components/EventCards';
 import { CircleCheck, Flag, Pencil } from '@/components/icons';
 import { BackButton, Button } from '@/components/ui';
 import type { HyveEvent, Organizer } from '@/data/events';
@@ -62,10 +62,28 @@ type Props = {
   /** Shown instead of the list when the organizer has no events yet. */
   empty?: { text: string; action?: string; onAction?: () => void };
   bottomSpace?: number;
+  /** Own profile: saves and vouchers per event id, shown on the cards and summed up above them. */
+  stats?: Record<string, CardStats>;
 };
 
+/** Totals over the listed events (the ones with numbers). */
+export function sumStats(events: HyveEvent[], stats: Record<string, CardStats>) {
+  let saves = 0;
+  let vouchers = 0;
+  let withDeal = false;
+  for (const e of events) {
+    const s = stats[e.id];
+    if (!s) continue;
+    saves += s.saves;
+    vouchers += s.vouchers;
+    withDeal ||= !!e.deal;
+  }
+  return { saves, vouchers, withDeal };
+}
+
 /** Organizer ("Club N!") profile: logo, name with verified check, contact lines and the organizer's events. */
-export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, footer, empty, bottomSpace = 32 }: Props) {
+export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, footer, empty, bottomSpace = 32, stats }: Props) {
+  const totals = stats ? sumStats(events, stats) : null;
   const open = (id: string) => router.push({ pathname: '/event/[id]', params: { id } });
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
@@ -105,8 +123,14 @@ export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, 
 
         <View style={styles.events}>
           <Text style={styles.section}>Events</Text>
+          {totals && events.length > 0 ? (
+            <Text style={styles.totals}>
+              Ihre Events wurden {totals.saves}× gespeichert
+              {totals.withDeal ? ` und ${totals.vouchers} Voucher geholt` : ''}.
+            </Text>
+          ) : null}
           {events.map((e) => (
-            <OrganizerEventCard key={e.id} event={e} onPress={() => open(e.id)} />
+            <OrganizerEventCard key={e.id} event={e} onPress={() => open(e.id)} stats={stats?.[e.id]} />
           ))}
           {events.length === 0 && empty ? (
             <View style={styles.empty}>
@@ -135,6 +159,7 @@ const styles = StyleSheet.create({
   contactText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, color: colors.text },
   events: { paddingHorizontal: 24, marginTop: 40, gap: 12 },
   section: { fontFamily: fonts.semibold, fontSize: 18, color: colors.text, marginBottom: 4 },
+  totals: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.textMuted, marginTop: -8, marginBottom: 4 },
   empty: { backgroundColor: '#F4F4F4', borderRadius: 12, paddingVertical: 24, paddingHorizontal: 20, gap: 14 },
   emptyText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted, textAlign: 'center' },
 });

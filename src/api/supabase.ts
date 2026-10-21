@@ -11,7 +11,7 @@ import {
   type OrganizerRow,
   type ProfileRow,
 } from '@/api/supabase-map';
-import { ApiError, type Backend, type DealClaim, type EventQuery, type NewEventInput, type Profile } from '@/api/types';
+import { ApiError, type Backend, type DealClaim, type EventQuery, type EventStats, type NewEventInput, type Profile } from '@/api/types';
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { base64ToBytes, coverPath } from '@/lib/upload';
@@ -412,6 +412,12 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         unwrap(await supabase.from('events').delete().eq('id', id));
         // The rows went with the event (cascade); the files in storage have to be removed by hand.
         await removeFiles(uploadedPaths(media.map((m) => m.url)));
+      },
+
+      async stats() {
+        if (!(await currentUser())) return [];
+        const rows = unwrap(await supabase.rpc('my_event_stats')) as { event_id: string; saves: number; vouchers: number }[] | null;
+        return (rows ?? []).map((r): EventStats => ({ eventId: r.event_id, saves: Number(r.saves), vouchers: Number(r.vouchers) }));
       },
     },
 

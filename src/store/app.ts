@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { api, type DealClaim, type NewEventInput, type Organizer, type Profile, type ReportInput, type SignUpInput } from '@/api';
+import { api, type DealClaim, type EventStats, type NewEventInput, type Organizer, type Profile, type ReportInput, type SignUpInput } from '@/api';
 import { events as sampleEvents, withoutDealCode, type HyveEvent } from '@/data/events';
 import { defaultFilters, type Filters } from '@/lib/filters';
 import { withoutHidden } from '@/lib/reports';
@@ -318,4 +318,32 @@ export function useOrganizer(id: string | undefined) {
   if (!id) return { organizer: null, events: [] as HyveEvent[] };
   if (result?.id !== id) return { organizer: undefined, events: [] as HyveEvent[] };
   return { organizer: result.organizer, events: visible };
+}
+
+/**
+ * Saves and claimed vouchers of the signed-in person's own events, by event id. Reloads when the
+ * event list changes; undefined while loading, empty when it can't be loaded (the numbers are a
+ * bonus, so a failure only hides them).
+ */
+export function useEventStats(): Record<string, EventStats> | undefined {
+  const events = useApp((s) => s.events);
+  const profileId = useApp((s) => s.profile?.id);
+  const [result, setResult] = useState<{ key: string; stats: Record<string, EventStats> } | null>(null);
+  const key = profileId ?? '';
+
+  useEffect(() => {
+    if (!key) return;
+    let active = true;
+    api.events
+      .stats()
+      .catch((): EventStats[] => [])
+      .then((list) => {
+        if (active) setResult({ key, stats: Object.fromEntries(list.map((s) => [s.eventId, s])) });
+      });
+    return () => {
+      active = false;
+    };
+  }, [key, events]);
+
+  return result?.key === key ? result.stats : undefined;
 }

@@ -217,6 +217,32 @@ describe('editing and deleting own events', () => {
   });
 });
 
+describe('numbers for organizers', () => {
+  it("counts saves and vouchers of the company's events, including the sample ones", async () => {
+    const party = events.find((e) => e.id === 'the-party')!;
+    await api.auth.signIn('mia@example.com', 'secret1');
+    await api.likes.set('the-party', true);
+    await api.deals.claim('the-party');
+    expect(await api.events.stats()).toEqual([]);
+
+    await api.auth.signIn('info@club-n.de', 'secret1');
+    const own = await api.events.create(newEvent());
+    const stats = await api.events.stats();
+    expect(stats).toContainEqual({ eventId: 'the-party', saves: party.likes + 1, vouchers: 1 });
+    expect(stats).toContainEqual({ eventId: own.id, saves: 0, vouchers: 0 });
+    const clubEvents = events.filter((e) => e.organizer.id === party.organizer.id).length;
+    expect(stats).toHaveLength(clubEvents + 1);
+  });
+
+  it("counts a person's own events and nothing when signed out", async () => {
+    expect(await api.events.stats()).toEqual([]);
+    await api.auth.signIn('mia@example.com', 'secret1');
+    const own = await api.events.create(newEvent());
+    await api.likes.set(own.id, true);
+    expect(await api.events.stats()).toEqual([{ eventId: own.id, saves: 1, vouchers: 0 }]);
+  });
+});
+
 describe('likes and vouchers', () => {
   it('keeps likes per person', async () => {
     await api.auth.signIn('mia@example.com', 'secret1');
