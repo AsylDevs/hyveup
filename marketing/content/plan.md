@@ -84,7 +84,7 @@ that might not happen.
   Wochenende in 20 Sekunden."
 - Body: 5 cards, 3 s each: photo or clip, big text `FR · Bahnwärter Thiel · Comedy · 0 €` style
   (day, place, what, price). Fast cut on the beat.
-- End card (2 s): "Alle Events + Deals auf einer Karte: hyve up. Warteliste im Profil."
+- End card (2 s): "Alle Events + Deals auf einer Karte: hyve up. Warteliste: hyveup.de/willkommen."
 - Caption: `Dein Wochenende in München 👇 Speicher dir das Video, damit du's Samstag noch findest.
   Welches Event fehlt? Schreib's in die Kommentare. 📍 [@venues] #münchen #muenchen
   #wochenendeinmünchen #münchenevents #studentenmünchen`
@@ -95,7 +95,7 @@ that might not happen.
 - Script (≈25 s): "Jedes Wochenende dasselbe: Freitagabend, keiner weiß, was geht. Die guten
   Sachen siehst du erst, wenn sie vorbei sind. Deshalb baue ich hyve up: eine Karte mit allem, was
   heute in München los ist, plus Deals wie Freigetränke oder 2 für 1. Zum Sommersemester kommt die
-  App. Wenn du dabei sein willst: Link im Profil. Und sag mir: Was nervt dich am meisten am
+  App. Wenn du dabei sein willst: hyveup.de/willkommen. Und sag mir: Was nervt dich am meisten am
   Ausgehen in München?"
 - B-roll: the app on the phone (map, event page, voucher), street at night.
 - Caption: `Folge der Reise 🚀 Ich zeige hier jede Woche, was in München geht, und wie hyve up
