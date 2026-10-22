@@ -10,8 +10,7 @@ German ("du", young and direct); notes for the owner are English.
   and every partner who says yes gets a post: the first thing they see in return.
 - **Phase 2 (Jan–Apr 2027) is demand.** Goal: 1,000 people on the waitlist before the summer
   semester. Starting in November gives the account three months to learn which formats work.
-- **One call to action until the app is in the stores:** the waitlist,
-  `https://hyveup.de/willkommen` (bio link). Never "lade die App herunter" before it exists.
+- **One call to action until the app is in the stores:** the waitlist, `https://hyveup.de/willkommen`. Use a clickable Instagram bio link; on TikTok, a new personal account usually cannot add a clickable website link until 1,000 followers, so use the URL as bio text (and link the Instagram account if available) until eligible. Never say "Link im Profil" on TikTok unless a website link has actually been added. Never "lade die App herunter" before it exists.
 
 ## Before the first post (owner, about 30 min)
 
@@ -19,10 +18,11 @@ German ("du", young and direct); notes for the owner are English.
    **@hyveup.muc** (fallbacks: @hyveup_muenchen, @hyveup.app). Display name "hyve up · Events in
    München". Switch Instagram to a **Creator** account (keeps the full music library; business
    accounts only get the commercial sound library), TikTok to a personal account for now.
-2. Bio (both): `Was geht heute in München? 🗺️ Events + Deals auf einer Karte. App kommt zum
-   Sommersemester 2027 – hol dir deinen Platz 👇` and the link
-   `https://hyveup.de/willkommen?utm_source=instagram` (or `tiktok`). The landing page doesn't
-   record the source yet; the parameter is harmless and ready for when it does.
+2. Instagram bio: `Was geht heute in München? 🗺️ Events + Deals auf einer Karte. App kommt zum
+   Sommersemester 2027 – hol dir deinen Platz 👇` with the clickable link
+   `https://hyveup.de/willkommen?utm_source=instagram`. TikTok personal-account bio (keep short):
+   `Was geht in München? 🗺️ Events + Deals. Warteliste: hyveup.de/willkommen`. Personal accounts generally need 1,000 followers for a clickable website link
+   ([TikTok Help Center](https://support.tiktok.com/en/getting-started/setting-up-your-profile/linking-another-social-media-account)); registered business accounts may qualify earlier. Check live profile options before saying "Link im Profil". The UTM parameter is harmless even if the landing page does not yet record it.
 3. Profile picture: the white logo on violet (`marketing/landing/img/logo-white.png` on #620CF6).
 4. Install CapCut (free) for editing: templates, auto captions, the brand font "Rubik" can be
    imported.
