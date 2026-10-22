@@ -25,6 +25,10 @@ the owner needs to do.
 - Next growth step: once the invite links exist, add them to the landing page and outreach kit;
   otherwise the Play feature graphic and icon.
 - Owner: optional, create the channel before 5 Nov (added to "Needs the owner").
+- Merge: CI and Vercel green on the head, last "Database migrations" run had succeeded, the new
+  migration only replaces the `event_cards` view with one more key (64/64 database tests re-run).
+  Merged PR #9 at 04:30; "Database migrations" and the Vercel production deployment of `main`
+  succeeded, so the feed picture/video is live on hyveup.de.
 
 ## 2026-10-22 (nightly product run, Thursday 01:57)
 
