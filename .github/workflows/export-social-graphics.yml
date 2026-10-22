@@ -37,5 +37,6 @@ jobs:
           git add marketing/content/assets/avatar-violet.png marketing/content/assets/reel-intro.png marketing/content/assets/reel-endcard.png
           if ! git diff --cached --quiet; then
             git commit -m "Export hyve up social PNG assets"
+            git pull --rebase origin nightly
             git push origin HEAD:nightly
           fi
