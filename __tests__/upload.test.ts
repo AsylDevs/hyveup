@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { base64ToBytes, COVER_MAX_SIDE, coverPath, scaledSize } from '@/lib/upload';
+import { base64ToBytes, checkVideo, COVER_MAX_SIDE, coverPath, feedPath, MAX_VIDEO_BYTES, scaledSize, videoType } from '@/lib/upload';
 
 describe('scaling photos for upload', () => {
   it('scales the longest side down to the cover size', () => {
@@ -22,6 +22,32 @@ describe('storage path of a cover', () => {
     expect(coverPath('u1', 1_700_000_000_000, 0.5)).toBe(`u1/cover-${(1_700_000_000_000).toString(36)}-i00000.jpg`);
     expect(coverPath('u1', 0, 0)).toBe('u1/cover-0-000000.jpg');
     expect(coverPath('u1')).toMatch(/^u1\/cover-[0-9a-z]+-[0-9a-z]{6}\.jpg$/);
+  });
+});
+
+describe('feed pictures and videos', () => {
+  it('get their own name in the account folder', () => {
+    expect(feedPath('u1', 'mp4', 0, 0)).toBe('u1/feed-0-000000.mp4');
+    expect(feedPath('u1', 'jpg')).toMatch(/^u1\/feed-[0-9a-z]+-[0-9a-z]{6}\.jpg$/);
+  });
+
+  it('accept MP4 and MOV, by type or by file name', () => {
+    expect(videoType('video/mp4')).toBe('video/mp4');
+    expect(videoType('video/quicktime', 'x.mp4')).toBe('video/quicktime');
+    expect(videoType(null, 'IMG_0001.MOV')).toBe('video/quicktime');
+    expect(videoType('application/octet-stream', 'clip.m4v')).toBe('video/mp4');
+    expect(videoType(undefined, 'file:///a/clip.mp4?x=1')).toBe('video/mp4');
+    expect(videoType('video/webm', 'clip.webm')).toBeNull();
+    expect(videoType('image/gif', 'clip.mp4')).toBeNull();
+    expect(videoType(null, 'blob:https://hyveup.de/123')).toBeNull();
+  });
+
+  it('explain in German why a video does not fit', () => {
+    expect(checkVideo({ mimeType: 'video/mp4', fileSize: 5_000_000, duration: 30_000 })).toBeNull();
+    expect(checkVideo({ mimeType: 'video/mp4' })).toBeNull();
+    expect(checkVideo({ mimeType: 'video/webm' })).toMatch(/MP4 oder MOV/);
+    expect(checkVideo({ mimeType: 'video/mp4', fileSize: MAX_VIDEO_BYTES + 1 })).toMatch(/zu groß/);
+    expect(checkVideo({ mimeType: 'video/mp4', duration: 61_000 })).toMatch(/zu lang/);
   });
 });
 

@@ -6,11 +6,12 @@ import {
   type DealClaim,
   type EventQuery,
   type NewEventInput,
+  type NewFeedMedia,
   type Profile,
   type ReportInput,
   type SignUpInput,
 } from '@/api/types';
-import { eventImages, events as seedEvents, organizers as seedOrganizers, withoutDealCode, type HyveEvent, type Organizer } from '@/data/events';
+import { eventImages, events as seedEvents, organizers as seedOrganizers, withoutDealCode, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
 import { applyFilters } from '@/lib/filters';
 import { slug } from '@/lib/format';
 import { REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
@@ -81,13 +82,29 @@ function restoreImage(image: HyveEvent['images'][number]): HyveEvent['images'][n
   return eventImages.workshop;
 }
 
+/** A saved feed item, or undefined when it can't come back (a bundled id or a dead blob: URL). */
+function restoreFeed(feed: HyveEvent['feed']): HyveEvent['feed'] {
+  if (!feed) return undefined;
+  if (feed.kind === 'video') return feed.uri.startsWith('blob:') ? undefined : feed;
+  const source = restoreImage(feed.source);
+  return source === eventImages.workshop ? undefined : { kind: 'image', source };
+}
+
 function restoreEvent(event: HyveEvent): HyveEvent {
   const known = seedOrganizers.find((o) => o.id === event.organizer.id);
+  const { feed: savedFeed, ...rest } = event;
+  const feed = restoreFeed(savedFeed);
   return {
-    ...event,
+    ...rest,
     organizer: { ...event.organizer, logo: known?.logo },
     images: event.images.length ? event.images.map(restoreImage) : [eventImages.workshop],
+    ...(feed ? { feed } : {}),
   };
+}
+
+/** The feed item as the event shows it; the mock keeps the picked file on the device. */
+function feedOf(input: NewFeedMedia): FeedMedia {
+  return input.kind === 'image' ? { kind: 'image', source: { uri: input.uri } } : { kind: 'video', uri: input.uri };
 }
 
 function inBounds(event: HyveEvent, bounds: NonNullable<EventQuery['bounds']>) {
@@ -310,12 +327,13 @@ export function createMockBackend(): Backend {
         const companyOrganizer = allOrganizers(data).find((o) => o.id === profile.organizerId);
         const organizer: Organizer = companyOrganizer ?? { id: `user:${profile.id}`, name: profile.firstName || 'Hyver' };
         // The mock keeps the photo on the device (its local URI) instead of uploading it.
-        const { coverUri, coverData: _coverData, ...fields } = input;
+        const { coverUri, coverData: _coverData, feed, ...fields } = input;
         const event: HyveEvent = {
           ...fields,
           id: `${slug(input.title) || 'event'}-${Date.now().toString(36)}`,
           organizer,
           images: [coverUri ? { uri: coverUri } : eventImages.workshop],
+          ...(feed ? { feed: feedOf(feed) } : {}),
           likes: 0,
           createdBy: profile.id,
         };
@@ -326,12 +344,15 @@ export function createMockBackend(): Backend {
       async update(id, input) {
         const { data, profile } = await requireSession();
         const current = ownEvent(data, profile, id);
-        const { coverUri, coverData: _coverData, ...fields } = input;
+        const { coverUri, coverData: _coverData, feed, ...fields } = input;
+        const { feed: currentFeed, ...rest } = current;
+        const nextFeed = feed === undefined ? currentFeed : feed ? feedOf(feed) : undefined;
         const event: HyveEvent = {
-          ...current,
+          ...rest,
           ...fields,
           deal: fields.deal,
           images: coverUri ? [{ uri: coverUri }, ...current.images.slice(1)] : current.images,
+          ...(nextFeed ? { feed: nextFeed } : {}),
         };
         // Without a deal, the vouchers claimed for it go too (like the database's cascade).
         const claims = event.deal ? data.claims : withoutEvent(data.claims, id);

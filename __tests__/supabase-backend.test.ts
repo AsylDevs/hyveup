@@ -1,10 +1,13 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
+
+// Feed videos are read from the picked file; here the "file" is three bytes.
+jest.mock('@/lib/readFile', () => ({ readFileBytes: async () => new Uint8Array([7, 8, 9]) }));
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { lazyBackend, selectBackend } from '@/api';
 import { createSupabaseBackend, toApiError } from '@/api/supabase';
 import type { NewEventInput } from '@/api/types';
-import { eventFromCard, hhmm, mediaSource, profileFromRows, signUpMetadata, type EventCardRow } from '@/api/supabase-map';
+import { eventFromCard, feedFromMedia, hhmm, mediaSource, profileFromRows, signUpMetadata, type EventCardRow } from '@/api/supabase-map';
 import { termsVersion } from '@/content/legal';
 import { eventImages, organizers } from '@/data/events';
 import { defaultFilters } from '@/lib/filters';
@@ -55,6 +58,25 @@ describe('mapping Supabase rows', () => {
     expect(mediaSource('https://cdn.example.com/a.jpg', URL)).toEqual({ uri: 'https://cdn.example.com/a.jpg' });
     expect(mediaSource('u1/a.jpg', `${URL}/`, 'logos')).toEqual({ uri: `${URL}/storage/v1/object/public/logos/u1/a.jpg` });
     expect(mediaSource(null, URL)).toBeUndefined();
+  });
+
+  it('finds the feed item at its position, or else the first video', () => {
+    const media: EventCardRow['media'] = [
+      { kind: 'image', url: 'u1/cover.jpg', position: 0 },
+      { kind: 'image', url: 'u1/feed.jpg', position: 100 },
+    ];
+    expect(feedFromMedia(media, URL)).toEqual({ kind: 'image', source: { uri: `${URL}/storage/v1/object/public/event-media/u1/feed.jpg` } });
+    const event = eventFromCard(card({ media }), URL);
+    expect(event.images).toEqual([{ uri: `${URL}/storage/v1/object/public/event-media/u1/cover.jpg` }]);
+    expect(event.feed?.kind).toBe('image');
+    expect(feedFromMedia([{ kind: 'video', url: 'u1/feed.mp4', position: 100 }], URL)).toEqual({
+      kind: 'video',
+      uri: `${URL}/storage/v1/object/public/event-media/u1/feed.mp4`,
+    });
+    // Rows from before positions were in the view: a video is the feed item.
+    expect(feedFromMedia([{ kind: 'image', url: 'a.jpg' }, { kind: 'video', url: 'b.mp4' }], URL)?.kind).toBe('video');
+    expect(feedFromMedia([{ kind: 'image', url: 'bundled:party', position: 0 }], URL)).toBeUndefined();
+    expect(eventFromCard(card({ media: [] }), URL)).not.toHaveProperty('feed');
   });
 
   it('maps an event card to the app event', () => {
@@ -299,6 +321,27 @@ describe('creating an event with a photo on Supabase', () => {
     expect(calls).not.toContainEqual(['from', 'event_media']);
   });
 
+  it('uploads a feed video as picked and links it at the feed position', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1' } }, {}, { tables });
+    await createSupabaseBackend(URL, 'key', client).events.create({ ...input, feed: { kind: 'video', uri: 'file:///clip.mov', mimeType: 'video/quicktime' } });
+    const video = calls.find(([name, , path]) => name === 'upload' && String(path).includes('/feed-'))!;
+    expect(video[2]).toMatch(/^u1\/feed-[0-9a-z]+-[0-9a-z]{6}\.mov$/);
+    expect(video[3]).toEqual([7, 8, 9]);
+    expect(video[4]).toMatchObject({ contentType: 'video/quicktime', upsert: false });
+    expect(calls).toContainEqual(['insert', { event_id: eventId, url: video[2], kind: 'video', position: 100 }]);
+  });
+
+  it('removes cover and feed files again when the event is refused', async () => {
+    const refused = { ...tables, events: { data: null, error: { code: '42501', message: 'denied' } } };
+    const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1' } }, {}, { tables: refused });
+    await expect(
+      createSupabaseBackend(URL, 'key', client).events.create({ ...input, feed: { kind: 'image', uri: 'file:///f.jpg', data: 'BAUG' } }),
+    ).rejects.toBeTruthy();
+    const paths = calls.filter(([name]) => name === 'upload').map((c) => c[2]);
+    expect(paths).toHaveLength(2);
+    expect(calls).toContainEqual(['remove', 'event-media', paths]);
+  });
+
   it('links a remote image without uploading', async () => {
     const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1' } }, {}, { tables });
     await createSupabaseBackend(URL, 'key', client).events.create({ ...input, coverUri: 'https://example.com/a.jpg', coverData: null });
@@ -358,6 +401,29 @@ describe('editing and deleting an event on Supabase', () => {
     expect(calls).toContainEqual(['in', 'id', ['m0']]);
     expect(calls).toContainEqual(['insert', { event_id: eventId, url: path, position: 0 }]);
     expect(calls).toContainEqual(['remove', 'event-media', ['u1/cover-old.jpg']]);
+  });
+
+  it('replaces the feed item, or removes it with null, and keeps it when missing', async () => {
+    const withFeed = tables('u1');
+    withFeed.event_media.data.push({ id: 'm9', url: 'u1/feed-old.mp4', position: 100 });
+    const replace = fakeClient({ data: null, error: null }, session, {}, { tables: withFeed });
+    await createSupabaseBackend(URL, 'key', replace.client).events.update(eventId, { ...input, feed: { kind: 'image', uri: 'file:///f.jpg', data: 'AQID' } });
+    const path = replace.calls.find(([name]) => name === 'upload')![2];
+    expect(path).toMatch(/^u1\/feed-.*\.jpg$/);
+    expect(replace.calls).toContainEqual(['in', 'id', ['m9']]);
+    expect(replace.calls).toContainEqual(['insert', { event_id: eventId, url: path, kind: 'image', position: 100 }]);
+    expect(replace.calls).toContainEqual(['remove', 'event-media', ['u1/feed-old.mp4']]);
+
+    const clear = fakeClient({ data: null, error: null }, session, {}, { tables: withFeed });
+    await createSupabaseBackend(URL, 'key', clear.client).events.update(eventId, { ...input, feed: null });
+    expect(clear.calls.some(([name]) => name === 'upload')).toBe(false);
+    expect(clear.calls).toContainEqual(['in', 'id', ['m9']]);
+    expect(clear.calls).toContainEqual(['remove', 'event-media', ['u1/feed-old.mp4']]);
+    expect(clear.calls.some(([name, row]) => name === 'insert' && (row as { position?: number }).position === 100)).toBe(false);
+
+    const keep = fakeClient({ data: null, error: null }, session, {}, { tables: withFeed });
+    await createSupabaseBackend(URL, 'key', keep.client).events.update(eventId, input);
+    expect(keep.calls.some(([name]) => name === 'remove' || name === 'delete')).toBe(false);
   });
 
   it('deletes the event, then its uploaded files (not bundled photos)', async () => {

@@ -2,7 +2,8 @@ import type { ImageSourcePropType } from 'react-native';
 
 import type { Profile } from '@/api/types';
 import { termsVersion } from '@/content/legal';
-import { eventImages, organizers as sampleOrganizers, type CategoryId, type Deal, type HyveEvent, type Organizer } from '@/data/events';
+import { eventImages, organizers as sampleOrganizers, type CategoryId, type Deal, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
+import { FEED_POSITION } from '@/lib/upload';
 
 /**
  * Pure mapping between the Supabase rows (see supabase/migrations) and the app's types. Kept apart
@@ -39,7 +40,8 @@ export type EventCardRow = {
   organizer_email: string | null;
   organizer_address: string | null;
   deal: Deal | null;
-  media: { kind: 'image' | 'video'; url: string }[] | null;
+  /** Ordered by position; `position` is missing in rows from before migration 20261022010000. */
+  media: { kind: 'image' | 'video'; url: string; position?: number }[] | null;
 };
 
 export type ProfileRow = {
@@ -108,11 +110,22 @@ export function organizerFromRow(row: OrganizerRow, supabaseUrl: string): Organi
   };
 }
 
+/** The "Feed" item among an event's media: the row at `FEED_POSITION`, or else its first video. */
+export function feedFromMedia(media: EventCardRow['media'], supabaseUrl: string): FeedMedia | undefined {
+  const rows = media ?? [];
+  const item = rows.find((m) => m.position === FEED_POSITION) ?? rows.find((m) => m.kind === 'video');
+  const source = mediaSource(item?.url, supabaseUrl);
+  if (!item || !source) return undefined;
+  if (item.kind === 'image') return { kind: 'image', source };
+  return typeof source === 'object' && !Array.isArray(source) && source.uri ? { kind: 'video', uri: source.uri } : undefined;
+}
+
 export function eventFromCard(row: EventCardRow, supabaseUrl: string): HyveEvent {
   const images = (row.media ?? [])
-    .filter((m) => m.kind === 'image')
+    .filter((m) => m.kind === 'image' && m.position !== FEED_POSITION)
     .map((m) => mediaSource(m.url, supabaseUrl))
     .filter((image): image is ImageSourcePropType => image != null);
+  const feed = feedFromMedia(row.media, supabaseUrl);
   return {
     id: row.id,
     title: row.title,
@@ -131,6 +144,7 @@ export function eventFromCard(row: EventCardRow, supabaseUrl: string): HyveEvent
     deal: orUndefined(row.deal),
     organizer: organizerFromCard(row, supabaseUrl),
     images: images.length ? images : [eventImages.workshop],
+    ...(feed ? { feed } : {}),
     likes: row.likes_count,
     ...(row.created_by ? { createdBy: row.created_by } : {}),
     popular: row.is_popular,

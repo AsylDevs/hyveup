@@ -14,7 +14,7 @@ beforeEach(async () => {
 });
 
 const newEvent = (patch: Partial<NewEventInput> = {}): NewEventInput => {
-  const { id: _id, organizer: _o, likes: _l, images: _i, popular: _p, eventOfTheDay: _e, ...fields } = events[0];
+  const { id: _id, organizer: _o, likes: _l, images: _i, feed: _f, popular: _p, eventOfTheDay: _e, ...fields } = events[0];
   return { ...fields, title: 'Jazz im Keller', ...patch };
 };
 
@@ -165,6 +165,17 @@ describe('events', () => {
     expect(restored.images[2]).toBe(eventImages.workshop);
     expect(restored.organizer.logo).toBe(organizers[0].logo);
   });
+
+  it('restores a saved feed item unless its file is gone', async () => {
+    const video = { ...events[0], id: 'mine-4', feed: { kind: 'video', uri: 'file:///clip.mp4' } };
+    const dead = { ...events[0], id: 'mine-5', feed: { kind: 'video', uri: 'blob:http://localhost/x' } };
+    const bundled = { ...events[0], id: 'mine-6', feed: { kind: 'image', source: 42 } };
+    await AsyncStorage.setItem('hyveup-mock-backend', JSON.stringify({ events: [video, dead, bundled] }));
+    const backend = createMockBackend();
+    expect((await backend.events.get('mine-4'))?.feed).toEqual({ kind: 'video', uri: 'file:///clip.mp4' });
+    expect(await backend.events.get('mine-5')).not.toHaveProperty('feed');
+    expect(await backend.events.get('mine-6')).not.toHaveProperty('feed');
+  });
 });
 
 describe('editing and deleting own events', () => {
@@ -181,6 +192,17 @@ describe('editing and deleting own events', () => {
 
     const recovered = await api.events.update(created.id, newEvent({ coverUri: 'file:///new.jpg', deal }));
     expect(recovered.images).toEqual([{ uri: 'file:///new.jpg' }]);
+  });
+
+  it('adds, keeps, replaces and removes the feed picture or video', async () => {
+    await api.auth.signIn('mia@example.com', 'secret1');
+    const created = await api.events.create(newEvent({ feed: { kind: 'image', uri: 'file:///feed.jpg', data: 'AQID' } }));
+    expect(created.feed).toEqual({ kind: 'image', source: { uri: 'file:///feed.jpg' } });
+    expect((await api.events.update(created.id, newEvent())).feed).toEqual(created.feed);
+    const video = await api.events.update(created.id, newEvent({ feed: { kind: 'video', uri: 'file:///clip.mp4', mimeType: 'video/mp4' } }));
+    expect(video.feed).toEqual({ kind: 'video', uri: 'file:///clip.mp4' });
+    expect(await api.events.update(created.id, newEvent({ feed: null }))).not.toHaveProperty('feed');
+    expect(await api.events.get(created.id)).not.toHaveProperty('feed');
   });
 
   it('removes the deal and its vouchers when the deal is cleared', async () => {

@@ -89,7 +89,7 @@ describe('deleting the account', () => {
     app().updateDraft({ type: 'company', orgName: 'Kulturkeller' });
     await app().signUp('hallo@kulturkeller.de', 'supersecret');
     await app().verifySignUp('123456');
-    const { id: _id, organizer: _o, likes: _l, images: _i, popular: _p, eventOfTheDay: _e, ...fields } = app().events[0];
+    const { id: _id, organizer: _o, likes: _l, images: _i, feed: _f, popular: _p, eventOfTheDay: _e, ...fields } = app().events[0];
     const created = await app().createEvent({ ...fields, title: 'Mein Event' });
     await app().claimDeal('the-party');
 
@@ -135,7 +135,7 @@ describe('events, likes and vouchers', () => {
 
   it('puts created events first', async () => {
     await app().login('info@club-n.de', 'secret1');
-    const { id: _id, organizer: _o, likes: _l, images: _i, popular: _p, eventOfTheDay: _e, ...fields } = app().events[0];
+    const { id: _id, organizer: _o, likes: _l, images: _i, feed: _f, popular: _p, eventOfTheDay: _e, ...fields } = app().events[0];
     const created = await app().createEvent({ ...fields, title: 'Mein Event' });
     expect(app().events[0]).toMatchObject({ id: created.id, title: 'Mein Event' });
     expect(created.organizer.id).toBe('n-club');

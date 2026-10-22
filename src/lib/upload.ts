@@ -26,10 +26,53 @@ export function scaledSize(width: number, height: number, max = COVER_MAX_SIDE):
  * folder (the storage policies require that folder, and account deletion empties it).
  */
 export function coverPath(userId: string, now = Date.now(), random = Math.random()) {
+  return mediaPath(userId, 'cover', 'jpg', now, random);
+}
+
+/** Storage path of a new "Feed" picture (`jpg`) or video (`mp4`, `mov`), like `coverPath`. */
+export function feedPath(userId: string, extension: 'jpg' | 'mp4' | 'mov', now = Date.now(), random = Math.random()) {
+  return mediaPath(userId, 'feed', extension, now, random);
+}
+
+function mediaPath(userId: string, kind: string, extension: string, now: number, random: number) {
   const suffix = Math.floor(random * 36 ** 6)
     .toString(36)
     .padStart(6, '0');
-  return `${userId}/cover-${now.toString(36)}-${suffix}.jpg`;
+  return `${userId}/${kind}-${now.toString(36)}-${suffix}.${extension}`;
+}
+
+/**
+ * `event_media.position` of the "Feed" item. The cover is 0 and gallery photos follow it, so the feed
+ * item sits far behind them and is never taken for the cover.
+ */
+export const FEED_POSITION = 100;
+
+/** Largest feed video: the `event-media` bucket refuses files over 10 MB. */
+export const MAX_VIDEO_BYTES = 10 * 1024 * 1024;
+
+/** Longest feed video in seconds: a short clip, like a Reel. */
+export const MAX_VIDEO_SECONDS = 60;
+
+export type VideoMimeType = 'video/mp4' | 'video/quicktime';
+
+/** The upload type of a picked video (from its MIME type or file name), or null when the bucket refuses it. */
+export function videoType(mimeType?: string | null, name?: string | null): VideoMimeType | null {
+  const type = (mimeType ?? '').toLowerCase();
+  if (type === 'video/mp4' || type === 'video/quicktime') return type;
+  if (type && type !== 'application/octet-stream' && !type.startsWith('video/')) return null;
+  const extension = (name ?? '').toLowerCase().split(/[?#]/)[0].split('.').pop();
+  if (extension === 'mp4' || extension === 'm4v') return 'video/mp4';
+  if (extension === 'mov' || extension === 'qt') return 'video/quicktime';
+  return null;
+}
+
+/** Why a picked video can't be used (German), or null when it is fine. Unknown size or length pass. */
+export function checkVideo(video: { mimeType?: string | null; fileName?: string | null; fileSize?: number | null; duration?: number | null }) {
+  if (!videoType(video.mimeType, video.fileName)) return 'Bitte wähle ein Video im Format MP4 oder MOV.';
+  if (video.fileSize && video.fileSize > MAX_VIDEO_BYTES) return 'Das Video ist zu groß (höchstens 10 MB). Bitte kürze es oder wähle ein anderes.';
+  // The picker reports the length in milliseconds.
+  if (video.duration && video.duration / 1000 > MAX_VIDEO_SECONDS + 0.5) return `Das Video ist zu lang (höchstens ${MAX_VIDEO_SECONDS} Sekunden).`;
+  return null;
 }
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';

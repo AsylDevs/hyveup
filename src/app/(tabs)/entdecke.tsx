@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { FlatList, Pressable, Share as RNShare, StyleSheet, Text, View } from 'react-native';
+import { router, useIsFocused } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { FlatList, Pressable, Share as RNShare, StyleSheet, Text, View, type ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DealPill } from '@/components/EventCards';
+import { FeedVideo } from '@/components/FeedVideo';
 import { OrgAvatar } from '@/components/Organizer';
 import { SearchBar } from '@/components/SearchBar';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
@@ -14,6 +15,9 @@ import { formatDate, type HyveEvent } from '@/data/events';
 import { applyFilters } from '@/lib/filters';
 import { useApp, useEvents } from '@/store/app';
 import { colors, fonts, radius, shadow } from '@/theme';
+
+/** A page counts as "on screen" (its video plays) once most of it is visible. */
+const VIEWABILITY = { itemVisiblePercentThreshold: 60 };
 
 /** "Entdecke" tab: a full-screen, vertically paged feed of events. */
 export default function EntdeckeScreen() {
@@ -25,6 +29,13 @@ export default function EntdeckeScreen() {
     const list = applyFilters(events, filters);
     return list.length ? list : events;
   }, [events, filters]);
+  // Feed videos play only on the visible page while this tab is shown (tabs stay mounted).
+  const focused = useIsFocused();
+  const [visibleId, setVisibleId] = useState<string | null>(null);
+  const onViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: ViewToken<HyveEvent>[] }) => {
+    setVisibleId(viewableItems[0]?.item.id ?? null);
+  }, []);
+  const activeId = visibleId ?? feed[0]?.id;
 
   return (
     <View style={styles.root} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
@@ -37,7 +48,12 @@ export default function EntdeckeScreen() {
           decelerationRate="fast"
           snapToInterval={height}
           getItemLayout={(_, index) => ({ length: height, offset: height * index, index })}
-          renderItem={({ item }) => <FeedItem event={item} height={height} bottomInset={TAB_BAR_SPACE + insets.bottom} />}
+          viewabilityConfig={VIEWABILITY}
+          onViewableItemsChanged={onViewableItemsChanged}
+          extraData={focused ? activeId : null}
+          renderItem={({ item }) => (
+            <FeedItem event={item} height={height} bottomInset={TAB_BAR_SPACE + insets.bottom} playing={focused && item.id === activeId} />
+          )}
         />
       ) : null}
       <View style={[styles.search, { top: insets.top + 12 }]} pointerEvents="box-none">
@@ -47,7 +63,7 @@ export default function EntdeckeScreen() {
   );
 }
 
-function FeedItem({ event, height, bottomInset }: { event: HyveEvent; height: number; bottomInset: number }) {
+function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; height: number; bottomInset: number; playing: boolean }) {
   const liked = useApp((s) => !!s.liked[event.id]);
   const toggleLike = useApp((s) => s.toggleLike);
   const open = () => router.push({ pathname: '/event/[id]', params: { id: event.id } });
@@ -62,7 +78,9 @@ function FeedItem({ event, height, bottomInset }: { event: HyveEvent; height: nu
 
   return (
     <View style={{ height }}>
-      <Image source={event.images[0]} style={StyleSheet.absoluteFill} contentFit="cover" />
+      {/* The "Feed" picture or video when the organizer added one, else the cover (also the video's backdrop). */}
+      <Image source={event.feed?.kind === 'image' ? event.feed.source : event.images[0]} style={StyleSheet.absoluteFill} contentFit="cover" />
+      {event.feed?.kind === 'video' ? <FeedVideo uri={event.feed.uri} playing={playing} /> : null}
 
       <View style={[styles.actions, { bottom: bottomInset + 150 }]}>
         <Pressable onPress={() => toggleLike(event.id)} accessibilityRole="button" accessibilityLabel="Gefällt mir" style={styles.action}>

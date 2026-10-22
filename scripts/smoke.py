@@ -201,11 +201,34 @@ async def flow_edit_delete_event(pg, base):
     assert await title.input_value() == 'Edit Test Event', 'edit form not filled'
     assert await pg.locator('input[placeholder="Code"] >> visible=true').input_value() == 'EDIT1', 'deal code not filled'
     await title.fill('Edited Test Event')
+    # Feed: a video (the promo clip) replaces the cover in Entdecke.
+    async with pg.expect_file_chooser() as chooser:
+        await click_top(pg, '[aria-label="Bild oder Video für den Feed hochladen"]')
+    await (await chooser.value).set_files(os.path.join(REPO, 'marketing/video/out/promo-A.mp4'))
+    await expect_text(pg, 'Video ausgewählt ✓')
     await shot(pg, 'event-edit')
     await click_top(pg, 'div', 'Änderungen speichern')
     await pg.wait_for_function('p => location.pathname === p', arg=event_path, timeout=8000)
     await expect_text(pg, 'Edited Test Event')
     await expect_text(pg, '19:00 - 22:00 Uhr')
+    # The feed shows the video (Playwright's Chromium can't decode H.264, so only the element is checked).
+    await pg.go_back()
+    await pg.get_by_role('tab', name='Entdecke').click()
+    await expect_path(pg, '/entdecke')
+    await pg.wait_for_function(
+        "() => [...document.querySelectorAll('video')].some(v => /^blob:/.test(v.currentSrc || v.src))", timeout=8000
+    )
+    await shot(pg, 'feed-video')
+    await click_top(pg, 'div', 'Edited Test Event')
+    await pg.wait_for_function('p => location.pathname === p', arg=event_path, timeout=8000)
+    # The edit form remembers it, and the cross removes it again.
+    await pg.get_by_label('Event bearbeiten').click()
+    await expect_path(pg, '/event-edit/')
+    await expect_text(pg, 'Video ausgewählt ✓')
+    await click_top(pg, '[aria-label="Feed-Datei entfernen"]')
+    await pg.wait_for_function("() => !document.querySelector('[aria-label=\"Feed-Datei entfernen\"]')", timeout=8000)
+    await click_top(pg, 'div', 'Änderungen speichern')
+    await pg.wait_for_function('p => location.pathname === p', arg=event_path, timeout=8000)
     # Delete asks once more, then the event is gone.
     await pg.get_by_label('Event bearbeiten').click()
     await expect_path(pg, '/event-edit/')
