@@ -18,7 +18,7 @@
 
 ## Launch week, 2–8 November 2026
 
-**5 November, Thursday, 18:00 — weekend events roundup.** Hook: `5 Dinge, die du dieses Wochenende in München machen kannst`. Assemble five genuine 6–8 Nov events with venue, time, ticket price and written permission for any partner footage. **Do not claim any event is free without verifying.** End card points to waitlist, not an app download.
+**5 November, Thursday, 18:00 — weekend events roundup.** Hook: `5 Dinge, die du dieses Wochenende in München machen kannst`. Assemble five genuine 6–8 Nov events with venue, time, ticket price and written permission for any partner footage. **Do not claim any event is free without verifying.** End card points directly to hyveup.de/willkommen, not an app download or a possibly unavailable platform link.
 
 Caption:
 ```
@@ -34,7 +34,7 @@ Jedes Wochenende dasselbe: Freitagabend, keiner weiß, was geht.
 Die guten Sachen siehst du erst, wenn sie vorbei sind.
 Deshalb baue ich hyve up: eine Karte mit allem, was heute in München los ist, plus Deals.
 Zum Sommersemester kommt die App.
-Wenn du dabei sein willst: Link im Profil.
+Wenn du dabei sein willst: hyveup.de/willkommen.
 Was nervt dich am meisten am Ausgehen in München?
 ```
 
