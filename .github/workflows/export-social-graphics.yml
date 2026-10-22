@@ -1,0 +1,41 @@
+name: Export hyve up social graphics
+
+on:
+  push:
+    branches: [nightly]
+    paths:
+      - "marketing/content/assets/*.svg"
+      - ".github/workflows/export-social-graphics.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  png-export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the social assets
+        uses: actions/checkout@v4
+        with:
+          ref: nightly
+          persist-credentials: true
+      - name: Install SVG renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y librsvg2-bin
+      - name: Export Instagram and TikTok PNGs
+        run: |
+          set -euo pipefail
+          rsvg-convert -w 1080 -h 1080 marketing/content/assets/avatar-violet.svg -o marketing/content/assets/avatar-violet.png
+          rsvg-convert -w 1080 -h 1920 marketing/content/assets/reel-intro.svg -o marketing/content/assets/reel-intro.png
+          rsvg-convert -w 1080 -h 1920 marketing/content/assets/reel-endcard.svg -o marketing/content/assets/reel-endcard.png
+      - name: Commit exported images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add marketing/content/assets/avatar-violet.png marketing/content/assets/reel-intro.png marketing/content/assets/reel-endcard.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Export hyve up social PNG assets"
+            git push origin HEAD:nightly
+          fi
