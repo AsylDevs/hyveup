@@ -266,7 +266,8 @@ posted or sent to third parties by the nightly runs.
       workflow has skipped every time, so the live database still has only the first schema;
       account deletion and the voucher-code lock (merged with PR #3) are not live, and on the
       nightly preview signed-in people's likes and vouchers don't load.
-- [ ] Apple Developer account, Google Play Console account and an Expo account for store builds.
+- [ ] Apple Developer account and an Expo account for store builds. (2026-10-22: the Google Play
+      Console account exists; next for Android: start the closed test with 12+ testers for 14 days.)
       (2026-10-13: the owner opens them as a private person for now.) Expo: free. Apple Developer
       Program as an individual: about 99 €/year; in the EU, App Store Connect asks for "trader"
       details and shows address, phone and e-mail on the product page. Google Play as a personal
@@ -315,8 +316,8 @@ posted or sent to third parties by the nightly runs.
       answer the reporter by e-mail, then set `status` to `resolved` or `rejected`. Apple and Google
       expect a reaction within about 24 hours once the app is in the stores; an e-mail per report is
       on the roadmap (section 7).
-- [ ] Pitch deck (`marketing/pitch/README.md`): fill traction numbers, team backgrounds and the
-      supporter amount; check the LMU/TUM student figures once. Share the deck from its Share menu
+- [ ] Pitch deck (`marketing/pitch/README.md`): fill traction numbers and team backgrounds (the
+      supporter amount is set: 5.000 € for 6 months, 2026-10-22); check the LMU/TUM student figures once. Share the deck from its Share menu
       when you want to send it. (2026-10-21)
 - [ ] Telegram channel (optional, ~20 min, before Thu 5 Nov): create it as described in
       `marketing/telegram/README.md` ("Setup for the owner"), then put the `Landing` and `Outreach`
