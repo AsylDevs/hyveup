@@ -9,17 +9,20 @@ import { categoryIcons, dealTypes } from '@/components/categoryIcons';
 import { MiniMap } from '@/components/MiniMap';
 import { DateTimeField } from '@/components/DateTimeField';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
-import { ImagePlus, Plus, Search, Upload } from '@/components/icons';
+import { ImagePlus, Plus, Search, Upload, X } from '@/components/icons';
 import { BackButton, Button, Chip, TextField } from '@/components/ui';
 import { MUNICH, categories, type CategoryId, type DealType, type HyveEvent } from '@/data/events';
 import { parsePrice } from '@/lib/format';
 import { prepareCover } from '@/lib/prepareImage';
+import { checkVideo, MAX_VIDEO_SECONDS, videoType, type VideoMimeType } from '@/lib/upload';
 import { checkSchedule, endsNextDay, isoDay, MAX_YEARS_AHEAD, suggestEnd } from '@/lib/schedule';
 import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 type PriceRow = { group: string; amount: string };
 type PickedImage = { uri: string; width?: number; height?: number };
+/** A picked "Feed" file: a picture (scaled down on saving) or a video (uploaded as is). */
+type PickedFeed = (PickedImage & { kind: 'image' }) | { kind: 'video'; uri: string; mimeType: VideoMimeType };
 
 type Props = {
   /** The event being edited; empty form when missing. */
@@ -63,16 +66,31 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
   const [dealText, setDealText] = useState(initial?.deal?.description ?? '');
   const [dealCode, setDealCode] = useState(initial?.deal?.code ?? '');
   const [dealTerms, setDealTerms] = useState(initial?.deal?.terms ?? '');
-  const [media, setMedia] = useState<string | null>(null);
+  // The "Feed" item: undefined keeps the edited event's one, null removes it.
+  const [feed, setFeed] = useState<PickedFeed | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 
   const now = new Date();
   const today = isoDay(now);
   const lastDay = isoDay(new Date(now.getFullYear() + MAX_YEARS_AHEAD, now.getMonth(), now.getDate()));
 
-  const pick = async (set: (uri: string) => void) => {
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], quality: 0.8 });
-    if (!res.canceled && res.assets[0]) set(res.assets[0].uri);
+  const pickFeed = async () => {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], quality: 1, videoMaxDuration: MAX_VIDEO_SECONDS });
+    const asset = !res.canceled ? res.assets[0] : undefined;
+    if (!asset) return;
+    if (asset.type !== 'video') {
+      setFeed({ kind: 'image', uri: asset.uri, width: asset.width, height: asset.height });
+      return;
+    }
+    const fileName = asset.fileName ?? asset.uri;
+    const problem = checkVideo({ ...asset, fileName });
+    const mimeType = videoType(asset.mimeType, fileName);
+    if (problem || !mimeType) {
+      setError(problem);
+      return;
+    }
+    setError(null);
+    setFeed({ kind: 'video', uri: asset.uri, mimeType });
   };
 
   const pickCover = async () => {
@@ -129,6 +147,12 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
         input.coverUri = photo.uri;
         input.coverData = photo.base64;
       }
+      if (feed === null) input.feed = null;
+      else if (feed?.kind === 'video') input.feed = feed;
+      else if (feed) {
+        const photo = await prepareCover(feed.uri, feed.width, feed.height);
+        input.feed = { kind: 'image', uri: photo.uri, data: photo.base64 };
+      }
       await onSubmit(input);
     } catch (e) {
       setError(messageOf(e));
@@ -138,6 +162,7 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
   };
 
   const shownCover = cover ? { uri: cover.uri } : initial?.images[0];
+  const feedKind = feed === undefined ? initial?.feed?.kind : feed?.kind;
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -273,10 +298,24 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
           <TextField variant="filled" placeholder="Einlösbedingung..." value={dealTerms} onChangeText={setDealTerms} multilineHeight={110} />
 
           <Field label="Feed">
-            <Pressable onPress={() => pick(setMedia)} accessibilityRole="button" style={styles.upload}>
-              <Upload size={18} color={colors.textMuted} />
-              <Text style={styles.uploadText}>{media ? 'Datei ausgewählt ✓' : 'Bild / Video hochladen'}</Text>
-            </Pressable>
+            <View style={styles.upload}>
+              <Pressable
+                onPress={pickFeed}
+                accessibilityRole="button"
+                accessibilityLabel={feedKind ? 'Bild oder Video für den Feed ändern' : 'Bild oder Video für den Feed hochladen'}
+                style={styles.uploadPick}>
+                <Upload size={18} color={colors.textMuted} />
+                <Text style={[styles.uploadText, feedKind && { color: colors.text }]} numberOfLines={1}>
+                  {feedKind === 'video' ? 'Video ausgewählt ✓' : feedKind === 'image' ? 'Bild ausgewählt ✓' : 'Bild / Video hochladen'}
+                </Text>
+              </Pressable>
+              {feedKind ? (
+                <Pressable onPress={() => setFeed(null)} accessibilityRole="button" accessibilityLabel="Feed-Datei entfernen" hitSlop={8}>
+                  <X size={18} color={colors.textMuted} />
+                </Pressable>
+              ) : null}
+            </View>
+            <Text style={[styles.hint, { marginTop: 6 }]}>Erscheint in „Entdecke“ statt des Titelbilds. Video: MP4 oder MOV, bis 60 Sekunden und 10 MB.</Text>
           </Field>
 
           {error ? (
@@ -314,6 +353,7 @@ const styles = StyleSheet.create({
   dealRow: { flexDirection: 'row', justifyContent: 'space-between' },
   dealType: { width: 44, height: 40, borderRadius: 10, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   upload: { height: 48, borderRadius: 10, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18 },
+  uploadPick: { flex: 1, height: '100%', flexDirection: 'row', alignItems: 'center', gap: 10 },
   uploadText: { fontFamily: fonts.regular, fontSize: 15, color: colors.textMuted },
   timeBox: { minHeight: 48, borderRadius: 10, backgroundColor: colors.white, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 6 },
   timePart: { minWidth: 44 },

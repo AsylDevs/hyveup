@@ -78,15 +78,22 @@ The app must keep working on mock data until the owner connects a Supabase proje
       set, today's start not over, start ≠ end; an end before the start means "ends the next day"
       and the form says so. Needs a new development build for iOS/Android
       (`@react-native-community/datetimepicker`, also in Expo Go).
-- [ ] Upload the cover image and the feed image or video to storage, in two steps:
+- [x] Upload the cover image and the feed image or video to storage, in two steps: (2026-10-22)
   - [x] Cover photo (2026-10-19): Erstelle picks an image, scales it to 1600 px on the longest
         side and saves it as JPEG (`expo-image-manipulator`, a few hundred kB instead of several MB),
         uploads it into the account's folder in `event-media` before the event is created, and
         removes it again if the event is refused. Bucket limits (migration `20261019010000`):
         10 MB images/videos for event media, 5 MB images for avatars and logos. Needs a new
         development build for iOS/Android (image manipulator). Live once "Nightly work" is merged.
-  - [ ] The "Feed" image or video (second media item). (Changing the cover of an existing event
-        works since 2026-10-20, with the edit item below.)
+  - [x] The "Feed" image or video (2026-10-22). Erstelle and "Event bearbeiten" take a picture or a
+        video under "Feed" (a cross removes it). Entdecke shows it instead of the cover: pictures
+        full screen, videos muted and looping, only on the visible page while the tab is open (cover
+        behind it while loading or if the browser can't play it). A feed picture also joins the
+        event page's gallery. Pictures are scaled like the cover; videos MP4 or MOV, up to 60 s and
+        10 MB (checked before upload). Stored in `event_media` at position 100; migration
+        `20261022010000_feed_media` adds the position to `event_cards` (1 database test). Needs a new
+        development build for iOS/Android (`expo-video`, `expo-file-system`). Live once "Nightly
+        work" is merged. Later: a sound on/off button in the feed, a poster frame for videos.
 - [ ] Address search that returns coordinates for the map.
 - [x] Edit and delete own events (2026-10-20): the pencil on an own event's page (reached from the
       organizer profile or anywhere else) opens "Event bearbeiten", the Erstelle form filled with the
@@ -221,10 +228,15 @@ posted or sent to third parties by the nightly runs.
       as PowerPoint or PDF), sources copied to `marketing/pitch/deck/`, notes in
       `marketing/pitch/README.md`. Placeholders for traction, team backgrounds and the amount.
       Next: fill them (owner) and update traction monthly.
-- [ ] Later: a Telegram community for early users and organizers (owner idea, 2026-10-16). The owner
-      creates the group (the runs never create accounts); the runs prepare the name, description,
-      rules, a welcome post and a weekly "Was geht dieses Wochenende" post format, and add the
-      invite link to the landing page and the outreach kit once it exists.
+- [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
+  - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
+        (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup
+        steps, description, pinned welcome post, group rules, the Thursday list with a poll
+        (template + example), Deal-Drop, new-partner post, partner welcome ("Sie"), answers for
+        comments, named invite links per source, a Datenschutz draft for the legal review.
+        Start with the first Reel on Thu 5 Nov. (2026-10-22)
+  - [ ] Once the owner has created it and sent the invite links: "Folge uns auf Telegram" on the
+        landing page and in the outreach kit, plus the Datenschutz section.
 
 ## Needs the owner
 
@@ -306,6 +318,9 @@ posted or sent to third parties by the nightly runs.
 - [ ] Pitch deck (`marketing/pitch/README.md`): fill traction numbers, team backgrounds and the
       supporter amount; check the LMU/TUM student figures once. Share the deck from its Share menu
       when you want to send it. (2026-10-21)
+- [ ] Telegram channel (optional, ~20 min, before Thu 5 Nov): create it as described in
+      `marketing/telegram/README.md` ("Setup for the owner"), then put the `Landing` and `Outreach`
+      invite links here so the runs can add them. (2026-10-22)
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.
 - [ ] A design check of the screens built from notes (event page, Club N! profile, and the new
       "Konto löschen" screen, built from the form screens) once Figma access is available again.
@@ -314,4 +329,6 @@ posted or sent to third parties by the nightly runs.
       for events past midnight. And the "Melden" flag: a fourth white button next to link and share
       on the event page, and a flag where the pencil sits on other organizers' profiles. And the
       organizer numbers on the company profile (2026-10-21): a muted total under "Events" and a
-      purple line with heart/ticket icons on each event card.
+      purple line with heart/ticket icons on each event card. And the Erstelle "Feed" field
+      (2026-10-22): once a file is picked the row says "Bild/Video ausgewählt ✓" with a cross to
+      remove it, and a muted line below explains where it shows and the video limits.

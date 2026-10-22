@@ -108,6 +108,9 @@ export default function EventDetail() {
     Linking.openURL(url).catch(() => {});
   };
 
+  // The "Feed" picture joins the gallery after the cover (a feed video only plays in Entdecke).
+  const gallery = event.feed?.kind === 'image' ? [...event.images, event.feed.source] : event.images;
+
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / width));
 
   return (
@@ -121,7 +124,7 @@ export default function EventDetail() {
           <>
             <View style={{ height: 300 }}>
               <FlatList
-                data={event.images}
+                data={gallery}
                 horizontal
                 pagingEnabled
                 showsHorizontalScrollIndicator={false}
@@ -129,9 +132,9 @@ export default function EventDetail() {
                 keyExtractor={(_, i) => String(i)}
                 renderItem={({ item }) => <Image source={item} style={{ width, height: 300 }} contentFit="cover" />}
               />
-              {event.images.length > 1 ? (
+              {gallery.length > 1 ? (
                 <View style={styles.dots}>
-                  {event.images.map((_, i) => (
+                  {gallery.map((_, i) => (
                     <View key={i} style={[styles.dot, i === page && styles.dotActive]} />
                   ))}
                 </View>

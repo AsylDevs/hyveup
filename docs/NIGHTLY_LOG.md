@@ -3,6 +3,63 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-22 (growth run, Thursday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:09), so this run worked freely; it stayed
+  in `marketing/` and `docs/` (no app code changed).
+- Chose the Telegram community kit (roadmap 8): the content plan starts on Thu 5 Nov, and a channel
+  that gets the same weekly list keeps the people Reels bring in, with a push message and no
+  algorithm; it is ready to use in 20 minutes. The Play feature graphic still helps nobody before
+  store builds exist.
+- `marketing/telegram/README.md`: why, decisions, owner setup steps (channel, discussion group,
+  settings, spam protection, admins, named invite links per source), and the German texts:
+  channel description (211 of 255 characters), pinned welcome post, group rules, the Thursday
+  "Was geht am Wochenende?" list with a poll (template + example from demo data, marked fictional),
+  Friday Deal-Drop (labelled "Werbung"), new-partner post, partner-group welcome ("Sie"), short
+  answers for comments, and a Datenschutz paragraph draft for the legal review.
+- Decided myself (overrule if you like): a public channel @hyveup_muc plus a linked discussion
+  group instead of an open group; partners in a separate private group from 3 partners on; at most
+  3 posts a week; start with the first Reel on Thu 5 Nov; no bots.
+- Contact address in the posts is a placeholder: hyveup.de has no mailbox yet.
+- Checks: description length counted; example events and prices taken from the demo data.
+- Next growth step: once the invite links exist, add them to the landing page and outreach kit;
+  otherwise the Play feature graphic and icon.
+- Owner: optional, create the channel before 5 Nov (added to "Needs the owner").
+
+## 2026-10-22 (nightly product run, Thursday 01:57)
+
+- Checked first: no blockers. PR #8 was merged on 21 Oct and "Database migrations" succeeded on
+  `main`, so the organizer numbers are live. (The Supabase connector in this session only sees a
+  different project, so the check went through the GitHub Actions run.) This run opens a new
+  "Nightly work".
+- Chose the "Feed" picture or video (roadmap 5, the next open item): Erstelle has had a "Feed"
+  button that saved nothing, and for organizers a short clip of their night in the Entdecke feed is
+  the most visible thing hyve up can offer them before outreach starts in November (it also fits the
+  "we post for you" Reels).
+- Erstelle and "Event bearbeiten": "Feed" picks a picture or a video; the row then says "Bild/Video
+  ausgewählt ✓" with a cross to remove it, and a muted line explains where it shows and the limits
+  (MP4 or MOV, up to 60 s and 10 MB, checked before upload with German messages).
+- Entdecke shows the feed item instead of the cover: pictures full screen, videos muted and
+  looping, only on the page you're looking at and only while the tab is open (cover behind it while
+  it loads or if a browser can't play it). A feed picture also joins the event page's gallery.
+- Backend: mock and Supabase. Files go into the account's folder (`feed-….jpg/mp4/mov`) and into
+  `event_media` at position 100; replacing or removing one deletes the old file, a refused event
+  removes the uploads again. Migration `20261022010000_feed_media` adds each media item's position
+  to `event_cards` (same columns, grants unchanged). New packages `expo-video` and
+  `expo-file-system`: iOS/Android need a new development build; the web uses a plain `<video>`, so
+  the web bundle didn't grow.
+- Decided myself (overrule if you like): videos start muted with no sound button yet; 60 s / 10 MB
+  limits; the feed item replaces the cover in Entdecke rather than being a second page.
+- Checks: typecheck, lint, 137 unit tests (8 new), 64 database tests (1 new), web export, smoke
+  test 14/14 (the edit flow now adds the promo clip as a feed video, checks Entdecke has the video,
+  then removes it). Screenshot of the edit form looked at.
+- Not tested: playing a video on a phone and against the live Supabase project (unreachable from
+  the cloud shell); Playwright's Chromium can't decode H.264, so only the video element was checked.
+- Next: address search with coordinates, weekly numbers for organizers, or a sound button for feed
+  videos.
+- Owner: nothing new. After merging, try adding a short video to one of your events on hyveup.de
+  and look at Entdecke.
+
 ## 2026-10-21 (growth run, Wednesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:08), so this run worked freely; it stayed in

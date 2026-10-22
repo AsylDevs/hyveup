@@ -388,6 +388,22 @@ describe('events', () => {
     assert.equal((await cardOf(emma, emmasEvent)).deal.code, 'SPIEL');
   });
 
+  it('can get a feed picture or video, which visitors see with its position', async () => {
+    // The app stores the "Feed" item at position 100 (FEED_POSITION in src/lib/upload.ts).
+    await as(emma, `insert into public.event_media (event_id, url, kind, position) values ($1, 'feed.mp4', 'video', 100)`, [emmasEvent]);
+    await fails(as(jonas, `insert into public.event_media (event_id, url, kind, position) values ($1, 'x.mp4', 'video', 100)`, [emmasEvent]), PERMISSION_DENIED);
+    const media = (await cardOf(null, emmasEvent)).media;
+    assert.deepEqual(media.at(-1), { kind: 'video', url: 'feed.mp4', position: 100 });
+    assert.deepEqual(media.map((m) => m.position), [0, 1, 100]);
+    // The functions that return event_cards carry it too.
+    const [inView] = (await rows(null, 'select media from public.events_in_view(48.0, 11.4, 48.3, 11.8)')).filter((r) =>
+      r.media.some((m) => m.url === 'feed.mp4'),
+    );
+    assert.equal(inView.media.at(-1).position, 100);
+    assert.equal(await affected(jonas, `delete from public.event_media where event_id = $1 and position = 100`, [emmasEvent]), 0);
+    assert.equal(await affected(emma, `delete from public.event_media where event_id = $1 and position = 100`, [emmasEvent]), 1);
+  });
+
   it('can have their deal and cover changed by the creator, as the app does when editing', async () => {
     // The app updates the deal in place (an upsert would need SELECT on the hidden code column),
     // so vouchers guests already claimed stay valid and show the new code.

@@ -11,10 +11,11 @@ import {
   type OrganizerRow,
   type ProfileRow,
 } from '@/api/supabase-map';
-import { ApiError, type Backend, type DealClaim, type EventQuery, type EventStats, type NewEventInput, type Profile } from '@/api/types';
+import { ApiError, type Backend, type DealClaim, type EventQuery, type EventStats, type NewEventInput, type NewFeedMedia, type Profile } from '@/api/types';
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
-import { base64ToBytes, coverPath } from '@/lib/upload';
+import { readFileBytes } from '@/lib/readFile';
+import { base64ToBytes, coverPath, FEED_POSITION, feedPath, MAX_VIDEO_BYTES } from '@/lib/upload';
 
 /**
  * The backend on Supabase (EU, Frankfurt). Selected in `src/api/index.ts` when
@@ -119,6 +120,27 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
     if (error) {
       throw new ApiError('Das Titelbild konnte nicht hochgeladen werden. Bitte prüfe deine Verbindung und versuche es noch einmal.', 'network');
     }
+    return path;
+  }
+
+  /**
+   * Uploads a new "Feed" picture (base64 JPEG) or video into the account's folder; returns its path.
+   * Nothing to upload (missing or null) returns null.
+   */
+  async function uploadFeed(userId: string, feed: NewFeedMedia | null | undefined) {
+    if (!feed) return null;
+    const failed = `${feed.kind === 'video' ? 'Das Video' : 'Das Bild'} für den Feed konnte nicht hochgeladen werden. Bitte prüfe deine Verbindung und versuche es noch einmal.`;
+    let bytes: Uint8Array;
+    try {
+      bytes = feed.kind === 'image' ? base64ToBytes(feed.data) : await readFileBytes(feed.uri);
+    } catch {
+      throw new ApiError(failed, 'unknown');
+    }
+    if (bytes.length > MAX_VIDEO_BYTES) throw new ApiError('Das Video ist zu groß (höchstens 10 MB). Bitte kürze es oder wähle ein anderes.', 'unknown');
+    const contentType = feed.kind === 'image' ? 'image/jpeg' : feed.mimeType;
+    const path = feedPath(userId, feed.kind === 'image' ? 'jpg' : feed.mimeType === 'video/quicktime' ? 'mov' : 'mp4');
+    const { error } = await supabase.storage.from('event-media').upload(path, bytes, { contentType, cacheControl: '31536000', upsert: false });
+    if (error) throw new ApiError(failed, 'network');
     return path;
   }
 
@@ -348,8 +370,10 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         const profile = await loadProfile(user);
         // The photo goes up first: if that fails, no event without its photo is left behind.
         const coverFile = input.coverData ? await uploadCover(user.id, input.coverData) : null;
+        let feedFile: string | null = null;
         let inserted: { id: string };
         try {
+          feedFile = await uploadFeed(user.id, input.feed);
           inserted = unwrap(
             await supabase
               .from('events')
@@ -358,7 +382,7 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
               .single(),
           ) as { id: string };
         } catch (e) {
-          if (coverFile) await supabase.storage.from('event-media').remove([coverFile]).catch(() => undefined);
+          await removeFiles([coverFile, feedFile].filter((f): f is string => !!f));
           throw e;
         }
         if (input.deal) {
@@ -368,6 +392,9 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         const coverUrl = coverFile ?? (input.coverUri && /^https?:\/\//.test(input.coverUri) ? input.coverUri : null);
         if (coverUrl) {
           unwrap(await supabase.from('event_media').insert({ event_id: inserted.id, url: coverUrl, position: 0 }));
+        }
+        if (feedFile && input.feed) {
+          unwrap(await supabase.from('event_media').insert({ event_id: inserted.id, url: feedFile, kind: input.feed.kind, position: FEED_POSITION }));
         }
         const event = await getEvent(inserted.id);
         if (!event) throw new ApiError('Das Event wurde gespeichert, konnte aber nicht geladen werden.', 'unknown');
@@ -379,10 +406,12 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         const current = await ownEvent(id, user.id);
         // A new photo goes up first, so a failed upload changes nothing.
         const coverFile = input.coverData ? await uploadCover(user.id, input.coverData) : null;
+        let feedFile: string | null = null;
         try {
+          feedFile = await uploadFeed(user.id, input.feed);
           unwrap(await supabase.from('events').update(eventColumns(input)).eq('id', id));
         } catch (e) {
-          if (coverFile) await removeFiles([coverFile]);
+          await removeFiles([coverFile, feedFile].filter((f): f is string => !!f));
           throw e;
         }
         if (input.deal) {
@@ -398,6 +427,15 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
           const old = (await mediaOf(id)).filter((m) => m.position === 0);
           if (old.length) unwrap(await supabase.from('event_media').delete().in('id', old.map((m) => m.id)));
           unwrap(await supabase.from('event_media').insert({ event_id: id, url: coverUrl, position: 0 }));
+          await removeFiles(uploadedPaths(old.map((m) => m.url)));
+        }
+        // A new feed item replaces the old one; null removes it; missing leaves it alone.
+        if (input.feed !== undefined) {
+          const old = (await mediaOf(id)).filter((m) => m.position === FEED_POSITION);
+          if (old.length) unwrap(await supabase.from('event_media').delete().in('id', old.map((m) => m.id)));
+          if (feedFile && input.feed) {
+            unwrap(await supabase.from('event_media').insert({ event_id: id, url: feedFile, kind: input.feed.kind, position: FEED_POSITION }));
+          }
           await removeFiles(uploadedPaths(old.map((m) => m.url)));
         }
         const event = await getEvent(id);

@@ -1,5 +1,6 @@
-import type { CategoryId, Deal, HyveEvent, Organizer } from '@/data/events';
+import type { CategoryId, Deal, FeedMedia, HyveEvent, Organizer } from '@/data/events';
 import type { Filters } from '@/lib/filters';
+import type { VideoMimeType } from '@/lib/upload';
 
 /**
  * The app talks to its backend only through these interfaces. `src/api/mock.ts` implements them
@@ -41,7 +42,14 @@ export type SignUpInput = {
   city?: string;
 };
 
-export type NewEventInput = Omit<HyveEvent, 'id' | 'organizer' | 'likes' | 'images' | 'popular' | 'eventOfTheDay' | 'createdBy'> & {
+/** A new "Feed" item picked in Erstelle, ready for upload. */
+export type NewFeedMedia =
+  /** A picture, scaled down and re-encoded like the cover (`data` is base64 JPEG). */
+  | { kind: 'image'; uri: string; data: string }
+  /** A short video, uploaded as picked (checked with `checkVideo`). */
+  | { kind: 'video'; uri: string; mimeType: VideoMimeType };
+
+export type NewEventInput = Omit<HyveEvent, 'id' | 'organizer' | 'likes' | 'images' | 'feed' | 'popular' | 'eventOfTheDay' | 'createdBy'> & {
   /** Local file or remote URL of the cover image; the default photo when missing. */
   coverUri?: string | null;
   /**
@@ -49,6 +57,8 @@ export type NewEventInput = Omit<HyveEvent, 'id' | 'organizer' | 'likes' | 'imag
    * upload it; without it a remote `coverUri` is linked as is.
    */
   coverData?: string | null;
+  /** The "Feed" picture or video: a new one replaces the old, null removes it, missing keeps it. */
+  feed?: NewFeedMedia | null;
 };
 
 export type MapBounds = { north: number; south: number; east: number; west: number };
@@ -121,8 +131,8 @@ export interface EventsApi {
   get(id: string): Promise<HyveEvent | null>;
   create(input: NewEventInput): Promise<HyveEvent>;
   /**
-   * Changes an own event. Without `coverData`/`coverUri` the cover stays as it is; without `deal`
-   * the voucher is removed (with the claims of it).
+   * Changes an own event. Without `coverData`/`coverUri` the cover stays as it is, without `feed` the
+   * feed item too (null removes it); without `deal` the voucher is removed (with the claims of it).
    */
   update(id: string, input: NewEventInput): Promise<HyveEvent>;
   /** Deletes an own event with its photos, deal and vouchers. */
@@ -165,4 +175,4 @@ export type Backend = {
   reports: ReportsApi;
 };
 
-export type { CategoryId, Deal, HyveEvent, Organizer };
+export type { CategoryId, Deal, FeedMedia, HyveEvent, Organizer };

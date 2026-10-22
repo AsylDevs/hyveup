@@ -69,6 +69,9 @@ export type Organizer = {
   logo?: ImageSourcePropType;
 };
 
+/** The "Feed" item of an event: a picture (also shown in the event page's gallery) or a video. */
+export type FeedMedia = { kind: 'image'; source: ImageSourcePropType } | { kind: 'video'; uri: string };
+
 export type HyveEvent = {
   id: string;
   title: string;
@@ -88,6 +91,8 @@ export type HyveEvent = {
   deal?: Deal;
   organizer: Organizer;
   images: ImageSourcePropType[];
+  /** What the Entdecke feed shows instead of the cover: an extra picture or a short video ("Feed" in Erstelle). */
+  feed?: FeedMedia;
   likes: number;
   /** Account id of the person who created the event in the app; missing for the sample events. */
   createdBy?: string;
