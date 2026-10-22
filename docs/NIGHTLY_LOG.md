@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-22 (growth run, Thursday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:09), so this run worked freely; it stayed
+  in `marketing/` and `docs/` (no app code changed).
+- Chose the Telegram community kit (roadmap 8): the content plan starts on Thu 5 Nov, and a channel
+  that gets the same weekly list keeps the people Reels bring in, with a push message and no
+  algorithm; it is ready to use in 20 minutes. The Play feature graphic still helps nobody before
+  store builds exist.
+- `marketing/telegram/README.md`: why, decisions, owner setup steps (channel, discussion group,
+  settings, spam protection, admins, named invite links per source), and the German texts:
+  channel description (211 of 255 characters), pinned welcome post, group rules, the Thursday
+  "Was geht am Wochenende?" list with a poll (template + example from demo data, marked fictional),
+  Friday Deal-Drop (labelled "Werbung"), new-partner post, partner-group welcome ("Sie"), short
+  answers for comments, and a Datenschutz paragraph draft for the legal review.
+- Decided myself (overrule if you like): a public channel @hyveup_muc plus a linked discussion
+  group instead of an open group; partners in a separate private group from 3 partners on; at most
+  3 posts a week; start with the first Reel on Thu 5 Nov; no bots.
+- Contact address in the posts is a placeholder: hyveup.de has no mailbox yet.
+- Checks: description length counted; example events and prices taken from the demo data.
+- Next growth step: once the invite links exist, add them to the landing page and outreach kit;
+  otherwise the Play feature graphic and icon.
+- Owner: optional, create the channel before 5 Nov (added to "Needs the owner").
+
 ## 2026-10-22 (nightly product run, Thursday 01:57)
 
 - Checked first: no blockers. PR #8 was merged on 21 Oct and "Database migrations" succeeded on

@@ -228,10 +228,15 @@ posted or sent to third parties by the nightly runs.
       as PowerPoint or PDF), sources copied to `marketing/pitch/deck/`, notes in
       `marketing/pitch/README.md`. Placeholders for traction, team backgrounds and the amount.
       Next: fill them (owner) and update traction monthly.
-- [ ] Later: a Telegram community for early users and organizers (owner idea, 2026-10-16). The owner
-      creates the group (the runs never create accounts); the runs prepare the name, description,
-      rules, a welcome post and a weekly "Was geht dieses Wochenende" post format, and add the
-      invite link to the landing page and the outreach kit once it exists.
+- [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
+  - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
+        (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup
+        steps, description, pinned welcome post, group rules, the Thursday list with a poll
+        (template + example), Deal-Drop, new-partner post, partner welcome ("Sie"), answers for
+        comments, named invite links per source, a Datenschutz draft for the legal review.
+        Start with the first Reel on Thu 5 Nov. (2026-10-22)
+  - [ ] Once the owner has created it and sent the invite links: "Folge uns auf Telegram" on the
+        landing page and in the outreach kit, plus the Datenschutz section.
 
 ## Needs the owner
 
@@ -313,6 +318,9 @@ posted or sent to third parties by the nightly runs.
 - [ ] Pitch deck (`marketing/pitch/README.md`): fill traction numbers, team backgrounds and the
       supporter amount; check the LMU/TUM student figures once. Share the deck from its Share menu
       when you want to send it. (2026-10-21)
+- [ ] Telegram channel (optional, ~20 min, before Thu 5 Nov): create it as described in
+      `marketing/telegram/README.md` ("Setup for the owner"), then put the `Landing` and `Outreach`
+      invite links here so the runs can add them. (2026-10-22)
 - [ ] More event photos: the final Figma frames only use four, so sample events share them.
 - [ ] A design check of the screens built from notes (event page, Club N! profile, and the new
       "Konto löschen" screen, built from the form screens) once Figma access is available again.
