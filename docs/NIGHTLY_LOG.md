@@ -21,6 +21,9 @@ the owner needs to do.
   is the fallback until the photo licences are checked.
 - Report e-mail: not sent. The Gmail connector needs to be reconnected (claude.ai → Settings →
   Connectors); the report went out as a push notification instead.
+- Merge: not done. CI and Vercel were green on the head, the last "Database migrations" run had
+  succeeded and the PR has no new migration, but this session's permission check refused the merge
+  call, so PR #11 (address search + these graphics) stays open for the owner to merge.
 - Next growth step: the Telegram links once they exist; otherwise organizer outreach prep for
   November (first-10 follow-up tracker) or the next product step.
 
