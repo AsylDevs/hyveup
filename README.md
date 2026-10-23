@@ -38,7 +38,7 @@ Build: `expo export -p web`, output `dist/`.
 | Password reset | `src/app/password/[step].tsx` | Passwort vergessen? / Code eingeben / Neues Passwort erstellen |
 | **Karte**: map with pins, card carousel (with category badge), filter sheet, list view | `src/app/(tabs)/karte.tsx` | Map, Map List |
 | **Entdecke**: full-screen vertical feed | `src/app/(tabs)/entdecke.tsx` | Discover |
-| **Erstelle**: create event form (form in `src/components/EventForm.tsx`) | `src/app/(tabs)/erstelle.tsx` | Create Event |
+| **Erstelle**: create event form with address search (form in `src/components/EventForm.tsx`, search in `src/lib/places.ts`) | `src/app/(tabs)/erstelle.tsx` | Create Event |
 | Edit or delete an own event (pencil on the event page) | `src/app/event-edit/[id].tsx` | Create Event (same form) |
 | **Profil**: user profile, or the organizer profile for company accounts (with saves and claimed vouchers per event) | `src/app/(tabs)/profil.tsx` | Profil, Club N! |
 | Event detail + deal voucher, "Melden" (report, hide), pencil on own events | `src/app/event/[id].tsx` | Event |

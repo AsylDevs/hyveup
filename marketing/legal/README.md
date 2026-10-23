@@ -35,6 +35,7 @@ All in the `company` block at the top of `src/content/legal.ts`, so both pages s
       Germany, so switch after founding). Brevo's DPA is Appendix 3 of its terms, so it applies
       without a separate signature. (13.10.2026)
 - [ ] **OpenFreeMap** (section 8): operator and seat; alternatively self-host the tiles later.
+- [ ] **Photon address search** (Datenschutz section 9, added 2026-10-23): komoot GmbH, Potsdam; check the address and whether a DPA or a note is enough. Photon is a free public service with a fair-use limit; if it gets too slow or blocks us, switch to a self-hosted Photon or a paid geocoder (only `src/lib/places.ts` changes).
 - [ ] **Minimum age 16** (section 12): fine for 18–30 target group; the sign-up already asks for the birthday.
 - [ ] **Reports ("Melden", Datenschutz section 4, Nutzungsbedingungen section 7, added 18.10.2026):**
       how long reports are kept after the decision (placeholder "[sechs Monate]"); the reporter's

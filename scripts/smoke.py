@@ -88,6 +88,31 @@ async def fill_schedule(pg, start='22:00'):
     await pg.locator('input[aria-label="Beginn wählen"] >> visible=true').fill(start)
 
 
+PHOTON = 'https://photon.komoot.io/api/'
+# Stand-in answers for the address search (Photon isn't reachable from CI or the cloud shell).
+PHOTON_PLACES = [
+    {'name': 'Olympiapark', 'street': 'Spiridon-Louis-Ring', 'housenumber': '21', 'postcode': '80809',
+     'city': 'München', 'district': 'Milbertshofen', 'type': 'house', 'osm_key': 'leisure', 'at': [11.5518, 48.1755]},
+    {'street': 'Leopoldstraße', 'housenumber': '50', 'postcode': '80802', 'city': 'München',
+     'district': 'Schwabing', 'type': 'house', 'osm_key': 'place', 'at': [11.5868, 48.1622]},
+]
+
+
+async def fake_photon(route):
+    import json
+    from urllib.parse import parse_qs, urlparse
+    q = parse_qs(urlparse(route.request.url).query).get('q', [''])[0].lower()
+    hits = [p for p in PHOTON_PLACES if q.split()[0] in f"{p.get('name', '')} {p['street']}".lower()]
+    features = [{'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': p['at']},
+                 'properties': {k: v for k, v in p.items() if k != 'at'} | {'countrycode': 'DE'}} for p in hits]
+    await route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'},
+                        body=json.dumps({'type': 'FeatureCollection', 'features': features}))
+
+
+async def fill_address(pg, text):
+    await pg.locator('input[aria-label="Adresse suchen"] >> visible=true').fill(text)
+
+
 async def expect_text(pg, text, timeout=8000):
     await visible(pg, text).wait_for(timeout=timeout)
 
@@ -163,6 +188,15 @@ async def flow_user_tabs(pg, base):
     await fill_schedule(pg)
     # 22:00 + 3 h runs past midnight, so the form says when it ends.
     await expect_text(pg, 'Endet am nächsten Tag um 01:00 Uhr.')
+    # The address is needed, and picked from the search's suggestions.
+    await click_top(pg, 'div', 'Event erstellen')
+    await expect_text(pg, 'Bitte gib eine Adresse an.')
+    await fill_address(pg, 'Olympia')
+    await pg.locator('[aria-label="Olympiapark, Spiridon-Louis-Ring 21, 80809 München"] >> visible=true').first.wait_for(timeout=8000)
+    await shot(pg, 'address-search')
+    await click_top(pg, '[aria-label="Olympiapark, Spiridon-Louis-Ring 21, 80809 München"]')
+    value = await pg.locator('input[aria-label="Adresse suchen"] >> visible=true').input_value()
+    assert value == 'Olympiapark, Spiridon-Louis-Ring 21, 80809 München', value
     await shot(pg, 'create-schedule')
     # Cover photo: picked from a file, scaled and re-encoded as JPEG before the event is created.
     async with pg.expect_file_chooser() as chooser:
@@ -173,6 +207,7 @@ async def flow_user_tabs(pg, base):
     await expect_path(pg, '/event/')
     await expect_text(pg, 'Smoke Test Event')
     await expect_text(pg, '22:00 - 01:00 Uhr')
+    await expect_text(pg, 'Spiridon-Louis-Ring 21, 80809 München')
     await pg.wait_for_function(
         "() => [...document.querySelectorAll('img')].some(i => /^(data:image\\/jpeg|blob:)/.test(i.src) && i.naturalWidth > 0)",
         timeout=8000,
@@ -187,6 +222,8 @@ async def flow_edit_delete_event(pg, base):
     await pg.get_by_role('tab', name='Erstelle').click()
     await fill(pg, 'Titel...', 'Edit Test Event')
     await fill_schedule(pg, '19:00')
+    # Typed but not picked: the search's best match is used.
+    await fill_address(pg, 'Leopoldstraße 50')
     await fill(pg, 'Titel', 'Freigetränk')
     await fill(pg, 'Code', 'EDIT1')
     await click_top(pg, 'div', 'Event erstellen')
@@ -211,6 +248,7 @@ async def flow_edit_delete_event(pg, base):
     await pg.wait_for_function('p => location.pathname === p', arg=event_path, timeout=8000)
     await expect_text(pg, 'Edited Test Event')
     await expect_text(pg, '19:00 - 22:00 Uhr')
+    await expect_text(pg, 'Leopoldstraße 50, 80802 München')
     # The feed shows the video (Playwright's Chromium can't decode H.264, so only the element is checked).
     await pg.go_back()
     await pg.get_by_role('tab', name='Entdecke').click()
@@ -438,6 +476,11 @@ async def flow_delete_account(pg, base):
     await pg.get_by_role('tab', name='Erstelle').click()
     await fill(pg, 'Titel...', 'Lösch mich')
     await fill_schedule(pg, '19:30')
+    # Without the address search, the sample venues are suggested.
+    await pg.route(PHOTON + '**', lambda route: route.abort())
+    await fill_address(pg, 'Creative Hub')
+    await expect_text(pg, 'Die Adresssuche ist gerade nicht erreichbar. Vorschläge aus hyve up:')
+    await click_top(pg, '[aria-label="Creative Hub, Türkenstraße 21, 80799 München"]')
     await click_top(pg, 'div', 'Event erstellen')
     await expect_path(pg, '/event/')
     event_path = await pg.evaluate('location.pathname')
@@ -523,7 +566,7 @@ async def flow_landing(pg, base):
 
 FLOWS = [
     ('onboarding → login', flow_onboarding),
-    ('user login, tabs and create event', flow_user_tabs),
+    ('user login, tabs and create event with address search', flow_user_tabs),
     ('edit and delete an own event', flow_edit_delete_event),
     ('remembers the login after a restart, logout forgets it', flow_remembers_login),
     ('legal pages from the login screen and by direct link', flow_legal_without_account),
@@ -548,6 +591,7 @@ async def main():
         browser = await p.chromium.launch()
         for name, flow in FLOWS:
             pg = await browser.new_page(viewport={'width': 414, 'height': 896})
+            await pg.route(PHOTON + '**', fake_photon)
             errors = []
             pg.on('pageerror', lambda e, errors=errors: errors.append(str(e)[:300]))
             try:

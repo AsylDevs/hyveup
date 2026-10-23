@@ -3,6 +3,58 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-23 (growth run, Friday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:05), so this run worked freely; it stayed
+  in `marketing/` and `docs/` (no app code changed).
+- Chose the Play graphics (roadmap 8, the only growth item open without the owner): the Google Play
+  Console account exists since yesterday, and the listing can't be saved without a feature graphic
+  and the 512 px icon. Telegram step 2 waits for the owner's invite links.
+- `marketing/store/graphics/`: `play-icon-512.png`, `feature-graphic.png` (logo, "Was geht heute in
+  München?", "+ Deals wie ein Freigetränk", two tilted app screens) and `feature-graphic-plain.png`
+  (same, no screens, so no photo-licence question). Rebuilt by `marketing/store/graphics.py`
+  (Playwright, Rubik, sizes and PNG modes checked). Listing notes updated.
+- Also: a German message to recruit 15–20 Android testers for the Play closed test (12 for 14 days
+  are required before the public release), in `marketing/store/listing.md`; added as an optional
+  owner item.
+- Decided myself (overrule if you like): the variant with app screens is the default; the plain one
+  is the fallback until the photo licences are checked.
+- Report e-mail: not sent. The Gmail connector needs to be reconnected (claude.ai → Settings →
+  Connectors); the report went out as a push notification instead.
+- Merge: not done. CI and Vercel were green on the head, the last "Database migrations" run had
+  succeeded and the PR has no new migration, but this session's permission check refused the merge
+  call, so PR #11 (address search + these graphics) stays open for the owner to merge.
+- Next growth step: the Telegram links once they exist; otherwise organizer outreach prep for
+  November (first-10 follow-up tracker) or the next product step.
+
+## 2026-10-23 (nightly product run, Friday 01:57)
+
+- Checked first: no blockers. PR #9 was merged on 22 Oct (feed picture/video live), so this run
+  opens a new "Nightly work".
+- Chose the address search (roadmap 5, the next open item): until now every new event landed on a
+  random spot near the centre of München, so once real organizers post in November the map, "near
+  me" and the directions link would all be wrong. That's the main thing keeping Erstelle from being
+  usable for real partners.
+- Erstelle and "Event bearbeiten": typing in "Adresse" shows up to six suggestions from München and
+  the S-Bahn area (venue name and address); picking one fills the field and moves the mini map
+  to it. The event saves the real address, Stadtteil, venue name (for a venue like "Olympiapark")
+  and coordinates. Typed but not picked: the best match is used, or the form asks to pick one. An
+  empty address is no longer allowed ("Bitte gib eine Adresse an.").
+- Search: Photon by komoot (OpenStreetMap data, servers in Germany, free, no key, built for
+  search-as-you-type). If it can't be reached, the sample venues are suggested and the form says
+  the search is unavailable. Datenschutz section 9 now mentions it; added to the legal checklist.
+- Decided myself (overrule if you like): Photon called straight from the app (no key to hide, and
+  the app keeps working without our backend); search area München + surroundings; address
+  required.
+- Checks: typecheck, lint, 146 unit tests (9 new for the search), 64 database tests, web export,
+  smoke test 14/14 (Photon stubbed: create picks "Olympiapark" from the list, edit uses the best
+  match for a typed address, account deletion works with the search offline). Screenshots of the
+  suggestion list and the picked address looked at.
+- Not tested: real Photon answers (photon.komoot.io is blocked from the cloud shell) and on phones.
+- Next: weekly numbers for organizers, a draggable pin, or saving hidden events/blocks with the
+  account.
+- Owner: nothing new. After merging, create an event on hyveup.de and type a real address.
+
 ## 2026-10-22 (growth run, Thursday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:09), so this run worked freely; it stayed

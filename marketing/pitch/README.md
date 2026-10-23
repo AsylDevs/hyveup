@@ -24,15 +24,15 @@ deck is the one to edit.
 | 9 | Plan | Partners Nov–Jan, demand Jan–Apr, launch April 2027, then grow |
 | 10 | Geschäftsmodell | Free for guests; later promoted events, insights, paid listing for new partners |
 | 11 | Team | Assylbek Bugybay, Nisa-Meryem Çekmeci (backgrounds as placeholders) |
-| 12 | Ask | Organizers: become one of the first 30; supporters: [€__] for [period]; contact |
+| 12 | Ask | Organizers: become one of the first 30 (free); optional supporter card: 5.000 € for the first 6 months, thank-you spot in the app; contact |
 
 Every slide has German speaker notes.
 
 ## Before showing it (owner)
 
 - Fill the placeholders: traction on slide 8 (waitlist count = confirmed rows in the Supabase
-  table `waitlist`, partners, events per month), backgrounds on slide 11, amount and period on
-  slide 12 (or hide that card for organizer meetings).
+  table `waitlist`, partners, events per month), backgrounds on slide 11. Slide 12 is filled (owner, 2026-10-22): the
+  supporter card is optional and says 5.000 € for 6 months; hide it for organizer meetings if you like.
 - Slide 6: the LMU/TUM figures come from the Bayerisches Landesamt für Statistik PDF
   „Studierende im Wintersemester 2025/26“; the rows weren't clearly labelled when read
   automatically, so check the two numbers once before quoting them.
@@ -43,4 +43,6 @@ Every slide has German speaker notes.
 
 - One deck for both audiences, in German and with „Sie“; the ask slide has one card per audience.
 - Brand look: violet #620CF6, Rubik, app screenshots; no stock photos.
+- Supporters are sponsors without shares (local brands, university programmes, grants), not
+  investors; organizers are never asked for money, and support is never asked for at sign-up.
 - No market-size figures in euros and no prices for the paid extras: nothing reliable to cite yet.

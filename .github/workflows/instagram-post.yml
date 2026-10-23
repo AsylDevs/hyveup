@@ -1,0 +1,60 @@
+# Posts the Instagram Reels queued in marketing/social/queue/ when they are due.
+#
+# Scheduled workflows only run on the default branch, so only posts that are on `main` go out:
+# merging "Nightly work" is the owner's approval. One Reel per run at most; a post that is more than
+# 48 h late, or has a "hold", is skipped. Setup and queue format: marketing/social/README.md.
+name: Instagram posts
+
+on:
+  schedule:
+    # UTC. Covers the content plan's slots (17:00–19:00 in München) plus a morning and a noon run,
+    # without an hourly run that would eat the free Actions minutes (private repo).
+    - cron: '17 7,11,15,16,17,18,19 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only show what would be posted'
+        type: boolean
+        default: true
+
+concurrency:
+  group: instagram-post
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+      INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+    steps:
+      - name: Check the setup
+        id: setup
+        run: |
+          if [ -z "$INSTAGRAM_ACCESS_TOKEN" ] || [ -z "$INSTAGRAM_USER_ID" ]; then
+            echo "Instagram is not connected yet (secrets INSTAGRAM_ACCESS_TOKEN and INSTAGRAM_USER_ID). See marketing/social/README.md." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v6
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          sparse-checkout: |
+            scripts/social
+            marketing/social
+            public/social
+
+      - uses: actions/setup-node@v6
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          node-version: 22
+
+      - name: Post what is due
+        if: steps.setup.outputs.ready == 'true'
+        run: node scripts/social/instagram.mjs publish ${{ inputs.dry_run && '--dry-run' || '' }}

@@ -40,6 +40,9 @@ jobs:
       - name: Database tests
         run: npm run test:db
 
+      - name: Social queue
+        run: npm run test:social
+
       - name: Web build
         run: npx expo export -p web --output-dir dist
 

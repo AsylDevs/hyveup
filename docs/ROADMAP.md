@@ -94,7 +94,13 @@ The app must keep working on mock data until the owner connects a Supabase proje
         `20261022010000_feed_media` adds the position to `event_cards` (1 database test). Needs a new
         development build for iOS/Android (`expo-video`, `expo-file-system`). Live once "Nightly
         work" is merged. Later: a sound on/off button in the feed, a poster frame for videos.
-- [ ] Address search that returns coordinates for the map.
+- [x] Address search that returns coordinates for the map. (2026-10-23) Typing in "Adresse" (Erstelle
+      and "Event bearbeiten") suggests places in and around München from Photon (komoot, OpenStreetMap
+      data, no key); picking one fills venue name, address and Stadtteil and moves the mini map to it.
+      Typed but not picked: the best match is used, or the form asks to pick one. The address is now
+      required. If Photon can't be reached, the sample venues are suggested. No migration. Later: a
+      draggable pin to fine-tune the spot, and moving the search behind our own Edge Function if
+      Photon's fair-use limit becomes a problem.
 - [x] Edit and delete own events (2026-10-20): the pencil on an own event's page (reached from the
       organizer profile or anywhere else) opens "Event bearbeiten", the Erstelle form filled with the
       event, its cover and voucher code; "Änderungen speichern" or "Event löschen" (asks once more).
@@ -201,15 +207,18 @@ posted or sent to third parties by the nightly runs.
   - [ ] After the merge: one real sign-up on https://hyveup.de/willkommen to see the e-mail
         arrive from noreply@hyveup.de (owner). Linking the page from the outreach e-mails and the
         one-pager is done (2026-10-18).
-- [ ] App Store and Play Store listing (`marketing/store/`), in two steps:
+- [ ] App Store and Play Store listing (`marketing/store/`), in three steps:
   - [x] German texts within the limits (name, subtitle, promotional text, keywords, description,
         Play short description; `check_listing.py`), category, URLs, what to answer in Apple's App
         Privacy / Play's Data safety and the age ratings, App Review notes; 5 framed screenshots
         per store (iPhone 1290×2796, Android 1080×1920) rendered from the web build by
         `capture.py` + `compose.py`. (2026-10-18)
-  - [ ] Play feature graphic (1024×500) and 512 px icon; a real map screenshot (tiles don't load
-        in the cloud workspace, take it from a phone); demo accounts for Apple's review on the live
-        backend; re-shoot with real partner events once they exist.
+  - [x] Play feature graphic (1024×500, two variants: with app screens / text only) and the 512 px
+        icon (`marketing/store/graphics/`, rebuilt by `graphics.py`), plus a German message to
+        recruit testers for the Play closed test (12+ testers for 14 days). (2026-10-23)
+  - [ ] A real map screenshot (tiles don't load in the cloud workspace, take it from a phone);
+        demo accounts for Apple's review on the live backend; re-shoot with real partner events
+        once they exist.
 - [x] Content plan for TikTok and Instagram Reels: 4 weeks of posts, hooks and captions, built around
       weekly event roundups and voucher giveaways (`marketing/content/plan.md`). (2026-10-19) Five
       formats (Thursday roundup, Deal-Drop, Spot-Check, Studi-Hacks, build in public), 11 Reels with
@@ -266,12 +275,23 @@ posted or sent to third parties by the nightly runs.
       workflow has skipped every time, so the live database still has only the first schema;
       account deletion and the voucher-code lock (merged with PR #3) are not live, and on the
       nightly preview signed-in people's likes and vouchers don't load.
-- [ ] Apple Developer account, Google Play Console account and an Expo account for store builds.
+- [ ] Apple Developer account and an Expo account for store builds. (2026-10-22: the Google Play
+      Console account exists; next for Android: start the closed test with 12+ testers for 14 days.)
+      2026-10-23: the Expo connector is connected to Claude and `eas.json` is in the repo (profiles
+      `preview` = installable APK, `production` = Play bundle, submit to the internal track as a
+      draft). Still for the owner: create the project "hyveup" on expo.dev and link the GitHub repo
+      (project settings → GitHub), add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+      as EAS environment variables (preview + production), then a session adds the project ID to
+      `app.json` and starts the first build. The first Play upload is done by hand in Play Console.
       (2026-10-13: the owner opens them as a private person for now.) Expo: free. Apple Developer
       Program as an individual: about 99 €/year; in the EU, App Store Connect asks for "trader"
       details and shows address, phone and e-mail on the product page. Google Play as a personal
       account: one-time 25 USD; before the first public release a closed test with at least 12
       testers opted in for 14 days in a row is required, so start recruiting testers early.
+- [ ] Optional, now: ask 15–20 friends with Android phones to test (message ready in
+      `marketing/store/listing.md`, "Testers for the closed test"); collect their Gmail addresses
+      privately. Google needs 12 testers opted in for 14 days before the public Play release, so
+      starting early saves two weeks later. (2026-10-23)
 - [ ] Google Maps API key for Android release builds.
 - [ ] Google and Apple sign-in setup (OAuth client IDs).
 - [x] Company details for Impressum and Datenschutz. (2026-10-14) The owner runs hyve up as a
@@ -294,9 +314,23 @@ posted or sent to third parties by the nightly runs.
       listing texts (done for all four, 2026-10-18); once the legal review is done, the landing page can take the root and the app
       move to `/app` or `app.hyveup.de`.
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
-      content, posting stays with you. Suggested: @hyveup.muc, Instagram as a Creator account, bio
+      content; Instagram Reels they queue are posted by GitHub Actions once you merge them
+      (`marketing/social/README.md`), TikTok stays manual. Suggested: @hyveup.muc, Instagram as a Creator account, bio
       and link in `marketing/content/plan.md` ("Before the first post"); the plan's first post is
       Thursday 5 November.
+  - [ ] Instagram: **@hyveup.muc** (https://www.instagram.com/hyveup.muc/). (2026-10-23) Creator
+        account, category "Digital creator" (there is no "App page"), label hidden; name
+        "hyve up · Events in München" and the bio are set. Left for you: the link
+        `https://hyveup.de/willkommen?utm_source=instagram` (Instagram only lets you edit links in
+        the mobile app) and the profile picture `hyveup-instagram-profilbild.png`. Later the same
+        day: the profile picture is up (owner).
+  - [ ] Connect Instagram to the posting workflow (about 20 min): a Meta app, the token as GitHub
+        secret `INSTAGRAM_ACCESS_TOKEN`, then `INSTAGRAM_USER_ID`; optional `GH_SECRETS_TOKEN` so
+        the token renews itself. Steps in `marketing/social/README.md` ("Setup"). (2026-10-23)
+  - [ ] Clear the `hold` on the first queued Reel (`marketing/social/queue/2026-10-29-promo-a.json`,
+        promo video A, Thu 29 Oct 18:00) once the photo licences are checked, and merge
+        "Nightly work". Add the bio link first, the caption says "Link in Bio". (2026-10-23)
+  - [ ] TikTok: not created yet.
 - [x] Decide: may companies publish events before they are verified? (2026-10-13) Yes: companies
       publish right away, only the purple check waits for verification (that is how the database
       already works). The terms reserve the switch to "only after verification" with 15 days' notice,
@@ -315,8 +349,8 @@ posted or sent to third parties by the nightly runs.
       answer the reporter by e-mail, then set `status` to `resolved` or `rejected`. Apple and Google
       expect a reaction within about 24 hours once the app is in the stores; an e-mail per report is
       on the roadmap (section 7).
-- [ ] Pitch deck (`marketing/pitch/README.md`): fill traction numbers, team backgrounds and the
-      supporter amount; check the LMU/TUM student figures once. Share the deck from its Share menu
+- [ ] Pitch deck (`marketing/pitch/README.md`): fill traction numbers and team backgrounds (the
+      supporter amount is set: 5.000 € for 6 months, 2026-10-22); check the LMU/TUM student figures once. Share the deck from its Share menu
       when you want to send it. (2026-10-21)
 - [ ] Telegram channel (optional, ~20 min, before Thu 5 Nov): create it as described in
       `marketing/telegram/README.md` ("Setup for the owner"), then put the `Landing` and `Outreach`
@@ -332,3 +366,5 @@ posted or sent to third parties by the nightly runs.
       purple line with heart/ticket icons on each event card. And the Erstelle "Feed" field
       (2026-10-22): once a file is picked the row says "Bild/Video ausgewählt ✓" with a cross to
       remove it, and a muted line below explains where it shows and the video limits.
+      And the Erstelle "Adresse" suggestions (2026-10-23): a white list under the field, one row
+      per place with a purple pin, the name in medium and the address muted below.
