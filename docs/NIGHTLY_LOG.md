@@ -3,6 +3,27 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-23 (growth run, Friday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:05), so this run worked freely; it stayed
+  in `marketing/` and `docs/` (no app code changed).
+- Chose the Play graphics (roadmap 8, the only growth item open without the owner): the Google Play
+  Console account exists since yesterday, and the listing can't be saved without a feature graphic
+  and the 512 px icon. Telegram step 2 waits for the owner's invite links.
+- `marketing/store/graphics/`: `play-icon-512.png`, `feature-graphic.png` (logo, "Was geht heute in
+  München?", "+ Deals wie ein Freigetränk", two tilted app screens) and `feature-graphic-plain.png`
+  (same, no screens, so no photo-licence question). Rebuilt by `marketing/store/graphics.py`
+  (Playwright, Rubik, sizes and PNG modes checked). Listing notes updated.
+- Also: a German message to recruit 15–20 Android testers for the Play closed test (12 for 14 days
+  are required before the public release), in `marketing/store/listing.md`; added as an optional
+  owner item.
+- Decided myself (overrule if you like): the variant with app screens is the default; the plain one
+  is the fallback until the photo licences are checked.
+- Report e-mail: not sent. The Gmail connector needs to be reconnected (claude.ai → Settings →
+  Connectors); the report went out as a push notification instead.
+- Next growth step: the Telegram links once they exist; otherwise organizer outreach prep for
+  November (first-10 follow-up tracker) or the next product step.
+
 ## 2026-10-23 (nightly product run, Friday 01:57)
 
 - Checked first: no blockers. PR #9 was merged on 22 Oct (feed picture/video live), so this run

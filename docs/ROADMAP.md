@@ -207,15 +207,18 @@ posted or sent to third parties by the nightly runs.
   - [ ] After the merge: one real sign-up on https://hyveup.de/willkommen to see the e-mail
         arrive from noreply@hyveup.de (owner). Linking the page from the outreach e-mails and the
         one-pager is done (2026-10-18).
-- [ ] App Store and Play Store listing (`marketing/store/`), in two steps:
+- [ ] App Store and Play Store listing (`marketing/store/`), in three steps:
   - [x] German texts within the limits (name, subtitle, promotional text, keywords, description,
         Play short description; `check_listing.py`), category, URLs, what to answer in Apple's App
         Privacy / Play's Data safety and the age ratings, App Review notes; 5 framed screenshots
         per store (iPhone 1290×2796, Android 1080×1920) rendered from the web build by
         `capture.py` + `compose.py`. (2026-10-18)
-  - [ ] Play feature graphic (1024×500) and 512 px icon; a real map screenshot (tiles don't load
-        in the cloud workspace, take it from a phone); demo accounts for Apple's review on the live
-        backend; re-shoot with real partner events once they exist.
+  - [x] Play feature graphic (1024×500, two variants: with app screens / text only) and the 512 px
+        icon (`marketing/store/graphics/`, rebuilt by `graphics.py`), plus a German message to
+        recruit testers for the Play closed test (12+ testers for 14 days). (2026-10-23)
+  - [ ] A real map screenshot (tiles don't load in the cloud workspace, take it from a phone);
+        demo accounts for Apple's review on the live backend; re-shoot with real partner events
+        once they exist.
 - [x] Content plan for TikTok and Instagram Reels: 4 weeks of posts, hooks and captions, built around
       weekly event roundups and voucher giveaways (`marketing/content/plan.md`). (2026-10-19) Five
       formats (Thursday roundup, Deal-Drop, Spot-Check, Studi-Hacks, build in public), 11 Reels with
@@ -279,6 +282,10 @@ posted or sent to third parties by the nightly runs.
       details and shows address, phone and e-mail on the product page. Google Play as a personal
       account: one-time 25 USD; before the first public release a closed test with at least 12
       testers opted in for 14 days in a row is required, so start recruiting testers early.
+- [ ] Optional, now: ask 15–20 friends with Android phones to test (message ready in
+      `marketing/store/listing.md`, "Testers for the closed test"); collect their Gmail addresses
+      privately. Google needs 12 testers opted in for 14 days before the public Play release, so
+      starting early saves two weeks later. (2026-10-23)
 - [ ] Google Maps API key for Android release builds.
 - [ ] Google and Apple sign-in setup (OAuth client IDs).
 - [x] Company details for Impressum and Datenschutz. (2026-10-14) The owner runs hyve up as a

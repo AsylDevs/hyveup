@@ -111,8 +111,13 @@ e-mailed, so Apple's reviewer needs a ready account.
 
 Graphics Play asks for besides the screenshots:
 
-- **App-Symbol** 512 × 512 PNG: export from the app icon in `assets/images/` (to do with the build).
-- **Feature-Grafik** 1024 × 500: not made yet; next step (violet, logo, "Was geht heute in München?").
+- **App-Symbol** 512 × 512 PNG: `graphics/play-icon-512.png` (the app icon, 32-bit PNG). (23.10.2026)
+- **Feature-Grafik** 1024 × 500 (24-bit PNG, no transparency): `graphics/feature-graphic.png`
+  (logo, "Was geht heute in München?", two app screens) or `graphics/feature-graphic-plain.png`
+  (same text, no screens). Use the one **with screens**; switch to the plain one if the photo
+  licences (see `marketing/video/README.md`) aren't settled by the time you upload. Text sits in the
+  middle, away from the edges Play crops. Rebuild with `python3 marketing/store/graphics.py` after
+  `compose.py`. (23.10.2026)
 
 ### Datensicherheit (Data safety form)
 
@@ -132,6 +137,22 @@ or similar; fine for the target group.
 
 Before the first public release Google requires a closed test with at least 12 testers opted in for
 14 days in a row. Start recruiting now (friends, the first waitlist sign-ups who agreed to test).
+
+### Testers for the closed test: message to send (WhatsApp, Instagram DM)
+
+Play adds testers by the e-mail address of their Google account (a list in the Play Console or a
+Google Group), then sends them an opt-in link. Collect 15 to 20 names, so 12 still remain after
+14 days. Ask now, send the link once the first build is in the closed test.
+
+```text
+Hey! Ich baue gerade hyve up, eine App für München: alle Partys, Konzerte und Workshops von heute auf einer Karte, dazu Deals wie ein Freigetränk. 🐝
+
+Bevor sie in den Play Store darf, braucht Google 12 Leute, die sie 14 Tage lang testen. Hast du ein Android-Handy und Lust mitzumachen? Dauert 2 Minuten: Du schickst mir die Gmail-Adresse von deinem Handy, ich schicke dir den Link, du installierst die App und lässt sie einfach 14 Tage drauf. Feedback ist super, aber kein Muss.
+
+Danke dir! 🙏
+```
+
+Track who agreed (name, Gmail address, date opted in) in a private list, not in this repo.
 
 ---
 
