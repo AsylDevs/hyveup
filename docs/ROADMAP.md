@@ -314,14 +314,22 @@ posted or sent to third parties by the nightly runs.
       listing texts (done for all four, 2026-10-18); once the legal review is done, the landing page can take the root and the app
       move to `/app` or `app.hyveup.de`.
 - [ ] Social accounts (TikTok, Instagram) with the handle you want; the nightly runs only prepare
-      content, posting stays with you. Suggested: @hyveup.muc, Instagram as a Creator account, bio
+      content; Instagram Reels they queue are posted by GitHub Actions once you merge them
+      (`marketing/social/README.md`), TikTok stays manual. Suggested: @hyveup.muc, Instagram as a Creator account, bio
       and link in `marketing/content/plan.md` ("Before the first post"); the plan's first post is
       Thursday 5 November.
   - [ ] Instagram: **@hyveup.muc** (https://www.instagram.com/hyveup.muc/). (2026-10-23) Creator
         account, category "Digital creator" (there is no "App page"), label hidden; name
         "hyve up · Events in München" and the bio are set. Left for you: the link
         `https://hyveup.de/willkommen?utm_source=instagram` (Instagram only lets you edit links in
-        the mobile app) and the profile picture `hyveup-instagram-profilbild.png`.
+        the mobile app) and the profile picture `hyveup-instagram-profilbild.png`. Later the same
+        day: the profile picture is up (owner).
+  - [ ] Connect Instagram to the posting workflow (about 20 min): a Meta app, the token as GitHub
+        secret `INSTAGRAM_ACCESS_TOKEN`, then `INSTAGRAM_USER_ID`; optional `GH_SECRETS_TOKEN` so
+        the token renews itself. Steps in `marketing/social/README.md` ("Setup"). (2026-10-23)
+  - [ ] Clear the `hold` on the first queued Reel (`marketing/social/queue/2026-10-29-promo-a.json`,
+        promo video A, Thu 29 Oct 18:00) once the photo licences are checked, and merge
+        "Nightly work". Add the bio link first, the caption says "Link in Bio". (2026-10-23)
   - [ ] TikTok: not created yet.
 - [x] Decide: may companies publish events before they are verified? (2026-10-13) Yes: companies
       publish right away, only the purple check waits for verification (that is how the database

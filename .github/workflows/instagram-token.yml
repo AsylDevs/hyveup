@@ -1,0 +1,57 @@
+# Keeps the Instagram access token alive. It is valid for 60 days; every Monday this checks it and,
+# when the optional secret GH_SECRETS_TOKEN is set, renews it and saves the new one as
+# INSTAGRAM_ACCESS_TOKEN. Without GH_SECRETS_TOKEN it only checks, and a failed run (GitHub e-mails
+# the owner) means: make a new token. See marketing/social/README.md.
+name: Instagram token
+
+on:
+  schedule:
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  token:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+      INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+      GH_SECRETS_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
+    steps:
+      - name: Check the setup
+        id: setup
+        run: |
+          if [ -z "$INSTAGRAM_ACCESS_TOKEN" ]; then
+            echo "Instagram is not connected yet. See marketing/social/README.md." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v6
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          sparse-checkout: scripts/social
+
+      - uses: actions/setup-node@v6
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          node-version: 22
+
+      - name: Check the token
+        if: steps.setup.outputs.ready == 'true'
+        run: node scripts/social/instagram.mjs check-token | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Renew the token
+        if: steps.setup.outputs.ready == 'true' && env.GH_SECRETS_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
+        run: |
+          set -euo pipefail
+          new_token="$(node scripts/social/instagram.mjs refresh-token)"
+          echo "::add-mask::$new_token"
+          gh secret set INSTAGRAM_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY" --body "$new_token"
+          echo "Token renewed for another 60 days." | tee -a "$GITHUB_STEP_SUMMARY"

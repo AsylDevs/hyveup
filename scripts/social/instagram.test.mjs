@@ -1,0 +1,170 @@
+// Tests for the Instagram posting script, and a check of the real queue. Run: npm run test:social
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+
+import {
+  countHashtags,
+  createApi,
+  isLive,
+  loadQueue,
+  mediaUrl,
+  normalizeCaption,
+  plan,
+  validateEntry,
+  validateQueue,
+} from './instagram.mjs';
+
+function fixture() {
+  const dir = mkdtempSync(path.join(tmpdir(), 'social-'));
+  const media = path.join(dir, 'media');
+  mkdirSync(media);
+  writeFileSync(path.join(media, 'promo.mp4'), 'video');
+  writeFileSync(path.join(media, 'cover.jpg'), 'jpeg');
+  return { dir, media };
+}
+
+const good = {
+  caption: 'Was geht am Wochenende? 👇 #münchen #hyveup',
+  video: 'promo.mp4',
+  cover: 'cover.jpg',
+  publishAt: '2026-11-05T18:00:00+01:00',
+};
+
+test('the real queue is valid', () => {
+  assert.deepEqual(validateQueue(loadQueue()), []);
+});
+
+test('a good entry has no problems', () => {
+  const { media } = fixture();
+  assert.deepEqual(validateEntry('2026-11-05-wochenende', good, { mediaDir: media }), []);
+});
+
+test('problems are reported in plain words', () => {
+  const { media } = fixture();
+  const errors = validateEntry(
+    'Wochenende',
+    { ...good, video: 'missing.mp4', cover: 'cover.png', publishAt: '2026-11-05 18:00', publish_at: 'x', shareToFeed: 'yes' },
+    { mediaDir: media },
+  );
+  assert.equal(errors.length, 6);
+  assert.match(errors.join('\n'), /file name/);
+  assert.match(errors.join('\n'), /unknown field "publish_at"/);
+  assert.match(errors.join('\n'), /missing\.mp4 does not exist/);
+  assert.match(errors.join('\n'), /JPEG/);
+  assert.match(errors.join('\n'), /offset/);
+  assert.match(errors.join('\n'), /shareToFeed/);
+});
+
+test('a video path outside public/social is refused', () => {
+  const { media } = fixture();
+  assert.match(validateEntry('2026-11-05-x', { ...good, video: '../secret.mp4' }, { mediaDir: media }).join(), /plain file name/);
+});
+
+test('caption limits', () => {
+  const { media } = fixture();
+  const tags = Array.from({ length: 31 }, (_, i) => `#tag${i}`).join(' ');
+  assert.equal(countHashtags(tags), 31);
+  assert.match(validateEntry('2026-11-05-x', { ...good, caption: tags }, { mediaDir: media }).join(), /30 hashtags/);
+  assert.match(validateEntry('2026-11-05-x', { ...good, caption: 'a'.repeat(2201) }, { mediaDir: media }).join(), /2201/);
+  assert.equal(countHashtags('#münchen #wochenendeinmünchen'), 2);
+});
+
+test('the same caption twice is refused', () => {
+  const { media } = fixture();
+  const items = [
+    { id: '2026-11-05-a', entry: good },
+    { id: '2026-11-06-b', entry: { ...good, caption: `  ${good.caption}\n` } },
+  ];
+  assert.match(validateQueue(items, { mediaDir: media }).join(), /same caption as 2026-11-05-a/);
+});
+
+test('plan sorts posts into due, held, late, upcoming and posted', () => {
+  const now = new Date('2026-11-05T17:30:00Z');
+  const item = (id, entry) => ({ id, entry: { ...good, ...entry } });
+  const items = [
+    item('2026-11-05-due-later', { caption: 'b', publishAt: '2026-11-05T17:00:00Z' }),
+    item('2026-11-05-due-first', { caption: 'a', publishAt: '2026-11-05T09:00:00Z' }),
+    item('2026-11-05-held', { caption: 'c', publishAt: '2026-11-05T09:00:00Z', hold: 'Fotolizenzen prüfen' }),
+    item('2026-11-01-late', { caption: 'd', publishAt: '2026-11-01T17:00:00Z' }),
+    item('2026-11-06-upcoming', { caption: 'e', publishAt: '2026-11-06T17:00:00Z' }),
+    item('2026-11-04-posted', { caption: 'f  g', publishAt: '2026-11-04T17:00:00Z' }),
+  ];
+  const result = plan(items, { now, posted: new Set([normalizeCaption('f g')]) });
+  assert.deepEqual(result.due.map((i) => i.id), ['2026-11-05-due-first', '2026-11-05-due-later']);
+  assert.deepEqual(result.held.map((i) => i.id), ['2026-11-05-held']);
+  assert.deepEqual(result.late.map((i) => i.id), ['2026-11-01-late']);
+  assert.deepEqual(result.upcoming.map((i) => i.id), ['2026-11-06-upcoming']);
+  assert.deepEqual(result.posted.map((i) => i.id), ['2026-11-04-posted']);
+});
+
+test('media URLs point at hyveup.de/social', () => {
+  assert.equal(mediaUrl('promo-B.mp4'), 'https://hyveup.de/social/promo-B.mp4');
+  assert.equal(mediaUrl('a b.mp4', 'https://example.org/x'), 'https://example.org/x/a%20b.mp4');
+});
+
+test('isLive needs a video, not the app HTML', async () => {
+  const respond = (type, ok = true) => async () => ({ ok, headers: new Headers({ 'content-type': type }) });
+  assert.equal(await isLive('https://x/a.mp4', respond('video/mp4')), true);
+  assert.equal(await isLive('https://x/a.mp4', respond('text/html')), false);
+  assert.equal(await isLive('https://x/a.mp4', respond('video/mp4', false)), false);
+  assert.equal(await isLive('https://x/a.mp4', async () => { throw new Error('offline'); }), false);
+});
+
+function fakeInstagram(statuses) {
+  const calls = [];
+  const fetchImpl = async (url, { method, body }) => {
+    const params = Object.fromEntries(method === 'GET' ? url.searchParams : body);
+    calls.push({ method, path: url.pathname, params });
+    const json = (data, status = 200) => ({ ok: status < 400, status, json: async () => data });
+    if (url.pathname.endsWith('/42/media') && method === 'POST') return json({ id: 'container-1' });
+    if (url.pathname.endsWith('/container-1')) return json({ status_code: statuses.shift() });
+    if (url.pathname.endsWith('/media_publish')) return json({ id: 'media-9' });
+    if (url.pathname.endsWith('/media-9')) return json({ permalink: 'https://www.instagram.com/reel/abc/' });
+    if (url.pathname.endsWith('/42/media')) return json({ data: [{ caption: 'Hallo  München' }, {}] });
+    return json({ error: { message: 'Invalid OAuth access token', code: 190 } }, 400);
+  };
+  return { calls, fetchImpl };
+}
+
+test('publishReel creates a container, waits for it and publishes', async () => {
+  const { calls, fetchImpl } = fakeInstagram(['IN_PROGRESS', 'FINISHED']);
+  const api = createApi({ token: 'T', userId: '42', fetchImpl, sleep: async () => {} });
+  const result = await api.publishReel({
+    videoUrl: 'https://hyveup.de/social/promo.mp4',
+    coverUrl: 'https://hyveup.de/social/cover.jpg',
+    caption: 'Hallo',
+  });
+  assert.deepEqual(result, { id: 'media-9', permalink: 'https://www.instagram.com/reel/abc/' });
+  assert.deepEqual(calls[0].params, {
+    media_type: 'REELS',
+    video_url: 'https://hyveup.de/social/promo.mp4',
+    caption: 'Hallo',
+    share_to_feed: 'true',
+    cover_url: 'https://hyveup.de/social/cover.jpg',
+    access_token: 'T',
+  });
+  assert.deepEqual(calls[3].params, { creation_id: 'container-1', access_token: 'T' });
+  assert.match(calls[0].path, /^\/v\d+\.\d+\/42\/media$/);
+});
+
+test('a failed video stops before publishing', async () => {
+  const { calls, fetchImpl } = fakeInstagram(['ERROR']);
+  const api = createApi({ token: 'T', userId: '42', fetchImpl, sleep: async () => {} });
+  await assert.rejects(api.publishReel({ videoUrl: 'u', caption: 'c' }), /could not process/);
+  assert.ok(!calls.some((call) => call.path.endsWith('media_publish')));
+});
+
+test('an expired token says what to do', async () => {
+  const { fetchImpl } = fakeInstagram([]);
+  const api = createApi({ token: 'T', userId: '42', fetchImpl });
+  await assert.rejects(api.me(), /INSTAGRAM_ACCESS_TOKEN/);
+});
+
+test('recentCaptions returns normalized captions', async () => {
+  const { fetchImpl } = fakeInstagram([]);
+  const api = createApi({ token: 'T', userId: '42', fetchImpl });
+  assert.deepEqual([...(await api.recentCaptions())], ['Hallo München']);
+});
