@@ -94,7 +94,13 @@ The app must keep working on mock data until the owner connects a Supabase proje
         `20261022010000_feed_media` adds the position to `event_cards` (1 database test). Needs a new
         development build for iOS/Android (`expo-video`, `expo-file-system`). Live once "Nightly
         work" is merged. Later: a sound on/off button in the feed, a poster frame for videos.
-- [ ] Address search that returns coordinates for the map.
+- [x] Address search that returns coordinates for the map. (2026-10-23) Typing in "Adresse" (Erstelle
+      and "Event bearbeiten") suggests places in and around München from Photon (komoot, OpenStreetMap
+      data, no key); picking one fills venue name, address and Stadtteil and moves the mini map to it.
+      Typed but not picked: the best match is used, or the form asks to pick one. The address is now
+      required. If Photon can't be reached, the sample venues are suggested. No migration. Later: a
+      draggable pin to fine-tune the spot, and moving the search behind our own Edge Function if
+      Photon's fair-use limit becomes a problem.
 - [x] Edit and delete own events (2026-10-20): the pencil on an own event's page (reached from the
       organizer profile or anywhere else) opens "Event bearbeiten", the Erstelle form filled with the
       event, its cover and voucher code; "Änderungen speichern" or "Event löschen" (asks once more).
@@ -333,3 +339,5 @@ posted or sent to third parties by the nightly runs.
       purple line with heart/ticket icons on each event card. And the Erstelle "Feed" field
       (2026-10-22): once a file is picked the row says "Bild/Video ausgewählt ✓" with a cross to
       remove it, and a muted line below explains where it shows and the video limits.
+      And the Erstelle "Adresse" suggestions (2026-10-23): a white list under the field, one row
+      per place with a purple pin, the name in medium and the address muted below.
