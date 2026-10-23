@@ -6,13 +6,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { messageOf, type NewEventInput } from '@/api';
 import { categoryIcons, dealTypes } from '@/components/categoryIcons';
+import { AddressField, placeText } from '@/components/AddressField';
 import { MiniMap } from '@/components/MiniMap';
 import { DateTimeField } from '@/components/DateTimeField';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
-import { ImagePlus, Plus, Search, Upload, X } from '@/components/icons';
+import { ImagePlus, Plus, Upload, X } from '@/components/icons';
 import { BackButton, Button, Chip, TextField } from '@/components/ui';
 import { MUNICH, categories, type CategoryId, type DealType, type HyveEvent } from '@/data/events';
 import { parsePrice } from '@/lib/format';
+import { searchPlaces, type Place } from '@/lib/places';
 import { prepareCover } from '@/lib/prepareImage';
 import { checkVideo, MAX_VIDEO_SECONDS, videoType, type VideoMimeType } from '@/lib/upload';
 import { checkSchedule, endsNextDay, isoDay, MAX_YEARS_AHEAD, suggestEnd } from '@/lib/schedule';
@@ -59,6 +61,10 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
     initial?.prices.length ? initial.prices.map((p) => ({ group: p.label, amount: formatAmount(p.amount) })) : [{ group: '', amount: '' }],
   );
   const [address, setAddress] = useState(initial?.address ?? '');
+  // The place picked from the suggestions; an edited event starts with its own.
+  const [place, setPlace] = useState<Place | null>(
+    initial ? { title: initial.venue, address: initial.address, district: initial.district, coordinate: initial.coordinate } : null,
+  );
   const [category, setCategory] = useState<CategoryId>(initial?.category ?? 'bildung');
   const [website, setWebsite] = useState('');
   const [dealType, setDealType] = useState<DealType>(initial?.deal?.type ?? 'drink');
@@ -114,9 +120,11 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
       setError('Bitte gib einen Code für den Deal an.');
       return;
     }
+    if (!address.trim()) {
+      setError('Bitte gib eine Adresse an.');
+      return;
+    }
     setError(null);
-    const place = address.split(',')[0]?.trim();
-    const sameAddress = !!initial && address.trim() === initial.address;
     const input: NewEventInput = {
       title: title.trim(),
       tagline: description.slice(0, 80),
@@ -125,12 +133,12 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
       date,
       start,
       end,
-      venue: sameAddress ? initial.venue : (profile?.type === 'company' ? profile.orgName : place) || 'Mein Event',
-      district: sameAddress ? initial.district : place || 'München',
+      // Filled in below from the picked or looked-up place.
+      venue: '',
+      district: '',
       city: 'München',
-      address: address.trim() || 'München',
-      // Until the address search exists, new events land near the centre of München.
-      coordinate: sameAddress ? initial.coordinate : { latitude: MUNICH.latitude + (Math.random() - 0.5) * 0.04, longitude: MUNICH.longitude + (Math.random() - 0.5) * 0.06 },
+      address: '',
+      coordinate: MUNICH,
       prices: prices
         .filter((p) => p.amount.trim())
         .map((p) => ({ label: p.group || 'Ticket', amount: parsePrice(p.amount) })),
@@ -141,6 +149,27 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
     if (!input.prices.length) input.prices = [{ label: 'Eintritt', amount: 0 }];
     setBusy(true);
     try {
+      // Typed but not picked: take the search's best match.
+      let at = place;
+      if (!at) {
+        const found = await searchPlaces(address);
+        at = found.places[0] ?? null;
+        if (!at) {
+          setError(
+            found.offline
+              ? 'Die Adresssuche ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal.'
+              : 'Wir haben diese Adresse nicht gefunden. Bitte wähl einen Vorschlag aus der Liste.',
+          );
+          return;
+        }
+        setPlace(at);
+        setAddress(placeText(at));
+      }
+      const own = initial && at.address === initial.address && at.coordinate === initial.coordinate;
+      input.venue = own ? initial.venue : at.name ?? (profile?.type === 'company' ? profile.orgName : undefined) ?? at.title;
+      input.district = at.district;
+      input.address = at.address;
+      input.coordinate = at.coordinate;
       if (cover) {
         // Scaled to 1600 px and saved as JPEG before the upload.
         const photo = await prepareCover(cover.uri, cover.width, cover.height);
@@ -245,9 +274,21 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
           />
 
           <Field label="Adresse">
-            <TextField variant="filled" placeholder="Location" value={address} onChangeText={setAddress} leading={<Search size={18} color={colors.textMuted} />} />
+            <AddressField
+              value={address}
+              selected={place}
+              onChangeText={(text) => {
+                setAddress(text);
+                setPlace(null);
+              }}
+              onSelect={(picked) => {
+                setPlace(picked);
+                setAddress(placeText(picked));
+              }}
+            />
           </Field>
-          <MiniMap coordinate={MUNICH} style={{ marginTop: -4 }} />
+          {/* Remounted per place so the preview moves to it. */}
+          <MiniMap key={place ? `${place.coordinate.latitude},${place.coordinate.longitude}` : 'munich'} coordinate={place?.coordinate ?? MUNICH} style={{ marginTop: -4 }} />
 
           <Field label="Kategorie">
             <View style={styles.wrap}>

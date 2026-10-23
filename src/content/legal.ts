@@ -144,11 +144,12 @@ const datenschutz: LegalPage = {
       ],
     },
     {
-      heading: '9. Karte',
+      heading: '9. Karte und Adresssuche',
       paragraphs: [
         'In der Web-Version laden wir die Kartenausschnitte von OpenFreeMap (betrieben von Zsolt Ero, [Sitz prüfen]). Dabei wird technisch bedingt deine IP-Adresse an den Kartenserver übertragen. Die Kartendaten stammen von OpenStreetMap (© OpenStreetMap-Mitwirkende).',
         'In der iOS-App wird die Karte mit Apple Maps (Apple Inc.), in der Android-App mit Google Maps (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland) angezeigt. Dabei erhalten Apple bzw. Google deine IP-Adresse und den angezeigten Kartenausschnitt.',
-        'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (unser berechtigtes Interesse, Events auf einer Karte zu zeigen, was der Kern der App ist).',
+        'Wenn du beim Erstellen eines Events eine Adresse eingibst, schicken wir den eingegebenen Text an die Adresssuche Photon der komoot GmbH, Potsdam [Anschrift prüfen], damit wir dir passende Orte mit Koordinaten vorschlagen können. Dabei wird technisch bedingt deine IP-Adresse übertragen; dein Name oder dein Konto werden nicht mitgeschickt. Auch diese Ortsdaten stammen von OpenStreetMap.',
+        'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (unser berechtigtes Interesse, Events auf einer Karte zu zeigen, was der Kern der App ist, und ihren Ort dafür richtig zu bestimmen).',
       ],
     },
     {
