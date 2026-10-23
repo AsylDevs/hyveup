@@ -277,6 +277,12 @@ posted or sent to third parties by the nightly runs.
       nightly preview signed-in people's likes and vouchers don't load.
 - [ ] Apple Developer account and an Expo account for store builds. (2026-10-22: the Google Play
       Console account exists; next for Android: start the closed test with 12+ testers for 14 days.)
+      2026-10-23: the Expo connector is connected to Claude and `eas.json` is in the repo (profiles
+      `preview` = installable APK, `production` = Play bundle, submit to the internal track as a
+      draft). Still for the owner: create the project "hyveup" on expo.dev and link the GitHub repo
+      (project settings → GitHub), add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+      as EAS environment variables (preview + production), then a session adds the project ID to
+      `app.json` and starts the first build. The first Play upload is done by hand in Play Console.
       (2026-10-13: the owner opens them as a private person for now.) Expo: free. Apple Developer
       Program as an individual: about 99 €/year; in the EU, App Store Connect asks for "trader"
       details and shows address, phone and e-mail on the product page. Google Play as a personal
