@@ -317,6 +317,12 @@ posted or sent to third parties by the nightly runs.
       content, posting stays with you. Suggested: @hyveup.muc, Instagram as a Creator account, bio
       and link in `marketing/content/plan.md` ("Before the first post"); the plan's first post is
       Thursday 5 November.
+  - [ ] Instagram: **@hyveup.muc** (https://www.instagram.com/hyveup.muc/). (2026-10-23) Creator
+        account, category "Digital creator" (there is no "App page"), label hidden; name
+        "hyve up · Events in München" and the bio are set. Left for you: the link
+        `https://hyveup.de/willkommen?utm_source=instagram` (Instagram only lets you edit links in
+        the mobile app) and the profile picture `hyveup-instagram-profilbild.png`.
+  - [ ] TikTok: not created yet.
 - [x] Decide: may companies publish events before they are verified? (2026-10-13) Yes: companies
       publish right away, only the purple check waits for verification (that is how the database
       already works). The terms reserve the switch to "only after verification" with 15 days' notice,
