@@ -4,7 +4,10 @@ import type { Backend } from '@/api/types';
 export * from '@/api/types';
 
 type Section = Exclude<keyof Backend, 'kind'>;
-const sections: Section[] = ['auth', 'events', 'organizers', 'likes', 'deals'];
+// A record, so TypeScript reports a section that is missing here (reports once was, and "Melden"
+// failed on Supabase).
+const sectionNames: Record<Section, true> = { auth: true, events: true, organizers: true, likes: true, deals: true, reports: true };
+const sections = Object.keys(sectionNames) as Section[];
 
 /**
  * A backend whose implementation is loaded on first use. Keeps supabase-js (about 300 kB) out of the

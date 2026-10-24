@@ -10,6 +10,7 @@ export { default as Baby } from 'lucide-react-native/icons/baby';
 export { default as Briefcase } from 'lucide-react-native/icons/briefcase';
 export { default as Building2 } from 'lucide-react-native/icons/building-complex';
 export { default as Calendar } from 'lucide-react-native/icons/calendar';
+export { default as Camera } from 'lucide-react-native/icons/camera';
 export { default as CalendarDays } from 'lucide-react-native/icons/calendar-days';
 export { default as ChartLine } from 'lucide-react-native/icons/chart-line';
 export { default as Check } from 'lucide-react-native/icons/check';

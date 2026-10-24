@@ -236,6 +236,15 @@ describe('profiles', () => {
     assert.equal(bio, 'Tanzt gern.');
   });
 
+  it('lets people set their own profile picture, as the app does', async () => {
+    const path = `${emma}/avatar-1-abcdef.jpg`;
+    assert.equal(await affected(emma, `update public.profiles set avatar_url = $2 where id = $1`, [emma, path]), 1);
+    assert.equal(await affected(jonas, `update public.profiles set avatar_url = 'x' where id = $1`, [emma]), 0);
+    const [{ avatar_url }] = await rows(emma, 'select avatar_url from public.profiles');
+    assert.equal(avatar_url, path);
+    assert.equal(await affected(emma, `update public.profiles set avatar_url = null where id = $1`, [emma]), 1);
+  });
+
   it('keeps the account type fixed', async () => {
     await fails(as(emma, `update public.profiles set account_type = 'company' where id = $1`, [emma]), PERMISSION_DENIED);
   });
@@ -263,6 +272,15 @@ describe('organizers', () => {
     );
     assert.equal(await affected(club, `update public.organizers set name = 'Fake' where id = $1`, [SEED.clubN]), 0);
     assert.equal(await affected(emma, `update public.organizers set name = 'Fake' where id = $1`, [clubOrganizer]), 0);
+  });
+
+  it('get their logo from their company only', async () => {
+    const path = `${club}/logo-1-abcdef.jpg`;
+    assert.equal(await affected(club, `update public.organizers set logo_url = $2 where id = $1`, [clubOrganizer, path]), 1);
+    assert.equal(await affected(emma, `update public.organizers set logo_url = 'x' where id = $1`, [clubOrganizer]), 0);
+    assert.equal(await affected(club, `update public.organizers set logo_url = 'x' where id = $1`, [SEED.clubN]), 0);
+    const [{ logo_url }] = await rows(null, 'select logo_url from public.organizers where id = $1', [clubOrganizer]);
+    assert.equal(logo_url, path);
   });
 
   it('cannot be created from the app', async () => {

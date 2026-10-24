@@ -109,6 +109,40 @@ describe('profile', () => {
   });
 });
 
+describe('profile picture and logo', () => {
+  it('gives the demo accounts their pictures, also when saved before pictures existed', async () => {
+    expect((await api.auth.signIn('mia@example.com', 'secret1')).photo).toBe('bundled:avatar-emma');
+    expect((await api.auth.signIn('info@club-n.de', 'secret1')).photo).toBe('bundled:club-n');
+    const { photo: _photo, ...old } = (await api.auth.signIn('mia@example.com', 'secret1'))!;
+    await AsyncStorage.setItem('hyveup-mock-backend', JSON.stringify({ session: old }));
+    expect((await createMockBackend().auth.currentProfile())?.photo).toBe('bundled:avatar-emma');
+  });
+
+  it("sets and removes a person's picture, and keeps it across app starts", async () => {
+    await expectApiError(api.auth.setPhoto({ uri: 'x', data: 'AQID' }), 'not_signed_in');
+    await api.auth.signUp({ email: 'lea@example.com', password: 'supersecret', type: 'user', firstName: 'Lea' });
+    expect((await api.auth.verifySignUp('lea@example.com', '123456')).photo).toBeUndefined();
+    expect((await api.auth.setPhoto({ uri: 'blob:x', data: 'AQID' })).photo).toBe('data:image/jpeg;base64,AQID');
+    expect((await createMockBackend().auth.currentProfile())?.photo).toBe('data:image/jpeg;base64,AQID');
+    expect((await api.auth.setPhoto(null)).photo).toBeNull();
+    // Removing the demo picture sticks too.
+    await api.auth.signIn('mia@example.com', 'secret1');
+    await api.auth.setPhoto(null);
+    expect((await createMockBackend().auth.currentProfile())?.photo).toBeNull();
+  });
+
+  it("shows a company's logo on its organizer page and its events", async () => {
+    await api.auth.signIn('info@club-n.de', 'secret1');
+    await api.auth.setPhoto({ uri: 'blob:x', data: 'AQID' });
+    const logo = { uri: 'data:image/jpeg;base64,AQID' };
+    expect((await api.organizers.get('n-club'))?.logo).toEqual(logo);
+    expect((await api.events.get('the-party'))?.organizer.logo).toEqual(logo);
+    await api.auth.setPhoto(null);
+    expect((await api.organizers.get('n-club'))?.logo).toBeUndefined();
+    expect((await api.events.list({ organizerId: 'n-club' }))[0].organizer.logo).toBeUndefined();
+  });
+});
+
 describe('events', () => {
   it('lists the sample events and finds them by id', async () => {
     expect(await api.events.list()).toHaveLength(events.length);

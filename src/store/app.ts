@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { api, type DealClaim, type EventStats, type NewEventInput, type Organizer, type Profile, type ReportInput, type SignUpInput } from '@/api';
+import { api, type NewPhoto, type DealClaim, type EventStats, type NewEventInput, type Organizer, type Profile, type ReportInput, type SignUpInput } from '@/api';
 import { events as sampleEvents, withoutDealCode, type HyveEvent } from '@/data/events';
 import { defaultFilters, type Filters } from '@/lib/filters';
 import { withoutHidden } from '@/lib/reports';
@@ -44,7 +44,9 @@ type AppState = {
   resendSignUpCode: () => Promise<void>;
   verifySignUp: (code: string) => Promise<void>;
   finishRegistration: () => void;
-  updateProfile: (patch: Partial<Omit<Profile, 'id' | 'type'>>) => Promise<void>;
+  updateProfile: (patch: Partial<Omit<Profile, 'id' | 'type' | 'photo'>>) => Promise<void>;
+  /** Profile picture (people) or logo (companies); null removes it. */
+  setPhoto: (photo: NewPhoto | null) => Promise<void>;
   logout: () => Promise<void>;
   /** Deletes the account for good, then forgets everything personal like `logout`. */
   deleteAccount: () => Promise<void>;
@@ -144,6 +146,13 @@ export const useApp = create<AppState>()(
 
         updateProfile: async (patch) => {
           set({ profile: await api.auth.updateProfile(patch) });
+        },
+
+        setPhoto: async (photo) => {
+          const profile = await api.auth.setPhoto(photo);
+          set({ profile });
+          // Event cards and the organizer page show a company's logo.
+          if (profile.type === 'company') void get().loadEvents();
         },
 
         // Forget everything personal; onboarding and filters stay.

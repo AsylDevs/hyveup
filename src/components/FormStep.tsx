@@ -12,6 +12,8 @@ type Props = {
   subtitle?: string;
   /** Glyph shown in the grey circle above the title (person, key, pin, building …). */
   icon?: ReactNode;
+  /** Shown right under the icon circle (e.g. "Profilbild ändern" on the profile form). */
+  iconFooter?: ReactNode;
   children?: ReactNode;
   /** Primary button under the fields. Leave out when the content has its own actions. */
   cta?: string;
@@ -29,7 +31,7 @@ type Props = {
  * Shared layout of the registration and password screens in the final Figma design:
  * back control, optional round icon badge, centred title, fields, and the button right below them.
  */
-export function FormStep({ title, subtitle, icon, children, cta, onSubmit, canSubmit = true, footer, back = 'button', centered }: Props) {
+export function FormStep({ title, subtitle, icon, iconFooter, children, cta, onSubmit, canSubmit = true, footer, back = 'button', centered }: Props) {
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,6 +59,7 @@ export function FormStep({ title, subtitle, icon, children, cta, onSubmit, canSu
 
           <View style={[styles.column, centered ? styles.centered : { marginTop: icon ? 36 : 120 }]}>
             {icon ? <View style={styles.badge}>{icon}</View> : null}
+            {icon ? iconFooter : null}
             <Text style={styles.title}>{title}</Text>
             {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
 

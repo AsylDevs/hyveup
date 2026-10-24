@@ -43,7 +43,7 @@ Build: `expo export -p web`, output `dist/`.
 | **Profil**: user profile, or the organizer profile for company accounts (with saves and claimed vouchers per event) | `src/app/(tabs)/profil.tsx` | Profil, Club N! |
 | Event detail + deal voucher, "Melden" (report, hide), pencil on own events | `src/app/event/[id].tsx` | Event |
 | Organizer profile with its events, "Melden" (report, block) | `src/app/organizer/[id].tsx` | Club N! |
-| Edit profile / company contact details | `src/app/profile-edit.tsx` | Persönliche Daten, Kontaktdaten |
+| Edit profile / company contact details | `src/app/profile-edit.tsx` | Persönliche Daten (with profile picture), Kontaktdaten (with logo) |
 | Delete account (type LÖSCHEN to confirm) | `src/app/account-delete.tsx` | none (built from the form screens; needs a design check) |
 
 **Demo logins** (any password with 4+ characters): any e-mail opens the user profile "Emma";

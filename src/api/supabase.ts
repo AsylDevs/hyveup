@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient, type User } from '@supabase/supabase
 
 import {
   eventFromCard,
+  isUploadedPath,
   organizerFromCard,
   organizerFromRow,
   profileFromRows,
@@ -11,11 +12,11 @@ import {
   type OrganizerRow,
   type ProfileRow,
 } from '@/api/supabase-map';
-import { ApiError, type Backend, type DealClaim, type EventQuery, type EventStats, type NewEventInput, type NewFeedMedia, type Profile } from '@/api/types';
+import { ApiError, type Backend, type DealClaim, type EventQuery, type EventStats, type NewEventInput, type NewFeedMedia, type NewPhoto, type Profile } from '@/api/types';
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { readFileBytes } from '@/lib/readFile';
-import { base64ToBytes, coverPath, FEED_POSITION, feedPath, MAX_VIDEO_BYTES } from '@/lib/upload';
+import { base64ToBytes, coverPath, FEED_POSITION, feedPath, MAX_VIDEO_BYTES, photoPath } from '@/lib/upload';
 
 /**
  * The backend on Supabase (EU, Frankfurt). Selected in `src/api/index.ts` when
@@ -97,9 +98,10 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
     return user;
   }
 
-  async function loadProfile(user: User): Promise<Profile> {
+  /** The account's `profiles` row and, for companies, its organizer row. */
+  async function loadRows(user: User) {
     const [profile, organizer] = await Promise.all([
-      supabase.from('profiles').select('id, account_type, first_name, last_name, username, bio, city').eq('id', user.id).maybeSingle(),
+      supabase.from('profiles').select('id, account_type, first_name, last_name, username, bio, city, avatar_url').eq('id', user.id).maybeSingle(),
       supabase
         .from('organizers')
         .select('id, name, phone, email, address, logo_url, verification_status')
@@ -108,7 +110,51 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
     ]);
     const row = unwrap(profile) as ProfileRow | null;
     if (!row) throw new ApiError('Dein Profil wurde nicht gefunden. Bitte melde dich noch einmal an.', 'unknown');
-    return profileFromRows(row, user.email ?? '', unwrap(organizer) as OrganizerRow | null);
+    return { row, organizer: unwrap(organizer) as OrganizerRow | null };
+  }
+
+  async function loadProfile(user: User): Promise<Profile> {
+    const { row, organizer } = await loadRows(user);
+    return profileFromRows(row, user.email ?? '', organizer, url);
+  }
+
+  /**
+   * Profile picture (people, `avatars` bucket, `profiles.avatar_url`) or logo (companies, `logos`
+   * bucket, `organizers.logo_url`): uploads the new file first, links it, then deletes the old one.
+   */
+  async function setPhoto(photo: NewPhoto | null): Promise<Profile> {
+    const user = await requireUser();
+    const { row, organizer } = await loadRows(user);
+    const logo = row.account_type === 'company' && organizer;
+    const bucket = logo ? 'logos' : 'avatars';
+    const old = logo ? organizer.logo_url : row.avatar_url;
+    let path: string | null = null;
+    if (photo) {
+      path = photoPath(user.id, logo ? 'logo' : 'avatar');
+      let bytes: Uint8Array;
+      try {
+        bytes = base64ToBytes(photo.data);
+      } catch {
+        throw new ApiError('Das Bild konnte nicht verarbeitet werden. Bitte wähle ein anderes.', 'unknown');
+      }
+      const { error } = await supabase.storage.from(bucket).upload(path, bytes, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+      if (error) {
+        throw new ApiError(
+          `${logo ? 'Das Logo' : 'Das Profilbild'} konnte nicht hochgeladen werden. Bitte prüfe deine Verbindung und versuche es noch einmal.`,
+          'network',
+        );
+      }
+    }
+    const linked = logo
+      ? await supabase.from('organizers').update({ logo_url: path }).eq('id', organizer.id)
+      : await supabase.from('profiles').update({ avatar_url: path }).eq('id', user.id);
+    if (linked.error) {
+      if (path) await supabase.storage.from(bucket).remove([path]).catch(() => undefined);
+      throw toApiError(linked.error);
+    }
+    // A leftover old file is not worth failing over; account deletion empties the folder anyway.
+    if (isUploadedPath(old) && old !== path) await supabase.storage.from(bucket).remove([old]).catch(() => undefined);
+    return loadProfile(user);
   }
 
   /** Uploads a prepared cover photo (base64 JPEG) into the account's folder; returns its path. */
@@ -189,7 +235,7 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
   }
 
   /** Paths of uploaded files (not bundled photos or remote links) among an event's media URLs. */
-  const uploadedPaths = (urls: string[]) => urls.filter((u) => !u.startsWith('bundled:') && !/^https?:\/\//.test(u));
+  const uploadedPaths = (urls: string[]) => urls.filter(isUploadedPath);
 
   async function mediaOf(eventId: string) {
     const rows = unwrap(await supabase.from('event_media').select('id, url, position').eq('event_id', eventId)) as
@@ -307,6 +353,8 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         }
         return loadProfile(user);
       },
+
+      setPhoto,
 
       async signOut() {
         check(await supabase.auth.signOut());

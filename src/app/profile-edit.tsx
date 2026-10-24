@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { FormStep } from '@/components/FormStep';
 import { PersonFilled } from '@/components/Glyphs';
+import { usePhotoPicker } from '@/components/PhotoPicker';
 import { Building2 } from '@/components/icons';
 import { TextField } from '@/components/ui';
 import { useApp, type Profile } from '@/store/app';
@@ -21,10 +22,12 @@ function UserEdit({ profile }: { profile: Profile | null }) {
   const [username, setUsername] = useState(profile?.username ?? '');
   const [bio, setBio] = useState(profile?.bio ?? '');
   const [city, setCity] = useState(profile?.city ?? 'München');
+  const picture = usePhotoPicker({ photo: profile?.photo, noun: 'Profilbild', placeholder: <PersonFilled size={56} /> });
 
   return (
     <FormStep
-      icon={<PersonFilled size={56} />}
+      icon={picture.circle}
+      iconFooter={picture.footer}
       title="Persönliche Daten"
       cta="Speichern"
       canSubmit={!!firstName.trim()}
@@ -47,11 +50,17 @@ function CompanyEdit({ profile }: { profile: Profile }) {
   const [phone, setPhone] = useState(profile.phone ?? '');
   const [address, setAddress] = useState(profile.address ?? '');
   const [email, setEmail] = useState(profile.email);
+  const logo = usePhotoPicker({
+    photo: profile.photo,
+    noun: 'Logo',
+    placeholder: <Building2 size={56} color={colors.primary} strokeWidth={1.5} />,
+  });
 
   return (
     <FormStep
       back="arrow"
-      icon={<Building2 size={56} color={colors.primary} strokeWidth={1.5} />}
+      icon={logo.circle}
+      iconFooter={logo.footer}
       title="Kontaktdaten"
       cta="Speichern"
       canSubmit={!!orgName.trim()}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { base64ToBytes, checkVideo, COVER_MAX_SIDE, coverPath, feedPath, MAX_VIDEO_BYTES, scaledSize, videoType } from '@/lib/upload';
+import { base64ToBytes, checkVideo, COVER_MAX_SIDE, coverPath, feedPath, MAX_VIDEO_BYTES, PHOTO_SIDE, photoPath, scaledSize, squareCrop, videoType } from '@/lib/upload';
 
 describe('scaling photos for upload', () => {
   it('scales the longest side down to the cover size', () => {
@@ -70,5 +70,18 @@ describe('base64 to bytes', () => {
 
   it('rejects characters outside base64', () => {
     expect(() => base64ToBytes('a$b=')).toThrow();
+  });
+});
+
+describe('profile pictures and logos', () => {
+  it('get their own name in the account folder', () => {
+    expect(photoPath('u1', 'avatar', 36 ** 3, 0)).toBe('u1/avatar-1000-000000.jpg');
+    expect(photoPath('u1', 'logo')).toMatch(/^u1\/logo-[0-9a-z]+-[0-9a-z]{6}\.jpg$/);
+  });
+
+  it('are cut to the centred square and scaled to at most 512 px', () => {
+    expect(squareCrop(4000, 3000)).toEqual({ crop: { originX: 500, originY: 0, width: 3000, height: 3000 }, size: PHOTO_SIDE });
+    expect(squareCrop(301, 600)).toEqual({ crop: { originX: 0, originY: 149, width: 301, height: 301 }, size: 301 });
+    expect(squareCrop(0, 100)).toBeNull();
   });
 });

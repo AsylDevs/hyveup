@@ -25,7 +25,15 @@ export type Profile = {
   address?: string;
   /** Company accounts: the organizer their events are published under. */
   organizerId?: string;
+  /**
+   * Profile picture (people) or the organizer's logo (companies): a URL, a `data:` URI or
+   * `bundled:<name>`; show it with `photoSource`. Null or missing: initials instead.
+   */
+  photo?: string | null;
 };
+
+/** A new profile picture or logo, already cropped square and scaled down (`preparePhoto`). */
+export type NewPhoto = { uri: string; data: string };
 
 export type SignUpInput = {
   email: string;
@@ -117,7 +125,12 @@ export interface AuthApi {
   verifyPasswordReset(email: string, code: string): Promise<void>;
   /** Sets the new password after a verified reset code. */
   setNewPassword(password: string): Promise<void>;
-  updateProfile(patch: Partial<Omit<Profile, 'id' | 'type'>>): Promise<Profile>;
+  updateProfile(patch: Partial<Omit<Profile, 'id' | 'type' | 'photo'>>): Promise<Profile>;
+  /**
+   * Sets the profile picture (people) or the organizer's logo (companies); null removes it. The
+   * old file is deleted. Returns the updated profile.
+   */
+  setPhoto(photo: NewPhoto | null): Promise<Profile>;
   signOut(): Promise<void>;
   /**
    * Deletes the signed-in account for good: profile, organizer, own events, likes, vouchers and
