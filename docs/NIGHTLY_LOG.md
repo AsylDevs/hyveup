@@ -3,6 +3,34 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-24 (nightly product run, Saturday 01:57)
+
+- Checked first: no blockers. PR #11 (address search) and #12 (EAS setup) were merged on 23 Oct, so
+  this run opens a new "Nightly work". No Friday sprint entry, so nothing to build on.
+- Chose profile pictures and organizer logos (roadmap 4): every account, real or demo, showed
+  Emma's demo photo on Profil, and companies had no way to add their logo, which is the first
+  thing a partner looks for on their page and on event cards. Outreach starts in November, so
+  that's the most visible gap for organizers. Saturday, so a bigger item.
+- "Profil bearbeiten": the circle at the top shows the picture with a camera badge; tap it (or
+  "Profilbild ändern" / "Logo ändern") to pick a photo, "Entfernen" removes it. Saved right away,
+  no need to press "Speichern". Photos are cropped to the centred square (phones offer their own
+  square crop) and scaled to 512 px JPEG, a few dozen kB.
+- People go into the `avatars` bucket and `profiles.avatar_url`, companies into `logos` and
+  `organizers.logo_url`; the old file is deleted, a failed upload changes nothing. Profil shows the
+  picture or the initials; a company's logo shows on its organizer page and event cards. Mock: the
+  picture is kept on the device, demo accounts keep their photos.
+- Bug fixed on the way: with Supabase switched on (the nightly preview), "Melden" crashed, because
+  the backend loader didn't pass the reports part through. TypeScript now refuses a missing part.
+- Decided myself (overrule if you like): save the picture immediately instead of with "Speichern";
+  initials instead of a grey placeholder for people without a picture; 512 px square.
+- Checks: typecheck, lint, 157 unit tests (11 new), 66 database tests (2 new), social queue tests,
+  web export, smoke test 15/15 (new flow: Emma changes and removes her picture, survives a reload;
+  Club N! sets a logo and it shows on its organizer page). Screenshots looked at.
+- Not tested: on phones and against the live Supabase project (unreachable from the cloud shell).
+- Next: hidden events and blocks saved with the account, weekly numbers for organizers, or the
+  report e-mail to the owner.
+- Owner: nothing new. After merging, add your logo or picture on hyveup.de → Profil → pencil.
+
 ## 2026-10-23 (growth run, Friday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:05), so this run worked freely; it stayed

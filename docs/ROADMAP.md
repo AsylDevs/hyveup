@@ -61,7 +61,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Password reset with the e-mail code (Passwort vergessen?, Code eingeben, Neues Passwort erstellen).
 - [ ] Company sign-up creates an organization with status "pending" (the "Vielen Dank" screen); only
       verified organizations get the purple check.
-- [ ] Profile editing saved to the database, avatar and logo upload.
+- [ ] Profile editing saved to the database, avatar and logo upload. Steps:
+  - [x] Profile picture and logo (2026-10-24): "Profil bearbeiten" has the picture at the top
+        (tap it or "Profilbild ändern" / "Logo ändern", "Entfernen"); it is cropped square, scaled
+        to 512 px JPEG and saved right away into the `avatars` (people) or `logos` (companies)
+        bucket, the old file deleted. Profil shows it, or the initials (until now every account
+        showed Emma's demo photo); a company's logo shows on its organizer page and event cards.
+        No migration (columns, buckets and policies existed; 2 more database tests). Needs a new
+        development build for iOS/Android only if `expo-image-picker`'s crop UI is not in it yet
+        (it is already used by Erstelle).
+  - [ ] Check the text fields against the live project (part of "First run against the live
+        project" above).
 - [x] Account deletion in Profil (required by the App Store and Play Store): "Konto löschen" with a
       typed confirmation (LÖSCHEN). The app removes the account's uploaded files through the Storage
       API (no Edge Function needed: the "Delete own uploads" policy allows it), then calls
@@ -135,6 +145,8 @@ The app must keep working on mock data until the owner connects a Supabase proje
 ## 7. Release
 
 - [ ] `eas.json` with development, preview and production profiles; version and build numbers.
+      (2026-10-23, PR #12: `preview` and `production` exist, build numbers counted by EAS;
+      a `development` profile is still missing.)
 - [ ] Push notifications (`expo-notifications`) for reminders about liked events.
 - [ ] Error reporting (Sentry).
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
@@ -368,3 +380,6 @@ posted or sent to third parties by the nightly runs.
       remove it, and a muted line below explains where it shows and the video limits.
       And the Erstelle "Adresse" suggestions (2026-10-23): a white list under the field, one row
       per place with a purple pin, the name in medium and the address muted below.
+      And the profile picture / logo (2026-10-24): on "Profil bearbeiten" the grey circle shows
+      the picture with a small purple camera badge, "Profilbild ändern" (purple) and "Entfernen"
+      (muted) under it; people without a picture get the neon initials disc the organizers use.
