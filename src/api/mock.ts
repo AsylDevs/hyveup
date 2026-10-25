@@ -6,6 +6,7 @@ import {
   type Backend,
   type DealClaim,
   type EventQuery,
+  type HiddenList,
   type NewEventInput,
   type NewFeedMedia,
   type Profile,
@@ -38,11 +39,13 @@ type MockData = {
   claims: Record<string, DealClaim[]>;
   /** Reports sent from the app (kept so the demo behaves like the database). */
   reports: (ReportInput & { reporterId: string; createdAt: string })[];
+  /** Hidden events and blocked organizers per account id. */
+  hidden: Record<string, HiddenList>;
   /** Logos companies set, by organizer id (a `data:` URI; null when removed). */
   logos: Record<string, string | null>;
 };
 
-const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, claims: {}, reports: [], logos: {} });
+const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, claims: {}, reports: [], hidden: {}, logos: {} });
 
 /** The demo accounts' pictures that ship with the app. */
 const DEMO_PHOTOS: Record<string, string> = { 'demo-emma': 'bundled:avatar-emma', 'demo-n-club': 'bundled:club-n' };
@@ -333,12 +336,14 @@ export function createMockBackend(): Backend {
         delete accounts[normalizeEmail(profile.email)];
         const { [profile.id]: _likes, ...likes } = data.likes;
         const { [profile.id]: _claims, ...claims } = data.claims;
+        const { [profile.id]: _hidden, ...hidden } = data.hidden;
         await save({
           ...data,
           session: null,
           accounts,
           likes,
           claims,
+          hidden,
           // Sample organizers (Club N!) stay: they are part of the demo data.
           organizers: data.organizers.filter((o) => o.id !== profile.organizerId),
           logos: Object.fromEntries(Object.entries(data.logos).filter(([id]) => id !== profile.organizerId)),
@@ -492,6 +497,24 @@ export function createMockBackend(): Backend {
           ...data,
           reports: [...others, { ...input, details, reporterId: profile.id, createdAt: new Date().toISOString() }],
         });
+      },
+    },
+
+    hidden: {
+      async list() {
+        const data = await load();
+        const saved = data.session ? data.hidden[data.session.id] : undefined;
+        return { events: saved?.events ?? [], organizers: saved?.organizers ?? [] };
+      },
+
+      async set(target, id, hidden) {
+        const { data, profile } = await requireSession();
+        const saved = data.hidden[profile.id] ?? { events: [], organizers: [] };
+        const key = target === 'event' ? 'events' : 'organizers';
+        const ids = new Set(saved[key]);
+        if (hidden) ids.add(id);
+        else ids.delete(id);
+        await save({ ...data, hidden: { ...data.hidden, [profile.id]: { ...saved, [key]: [...ids] } } });
       },
     },
   };

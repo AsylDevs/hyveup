@@ -511,6 +511,42 @@ describe('deleting the account on Supabase', () => {
   });
 });
 
+describe('hidden events and blocks on Supabase', () => {
+  const user = { user: { id: 'u1' } };
+
+  it('lists them by type, empty when signed out', async () => {
+    const rows = [
+      { target_type: 'event', target_id: 'e1' },
+      { target_type: 'organizer', target_id: 'user:u2' },
+      { target_type: 'organizer', target_id: 'o1' },
+    ];
+    const signedOut = createSupabaseBackend(URL, 'key', fakeClient({ data: rows, error: null }).client);
+    expect(await signedOut.hidden.list()).toEqual({ events: [], organizers: [] });
+    const { client, calls } = fakeClient({ data: rows, error: null }, user);
+    const api = createSupabaseBackend(URL, 'key', client);
+    expect(await api.hidden.list()).toEqual({ events: ['e1'], organizers: ['user:u2', 'o1'] });
+    expect(calls).toContainEqual(['from', 'hidden_content']);
+  });
+
+  it('saves and removes one, and accepts doing it twice', async () => {
+    const { client, calls } = fakeClient({ data: null, error: { code: '23505', message: 'duplicate key' } }, user);
+    const api = createSupabaseBackend(URL, 'key', client);
+    await api.hidden.set('organizer', 'USER:AB', true);
+    expect(calls).toContainEqual(['insert', { user_id: 'u1', target_type: 'organizer', target_id: 'user:ab' }]);
+
+    const removed = fakeClient({ data: null, error: null }, user);
+    await createSupabaseBackend(URL, 'key', removed.client).hidden.set('event', 'e1', false);
+    expect(removed.calls).toEqual(
+      expect.arrayContaining([['delete'], ['eq', 'user_id', 'u1'], ['eq', 'target_type', 'event'], ['eq', 'target_id', 'e1']]),
+    );
+  });
+
+  it('needs a session to save', async () => {
+    const api = createSupabaseBackend(URL, 'key', fakeClient({ data: null, error: null }).client);
+    await expect(api.hidden.set('event', 'e1', true)).rejects.toMatchObject({ code: 'not_signed_in' });
+  });
+});
+
 describe('lazy Supabase backend', () => {
   it('loads the implementation once, on first call', async () => {
     let loads = 0;
@@ -530,7 +566,7 @@ describe('lazy Supabase backend', () => {
     const api = lazyBackend('supabase', async () => createSupabaseBackend(URL, 'key', client));
     await api.reports.send({ target: 'event', id: 'e1', reason: 'scam' });
     expect(calls).toContainEqual(['rpc', 'report_content', expect.objectContaining({ p_target_id: 'e1' })]);
-    expect(Object.keys(api).sort()).toEqual(['auth', 'deals', 'events', 'kind', 'likes', 'organizers', 'reports']);
+    expect(Object.keys(api).sort()).toEqual(['auth', 'deals', 'events', 'hidden', 'kind', 'likes', 'organizers', 'reports']);
   });
 });
 

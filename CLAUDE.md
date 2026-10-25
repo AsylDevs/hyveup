@@ -25,7 +25,7 @@ Read `AGENTS.md` as well (Expo rules). This file covers the project specifics.
 
 | Path | What |
 | --- | --- |
-| `src/app/` | Screens: splash, onboarding, login, `register/[step]`, `password/[step]`, tabs (`karte`, `entdecke`, `erstelle`, `profil`), `event/[id]`, `event-edit/[id]`, `organizer/[id]`, `profile-edit`, `account-delete`, `info/[page]` |
+| `src/app/` | Screens: splash, onboarding, login, `register/[step]`, `password/[step]`, tabs (`karte`, `entdecke`, `erstelle`, `profil`), `event/[id]`, `event-edit/[id]`, `organizer/[id]`, `profile-edit`, `account-delete`, `hidden`, `info/[page]` |
 | `src/components/` | UI kit (`ui.tsx`), `EventForm` (Erstelle and editing), `FormStep`, `VerifyCode`, `WelcomeScreen`, `EventCards`, `Organizer`, maps, sheets, filter |
 | `src/theme/` | Colors (primary `#620CF6`), Rubik font names, radii, shadows |
 | `assets/images/events/` | Original 1080 px photos from Figma (party, concert, workshop, dancing), Club N! logo, avatars |

@@ -93,6 +93,9 @@ export type ReportInput = {
   details?: string;
 };
 
+/** What a person hid ("Event für mich ausblenden") and which organizers they blocked, by id. */
+export type HiddenList = { events: string[]; organizers: string[] };
+
 /** A message the screens can show as is (German). */
 export class ApiError extends Error {
   constructor(
@@ -178,6 +181,16 @@ export interface ReportsApi {
   send(input: ReportInput): Promise<void>;
 }
 
+export interface HiddenApi {
+  /** Hidden events and blocked organizers of the signed-in person; empty when signed out. */
+  list(): Promise<HiddenList>;
+  /**
+   * Hides an event (`target: 'event'`) or blocks an organizer (`'organizer'`, an id as in
+   * `HyveEvent.organizer.id`) for the signed-in person, or undoes it. Doing it twice is fine.
+   */
+  set(target: 'event' | 'organizer', id: string, hidden: boolean): Promise<void>;
+}
+
 export type Backend = {
   kind: 'mock' | 'supabase';
   auth: AuthApi;
@@ -186,6 +199,7 @@ export type Backend = {
   likes: LikesApi;
   deals: DealsApi;
   reports: ReportsApi;
+  hidden: HiddenApi;
 };
 
 export type { CategoryId, Deal, FeedMedia, HyveEvent, Organizer };

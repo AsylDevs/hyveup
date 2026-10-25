@@ -583,5 +583,30 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         throw toApiError(error);
       },
     },
+
+    hidden: {
+      async list() {
+        if (!(await currentUser())) return { events: [], organizers: [] };
+        const rows = unwrap(await supabase.from('hidden_content').select('target_type, target_id')) as
+          | { target_type: 'event' | 'organizer'; target_id: string }[]
+          | null;
+        const of = (type: string) => (rows ?? []).filter((r) => r.target_type === type).map((r) => r.target_id);
+        return { events: of('event'), organizers: of('organizer') };
+      },
+
+      async set(target, id, hidden) {
+        const user = await requireUser();
+        const targetId = id.toLowerCase();
+        if (hidden) {
+          const { error } = await supabase.from('hidden_content').insert({ user_id: user.id, target_type: target, target_id: targetId });
+          // Already hidden (duplicate key) is fine.
+          if (error && (error as { code?: string }).code !== '23505') throw toApiError(error);
+        } else {
+          unwrap(
+            await supabase.from('hidden_content').delete().eq('user_id', user.id).eq('target_type', target).eq('target_id', targetId),
+          );
+        }
+      },
+    },
   };
 }

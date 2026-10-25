@@ -898,3 +898,61 @@ describe('reports', () => {
     assert.deepEqual(left, [{ reporter_id: null }]);
   });
 });
+
+describe('hidden content', () => {
+  const hide = (user, type, id) => as(user, 'insert into public.hidden_content (target_type, target_id) values ($1, $2)', [type, id]);
+  const LIMIT_EXCEEDED = '54000';
+  const CHECK_VIOLATION = '23514';
+  // Fresh people: earlier tests delete some of the shared accounts.
+  let emma;
+  let jonas;
+  before(async () => {
+    emma = await signUp('emma-hidden@example.com', { first_name: 'Emma', last_name: 'H', username: 'emma_h' });
+    jonas = await signUp('jonas-hidden@example.com', { first_name: 'Jonas', last_name: 'H', username: 'jonas_h' });
+  });
+
+  it('is private to each person', async () => {
+    await hide(emma, 'event', SEED.theParty);
+    await hide(emma, 'organizer', SEED.clubN);
+    await hide(jonas, 'event', SEED.runAndBrunch);
+    assert.deepEqual(
+      await rows(emma, 'select target_type, target_id from public.hidden_content order by target_type'),
+      [
+        { target_type: 'event', target_id: SEED.theParty },
+        { target_type: 'organizer', target_id: SEED.clubN },
+      ],
+    );
+    assert.equal(await affected(emma, 'delete from public.hidden_content where user_id = $1', [jonas]), 0);
+    assert.equal((await rows(jonas, 'select * from public.hidden_content')).length, 1);
+    await fails(as(null, 'select * from public.hidden_content'), PERMISSION_DENIED);
+    await fails(hide(null, 'event', SEED.theParty), PERMISSION_DENIED);
+    await fails(as(emma, 'insert into public.hidden_content (user_id, target_type, target_id) values ($1, $2, $3)', [jonas, 'event', SEED.theParty]), PERMISSION_DENIED);
+  });
+
+  it('can be undone, once per target', async () => {
+    await fails(hide(emma, 'event', SEED.theParty), UNIQUE_VIOLATION);
+    assert.equal(await affected(emma, `delete from public.hidden_content where target_type = 'event' and target_id = $1`, [SEED.theParty]), 1);
+    assert.equal((await rows(emma, `select * from public.hidden_content where target_type = 'event'`)).length, 0);
+  });
+
+  it('accepts event and organizer ids only', async () => {
+    const lea = await signUp('lea-hidden@example.com', { first_name: 'Lea', last_name: 'H', username: 'lea_h' });
+    await hide(emma, 'organizer', `user:${lea}`);
+    await fails(hide(emma, 'event', `user:${lea}`), CHECK_VIOLATION);
+    await fails(hide(emma, 'event', 'the-party'), CHECK_VIOLATION);
+    await fails(hide(emma, 'profile', SEED.theParty), CHECK_VIOLATION);
+  });
+
+  it('allows 1000 items per person and goes with the account', async () => {
+    const ben = await signUp('ben-hidden@example.com', { first_name: 'Ben', last_name: 'H', username: 'ben_h' });
+    await db.query(
+      `insert into public.hidden_content (user_id, target_type, target_id)
+       select $1, 'event', gen_random_uuid()::text from generate_series(1, 999)`,
+      [ben],
+    );
+    await hide(ben, 'event', SEED.theParty);
+    await fails(hide(ben, 'event', SEED.runAndBrunch), LIMIT_EXCEEDED);
+    await rows(ben, 'select public.delete_my_account()');
+    assert.equal((await db.query('select count(*)::int as n from public.hidden_content where user_id = $1', [ben])).rows[0].n, 0);
+  });
+});

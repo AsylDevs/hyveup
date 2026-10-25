@@ -24,10 +24,19 @@ type AppState = {
   liked: Record<string, boolean>;
   /** Claimed vouchers by event id. */
   claims: Record<string, DealClaim>;
-  /** Events this person hid (after "Melden"), by id. Kept on the device. */
+  /**
+   * Events this person hid (after "Melden"), by id. Saved with the account when signed in, on the
+   * device otherwise (and taken into the account at the next login).
+   */
   hidden: Record<string, boolean>;
-  /** Organizers this person blocked, by id: their events and profile no longer show. Kept on the device. */
+  /** Organizers this person blocked, by id: their events and profile no longer show. Saved like `hidden`. */
   blocked: Record<string, boolean>;
+  /**
+   * The account `hidden` and `blocked` were last loaded from. When someone else (or nobody) is
+   * recorded, the lists on this device were made signed out (or before they were saved with the
+   * account) and are added to the account at the next load.
+   */
+  hiddenOwner: string | null;
   /** Events from the backend (cached for the map, list and feed). */
   events: HyveEvent[];
   eventsStatus: LoadStatus;
@@ -59,24 +68,70 @@ type AppState = {
   claimDeal: (eventId: string) => Promise<DealClaim>;
   /** Sends a report; nothing is hidden here (use `setHidden` / `setBlocked`). */
   report: (input: ReportInput) => Promise<void>;
-  setHidden: (eventId: string, hidden: boolean) => void;
-  setBlocked: (organizerId: string, blocked: boolean) => void;
+  /** Hides an event or shows it again; saved with the account when signed in (undone if that fails). */
+  setHidden: (eventId: string, hidden: boolean) => Promise<void>;
+  setBlocked: (organizerId: string, blocked: boolean) => Promise<void>;
 };
 
 /** The parts of the state that survive an app restart (AsyncStorage; localStorage on the web). */
-type Persisted = Pick<AppState, 'hasOnboarded' | 'profile' | 'filters' | 'liked' | 'claims' | 'hidden' | 'blocked'>;
+type Persisted = Pick<AppState, 'hasOnboarded' | 'profile' | 'filters' | 'liked' | 'claims' | 'hidden' | 'blocked' | 'hiddenOwner'>;
 
 export const useApp = create<AppState>()(
   persist(
     (set, get) => {
-      /** Likes and vouchers belong to the signed-in person. */
+      /** Likes, vouchers, hidden events and blocks belong to the signed-in person. */
       const loadPersonal = async () => {
         if (!get().profile) return set({ liked: {}, claims: {} });
+        const hiddenDone = loadHidden().catch(() => {});
         const [likes, claims] = await Promise.all([api.likes.list(), api.deals.claims()]);
         set({
           liked: Object.fromEntries(likes.map((id) => [id, true])),
           claims: Object.fromEntries(claims.map((c) => [c.eventId, c])),
         });
+        await hiddenDone;
+      };
+
+      /**
+       * Loads the account's hidden events and blocks. What was hidden on this device while signed
+       * out is added to the account first; otherwise the account's list wins, so undoing something
+       * on another device sticks.
+       */
+      const loadHidden = async () => {
+        const owner = get().profile?.id;
+        if (!owner) return;
+        const takeLocal = get().hiddenOwner !== owner;
+        const saved = await api.hidden.list();
+        const local = { hidden: get().hidden, blocked: get().blocked };
+        const hidden = toSet(saved.events);
+        const blocked = toSet(saved.organizers);
+        if (takeLocal) {
+          const missing = [
+            ...Object.keys(local.hidden).filter((id) => !hidden[id]).map((id) => ['event', id] as const),
+            ...Object.keys(local.blocked).filter((id) => !blocked[id]).map((id) => ['organizer', id] as const),
+          ];
+          // Best effort: what fails stays on the device for now.
+          await Promise.all(missing.map(([target, id]) => api.hidden.set(target, id, true).catch(() => {})));
+          Object.assign(hidden, local.hidden);
+          Object.assign(blocked, local.blocked);
+        }
+        if (get().profile?.id === owner) set({ hidden, blocked, hiddenOwner: owner });
+      };
+
+      /** Changes one entry of `hidden` or `blocked` right away and saves it with the account. */
+      const toggleHidden = async (key: 'hidden' | 'blocked', id: string, on: boolean) => {
+        const update = (value: boolean) => {
+          const { [id]: _, ...rest } = get()[key];
+          set({ [key]: value ? { ...rest, [id]: true } : rest });
+        };
+        const before = !!get()[key][id];
+        update(on);
+        if (!get().profile || before === on) return;
+        try {
+          await api.hidden.set(key === 'hidden' ? 'event' : 'organizer', id, on);
+        } catch (error) {
+          update(before);
+          throw error;
+        }
       };
 
       return {
@@ -88,6 +143,7 @@ export const useApp = create<AppState>()(
         claims: {},
         hidden: {},
         blocked: {},
+        hiddenOwner: null,
         // The mock knows its sample events right away, so the first screen isn't empty.
         events: api.kind === 'mock' ? sampleEvents.map(withoutDealCode) : [],
         eventsStatus: 'idle',
@@ -140,6 +196,8 @@ export const useApp = create<AppState>()(
         verifySignUp: async (code) => {
           const profile = await api.auth.verifySignUp(get().draft.email ?? '', code);
           set({ profile, hasOnboarded: true, liked: {}, claims: {} });
+          // A new account: take along what was hidden on this device.
+          await loadHidden().catch(() => {});
         },
 
         finishRegistration: () => set({ draft: {} }),
@@ -155,15 +213,16 @@ export const useApp = create<AppState>()(
           if (profile.type === 'company') void get().loadEvents();
         },
 
-        // Forget everything personal; onboarding and filters stay.
+        // Forget everything personal (hidden events and blocks are saved with the account); onboarding
+        // and filters stay.
         logout: async () => {
           await api.auth.signOut().catch(() => {});
-          set({ profile: null, draft: {}, liked: {}, claims: {} });
+          set({ profile: null, draft: {}, liked: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
         },
 
         deleteAccount: async () => {
           await api.auth.deleteAccount();
-          set({ profile: null, draft: {}, liked: {}, claims: {}, hidden: {}, blocked: {} });
+          set({ profile: null, draft: {}, liked: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
           // The account's own events are gone too.
           void get().loadEvents();
         },
@@ -213,22 +272,15 @@ export const useApp = create<AppState>()(
 
         report: (input) => api.reports.send(input),
 
-        setHidden: (eventId, hidden) => {
-          const { [eventId]: _, ...rest } = get().hidden;
-          set({ hidden: hidden ? { ...rest, [eventId]: true } : rest });
-        },
-
-        setBlocked: (organizerId, blocked) => {
-          const { [organizerId]: _, ...rest } = get().blocked;
-          set({ blocked: blocked ? { ...rest, [organizerId]: true } : rest });
-        },
+        setHidden: (eventId, hidden) => toggleHidden('hidden', eventId, hidden),
+        setBlocked: (organizerId, blocked) => toggleHidden('blocked', organizerId, blocked),
       };
     },
     {
       name: 'hyveup-app',
       version: 3,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ hasOnboarded, profile, filters, liked, claims, hidden, blocked }): Persisted => ({
+      partialize: ({ hasOnboarded, profile, filters, liked, claims, hidden, blocked, hiddenOwner }): Persisted => ({
         hasOnboarded,
         profile,
         filters,
@@ -236,20 +288,24 @@ export const useApp = create<AppState>()(
         claims,
         hidden,
         blocked,
+        hiddenOwner,
       }),
       // v1 kept created events in the app state; they now live in the backend. v3 added hidden and
-      // blocked (empty when missing, see merge).
+      // blocked (empty when missing, see merge); hiddenOwner is null when missing, so lists hidden
+      // before they were saved with the account are added to it.
       migrate: (saved) => {
         const { created: _created, ...rest } = (saved ?? {}) as Partial<Persisted> & { created?: unknown };
         return rest as Persisted;
       },
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<Persisted>;
-        return { ...current, ...saved, filters: { ...defaultFilters, ...saved.filters }, claims: saved.claims ?? {}, hidden: saved.hidden ?? {}, blocked: saved.blocked ?? {} };
+        return { ...current, ...saved, filters: { ...defaultFilters, ...saved.filters }, claims: saved.claims ?? {}, hidden: saved.hidden ?? {}, blocked: saved.blocked ?? {}, hiddenOwner: saved.hiddenOwner ?? null };
       },
     },
   ),
 );
+
+const toSet = (ids: string[]): Record<string, boolean> => Object.fromEntries(ids.map((id) => [id, true]));
 
 /** Resolves once the saved state has been loaded (immediately if it already has). */
 export function whenHydrated() {

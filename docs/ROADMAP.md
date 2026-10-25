@@ -169,8 +169,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Reports reach the owner: an e-mail to the owner for each new report (database webhook or
       Edge Function through Brevo), and a short answer template to the reporter. Until then the
       owner looks at the table `reports` in the Supabase dashboard.
-- [ ] Hidden events and blocks saved with the account (today only on the device), and a list of
-      blocked organizers in Profil to undo them.
+- [x] Hidden events and blocks saved with the account, and a list in Profil to undo them.
+      (2026-10-25) Table `hidden_content` (migration `20261025010000`, own rows only, at most 1000
+      per person, removed with the account; 4 database tests). Hiding or blocking while signed in
+      saves it with the account (undone on screen if saving fails); what was hidden signed out, or
+      on this device before the update, is added to the account at the next login or start; logout
+      clears the lists from the device. Profil → "Ausgeblendet & blockiert" lists blocked organizers
+      and hidden events with "Blockierung aufheben" / "Wieder anzeigen". Datenschutz sections 4, 10
+      and 12 and Nutzungsbedingungen section 7 updated. Live once "Nightly work" is merged.
 
 ## 8. Growth (see `docs/STRATEGY.md`)
 

@@ -381,10 +381,27 @@ async def flow_report(pg, base):
     await expect_path(pg, '/karte')
     blocked = await pg.evaluate(state, 'blocked')
     assert blocked == {'n-club': True}, f'organizer not blocked: {blocked}'
+    saved = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend')).hidden")
+    assert saved == {'demo-emma': {'events': [], 'organizers': ['n-club']}}, f'block not saved with the account: {saved}'
+    # Saved with the account: forgotten on logout, back after logging in.
+    await pg.goto(base + '/profil')
+    await click_text(pg, 'Logout')
+    await expect_path(pg, '/login')
+    assert await pg.evaluate(state, 'blocked') == {}, 'block kept after logout'
+    await login(pg, base, 'emma@hyve.de')
+    await pg.wait_for_function("JSON.parse(localStorage.getItem('hyveup-app')).state.blocked['n-club'] === true", timeout=8000)
     await pg.goto(base + '/event/the-party')
     await expect_text(pg, 'Du hast Club N! blockiert.', 15000)
+    # Profil lists it and can undo it.
+    await pg.goto(base + '/profil')
+    await click_text(pg, 'Ausgeblendet & blockiert')
+    await expect_text(pg, 'Blockierte Veranstalter', 15000)
+    await expect_text(pg, 'Club N!')
+    await shot(pg, 'hidden-list')
     await click_text(pg, 'Blockierung aufheben')
-    await expect_text(pg, 'Informationen')
+    await expect_text(pg, 'Du hast nichts ausgeblendet oder blockiert.')
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Informationen', 15000)
 
 
 async def flow_user_signup(pg, base):
@@ -610,7 +627,7 @@ FLOWS_ALL = [
     ('legal pages from the login screen and by direct link', flow_legal_without_account),
     ('event page and organizer profile', flow_event),
     ('voucher code shows after claiming, needs a login, stays claimed', flow_voucher),
-    ('report an event and an organizer, hide and block, undo', flow_report),
+    ('report an event and an organizer, hide and block, saved with the account, undo in Profil', flow_report),
     ('user sign-up', flow_user_signup),
     ('company sign-up', flow_company_signup),
     ('password reset', flow_password_reset),

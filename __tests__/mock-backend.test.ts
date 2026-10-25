@@ -299,6 +299,22 @@ describe('numbers for organizers', () => {
   });
 });
 
+describe('hidden events and blocks', () => {
+  it('are kept per person and need a session to change', async () => {
+    expect(await api.hidden.list()).toEqual({ events: [], organizers: [] });
+    await expect(api.hidden.set('event', 'the-party', true)).rejects.toMatchObject({ code: 'not_signed_in' });
+    await api.auth.signIn('mia@example.com', 'secret1');
+    await api.hidden.set('event', 'the-party', true);
+    await api.hidden.set('event', 'the-party', true);
+    await api.hidden.set('organizer', 'n-club', true);
+    await api.hidden.set('organizer', 'kreativ-studio', true);
+    await api.hidden.set('organizer', 'kreativ-studio', false);
+    expect(await api.hidden.list()).toEqual({ events: ['the-party'], organizers: ['n-club'] });
+    await api.auth.signIn('info@club-n.de', 'secret1');
+    expect(await api.hidden.list()).toEqual({ events: [], organizers: [] });
+  });
+});
+
 describe('likes and vouchers', () => {
   it('keeps likes per person', async () => {
     await api.auth.signIn('mia@example.com', 'secret1');

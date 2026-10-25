@@ -173,21 +173,72 @@ describe('saved state', () => {
 });
 
 describe('hiding and blocking', () => {
-  it('hides an event and blocks an organizer on this device, and undoes both', async () => {
+  it('hides an event and blocks an organizer, saved with the account, and undoes both', async () => {
     await store.startApp();
     await app().login('mia@example.com', 'secret1');
     const party = app().events.find((e) => e.id === 'the-party')!;
-    app().setHidden('the-party', true);
-    app().setBlocked(party.organizer.id === 'n-club' ? 'kreativ-studio' : 'n-club', true);
+    const other = party.organizer.id === 'n-club' ? 'kreativ-studio' : 'n-club';
+    await app().setHidden('the-party', true);
+    await app().setBlocked(other, true);
     expect(app().hidden).toEqual({ 'the-party': true });
     const saved1 = (await saved()).state;
     expect(saved1.hidden).toEqual({ 'the-party': true });
     expect(Object.keys(saved1.blocked)).toHaveLength(1);
-    // Survives logging out (the device keeps it), forgotten when the account is deleted.
+    // Saved with the account: gone after logging out, back after logging in.
     await app().logout();
-    expect(app().hidden).toEqual({ 'the-party': true });
-    app().setHidden('the-party', false);
     expect(app().hidden).toEqual({});
+    expect(app().blocked).toEqual({});
+    await app().login('mia@example.com', 'secret1');
+    expect(app().hidden).toEqual({ 'the-party': true });
+    expect(app().blocked).toEqual({ [other]: true });
+    await app().setHidden('the-party', false);
+    await app().setBlocked(other, false);
+    await app().logout();
+    await app().login('mia@example.com', 'secret1');
+    expect(app().hidden).toEqual({});
+    expect(app().blocked).toEqual({});
+  });
+
+  it('takes what was hidden while signed out into the account', async () => {
+    await store.startApp();
+    await app().setHidden('the-party', true);
+    expect(app().hidden).toEqual({ 'the-party': true });
+    await app().login('mia@example.com', 'secret1');
+    expect(app().hidden).toEqual({ 'the-party': true });
+    await app().logout();
+    await app().login('mia@example.com', 'secret1');
+    expect(app().hidden).toEqual({ 'the-party': true });
+  });
+
+  it('takes lists from before the update into the account at the next start', async () => {
+    await store.startApp();
+    await app().login('mia@example.com', 'secret1');
+    // A device that hid things while hidden events were only kept on the device (no hiddenOwner).
+    const state = (await saved()).state;
+    await storage.setItem('hyveup-app', JSON.stringify({ state: { ...state, hidden: { 'the-party': true }, hiddenOwner: undefined }, version: 3 }));
+    const kept = storage;
+    jest.resetModules();
+    jest.doMock(ASYNC_STORAGE, () => kept);
+    try {
+      loadModules();
+      await store.startApp();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await app().logout();
+      await app().login('mia@example.com', 'secret1');
+      expect(app().hidden).toEqual({ 'the-party': true });
+    } finally {
+      jest.doMock(ASYNC_STORAGE, () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+    }
+  });
+
+  it('undoes the change when the account cannot save it', async () => {
+    await store.startApp();
+    await app().login('mia@example.com', 'secret1');
+    const { api } = require('@/api') as typeof import('@/api');
+    const spy = jest.spyOn(api.hidden, 'set').mockRejectedValueOnce(new Error('offline'));
+    await expect(app().setHidden('the-party', true)).rejects.toThrow('offline');
+    expect(app().hidden).toEqual({});
+    spy.mockRestore();
   });
 
   it('sends a report through the backend', async () => {

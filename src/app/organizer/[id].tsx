@@ -47,7 +47,7 @@ export default function OrganizerScreen() {
           <EyeOff size={28} color={colors.textMuted} strokeWidth={1.8} />
           <Text style={[styles.h2, { textAlign: 'center' }]}>Du hast {organizer.name} blockiert.</Text>
           <Text style={styles.muted}>Du siehst keine Events mehr von diesem Veranstalter.</Text>
-          <Button variant="outline" title="Blockierung aufheben" onPress={() => setBlocked(organizer.id, false)} style={{ alignSelf: 'stretch' }} />
+          <Button variant="outline" title="Blockierung aufheben" onPress={() => void setBlocked(organizer.id, false).catch(() => {})} style={{ alignSelf: 'stretch' }} />
         </View>
       </View>
     );

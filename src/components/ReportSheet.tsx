@@ -49,8 +49,8 @@ function ReportForm({ target, onClose, onHidden }: Omit<Props, 'visible'>) {
 
   const applyHide = () => {
     if (!hide) return;
-    if (isEvent) setHidden(target.id, true);
-    else setBlocked(target.id, true);
+    // Saved with the account; if that fails it stays visible, as before.
+    void (isEvent ? setHidden(target.id, true) : setBlocked(target.id, true)).catch(() => {});
   };
 
   const send = async () => {

@@ -3,6 +3,34 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-25 (nightly product run, Sunday 01:57)
+
+- Checked first: no blockers. PR "Nightly work" from Saturday (profile pictures) is still open, so
+  this run builds on it. No Friday sprint entry.
+- Chose hidden events and blocks saved with the account (roadmap 7, the next item that needs no
+  owner): blocking was only remembered on one device and survived logout, so a blocked organizer
+  came back on a new phone, and there was no place to see or undo blocks. Apple guideline 1.2 asks
+  for working blocking; it should be solid before the store review. Sunday, so one focused item.
+- Database: new table `hidden_content` (each person sees and changes only their own rows, at most
+  1000, deleted with the account). Nobody else, the organizer included, can see it.
+- App: hiding an event or blocking an organizer while signed in is saved with the account right
+  away (undone on screen if saving fails). Things hidden while signed out, or on this device
+  before this update, move into the account at the next login or app start. Logout now clears the
+  lists from the device (they come back with the login).
+- Profil → new row "Ausgeblendet & blockiert": blocked organizers and hidden events with
+  "Blockierung aufheben" / "Wieder anzeigen", and an empty state. Built from the Profil list style
+  (no Figma frame; added to the design check list in the README).
+- Datenschutz (sections 4, 10, 12) and Nutzungsbedingungen (section 7) say where the lists are kept.
+- Decided myself (overrule if you like): the account's list wins on app start (so undoing on one
+  device sticks everywhere); logout clears the lists from the device; limit 1000 per person.
+- Checks: typecheck, lint, 164 unit tests (7 new), 70 database tests (4 new), social queue tests,
+  web export, smoke test 15/15 (the report flow now checks the block is saved with the account,
+  gone after logout, back after login, listed in Profil and undone there). Screenshot looked at.
+- Not tested: against the live Supabase project (unreachable from the cloud shell) and on phones.
+- Next: weekly numbers for organizers, reports reaching the owner by e-mail, or the missing
+  `development` EAS profile.
+- Owner: nothing new. The migration is applied when "Nightly work" is merged.
+
 ## 2026-10-24 (nightly product run, Saturday 01:57)
 
 - Checked first: no blockers. PR #11 (address search) and #12 (EAS setup) were merged on 23 Oct, so
