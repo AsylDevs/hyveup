@@ -25,7 +25,11 @@ the owner needs to do.
   checked. Not checked: the rendered page on a phone.
 - Next growth step: Telegram links once they exist; the weekly "your numbers" message for
   partners; or the next product step.
-- Owner: share the tracker with Nisa from its Share menu if she should help.
+- Merge: not done. CI and Vercel were green on the head, the last "Database migrations" run had
+  succeeded, the one new migration (`hidden_content`) only adds a table and passed 70/70 database
+  tests, but this session's permission check refused the merge call again, so PR #13 stays open
+  for the owner to merge.
+- Owner: merge PR #13; share the tracker with Nisa from its Share menu if she should help.
 
 ## 2026-10-25 (nightly product run, Sunday 01:57)
 
