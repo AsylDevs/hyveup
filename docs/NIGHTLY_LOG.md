@@ -3,6 +3,30 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-25 (growth run, Sunday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:07), so this run worked freely; it stayed
+  in `marketing/` and `docs/` (no app code changed).
+- Chose an outreach tracker (roadmap 8): partner outreach starts in November (Phase 1, the main
+  bottleneck), and the plan's "note answers in a simple table" had no table yet; the events named
+  in `organizers.md` were all from mid-October, so the personal first sentence of each e-mail
+  would have been stale. Telegram step 2 still waits for the owner's links.
+- Private claude.ai page "hyve up Partner-Tracker": the 30 organizers as cards grouped by type,
+  with priority, Top-10 order, area, a current event, deal idea, website, which e-mail template to
+  use; status, "angefragt am", "Follow-up am", channel and notes are editable and saved right
+  away. Counters per status, "Follow-up fällig" 6 days after the first message, "Abschließen"
+  7 days after the follow-up, and the next Top-10 organizer to contact. Search and filters.
+- November events checked in public listings for Bahnwärter Thiel, Milla, Lost Weekend,
+  Import/Export and Feierwerk; MeUp (TUM) is over for this semester, so the tracker suggests
+  asking about the summer-semester one. Stale October events marked "Programm prüfen".
+- Decided myself (overrule if you like): follow-up after 6 days (the kit says 5–7), close after
+  7 more; the tracker on claude.ai is the record from now on.
+- Checks: the page's data read back (30 organizers, also at view-only level), script syntax
+  checked. Not checked: the rendered page on a phone.
+- Next growth step: Telegram links once they exist; the weekly "your numbers" message for
+  partners; or the next product step.
+- Owner: share the tracker with Nisa from its Share menu if she should help.
+
 ## 2026-10-25 (nightly product run, Sunday 01:57)
 
 - Checked first: no blockers. PR "Nightly work" from Saturday (profile pictures) is still open, so

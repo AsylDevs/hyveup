@@ -1,0 +1,188 @@
+<title>hyve up Partner-Tracker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* Layout: a short summary strip (pipeline counts + what's due today), filters, then one card per organizer grouped by type. */
+:root{
+  --bg:#f6f4fb; --surface:#ffffff; --fg:#1c1530; --muted:#6b6380; --line:#e4dff0;
+  --accent:#620CF6; --accent-soft:#eee6ff; --accent-fg:#ffffff;
+  --due:#b45309; --due-soft:#fff1dc; --yes:#0f7a4a; --yes-soft:#dcf5e8; --no:#9f1239; --no-soft:#fde4ea;
+  --font:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#130f1d; --surface:#1d1729; --fg:#efeaf9; --muted:#a49cb8; --line:#2f2742;
+  --accent:#9b6bff; --accent-soft:#2b1f4a; --accent-fg:#ffffff;
+  --due:#fbbf6a; --due-soft:#3a2a12; --yes:#5fd6a0; --yes-soft:#123526; --no:#f48aa6; --no-soft:#3c1622; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#130f1d; --surface:#1d1729; --fg:#efeaf9; --muted:#a49cb8; --line:#2f2742;
+  --accent:#9b6bff; --accent-soft:#2b1f4a; --accent-fg:#ffffff;
+  --due:#fbbf6a; --due-soft:#3a2a12; --yes:#5fd6a0; --yes-soft:#123526; --no:#f48aa6; --no-soft:#3c1622; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.45}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+h1{font-size:1.7rem;font-weight:700;margin:0;text-wrap:balance}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);margin:4px 0 0;max-width:65ch}
+.pipe{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.85rem;font-variant-numeric:tabular-nums;cursor:pointer;color:var(--fg);font-family:inherit}
+.pill b{font-weight:700;margin-left:4px}
+.pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.pill.due b{color:var(--due)} .pill.due[aria-pressed="true"] b{color:inherit}
+.today{background:var(--due-soft);color:var(--fg);border-radius:12px;padding:12px 14px;font-size:.92rem}
+.today[hidden]{display:none!important}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters input{flex:1 1 220px;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit}
+.group h2{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 0 10px;font-weight:500}
+.list{display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+.card.is-due{border-color:var(--due)}
+.top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.name{font-weight:700;font-size:1.05rem}
+.prio{font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 6px;background:var(--accent-soft);color:var(--accent)}
+.prio.B,.prio.C{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.area{color:var(--muted);font-size:.88rem}
+.badge{margin-left:auto;font-size:.78rem;font-weight:500;border-radius:999px;padding:3px 9px;background:var(--accent-soft);color:var(--accent)}
+.badge.due{background:var(--due-soft);color:var(--due)} .badge.yes{background:var(--yes-soft);color:var(--yes)} .badge.no{background:var(--no-soft);color:var(--no)} .badge.idle{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 18px;font-size:.9rem}
+.facts div{min-width:0}
+.facts dt{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.facts a{color:var(--accent)}
+.edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+.edit label{display:grid;gap:3px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.edit select,.edit input,.edit textarea{font:inherit;font-size:.9rem;text-transform:none;letter-spacing:0;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0;width:100%}
+.edit .wide{grid-column:1/-1}
+.edit textarea{min-height:38px;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{font-size:.85rem;color:var(--muted)}
+.state{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
+.saved{font-size:.78rem;color:var(--muted);min-height:1em}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Gründungspartner <span>München</span></h1>
+    <p class="lead">Wen hast du angeschrieben, wer hat geantwortet, wann ist der Follow-up dran. Status, Datum und Notizen speichern sich sofort und sind für alle sichtbar, die diese Seite öffnen dürfen.</p>
+  </header>
+
+  <div class="pipe" id="pipe" role="group" aria-label="Nach Status filtern"></div>
+  <div class="today" id="today" hidden></div>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="Suchen: Name, Viertel, Event …" aria-label="Suchen">
+  </div>
+
+  <main id="main"><div class="state">Lade die Liste …</div></main>
+
+  <p class="note">Regeln aus dem Outreach-Kit: höchstens ~10 am Tag, jede Nachricht persönlich (ein Satz zu einem aktuellen Event), ein Follow-up nach 5–7 Tagen, dann Schluss. Nach einem Nein sofort aufhören. Events mit ✓ wurden am 25.10.2026 in öffentlichen Listen gefunden; vor dem Schreiben kurz auf der Website oder bei Instagram gegenprüfen.</p>
+</div>
+
+<script>
+const STATUSES = [
+  ["offen","Noch nicht angefragt"],["angefragt","Angefragt"],["followup","Follow-up gesendet"],
+  ["gespraech","Im Gespräch"],["ja","Ja, Partner"],["spaeter","Später"],["nein","Nein"]
+];
+const GROUPS = [["club","Clubs und Live-Venues"],["bar","Bars mit Events"],["student","Studentische Gruppen"],["workshop","Workshops und Studios"]];
+const FOLLOW_DAYS = 6, CLOSE_DAYS = 7;
+let rows = [], filter = "alle", query = "", db = null, canWrite = true;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const daysSince = iso => iso ? Math.floor((today() - new Date(iso + "T00:00:00")) / 864e5) : null;
+
+function stage(r){
+  const s = r.status || "offen";
+  if (s === "angefragt" && daysSince(r.contactedAt) >= FOLLOW_DAYS) return {key:"due", label:"Follow-up fällig", cls:"due"};
+  if (s === "followup" && daysSince(r.followUpAt) >= CLOSE_DAYS) return {key:"due", label:"Abschließen (keine Antwort)", cls:"due"};
+  const label = (STATUSES.find(x => x[0] === s) || STATUSES[0])[1];
+  const cls = s === "ja" ? "yes" : s === "nein" ? "no" : s === "offen" ? "idle" : "";
+  return {key:s, label, cls};
+}
+
+function renderPipe(){
+  const counts = {};
+  rows.forEach(r => { const k = r.status || "offen"; counts[k] = (counts[k]||0) + 1; });
+  const due = rows.filter(r => stage(r).key === "due").length;
+  const items = [["alle","Alle",rows.length],["due","Fällig",due], ...STATUSES.map(([k,l]) => [k,l,counts[k]||0])];
+  $("#pipe").innerHTML = items.map(([k,l,n]) =>
+    `<button class="pill${k==="due"?" due":""}" data-f="${k}" aria-pressed="${filter===k}">${esc(l)}<b>${n}</b></button>`).join("");
+  const t = $("#today");
+  const dueRows = rows.filter(r => stage(r).key === "due");
+  const nextUp = rows.filter(r => (r.status||"offen") === "offen" && r.firstTen).sort((a,b) => a.firstTen - b.firstTen)[0];
+  const parts = [];
+  if (dueRows.length) parts.push(`<b>${dueRows.length} fällig:</b> ${dueRows.map(r => esc(r.name)).join(", ")}.`);
+  if (nextUp) parts.push(`Als Nächstes laut Top 10: <b>${esc(nextUp.name)}</b>.`);
+  t.innerHTML = parts.join(" "); t.hidden = !parts.length;
+}
+
+function card(r){
+  const st = stage(r);
+  const opts = STATUSES.map(([k,l]) => `<option value="${k}"${(r.status||"offen")===k?" selected":""}>${l}</option>`).join("");
+  const dis = canWrite ? "" : " disabled";
+  const contact = r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.contact)}</a>` : esc(r.contact);
+  return `<article class="card${st.key==="due"?" is-due":""}" data-id="${esc(r.id)}">
+    <div class="top"><span class="name">${esc(r.name)}</span><span class="prio ${esc(r.prio)}">${esc(r.prio)}${r.firstTen?` · Top 10 #${r.firstTen}`:""}</span><span class="area">${esc(r.area)}</span><span class="badge ${st.cls}">${esc(st.label)}</span></div>
+    <dl class="facts">
+      <div><dt>Aktuelles Event</dt><dd>${esc(r.event)}</dd></div>
+      <div><dt>Deal-Idee</dt><dd>${esc(r.deal)}</dd></div>
+      <div><dt>Kontakt</dt><dd>${contact}</dd></div>
+      <div><dt>Vorlage</dt><dd>${esc(r.template)}</dd></div>
+    </dl>
+    <div class="edit">
+      <label>Status<select id="s-${esc(r.id)}" data-k="status"${dis}>${opts}</select></label>
+      <label>Angefragt am<input id="c-${esc(r.id)}" type="date" data-k="contactedAt" value="${esc(r.contactedAt||"")}"${dis}></label>
+      <label>Follow-up am<input id="f-${esc(r.id)}" type="date" data-k="followUpAt" value="${esc(r.followUpAt||"")}"${dis}></label>
+      <label>Kanal<select id="k-${esc(r.id)}" data-k="channel"${dis}>${["","E-Mail","Kontaktformular","Instagram-DM","Anruf","Persönlich"].map(c=>`<option${(r.channel||"")===c?" selected":""}>${c}</option>`).join("")}</select></label>
+      <label class="wide">Notizen (Ansprechperson, Antwort, Deal, nächste Termine)<textarea id="n-${esc(r.id)}" data-k="notes" rows="1"${dis}>${esc(r.notes||"")}</textarea></label>
+      <span class="saved" aria-live="polite"></span>
+    </div>
+  </article>`;
+}
+
+function render(){
+  renderPipe();
+  if (!rows.length){ $("#main").innerHTML = `<div class="state">${db ? "Noch keine Veranstalter in der Liste." : "Die Liste braucht eine Anmeldung bei claude.ai. Öffne die Seite angemeldet."}</div>`; return; }
+  const q = query.trim().toLowerCase();
+  const visible = rows.filter(r => {
+    if (filter !== "alle" && (filter === "due" ? stage(r).key !== "due" : (r.status||"offen") !== filter)) return false;
+    return !q || [r.name,r.area,r.event,r.deal,r.notes].join(" ").toLowerCase().includes(q);
+  });
+  const html = GROUPS.map(([g,label]) => {
+    const list = visible.filter(r => r.group === g).sort((a,b) => (a.firstTen||99)-(b.firstTen||99) || a.n-b.n);
+    return list.length ? `<section class="group"><h2>${label} · ${list.length}</h2><div class="list">${list.map(card).join("")}</div></section>` : "";
+  }).join("");
+  $("#main").innerHTML = html || `<div class="state">Nichts gefunden. Filter oder Suche zurücksetzen.</div>`;
+}
+
+$("#pipe").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; render(); });
+$("#q").addEventListener("input", e => { query = e.target.value; render(); });
+
+async function save(el){
+  const art = el.closest("[data-id]"); const id = art.dataset.id; const k = el.dataset.k; const v = el.value;
+  const r = rows.find(x => x.id === id); if (!r || r[k] === v) return;
+  const patch = {[k]: v};
+  // Picking "Angefragt"/"Follow-up gesendet" fills today's date if it is empty.
+  const iso = new Date(Date.now() - new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  if (k === "status" && v === "angefragt" && !r.contactedAt) patch.contactedAt = iso;
+  if (k === "status" && v === "followup" && !r.followUpAt) patch.followUpAt = iso;
+  const out = art.querySelector(".saved");
+  try { await db.collection("organizers").doc(id).update(patch); out.textContent = "Gespeichert"; }
+  catch (err) { out.textContent = err && err.code === "permission_denied" ? "Nur Bearbeiter können speichern." : "Nicht gespeichert. Bitte nochmal versuchen."; }
+}
+$("#main").addEventListener("change", e => { if (e.target.dataset.k && db) save(e.target); });
+
+(async () => {
+  try { db = await window.claude?.use?.("db"); } catch { db = null; }
+  if (!db){ render(); return; }
+  try { const user = await window.claude.use("user"); const w = await user?.can("data.write"); if (w === false) canWrite = false; } catch {}
+  db.collection("organizers").onSnapshot(snap => {
+    const active = document.activeElement;
+    const keep = active && active.id && active.tagName === "TEXTAREA" ? {id: active.id, pos: active.selectionStart} : null;
+    rows = snap.docs.map(d => ({id: d.id, ...d.data()}));
+    if (keep && document.getElementById(keep.id)) return; // don't wipe a note while typing; next change re-renders
+    render();
+  }, () => { $("#main").innerHTML = `<div class="state">Die Liste konnte nicht geladen werden. Seite neu laden.</div>`; });
+})();
+</script>

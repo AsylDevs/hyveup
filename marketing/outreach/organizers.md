@@ -29,6 +29,29 @@ fill a map every week, their audience is 18–30, and none of them depends on on
 platform. Workshop studios are especially good first partners: a "2 für 1" or "Sekt aufs Haus"
 deal costs them little and fills a Friday slot.
 
+## Update 25.10.2026 (growth run): tracker and November events
+
+The list now also lives in a private claude.ai tracker, **"hyve up Partner-Tracker"**
+(https://claude.ai/artifact/2zUeRuABZBEaVeRCbgGbgU): one card per organizer with status (offen,
+angefragt, Follow-up gesendet, im Gespräch, ja, später, nein), dates, channel and notes, saved
+right away. It flags "Follow-up fällig" 6 days after the first message and "Abschließen" 7 days
+after the follow-up, and shows the next Top-10 organizer to contact. Share it from its Share menu
+if Nisa should see it. From now on the tracker is the record; this file stays the background.
+
+Events for the personal sentence, checked on 25.10.2026 in public listings (Songkick,
+in-muenchen.de); look at the venue's own page once more before writing:
+
+| Organizer | November events |
+|---|---|
+| Bahnwärter Thiel | from 19.11. "Mondscheinexpress", winter festival every day until 23.12., free entry |
+| Milla Club | 2.11. Shelter Boy · 5.11. To Athena · 8.11. Mina Richman · 13.11. PAULA PAULA |
+| Lost Weekend | 3.11. Biita Houdei · 12.11. Ciao Lucifer · 26.11. Atlas Bird ("Live at Lost") |
+| Import/Export | 8.11. Sundog · 17.11. Frankie & The Witch Fingers · 19.11. atomic fruit |
+| Feierwerk | 7.11. Katzenclub Festival · 10.11. Call Me Karizma · 21.11. Black Mantra Festival · 27.11. Empire of Giants |
+| AStA TUM (MeUp) | the winter-semester MeUp is over; ask about the summer-semester 2027 one (fits the launch) |
+
+The other rows' October events are over; they say "Programm prüfen" in the tracker.
+
 ## Clubs and live venues
 
 | # | Prio | Organizer | Where | Contact (website) | Current event | Deal idea | Status |

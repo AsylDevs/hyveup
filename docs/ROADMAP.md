@@ -225,6 +225,12 @@ posted or sent to third parties by the nightly runs.
   - [ ] After the merge: one real sign-up on https://hyveup.de/willkommen to see the e-mail
         arrive from noreply@hyveup.de (owner). Linking the page from the outreach e-mails and the
         one-pager is done (2026-10-18).
+- [x] Outreach tracker for the first 30 organizers: a private claude.ai page "hyve up
+      Partner-Tracker" (https://claude.ai/artifact/2zUeRuABZBEaVeRCbgGbgU, source
+      `marketing/outreach/tracker.html`) with status, dates, channel and notes per organizer,
+      "Follow-up fällig" after 6 days, the next Top-10 contact; November events checked for the
+      first 10 (`organizers.md`). (2026-10-25) Next: the weekly "your numbers" message for partners
+      once the first ones say yes.
 - [ ] App Store and Play Store listing (`marketing/store/`), in three steps:
   - [x] German texts within the limits (name, subtitle, promotional text, keywords, description,
         Play short description; `check_listing.py`), category, URLs, what to answer in Apple's App
