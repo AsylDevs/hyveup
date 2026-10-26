@@ -238,8 +238,13 @@ posted or sent to third parties by the nightly runs.
       Partner-Tracker" (https://claude.ai/artifact/2zUeRuABZBEaVeRCbgGbgU, source
       `marketing/outreach/tracker.html`) with status, dates, channel and notes per organizer,
       "Follow-up fällig" after 6 days, the next Top-10 contact; November events checked for the
-      first 10 (`organizers.md`). (2026-10-25) Next: the weekly "your numbers" message for partners
-      once the first ones say yes.
+      first 10 (`organizers.md`). (2026-10-25)
+- [x] Partner onboarding for the first yes: `marketing/outreach/onboarding.md` (reply, Steckbrief,
+      written consent for photos and the terms, account setup either way, verification, deal ideas
+      with Jugendschutz lines, welcome mail, note for door staff, the Monday numbers mail) and
+      `partner-numbers.sql` (read-only weekly numbers per partner for the Supabase SQL editor,
+      tried on the test database). (2026-10-26) Next: a weekly digest of these numbers by e-mail to
+      the owner, once 3+ partners are live.
 - [ ] App Store and Play Store listing (`marketing/store/`), in three steps:
   - [x] German texts within the limits (name, subtitle, promotional text, keywords, description,
         Play short description; `check_listing.py`), category, URLs, what to answer in Apple's App

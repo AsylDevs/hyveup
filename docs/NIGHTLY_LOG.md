@@ -3,6 +3,30 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-26 (growth run, Monday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:05), so this run worked freely; it stayed
+  in `marketing/` and `docs/` (no app code changed).
+- Chose partner onboarding (roadmap 8): outreach starts in November, and the kit ended at "when
+  someone says yes" with one line. Without a plan the first yes would stall: no written OK to use
+  their Instagram photos, no clear way to set up their account, no deal wording with the
+  Jugendschutz line, nothing for the door staff, and the promised numbers had no source.
+- `marketing/outreach/onboarding.md` (German templates, English notes): reply to a yes, the
+  Steckbrief (what to collect, mapped to the app's fields), a consent sentence for photos and the
+  terms, account setup (they do it in 3 minutes, or the owner does it with their 6-digit code),
+  verification in Supabase, rules for entering events, five deal templates, a welcome mail with
+  their link, a note for door staff, the Monday numbers mail (e-mail and WhatsApp), and what to do
+  when a partner stops.
+- `marketing/outreach/partner-numbers.sql`: one read-only query for the Supabase SQL editor; per
+  partner last week's events, new saves and vouchers, and the totals. Tried on the test database
+  with sample saves in this and last week.
+- Decided myself (overrule if you like): every partner gets its own account in its own name (no
+  shared hyve up account); default is the owner setting it up with their code; photos only after
+  the written OK; numbers every Monday, real numbers only, no views (the app doesn't count them).
+- Next growth step: Telegram links once they exist; a weekly digest e-mail of partner numbers to
+  the owner once 3+ partners are live; or the next product step.
+- Owner: nothing new.
+
 ## 2026-10-26 (nightly product run, Monday 01:57)
 
 - Checked first: no blockers. PR #13 "Nightly work" (hidden content, partner tracker) is still
