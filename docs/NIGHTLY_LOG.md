@@ -25,7 +25,12 @@ the owner needs to do.
   the written OK; numbers every Monday, real numbers only, no views (the app doesn't count them).
 - Next growth step: Telegram links once they exist; a weekly digest e-mail of partner numbers to
   the owner once 3+ partners are live; or the next product step.
-- Owner: nothing new.
+- Merge: not done. CI and Vercel were green on the head (e0b995e), the last "Database migrations"
+  run on main had succeeded, both new migrations only add (a table; a column and two functions)
+  and passed 72/72 database tests, nothing waits on the owner; but this session's permission
+  check refused the merge call again (third night), so PR #13 stays open.
+- Owner: merge PR #13 (it holds three nights of work, including report e-mails); then test the
+  report e-mail as the 01:57 entry says.
 
 ## 2026-10-26 (nightly product run, Monday 01:57)
 
