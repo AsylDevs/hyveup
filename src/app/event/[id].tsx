@@ -80,7 +80,7 @@ export default function EventDetail() {
           <Button
             variant="outline"
             title={blockedOrg ? 'Blockierung aufheben' : 'Wieder anzeigen'}
-            onPress={() => (blockedOrg ? setBlocked(event.organizer.id, false) : setHidden(event.id, false))}
+            onPress={() => void (blockedOrg ? setBlocked(event.organizer.id, false) : setHidden(event.id, false)).catch(() => {})}
             style={{ alignSelf: 'stretch' }}
           />
         </View>

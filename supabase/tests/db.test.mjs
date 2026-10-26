@@ -236,6 +236,15 @@ describe('profiles', () => {
     assert.equal(bio, 'Tanzt gern.');
   });
 
+  it('lets people set their own profile picture, as the app does', async () => {
+    const path = `${emma}/avatar-1-abcdef.jpg`;
+    assert.equal(await affected(emma, `update public.profiles set avatar_url = $2 where id = $1`, [emma, path]), 1);
+    assert.equal(await affected(jonas, `update public.profiles set avatar_url = 'x' where id = $1`, [emma]), 0);
+    const [{ avatar_url }] = await rows(emma, 'select avatar_url from public.profiles');
+    assert.equal(avatar_url, path);
+    assert.equal(await affected(emma, `update public.profiles set avatar_url = null where id = $1`, [emma]), 1);
+  });
+
   it('keeps the account type fixed', async () => {
     await fails(as(emma, `update public.profiles set account_type = 'company' where id = $1`, [emma]), PERMISSION_DENIED);
   });
@@ -263,6 +272,15 @@ describe('organizers', () => {
     );
     assert.equal(await affected(club, `update public.organizers set name = 'Fake' where id = $1`, [SEED.clubN]), 0);
     assert.equal(await affected(emma, `update public.organizers set name = 'Fake' where id = $1`, [clubOrganizer]), 0);
+  });
+
+  it('get their logo from their company only', async () => {
+    const path = `${club}/logo-1-abcdef.jpg`;
+    assert.equal(await affected(club, `update public.organizers set logo_url = $2 where id = $1`, [clubOrganizer, path]), 1);
+    assert.equal(await affected(emma, `update public.organizers set logo_url = 'x' where id = $1`, [clubOrganizer]), 0);
+    assert.equal(await affected(club, `update public.organizers set logo_url = 'x' where id = $1`, [SEED.clubN]), 0);
+    const [{ logo_url }] = await rows(null, 'select logo_url from public.organizers where id = $1', [clubOrganizer]);
+    assert.equal(logo_url, path);
   });
 
   it('cannot be created from the app', async () => {
@@ -878,5 +896,117 @@ describe('reports', () => {
     const left = (await db.query(`select reporter_id from public.reports where target_id = $1 and reason = 'minors'`, [SEED.runAndBrunch]))
       .rows;
     assert.deepEqual(left, [{ reporter_id: null }]);
+  });
+});
+
+describe('report notifications', () => {
+  const asService = (sql, params = []) =>
+    db.transaction(async (tx) => {
+      await tx.exec('set local role service_role');
+      return (await tx.query(sql, params)).rows;
+    });
+  const claim = (limit = 100) => asService('select * from public.claim_report_notifications($1)', [limit]);
+
+  it('is only for the Edge Function (service role)', async () => {
+    const can = async (role, fn) =>
+      (await db.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, fn])).rows[0].ok;
+    for (const fn of ['claim_report_notifications(integer)', 'release_report_notifications(uuid[])']) {
+      assert.equal(await can('anon', `public.${fn}`), false, fn);
+      assert.equal(await can('authenticated', `public.${fn}`), false, fn);
+      assert.equal(await can('service_role', `public.${fn}`), true, fn);
+    }
+    await fails(as(jonas, 'select * from public.claim_report_notifications(5)'), PERMISSION_DENIED);
+  });
+
+  it('hands out each open report once, with names and the reporter\'s e-mail', async () => {
+    // Reports from the tests above are still waiting.
+    const waiting = await claim();
+    assert.ok(waiting.length > 0);
+    assert.deepEqual(await claim(), []);
+
+    const ben = await signUp('ben-notify@example.com', { first_name: 'Ben', last_name: 'Kraus', username: 'ben_n' });
+    await as(ben, 'select public.report_content($1, $2, $3, $4)', ['event', SEED.theParty, 'scam', 'Fake-Tickets']);
+    await as(ben, 'select public.report_content($1, $2, $3, $4)', ['organizer', SEED.clubN, 'offensive', null]);
+    const [event, organizer] = await claim();
+    assert.equal(event.target_type, 'event');
+    assert.equal(event.target_name, 'The Party');
+    assert.equal(event.reason, 'scam');
+    assert.equal(event.details, 'Fake-Tickets');
+    assert.equal(event.reporter_name, 'Ben Kraus');
+    assert.equal(event.reporter_email, 'ben-notify@example.com');
+    assert.equal(organizer.target_name, 'Club N!');
+
+    // Reporting the same thing again while it is open is not a new e-mail.
+    await as(ben, 'select public.report_content($1, $2, $3, $4)', ['event', SEED.theParty, 'illegal', null]);
+    assert.deepEqual(await claim(), []);
+
+    // A failed e-mail gives the report back; the limit is respected.
+    await asService('select public.release_report_notifications($1)', [[event.id, organizer.id]]);
+    assert.equal((await claim(1)).length, 1);
+    assert.equal((await claim(1)).length, 1);
+    assert.deepEqual(await claim(), []);
+
+    // Closed reports are never mailed.
+    await as(ben, 'select public.report_content($1, $2, $3, $4)', ['organizer', `user:${jonas}`, 'other', null]);
+    await db.query(`update public.reports set status = 'resolved' where target_id = $1`, [`user:${jonas}`]);
+    assert.deepEqual(await claim(), []);
+  });
+});
+
+describe('hidden content', () => {
+  const hide = (user, type, id) => as(user, 'insert into public.hidden_content (target_type, target_id) values ($1, $2)', [type, id]);
+  const LIMIT_EXCEEDED = '54000';
+  const CHECK_VIOLATION = '23514';
+  // Fresh people: earlier tests delete some of the shared accounts.
+  let emma;
+  let jonas;
+  before(async () => {
+    emma = await signUp('emma-hidden@example.com', { first_name: 'Emma', last_name: 'H', username: 'emma_h' });
+    jonas = await signUp('jonas-hidden@example.com', { first_name: 'Jonas', last_name: 'H', username: 'jonas_h' });
+  });
+
+  it('is private to each person', async () => {
+    await hide(emma, 'event', SEED.theParty);
+    await hide(emma, 'organizer', SEED.clubN);
+    await hide(jonas, 'event', SEED.runAndBrunch);
+    assert.deepEqual(
+      await rows(emma, 'select target_type, target_id from public.hidden_content order by target_type'),
+      [
+        { target_type: 'event', target_id: SEED.theParty },
+        { target_type: 'organizer', target_id: SEED.clubN },
+      ],
+    );
+    assert.equal(await affected(emma, 'delete from public.hidden_content where user_id = $1', [jonas]), 0);
+    assert.equal((await rows(jonas, 'select * from public.hidden_content')).length, 1);
+    await fails(as(null, 'select * from public.hidden_content'), PERMISSION_DENIED);
+    await fails(hide(null, 'event', SEED.theParty), PERMISSION_DENIED);
+    await fails(as(emma, 'insert into public.hidden_content (user_id, target_type, target_id) values ($1, $2, $3)', [jonas, 'event', SEED.theParty]), PERMISSION_DENIED);
+  });
+
+  it('can be undone, once per target', async () => {
+    await fails(hide(emma, 'event', SEED.theParty), UNIQUE_VIOLATION);
+    assert.equal(await affected(emma, `delete from public.hidden_content where target_type = 'event' and target_id = $1`, [SEED.theParty]), 1);
+    assert.equal((await rows(emma, `select * from public.hidden_content where target_type = 'event'`)).length, 0);
+  });
+
+  it('accepts event and organizer ids only', async () => {
+    const lea = await signUp('lea-hidden@example.com', { first_name: 'Lea', last_name: 'H', username: 'lea_h' });
+    await hide(emma, 'organizer', `user:${lea}`);
+    await fails(hide(emma, 'event', `user:${lea}`), CHECK_VIOLATION);
+    await fails(hide(emma, 'event', 'the-party'), CHECK_VIOLATION);
+    await fails(hide(emma, 'profile', SEED.theParty), CHECK_VIOLATION);
+  });
+
+  it('allows 1000 items per person and goes with the account', async () => {
+    const ben = await signUp('ben-hidden@example.com', { first_name: 'Ben', last_name: 'H', username: 'ben_h' });
+    await db.query(
+      `insert into public.hidden_content (user_id, target_type, target_id)
+       select $1, 'event', gen_random_uuid()::text from generate_series(1, 999)`,
+      [ben],
+    );
+    await hide(ben, 'event', SEED.theParty);
+    await fails(hide(ben, 'event', SEED.runAndBrunch), LIMIT_EXCEEDED);
+    await rows(ben, 'select public.delete_my_account()');
+    assert.equal((await db.query('select count(*)::int as n from public.hidden_content where user_id = $1', [ben])).rows[0].n, 0);
   });
 });

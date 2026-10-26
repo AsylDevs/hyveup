@@ -1,8 +1,9 @@
 import type { ImageSourcePropType } from 'react-native';
 
+import { bundledImages } from '@/api/photo';
 import type { Profile } from '@/api/types';
 import { termsVersion } from '@/content/legal';
-import { eventImages, organizers as sampleOrganizers, type CategoryId, type Deal, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
+import { eventImages, type CategoryId, type Deal, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
 import { FEED_POSITION } from '@/lib/upload';
 
 /**
@@ -52,6 +53,8 @@ export type ProfileRow = {
   username: string | null;
   bio: string;
   city: string;
+  /** Path in the `avatars` bucket (missing in rows read before profile pictures existed). */
+  avatar_url?: string | null;
 };
 
 export type OrganizerRow = {
@@ -64,21 +67,29 @@ export type OrganizerRow = {
   verification_status: 'pending' | 'verified' | 'rejected';
 };
 
-const bundled: Record<string, ImageSourcePropType | undefined> = {
-  ...eventImages,
-  'club-n': sampleOrganizers.find((o) => o.logo)?.logo,
-};
+/**
+ * A stored media URL as something the app can load: `bundled:<name>` and full URLs as they are,
+ * anything else as the public URL of that path in the given storage bucket.
+ */
+export function storageUrl(url: string | null | undefined, supabaseUrl: string, bucket = 'event-media'): string | undefined {
+  if (!url) return undefined;
+  if (url.startsWith('bundled:') || /^https?:\/\//.test(url)) return url;
+  const base = supabaseUrl.replace(/\/+$/, '');
+  return `${base}/storage/v1/object/public/${bucket}/${url.replace(/^\/+/, '')}`;
+}
+
+/** Whether a stored media URL is a file uploaded to storage (not a bundled photo or a remote link). */
+export const isUploadedPath = (url: string | null | undefined): url is string => !!url && !url.startsWith('bundled:') && !/^https?:\/\//.test(url);
 
 /**
  * Turns a stored media URL into an image source: `bundled:<name>` for the photos that ship with the
  * app, a full URL as is, anything else as a path in the given public storage bucket.
  */
 export function mediaSource(url: string | null | undefined, supabaseUrl: string, bucket = 'event-media'): ImageSourcePropType | undefined {
-  if (!url) return undefined;
-  if (url.startsWith('bundled:')) return bundled[url.slice('bundled:'.length)];
-  if (/^https?:\/\//.test(url)) return { uri: url };
-  const base = supabaseUrl.replace(/\/+$/, '');
-  return { uri: `${base}/storage/v1/object/public/${bucket}/${url.replace(/^\/+/, '')}` };
+  const resolved = storageUrl(url, supabaseUrl, bucket);
+  if (!resolved) return undefined;
+  if (resolved.startsWith('bundled:')) return bundledImages[resolved.slice('bundled:'.length)];
+  return { uri: resolved };
 }
 
 /** "22:00:00" → "22:00". */
@@ -152,8 +163,13 @@ export function eventFromCard(row: EventCardRow, supabaseUrl: string): HyveEvent
   };
 }
 
-export function profileFromRows(row: ProfileRow, email: string, organizer?: OrganizerRow | null): Profile {
+/**
+ * The app's profile from its rows. `photo` is the profile picture for people and the organizer's
+ * logo for companies, as a loadable URL (or `bundled:<name>`), null when there is none.
+ */
+export function profileFromRows(row: ProfileRow, email: string, organizer: OrganizerRow | null | undefined, supabaseUrl: string): Profile {
   const company = row.account_type === 'company';
+  const photo = company ? storageUrl(organizer?.logo_url, supabaseUrl, 'logos') : storageUrl(row.avatar_url, supabaseUrl, 'avatars');
   return {
     id: row.id,
     firstName: row.first_name,
@@ -163,6 +179,7 @@ export function profileFromRows(row: ProfileRow, email: string, organizer?: Orga
     city: row.city,
     email,
     type: row.account_type,
+    photo: photo ?? null,
     ...(company && organizer
       ? {
           orgName: organizer.name,

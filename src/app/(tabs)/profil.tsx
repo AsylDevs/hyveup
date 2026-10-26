@@ -1,10 +1,10 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { Organizer } from '@/api';
-import { OrganizerProfile } from '@/components/Organizer';
+import { photoSource } from '@/api/photo';
+import { OrgAvatar, OrganizerProfile } from '@/components/Organizer';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { ChevronRight, MapPin, Pencil, Power } from '@/components/icons';
 import { BackButton, HyveLogo } from '@/components/ui';
@@ -33,7 +33,9 @@ function UserProfile({ profile }: { profile: Profile | null }) {
         </View>
 
         <View style={styles.header}>
-          <Image source={require('../../../assets/images/events/avatar-emma.jpg')} style={styles.avatar} contentFit="cover" />
+          <Pressable accessibilityRole="button" accessibilityLabel="Profilbild ändern" onPress={() => router.push('/profile-edit')}>
+            <OrgAvatar name={[profile?.firstName, profile?.lastName].filter(Boolean).join(' ') || name} logo={photoSource(profile?.photo)} size={106} label="Profilbild" />
+          </Pressable>
           <View style={{ flex: 1, gap: 8 }}>
             <Text style={styles.name} numberOfLines={1}>
               {name}
@@ -62,7 +64,8 @@ function CompanyProfile({ profile }: { profile: Profile }) {
     email: profile.email || undefined,
     address: profile.address,
     verified: published?.verified ?? false,
-    logo: published?.logo,
+    // The profile has the logo as just changed; older saved profiles don't know it yet.
+    logo: profile.photo !== undefined ? photoSource(profile.photo) : published?.logo,
   };
   return (
     <OrganizerProfile
@@ -78,7 +81,7 @@ function CompanyProfile({ profile }: { profile: Profile }) {
   );
 }
 
-/** Datenschutz, Impressum, Nutzungsbedingungen, Konto löschen, Logout and the "Let's hyve up!" footer. */
+/** Datenschutz, Impressum, Nutzungsbedingungen, Ausgeblendet & blockiert, Konto löschen, Logout and the "Let's hyve up!" footer. */
 function ProfileMenu({ style }: { style?: StyleProp<ViewStyle> }) {
   const logout = useApp((s) => s.logout);
   return (
@@ -90,6 +93,7 @@ function ProfileMenu({ style }: { style?: StyleProp<ViewStyle> }) {
           label="Nutzungsbedingungen"
           onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'nutzungsbedingungen' } })}
         />
+        <Item label="Ausgeblendet & blockiert" onPress={() => router.push('/hidden')} />
         <Item label="Konto löschen" onPress={() => router.push('/account-delete')} />
         <Pressable
           accessibilityRole="button"
@@ -125,7 +129,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.white },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, marginTop: 16 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 28, paddingHorizontal: 52, marginTop: 4 },
-  avatar: { width: 106, height: 106, borderRadius: 53 },
   name: { fontFamily: fonts.bold, fontSize: 32, color: colors.text },
   city: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   cityText: { fontFamily: fonts.regular, fontSize: 13, color: colors.text },

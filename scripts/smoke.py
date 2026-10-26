@@ -381,10 +381,27 @@ async def flow_report(pg, base):
     await expect_path(pg, '/karte')
     blocked = await pg.evaluate(state, 'blocked')
     assert blocked == {'n-club': True}, f'organizer not blocked: {blocked}'
+    saved = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend')).hidden")
+    assert saved == {'demo-emma': {'events': [], 'organizers': ['n-club']}}, f'block not saved with the account: {saved}'
+    # Saved with the account: forgotten on logout, back after logging in.
+    await pg.goto(base + '/profil')
+    await click_text(pg, 'Logout')
+    await expect_path(pg, '/login')
+    assert await pg.evaluate(state, 'blocked') == {}, 'block kept after logout'
+    await login(pg, base, 'emma@hyve.de')
+    await pg.wait_for_function("JSON.parse(localStorage.getItem('hyveup-app')).state.blocked['n-club'] === true", timeout=8000)
     await pg.goto(base + '/event/the-party')
     await expect_text(pg, 'Du hast Club N! blockiert.', 15000)
+    # Profil lists it and can undo it.
+    await pg.goto(base + '/profil')
+    await click_text(pg, 'Ausgeblendet & blockiert')
+    await expect_text(pg, 'Blockierte Veranstalter', 15000)
+    await expect_text(pg, 'Club N!')
+    await shot(pg, 'hidden-list')
     await click_text(pg, 'Blockierung aufheben')
-    await expect_text(pg, 'Informationen')
+    await expect_text(pg, 'Du hast nichts ausgeblendet oder blockiert.')
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Informationen', 15000)
 
 
 async def flow_user_signup(pg, base):
@@ -469,6 +486,44 @@ async def flow_company_demo(pg, base):
     await expect_text(pg, 'Ihre Events wurden')
     await expect_text(pg, '1 Voucher geholt')
     await shot(pg, 'company-profile')
+
+
+JPEG_IMG = "() => [...document.querySelectorAll('img')].some(i => i.src.startsWith('data:image/jpeg') && i.naturalWidth > 0)"
+
+
+async def flow_profile_photo(pg, base):
+    # A person: the demo picture shows, a new one replaces it, removing it shows the initials.
+    await login(pg, base, 'emma@hyve.de')
+    await pg.get_by_role('tab', name='Profil').click()
+    await pg.locator('img[alt="Profilbild"] >> visible=true').first.wait_for(timeout=8000)
+    await click_top(pg, '[aria-label="Profil bearbeiten"]')
+    await expect_text(pg, 'Persönliche Daten')
+    async with pg.expect_file_chooser() as chooser:
+        await pg.locator('[aria-label="Profilbild ändern"] >> visible=true').first.click()
+    await (await chooser.value).set_files(os.path.join(REPO, 'assets/images/events/dancing.jpg'))
+    await pg.wait_for_function(JPEG_IMG, timeout=10000)
+    await shot(pg, 'profile-photo')
+    # Saved right away and kept after a reload.
+    await pg.reload()
+    await expect_text(pg, 'Persönliche Daten', 15000)
+    await pg.wait_for_function(JPEG_IMG, timeout=10000)
+    await pg.locator('[aria-label="Profilbild entfernen"] >> visible=true').first.click()
+    await expect_text(pg, 'Profilbild hinzufügen')
+    await pg.goto(base + '/profil')
+    await pg.locator('div[aria-label="Profilbild"] >> visible=true').first.wait_for(timeout=8000)
+    await expect_text(pg, 'ES')
+    # A company: the logo shows on its profile and on its events' organizer line.
+    await login(pg, base, 'info@club-n.de')
+    await pg.goto(base + '/profile-edit')
+    await expect_text(pg, 'Kontaktdaten', 15000)
+    async with pg.expect_file_chooser() as chooser:
+        await pg.locator('[aria-label="Logo ändern"] >> visible=true').first.click()
+    await (await chooser.value).set_files(os.path.join(REPO, 'assets/images/events/concert.jpg'))
+    await pg.wait_for_function(JPEG_IMG, timeout=10000)
+    await shot(pg, 'company-logo')
+    await pg.goto(base + '/organizer/n-club')
+    await expect_text(pg, 'Club N!', 15000)
+    await pg.wait_for_function(JPEG_IMG, timeout=10000)
 
 
 async def flow_delete_account(pg, base):
@@ -564,7 +619,7 @@ async def flow_landing(pg, base):
     others = [u for u in outside if not u.startswith(WAITLIST_FN)]
     assert not others, f'requests to other sites: {others[:3]}'
 
-FLOWS = [
+FLOWS_ALL = [
     ('onboarding → login', flow_onboarding),
     ('user login, tabs and create event with address search', flow_user_tabs),
     ('edit and delete an own event', flow_edit_delete_event),
@@ -572,14 +627,16 @@ FLOWS = [
     ('legal pages from the login screen and by direct link', flow_legal_without_account),
     ('event page and organizer profile', flow_event),
     ('voucher code shows after claiming, needs a login, stays claimed', flow_voucher),
-    ('report an event and an organizer, hide and block, undo', flow_report),
+    ('report an event and an organizer, hide and block, saved with the account, undo in Profil', flow_report),
     ('user sign-up', flow_user_signup),
     ('company sign-up', flow_company_signup),
     ('password reset', flow_password_reset),
     ('company demo login (info@club-n.de)', flow_company_demo),
+    ('profile picture and company logo', flow_profile_photo),
     ('account deletion removes the account and its events', flow_delete_account),
     ('landing page: waitlist, confirm and unsubscribe links', flow_landing),
 ]
+FLOWS = [f for f in FLOWS_ALL if not os.environ.get('ONLY') or os.environ['ONLY'] in f[0]]
 
 
 async def main():

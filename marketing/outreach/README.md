@@ -9,6 +9,8 @@ organizers can read the offer and put themselves on the waitlist.
 | --- | --- | --- |
 | `one-pager.pdf` (source `one-pager.html`) | One A4 page in German: what hyve up is, the offer, how it works, contact | Attach to e-mails, show on the phone, print for visits |
 | `emails.md` | German templates: club, bar, student group, one follow-up, a short Instagram DM | Copy, personalise one sentence, send yourself |
+| Partner-Tracker ([private claude.ai page](https://claude.ai/artifact/2zUeRuABZBEaVeRCbgGbgU), source `tracker.html`) | The 30 organizers as cards: status, dates, channel, notes; flags follow-ups that are due | Keep track while sending, from 25.10.2026 |
+| `onboarding.md` (+ `partner-numbers.sql`) | After a "Ja": reply, what to collect, consent for photos, account setup, deal ideas, welcome mail, note for door staff, the Monday numbers mail and the query that fills it | From the first yes |
 | `organizers.md` | 30 München organizers (clubs, bars, student groups, workshop studios) with priority, public website, one current event where it could be checked, a deal idea and a status column | Who to contact first, in which order |
 
 ## The offer (Phase 1, Nov 2026 – Jan 2027)
@@ -50,9 +52,10 @@ in the stores. The pitch says "Wir starten richtig zum Sommersemester 2027".
 3. Prefer channels that are clearly fine: their contact form, a phone call, an Instagram DM, or
    walking in on a quiet afternoon with the printed one-pager. Bars especially respond better in
    person.
-4. One follow-up after 5–7 days, then stop. Note every answer (yes / later / no) in a simple
-   table; the next growth run can turn it into a tracker if useful.
-5. When someone says yes: ask for 3–5 photos, their next dates and the deal, and enter the events.
+4. One follow-up after 5–7 days, then stop. Note every answer in the Partner-Tracker (set the status; the date fills
+   itself). It shows which follow-ups are due.
+5. When someone says yes: follow `onboarding.md` (reply, consent, account, events, welcome mail,
+   weekly numbers).
 
 ## Legal (not legal advice)
 

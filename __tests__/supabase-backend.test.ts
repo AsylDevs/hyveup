@@ -7,6 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { lazyBackend, selectBackend } from '@/api';
 import { createSupabaseBackend, toApiError } from '@/api/supabase';
 import type { NewEventInput } from '@/api/types';
+import { photoSource } from '@/api/photo';
 import { eventFromCard, feedFromMedia, hhmm, mediaSource, profileFromRows, signUpMetadata, type EventCardRow } from '@/api/supabase-map';
 import { termsVersion } from '@/content/legal';
 import { eventImages, organizers } from '@/data/events';
@@ -110,8 +111,29 @@ describe('mapping Supabase rows', () => {
   it('builds the profile, with the organizer for companies', () => {
     const row = { id: 'u1', account_type: 'company' as const, first_name: 'Club N!', last_name: '', username: null, bio: '', city: 'München' };
     const org = { id: 'o1', name: 'Club N!', phone: '0731', email: 'info@club-n.de', address: null, logo_url: null, verification_status: 'pending' as const };
-    expect(profileFromRows(row, 'info@club-n.de', org)).toMatchObject({ type: 'company', username: '', orgName: 'Club N!', organizerId: 'o1', phone: '0731' });
-    expect(profileFromRows({ ...row, account_type: 'user' }, 'a@b.de', null)).not.toHaveProperty('organizerId');
+    expect(profileFromRows(row, 'info@club-n.de', org, URL)).toMatchObject({
+      type: 'company',
+      username: '',
+      orgName: 'Club N!',
+      organizerId: 'o1',
+      phone: '0731',
+      photo: null,
+    });
+    expect(profileFromRows({ ...row, account_type: 'user' }, 'a@b.de', null, URL)).not.toHaveProperty('organizerId');
+  });
+
+  it("uses the person's picture or the company's logo as the profile photo", () => {
+    const row = { id: 'u1', account_type: 'user' as const, first_name: 'Emma', last_name: '', username: null, bio: '', city: 'München', avatar_url: 'u1/avatar-1.jpg' };
+    expect(profileFromRows(row, 'a@b.de', null, URL).photo).toBe(`${URL}/storage/v1/object/public/avatars/u1/avatar-1.jpg`);
+    expect(profileFromRows({ ...row, avatar_url: null }, 'a@b.de', null, URL).photo).toBeNull();
+    const org = { id: 'o1', name: 'Club N!', phone: null, email: null, address: null, logo_url: 'bundled:club-n', verification_status: 'verified' as const };
+    expect(profileFromRows({ ...row, account_type: 'company' }, 'a@b.de', org, URL).photo).toBe('bundled:club-n');
+    expect(profileFromRows({ ...row, account_type: 'company' }, 'a@b.de', { ...org, logo_url: 'u1/logo-1.jpg' }, URL).photo).toBe(
+      `${URL}/storage/v1/object/public/logos/u1/logo-1.jpg`,
+    );
+    expect(photoSource('bundled:avatar-emma')).toBeTruthy();
+    expect(photoSource('https://x.de/a.jpg')).toEqual({ uri: 'https://x.de/a.jpg' });
+    expect(photoSource(null)).toBeUndefined();
   });
 
   it('sends only filled sign-up fields in the trigger format', () => {
@@ -178,6 +200,12 @@ function fakeClient(
     rpc: async (name: string, params: unknown) => {
       calls.push(['rpc', name, params]);
       return result;
+    },
+    functions: {
+      invoke: async (name: string, opts: unknown) => {
+        calls.push(['invoke', name, opts]);
+        return { data: null, error: null };
+      },
     },
     auth: {
       getSession: async () => ({ data: { session }, error: null }),
@@ -489,6 +517,42 @@ describe('deleting the account on Supabase', () => {
   });
 });
 
+describe('hidden events and blocks on Supabase', () => {
+  const user = { user: { id: 'u1' } };
+
+  it('lists them by type, empty when signed out', async () => {
+    const rows = [
+      { target_type: 'event', target_id: 'e1' },
+      { target_type: 'organizer', target_id: 'user:u2' },
+      { target_type: 'organizer', target_id: 'o1' },
+    ];
+    const signedOut = createSupabaseBackend(URL, 'key', fakeClient({ data: rows, error: null }).client);
+    expect(await signedOut.hidden.list()).toEqual({ events: [], organizers: [] });
+    const { client, calls } = fakeClient({ data: rows, error: null }, user);
+    const api = createSupabaseBackend(URL, 'key', client);
+    expect(await api.hidden.list()).toEqual({ events: ['e1'], organizers: ['user:u2', 'o1'] });
+    expect(calls).toContainEqual(['from', 'hidden_content']);
+  });
+
+  it('saves and removes one, and accepts doing it twice', async () => {
+    const { client, calls } = fakeClient({ data: null, error: { code: '23505', message: 'duplicate key' } }, user);
+    const api = createSupabaseBackend(URL, 'key', client);
+    await api.hidden.set('organizer', 'USER:AB', true);
+    expect(calls).toContainEqual(['insert', { user_id: 'u1', target_type: 'organizer', target_id: 'user:ab' }]);
+
+    const removed = fakeClient({ data: null, error: null }, user);
+    await createSupabaseBackend(URL, 'key', removed.client).hidden.set('event', 'e1', false);
+    expect(removed.calls).toEqual(
+      expect.arrayContaining([['delete'], ['eq', 'user_id', 'u1'], ['eq', 'target_type', 'event'], ['eq', 'target_id', 'e1']]),
+    );
+  });
+
+  it('needs a session to save', async () => {
+    const api = createSupabaseBackend(URL, 'key', fakeClient({ data: null, error: null }).client);
+    await expect(api.hidden.set('event', 'e1', true)).rejects.toMatchObject({ code: 'not_signed_in' });
+  });
+});
+
 describe('lazy Supabase backend', () => {
   it('loads the implementation once, on first call', async () => {
     let loads = 0;
@@ -502,6 +566,68 @@ describe('lazy Supabase backend', () => {
     await expect(api.likes.list()).resolves.toEqual([]);
     expect(loads).toBe(1);
   });
+
+  it('passes every section through, reports included', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1' } });
+    const api = lazyBackend('supabase', async () => createSupabaseBackend(URL, 'key', client));
+    await api.reports.send({ target: 'event', id: 'e1', reason: 'scam' });
+    expect(calls).toContainEqual(['rpc', 'report_content', expect.objectContaining({ p_target_id: 'e1' })]);
+    expect(Object.keys(api).sort()).toEqual(['auth', 'deals', 'events', 'hidden', 'kind', 'likes', 'organizers', 'reports']);
+  });
+});
+
+describe('profile picture and logo on Supabase', () => {
+  const user = { user: { id: 'u1', email: 'e@x.de' } };
+  const person = { id: 'u1', account_type: 'user', first_name: 'Emma', last_name: 'S', username: 'emma', bio: '', city: 'München' };
+
+  it("uploads a person's picture into avatars, links it and deletes the old file", async () => {
+    const tables = { profiles: { data: { ...person, avatar_url: 'u1/avatar-old.jpg' }, error: null }, organizers: { data: null, error: null } };
+    const { client, calls } = fakeClient({ data: null, error: null }, user, {}, { tables });
+    await createSupabaseBackend(URL, 'key', client).auth.setPhoto({ uri: 'file:///a.jpg', data: 'AQID' });
+    const upload = calls.find(([name]) => name === 'upload')!;
+    expect(upload[1]).toBe('avatars');
+    expect(upload[2]).toMatch(/^u1\/avatar-[0-9a-z]+-[0-9a-z]{6}\.jpg$/);
+    expect(upload[3]).toEqual([1, 2, 3]);
+    expect(upload[4]).toMatchObject({ contentType: 'image/jpeg', upsert: false });
+    expect(calls).toContainEqual(['update', { avatar_url: upload[2] }]);
+    expect(calls).toContainEqual(['remove', 'avatars', ['u1/avatar-old.jpg']]);
+  });
+
+  it("sets a company's logo on its organizer and keeps a bundled one's file alone", async () => {
+    const tables = {
+      profiles: { data: { ...person, account_type: 'company', avatar_url: null }, error: null },
+      organizers: { data: { id: 'o1', name: 'Club N!', phone: null, email: null, address: null, logo_url: 'bundled:club-n', verification_status: 'verified' }, error: null },
+    };
+    const { client, calls } = fakeClient({ data: null, error: null }, user, {}, { tables });
+    await createSupabaseBackend(URL, 'key', client).auth.setPhoto({ uri: 'file:///a.jpg', data: 'AQID' });
+    const upload = calls.find(([name]) => name === 'upload')!;
+    expect(upload[1]).toBe('logos');
+    expect(upload[2]).toMatch(/^u1\/logo-/);
+    expect(calls).toContainEqual(['update', { logo_url: upload[2] }]);
+    expect(calls).toContainEqual(['eq', 'id', 'o1']);
+    expect(calls.some(([name]) => name === 'remove')).toBe(false);
+  });
+
+  it('removes the picture and its file', async () => {
+    const tables = { profiles: { data: { ...person, avatar_url: 'u1/avatar-old.jpg' }, error: null }, organizers: { data: null, error: null } };
+    const { client, calls } = fakeClient({ data: null, error: null }, user, {}, { tables });
+    await createSupabaseBackend(URL, 'key', client).auth.setPhoto(null);
+    expect(calls.some(([name]) => name === 'upload')).toBe(false);
+    expect(calls).toContainEqual(['update', { avatar_url: null }]);
+    expect(calls).toContainEqual(['remove', 'avatars', ['u1/avatar-old.jpg']]);
+  });
+
+  it('changes nothing when the upload fails, and needs a session', async () => {
+    const tables = { profiles: { data: { ...person, avatar_url: null }, error: null }, organizers: { data: null, error: null } };
+    const { client, calls } = fakeClient({ data: null, error: null }, user, {}, { tables, uploadError: { message: 'Payload too large' } });
+    await expect(createSupabaseBackend(URL, 'key', client).auth.setPhoto({ uri: 'x', data: 'AQID' })).rejects.toMatchObject({
+      code: 'network',
+      message: expect.stringContaining('Profilbild'),
+    });
+    expect(calls.some(([name]) => name === 'update')).toBe(false);
+    const signedOut = fakeClient({ data: null, error: null });
+    await expect(createSupabaseBackend(URL, 'key', signedOut.client).auth.setPhoto(null)).rejects.toMatchObject({ code: 'not_signed_in' });
+  });
 });
 
 describe('reports on Supabase', () => {
@@ -512,6 +638,25 @@ describe('reports on Supabase', () => {
     await api.reports.send({ target: 'organizer', id: 'o1', reason: 'other', details: '   ' });
     expect(calls).toContainEqual(['rpc', 'report_content', { p_target_type: 'event', p_target_id: 'e1', p_reason: 'scam', p_details: 'Fake-Tickets' }]);
     expect(calls).toContainEqual(['rpc', 'report_content', { p_target_type: 'organizer', p_target_id: 'o1', p_reason: 'other', p_details: null }]);
+    // Each saved report asks the Edge Function to e-mail the owner.
+    expect(calls.filter((c) => c[0] === 'invoke')).toEqual([
+      ['invoke', 'report-notify', { body: {} }],
+      ['invoke', 'report-notify', { body: {} }],
+    ]);
+  });
+
+  it('saves the report even when the e-mail function is unreachable', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1' } });
+    (client as unknown as { functions: { invoke: () => Promise<never> } }).functions.invoke = () => Promise.reject(new Error('offline'));
+    const api = createSupabaseBackend(URL, 'key', client);
+    await expect(api.reports.send({ target: 'event', id: 'e1', reason: 'scam' })).resolves.toBeUndefined();
+    expect(calls).toContainEqual(['rpc', 'report_content', expect.objectContaining({ p_target_id: 'e1' })]);
+  });
+
+  it('does not call the e-mail function when the report fails', async () => {
+    const { client, calls } = fakeClient({ data: null, error: { code: '54000', message: 'x' } }, { user: { id: 'u1' } });
+    await expect(createSupabaseBackend(URL, 'key', client).reports.send({ target: 'event', id: 'e1', reason: 'scam' })).rejects.toBeTruthy();
+    expect(calls.some((c) => c[0] === 'invoke')).toBe(false);
   });
 
   it('explains a missing target and the daily limit in German', async () => {

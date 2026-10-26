@@ -61,7 +61,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Password reset with the e-mail code (Passwort vergessen?, Code eingeben, Neues Passwort erstellen).
 - [ ] Company sign-up creates an organization with status "pending" (the "Vielen Dank" screen); only
       verified organizations get the purple check.
-- [ ] Profile editing saved to the database, avatar and logo upload.
+- [ ] Profile editing saved to the database, avatar and logo upload. Steps:
+  - [x] Profile picture and logo (2026-10-24): "Profil bearbeiten" has the picture at the top
+        (tap it or "Profilbild ändern" / "Logo ändern", "Entfernen"); it is cropped square, scaled
+        to 512 px JPEG and saved right away into the `avatars` (people) or `logos` (companies)
+        bucket, the old file deleted. Profil shows it, or the initials (until now every account
+        showed Emma's demo photo); a company's logo shows on its organizer page and event cards.
+        No migration (columns, buckets and policies existed; 2 more database tests). Needs a new
+        development build for iOS/Android only if `expo-image-picker`'s crop UI is not in it yet
+        (it is already used by Erstelle).
+  - [ ] Check the text fields against the live project (part of "First run against the live
+        project" above).
 - [x] Account deletion in Profil (required by the App Store and Play Store): "Konto löschen" with a
       typed confirmation (LÖSCHEN). The app removes the account's uploaded files through the Storage
       API (no Edge Function needed: the "Delete own uploads" policy allows it), then calls
@@ -135,6 +145,8 @@ The app must keep working on mock data until the owner connects a Supabase proje
 ## 7. Release
 
 - [ ] `eas.json` with development, preview and production profiles; version and build numbers.
+      (2026-10-23, PR #12: `preview` and `production` exist, build numbers counted by EAS;
+      a `development` profile is still missing.)
 - [ ] Push notifications (`expo-notifications`) for reminders about liked events.
 - [ ] Error reporting (Sentry).
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
@@ -154,11 +166,26 @@ The app must keep working on mock data until the owner connects a Supabase proje
       `report_content()`; one open report per person and target, 20 a day; 7 database tests).
       Signed out: a prefilled e-mail. Hidden events and blocked organizers disappear on this device
       (map, feed, filter, organizer lists); their pages say so and offer to undo.
-- [ ] Reports reach the owner: an e-mail to the owner for each new report (database webhook or
-      Edge Function through Brevo), and a short answer template to the reporter. Until then the
-      owner looks at the table `reports` in the Supabase dashboard.
-- [ ] Hidden events and blocks saved with the account (today only on the device), and a list of
-      blocked organizers in Profil to undo them.
+- [x] Reports reach the owner: an e-mail to the owner for each new report, with answer templates
+      for the reporter. (2026-10-26) After "Melden" the app calls the new Edge Function
+      `report-notify`; it sends asylbekbug@gmail.com one e-mail per new report through Brevo (what,
+      reason, details, who reported, links to the event/organizer and the Supabase dashboard;
+      "Antworten" goes to the reporter) with three ready German answers as buttons ("Eingang
+      bestätigen", "Entfernt", "Nicht entfernt", Art. 16 DSA). Each report is mailed once whoever
+      calls the function; a failed e-mail is retried with the next report (migration
+      `20261026010000`, `notified_at` + two service-role functions, 2 database tests; 11 unit
+      tests). Reports already in the table are mailed with the first new one. Deployed by
+      "Supabase functions" on merge; recipient changeable with the function secret `REPORTS_TO`.
+      Datenschutz section 4 says so. Later: a daily check (GitHub Action) so a report is never
+      only mailed with the next one if the app's call is lost.
+- [x] Hidden events and blocks saved with the account, and a list in Profil to undo them.
+      (2026-10-25) Table `hidden_content` (migration `20261025010000`, own rows only, at most 1000
+      per person, removed with the account; 4 database tests). Hiding or blocking while signed in
+      saves it with the account (undone on screen if saving fails); what was hidden signed out, or
+      on this device before the update, is added to the account at the next login or start; logout
+      clears the lists from the device. Profil → "Ausgeblendet & blockiert" lists blocked organizers
+      and hidden events with "Blockierung aufheben" / "Wieder anzeigen". Datenschutz sections 4, 10
+      and 12 and Nutzungsbedingungen section 7 updated. Live once "Nightly work" is merged.
 
 ## 8. Growth (see `docs/STRATEGY.md`)
 
@@ -207,6 +234,17 @@ posted or sent to third parties by the nightly runs.
   - [ ] After the merge: one real sign-up on https://hyveup.de/willkommen to see the e-mail
         arrive from noreply@hyveup.de (owner). Linking the page from the outreach e-mails and the
         one-pager is done (2026-10-18).
+- [x] Outreach tracker for the first 30 organizers: a private claude.ai page "hyve up
+      Partner-Tracker" (https://claude.ai/artifact/2zUeRuABZBEaVeRCbgGbgU, source
+      `marketing/outreach/tracker.html`) with status, dates, channel and notes per organizer,
+      "Follow-up fällig" after 6 days, the next Top-10 contact; November events checked for the
+      first 10 (`organizers.md`). (2026-10-25)
+- [x] Partner onboarding for the first yes: `marketing/outreach/onboarding.md` (reply, Steckbrief,
+      written consent for photos and the terms, account setup either way, verification, deal ideas
+      with Jugendschutz lines, welcome mail, note for door staff, the Monday numbers mail) and
+      `partner-numbers.sql` (read-only weekly numbers per partner for the Supabase SQL editor,
+      tried on the test database). (2026-10-26) Next: a weekly digest of these numbers by e-mail to
+      the owner, once 3+ partners are live.
 - [ ] App Store and Play Store listing (`marketing/store/`), in three steps:
   - [x] German texts within the limits (name, subtitle, promotional text, keywords, description,
         Play short description; `check_listing.py`), category, URLs, what to answer in Apple's App
@@ -345,10 +383,10 @@ posted or sent to third parties by the nightly runs.
 - [x] Launch promise on the landing page: "zum Sommersemester 2027". (2026-10-16) Confirmed.
 - [ ] Optional: install the official "Marketing" plugin (Anthropic) so the nightly runs can use its
       campaign, content and SEO skills.
-- [ ] Look at reports now and then: Supabase dashboard → Table Editor → `reports` (status `open`),
-      answer the reporter by e-mail, then set `status` to `resolved` or `rejected`. Apple and Google
-      expect a reaction within about 24 hours once the app is in the stores; an e-mail per report is
-      on the roadmap (section 7).
+- [ ] React to reports within about 24 hours (Apple and Google expect it once the app is in the
+      stores). From the merge of "Nightly work" on, each new report arrives as an e-mail
+      "[hyve up] Neue Meldung: …" with answer buttons; after deciding, set `status` to `resolved`
+      or `rejected` in Supabase → Table Editor → `reports`. (2026-10-26)
 - [ ] Pitch deck (`marketing/pitch/README.md`): fill traction numbers and team backgrounds (the
       supporter amount is set: 5.000 € for 6 months, 2026-10-22); check the LMU/TUM student figures once. Share the deck from its Share menu
       when you want to send it. (2026-10-21)
@@ -368,3 +406,6 @@ posted or sent to third parties by the nightly runs.
       remove it, and a muted line below explains where it shows and the video limits.
       And the Erstelle "Adresse" suggestions (2026-10-23): a white list under the field, one row
       per place with a purple pin, the name in medium and the address muted below.
+      And the profile picture / logo (2026-10-24): on "Profil bearbeiten" the grey circle shows
+      the picture with a small purple camera badge, "Profilbild ändern" (purple) and "Entfernen"
+      (muted) under it; people without a picture get the neon initials disc the organizers use.

@@ -18,15 +18,18 @@ function initials(name: string) {
   return (words.slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase();
 }
 
-/** Round organizer logo; falls back to neon initials on a dark disc when there is no logo. */
-export function OrgAvatar({ name, logo, size = 42 }: { name: string; logo?: ImageSourcePropType; size?: number }) {
+/**
+ * Round organizer logo (or profile picture); falls back to neon initials on a dark disc when there
+ * is none.
+ */
+export function OrgAvatar({ name, logo, size = 42, label = `Logo ${name}` }: { name: string; logo?: ImageSourcePropType; size?: number; label?: string }) {
   const round = { width: size, height: size, borderRadius: size / 2 };
   if (logo) {
-    return <Image source={logo} accessibilityLabel={`Logo ${name}`} style={[round, styles.logo]} contentFit="cover" transition={150} />;
+    return <Image source={logo} accessibilityLabel={label} style={[round, styles.logo]} contentFit="cover" transition={150} />;
   }
   const text = size >= 40 ? initials(name) : initials(name).slice(0, 1);
   return (
-    <View accessibilityLabel={`Logo ${name}`} style={[styles.avatar, round, { borderWidth: size >= 80 ? 3 : 2 }]}>
+    <View accessibilityLabel={label} style={[styles.avatar, round, { borderWidth: size >= 80 ? 3 : 2 }]}>
       <Text style={[styles.avatarText, { fontSize: Math.round(size * (text.length > 1 ? 0.34 : 0.44)) }]}>{text}</Text>
     </View>
   );

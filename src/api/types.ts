@@ -25,7 +25,15 @@ export type Profile = {
   address?: string;
   /** Company accounts: the organizer their events are published under. */
   organizerId?: string;
+  /**
+   * Profile picture (people) or the organizer's logo (companies): a URL, a `data:` URI or
+   * `bundled:<name>`; show it with `photoSource`. Null or missing: initials instead.
+   */
+  photo?: string | null;
 };
+
+/** A new profile picture or logo, already cropped square and scaled down (`preparePhoto`). */
+export type NewPhoto = { uri: string; data: string };
 
 export type SignUpInput = {
   email: string;
@@ -85,6 +93,9 @@ export type ReportInput = {
   details?: string;
 };
 
+/** What a person hid ("Event für mich ausblenden") and which organizers they blocked, by id. */
+export type HiddenList = { events: string[]; organizers: string[] };
+
 /** A message the screens can show as is (German). */
 export class ApiError extends Error {
   constructor(
@@ -117,7 +128,12 @@ export interface AuthApi {
   verifyPasswordReset(email: string, code: string): Promise<void>;
   /** Sets the new password after a verified reset code. */
   setNewPassword(password: string): Promise<void>;
-  updateProfile(patch: Partial<Omit<Profile, 'id' | 'type'>>): Promise<Profile>;
+  updateProfile(patch: Partial<Omit<Profile, 'id' | 'type' | 'photo'>>): Promise<Profile>;
+  /**
+   * Sets the profile picture (people) or the organizer's logo (companies); null removes it. The
+   * old file is deleted. Returns the updated profile.
+   */
+  setPhoto(photo: NewPhoto | null): Promise<Profile>;
   signOut(): Promise<void>;
   /**
    * Deletes the signed-in account for good: profile, organizer, own events, likes, vouchers and
@@ -165,6 +181,16 @@ export interface ReportsApi {
   send(input: ReportInput): Promise<void>;
 }
 
+export interface HiddenApi {
+  /** Hidden events and blocked organizers of the signed-in person; empty when signed out. */
+  list(): Promise<HiddenList>;
+  /**
+   * Hides an event (`target: 'event'`) or blocks an organizer (`'organizer'`, an id as in
+   * `HyveEvent.organizer.id`) for the signed-in person, or undoes it. Doing it twice is fine.
+   */
+  set(target: 'event' | 'organizer', id: string, hidden: boolean): Promise<void>;
+}
+
 export type Backend = {
   kind: 'mock' | 'supabase';
   auth: AuthApi;
@@ -173,6 +199,7 @@ export type Backend = {
   likes: LikesApi;
   deals: DealsApi;
   reports: ReportsApi;
+  hidden: HiddenApi;
 };
 
 export type { CategoryId, Deal, FeedMedia, HyveEvent, Organizer };

@@ -29,6 +29,30 @@ export function coverPath(userId: string, now = Date.now(), random = Math.random
   return mediaPath(userId, 'cover', 'jpg', now, random);
 }
 
+/** Side of an uploaded profile picture or logo in pixels: square, shown at most ~120 pt @3x. */
+export const PHOTO_SIDE = 512;
+
+/**
+ * Storage path of a new profile picture (`avatars` bucket) or organizer logo (`logos` bucket), in
+ * the account's folder like `coverPath`. A new name each time, so caches never show the old one.
+ */
+export function photoPath(userId: string, kind: 'avatar' | 'logo', now = Date.now(), random = Math.random()) {
+  return mediaPath(userId, kind, 'jpg', now, random);
+}
+
+/**
+ * The centred square of a picture and the size to scale it to (at most `side`), for a profile
+ * picture or logo. Null when the size is unknown.
+ */
+export function squareCrop(width: number, height: number, side = PHOTO_SIDE) {
+  if (!(width > 0 && height > 0)) return null;
+  const edge = Math.min(width, height);
+  return {
+    crop: { originX: Math.floor((width - edge) / 2), originY: Math.floor((height - edge) / 2), width: edge, height: edge },
+    size: Math.min(edge, side),
+  };
+}
+
 /** Storage path of a new "Feed" picture (`jpg`) or video (`mp4`, `mov`), like `coverPath`. */
 export function feedPath(userId: string, extension: 'jpg' | 'mp4' | 'mov', now = Date.now(), random = Math.random()) {
   return mediaPath(userId, 'feed', extension, now, random);

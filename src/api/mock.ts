@@ -1,10 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { photoSource } from '@/api/photo';
 import {
   ApiError,
   type Backend,
   type DealClaim,
   type EventQuery,
+  type HiddenList,
   type NewEventInput,
   type NewFeedMedia,
   type Profile,
@@ -37,9 +39,21 @@ type MockData = {
   claims: Record<string, DealClaim[]>;
   /** Reports sent from the app (kept so the demo behaves like the database). */
   reports: (ReportInput & { reporterId: string; createdAt: string })[];
+  /** Hidden events and blocked organizers per account id. */
+  hidden: Record<string, HiddenList>;
+  /** Logos companies set, by organizer id (a `data:` URI; null when removed). */
+  logos: Record<string, string | null>;
 };
 
-const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, claims: {}, reports: [] });
+const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, claims: {}, reports: [], hidden: {}, logos: {} });
+
+/** The demo accounts' pictures that ship with the app. */
+const DEMO_PHOTOS: Record<string, string> = { 'demo-emma': 'bundled:avatar-emma', 'demo-n-club': 'bundled:club-n' };
+
+/** Accounts saved before profile pictures existed get their demo picture. */
+function withDemoPhoto(profile: Profile): Profile {
+  return profile.photo === undefined && DEMO_PHOTOS[profile.id] ? { ...profile, photo: DEMO_PHOTOS[profile.id] } : profile;
+}
 
 const demoUser = (email: string): Profile => ({
   id: 'demo-emma',
@@ -50,6 +64,7 @@ const demoUser = (email: string): Profile => ({
   city: 'München',
   email,
   type: 'user',
+  photo: DEMO_PHOTOS['demo-emma'],
 });
 
 const organizerAccount = (org: Organizer): Profile => ({
@@ -65,6 +80,7 @@ const organizerAccount = (org: Organizer): Profile => ({
   phone: org.phone,
   address: org.address,
   organizerId: org.id,
+  photo: DEMO_PHOTOS[`demo-${org.id}`] ?? null,
 });
 
 const CODE = /^\d{6}$/;
@@ -123,7 +139,12 @@ export function createMockBackend(): Backend {
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
       const saved = raw ? (JSON.parse(raw) as Partial<MockData>) : {};
-      cache = { ...empty(), ...saved, events: (saved.events ?? []).map(restoreEvent) };
+      cache = {
+        ...empty(),
+        ...saved,
+        session: saved.session ? withDemoPhoto(saved.session) : null,
+        events: (saved.events ?? []).map(restoreEvent),
+      };
     } catch {
       cache = empty();
     }
@@ -164,8 +185,18 @@ export function createMockBackend(): Backend {
   const withoutEvent = (claims: MockData['claims'], id: string) =>
     Object.fromEntries(Object.entries(claims).map(([account, list]) => [account, list.filter((c) => c.eventId !== id)]));
 
-  /** Like the database: a deal's code only goes to the event's creator and to people who claimed it. */
-  function withVisibleCode(data: MockData, event: HyveEvent): HyveEvent {
+  /** An organizer with the logo its company set, if any. */
+  function withLogo(data: MockData, organizer: Organizer): Organizer {
+    if (!(organizer.id in data.logos)) return organizer;
+    return { ...organizer, logo: photoSource(data.logos[organizer.id]) };
+  }
+
+  /**
+   * An event as the database would return it: with its organizer's current logo, and a deal's code
+   * only for the event's creator and people who claimed it.
+   */
+  function withVisibleCode(data: MockData, saved: HyveEvent): HyveEvent {
+    const event = saved.organizer.id in data.logos ? { ...saved, organizer: withLogo(data, saved.organizer) } : saved;
     if (!event.deal?.code) return event;
     const profile = data.session;
     const owns = !!profile && (event.organizer.id === `user:${profile.id}` || (!!profile.organizerId && event.organizer.id === profile.organizerId));
@@ -281,6 +312,18 @@ export function createMockBackend(): Backend {
         return next;
       },
 
+      async setPhoto(photo) {
+        const { data, profile } = await requireSession();
+        // A data: URI survives reloads (a picked file's blob: URL doesn't); the picture is small.
+        const value = photo ? `data:image/jpeg;base64,${photo.data}` : null;
+        const next: Profile = { ...profile, photo: value };
+        const accounts = { ...data.accounts };
+        if (accounts[normalizeEmail(profile.email)]) accounts[normalizeEmail(profile.email)] = next;
+        const logos = profile.type === 'company' && profile.organizerId ? { ...data.logos, [profile.organizerId]: value } : data.logos;
+        await save({ ...data, session: next, accounts, logos });
+        return next;
+      },
+
       async signOut() {
         const data = await load();
         await save({ ...data, session: null });
@@ -293,14 +336,17 @@ export function createMockBackend(): Backend {
         delete accounts[normalizeEmail(profile.email)];
         const { [profile.id]: _likes, ...likes } = data.likes;
         const { [profile.id]: _claims, ...claims } = data.claims;
+        const { [profile.id]: _hidden, ...hidden } = data.hidden;
         await save({
           ...data,
           session: null,
           accounts,
           likes,
           claims,
+          hidden,
           // Sample organizers (Club N!) stay: they are part of the demo data.
           organizers: data.organizers.filter((o) => o.id !== profile.organizerId),
+          logos: Object.fromEntries(Object.entries(data.logos).filter(([id]) => id !== profile.organizerId)),
           events: data.events.filter((e) => !hostIds.has(e.organizer.id)),
         });
       },
@@ -391,13 +437,14 @@ export function createMockBackend(): Backend {
       async get(id) {
         const data = await load();
         const known = allOrganizers(data).find((o) => o.id === id);
-        if (known) return known;
+        if (known) return withLogo(data, known);
         if (id.startsWith('user:')) {
           const accountId = id.slice('user:'.length);
           const account = [...Object.values(data.accounts), ...(data.session ? [data.session] : [])].find((a) => a.id === accountId);
           if (account) return { id, name: account.firstName };
         }
-        return allEvents(data).find((e) => e.organizer.id === id)?.organizer ?? null;
+        const hosted = allEvents(data).find((e) => e.organizer.id === id)?.organizer;
+        return hosted ? withLogo(data, hosted) : null;
       },
     },
 
@@ -450,6 +497,24 @@ export function createMockBackend(): Backend {
           ...data,
           reports: [...others, { ...input, details, reporterId: profile.id, createdAt: new Date().toISOString() }],
         });
+      },
+    },
+
+    hidden: {
+      async list() {
+        const data = await load();
+        const saved = data.session ? data.hidden[data.session.id] : undefined;
+        return { events: saved?.events ?? [], organizers: saved?.organizers ?? [] };
+      },
+
+      async set(target, id, hidden) {
+        const { data, profile } = await requireSession();
+        const saved = data.hidden[profile.id] ?? { events: [], organizers: [] };
+        const key = target === 'event' ? 'events' : 'organizers';
+        const ids = new Set(saved[key]);
+        if (hidden) ids.add(id);
+        else ids.delete(id);
+        await save({ ...data, hidden: { ...data.hidden, [profile.id]: { ...saved, [key]: [...ids] } } });
       },
     },
   };

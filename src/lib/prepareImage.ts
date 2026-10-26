@@ -1,7 +1,7 @@
 import { ImageManipulator, SaveFormat, type ImageRef } from 'expo-image-manipulator';
 
 import { ApiError } from '@/api/types';
-import { COVER_QUALITY, MAX_UPLOAD_BYTES, scaledSize } from '@/lib/upload';
+import { COVER_QUALITY, MAX_UPLOAD_BYTES, scaledSize, squareCrop } from '@/lib/upload';
 
 /** A photo ready for upload: a JPEG, scaled down, with its bytes as base64. */
 export type PreparedImage = { uri: string; base64: string; width: number; height: number };
@@ -24,6 +24,33 @@ export async function prepareCover(uri: string, width?: number, height?: number)
         return await save(scaled);
       }
     }
+    return await save(image);
+  } catch (e) {
+    if (e instanceof ApiError) throw e;
+    throw new ApiError('Das Bild konnte nicht verarbeitet werden. Bitte wähle ein anderes.', 'unknown');
+  }
+}
+
+/**
+ * A profile picture or logo: the centred square of the picked photo, scaled to at most 512 px and
+ * saved as JPEG (a few dozen kB).
+ */
+export async function preparePhoto(uri: string, width?: number, height?: number): Promise<PreparedImage> {
+  try {
+    let w = width;
+    let h = height;
+    // Pickers on some platforms don't report the size; load the picture once to learn it.
+    if (!(w && h)) {
+      const loaded = await ImageManipulator.manipulate(uri).renderAsync();
+      w = loaded.width;
+      h = loaded.height;
+    }
+    const square = squareCrop(w, h);
+    if (!square) throw new Error('No image size');
+    const image = await ImageManipulator.manipulate(uri)
+      .crop(square.crop)
+      .resize({ width: square.size, height: square.size })
+      .renderAsync();
     return await save(image);
   } catch (e) {
     if (e instanceof ApiError) throw e;

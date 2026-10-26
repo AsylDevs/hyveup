@@ -3,6 +3,150 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-26 (growth run, Monday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:05), so this run worked freely; it stayed
+  in `marketing/` and `docs/` (no app code changed).
+- Chose partner onboarding (roadmap 8): outreach starts in November, and the kit ended at "when
+  someone says yes" with one line. Without a plan the first yes would stall: no written OK to use
+  their Instagram photos, no clear way to set up their account, no deal wording with the
+  Jugendschutz line, nothing for the door staff, and the promised numbers had no source.
+- `marketing/outreach/onboarding.md` (German templates, English notes): reply to a yes, the
+  Steckbrief (what to collect, mapped to the app's fields), a consent sentence for photos and the
+  terms, account setup (they do it in 3 minutes, or the owner does it with their 6-digit code),
+  verification in Supabase, rules for entering events, five deal templates, a welcome mail with
+  their link, a note for door staff, the Monday numbers mail (e-mail and WhatsApp), and what to do
+  when a partner stops.
+- `marketing/outreach/partner-numbers.sql`: one read-only query for the Supabase SQL editor; per
+  partner last week's events, new saves and vouchers, and the totals. Tried on the test database
+  with sample saves in this and last week.
+- Decided myself (overrule if you like): every partner gets its own account in its own name (no
+  shared hyve up account); default is the owner setting it up with their code; photos only after
+  the written OK; numbers every Monday, real numbers only, no views (the app doesn't count them).
+- Next growth step: Telegram links once they exist; a weekly digest e-mail of partner numbers to
+  the owner once 3+ partners are live; or the next product step.
+- Merge: not done. CI and Vercel were green on the head (e0b995e), the last "Database migrations"
+  run on main had succeeded, both new migrations only add (a table; a column and two functions)
+  and passed 72/72 database tests, nothing waits on the owner; but this session's permission
+  check refused the merge call again, so PR #13 stays open.
+- Owner: merge PR #13 (it holds three nights of work, including report e-mails); then test the
+  report e-mail as the 01:57 entry says.
+
+## 2026-10-26 (nightly product run, Monday 01:57)
+
+- Checked first: no blockers. PR #13 "Nightly work" (hidden content, partner tracker) is still
+  open, so this run builds on it. Monday, so one focused item.
+- Chose "Reports reach the owner" (roadmap 7): until now a report from "Melden" only landed in a
+  database table nobody looks at. Apple and Google expect a reaction within about 24 hours, and
+  Art. 16 DSA asks to confirm receipt and tell the reporter the decision, so this has to work
+  before the store review and before real organizers post in November.
+- New Edge Function `report-notify`: after a report is saved, the app asks it to send what is new.
+  It e-mails asylbekbug@gmail.com one message per new report through Brevo: event or organizer,
+  reason, details, who reported and when, buttons to open the event/organizer and the Supabase
+  dashboard, and three ready German answers for the reporter ("Eingang bestätigen", "Entfernt",
+  "Nicht entfernt") that open a prefilled e-mail. Replying to the report e-mail goes to the reporter.
+- Database (migration `20261026010000`): `reports.notified_at` and two functions only the Edge
+  Function can call, so each report is mailed once no matter who calls it or how often; a failed
+  e-mail is given back and goes out with the next report. Reports already in the table are mailed
+  with the first new one. The report itself never waits for or depends on the e-mail.
+- Datenschutz section 4: the report goes to our own inbox by e-mail with the reporter's name and
+  address (through Brevo, section 6).
+- Decided myself (overrule if you like): one e-mail per report (not a daily digest) so nothing waits;
+  recipient asylbekbug@gmail.com only (changeable with the function secret `REPORTS_TO`, e.g. to add
+  Nisa); answers use "du".
+- Checks: typecheck, lint, 175 unit tests (11 new), 72 database tests (2 new), social queue tests,
+  web export, smoke test 15/15.
+- Not tested: the real e-mail (the function deploys when "Nightly work" is merged; the cloud shell
+  can't reach Supabase). If the app's call is ever lost, that report goes out with the next one;
+  a daily safety check is noted as a later step.
+- Next: weekly numbers for organizers, the missing `development` EAS profile, or empty/error states.
+- Owner: after merging PR #13, report any event on hyveup.de once (signed in) and check that the
+  e-mail "[hyve up] Neue Meldung: …" arrives; then set that report to `rejected` in Supabase.
+
+## 2026-10-25 (growth run, Sunday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:07), so this run worked freely; it stayed
+  in `marketing/` and `docs/` (no app code changed).
+- Chose an outreach tracker (roadmap 8): partner outreach starts in November (Phase 1, the main
+  bottleneck), and the plan's "note answers in a simple table" had no table yet; the events named
+  in `organizers.md` were all from mid-October, so the personal first sentence of each e-mail
+  would have been stale. Telegram step 2 still waits for the owner's links.
+- Private claude.ai page "hyve up Partner-Tracker": the 30 organizers as cards grouped by type,
+  with priority, Top-10 order, area, a current event, deal idea, website, which e-mail template to
+  use; status, "angefragt am", "Follow-up am", channel and notes are editable and saved right
+  away. Counters per status, "Follow-up fällig" 6 days after the first message, "Abschließen"
+  7 days after the follow-up, and the next Top-10 organizer to contact. Search and filters.
+- November events checked in public listings for Bahnwärter Thiel, Milla, Lost Weekend,
+  Import/Export and Feierwerk; MeUp (TUM) is over for this semester, so the tracker suggests
+  asking about the summer-semester one. Stale October events marked "Programm prüfen".
+- Decided myself (overrule if you like): follow-up after 6 days (the kit says 5–7), close after
+  7 more; the tracker on claude.ai is the record from now on.
+- Checks: the page's data read back (30 organizers, also at view-only level), script syntax
+  checked. Not checked: the rendered page on a phone.
+- Next growth step: Telegram links once they exist; the weekly "your numbers" message for
+  partners; or the next product step.
+- Merge: not done. CI and Vercel were green on the head, the last "Database migrations" run had
+  succeeded, the one new migration (`hidden_content`) only adds a table and passed 70/70 database
+  tests, but this session's permission check refused the merge call again, so PR #13 stays open
+  for the owner to merge.
+- Owner: merge PR #13; share the tracker with Nisa from its Share menu if she should help.
+
+## 2026-10-25 (nightly product run, Sunday 01:57)
+
+- Checked first: no blockers. PR "Nightly work" from Saturday (profile pictures) is still open, so
+  this run builds on it. No Friday sprint entry.
+- Chose hidden events and blocks saved with the account (roadmap 7, the next item that needs no
+  owner): blocking was only remembered on one device and survived logout, so a blocked organizer
+  came back on a new phone, and there was no place to see or undo blocks. Apple guideline 1.2 asks
+  for working blocking; it should be solid before the store review. Sunday, so one focused item.
+- Database: new table `hidden_content` (each person sees and changes only their own rows, at most
+  1000, deleted with the account). Nobody else, the organizer included, can see it.
+- App: hiding an event or blocking an organizer while signed in is saved with the account right
+  away (undone on screen if saving fails). Things hidden while signed out, or on this device
+  before this update, move into the account at the next login or app start. Logout now clears the
+  lists from the device (they come back with the login).
+- Profil → new row "Ausgeblendet & blockiert": blocked organizers and hidden events with
+  "Blockierung aufheben" / "Wieder anzeigen", and an empty state. Built from the Profil list style
+  (no Figma frame; added to the design check list in the README).
+- Datenschutz (sections 4, 10, 12) and Nutzungsbedingungen (section 7) say where the lists are kept.
+- Decided myself (overrule if you like): the account's list wins on app start (so undoing on one
+  device sticks everywhere); logout clears the lists from the device; limit 1000 per person.
+- Checks: typecheck, lint, 164 unit tests (7 new), 70 database tests (4 new), social queue tests,
+  web export, smoke test 15/15 (the report flow now checks the block is saved with the account,
+  gone after logout, back after login, listed in Profil and undone there). Screenshot looked at.
+- Not tested: against the live Supabase project (unreachable from the cloud shell) and on phones.
+- Next: weekly numbers for organizers, reports reaching the owner by e-mail, or the missing
+  `development` EAS profile.
+- Owner: nothing new. The migration is applied when "Nightly work" is merged.
+
+## 2026-10-24 (nightly product run, Saturday 01:57)
+
+- Checked first: no blockers. PR #11 (address search) and #12 (EAS setup) were merged on 23 Oct, so
+  this run opens a new "Nightly work". No Friday sprint entry, so nothing to build on.
+- Chose profile pictures and organizer logos (roadmap 4): every account, real or demo, showed
+  Emma's demo photo on Profil, and companies had no way to add their logo, which is the first
+  thing a partner looks for on their page and on event cards. Outreach starts in November, so
+  that's the most visible gap for organizers. Saturday, so a bigger item.
+- "Profil bearbeiten": the circle at the top shows the picture with a camera badge; tap it (or
+  "Profilbild ändern" / "Logo ändern") to pick a photo, "Entfernen" removes it. Saved right away,
+  no need to press "Speichern". Photos are cropped to the centred square (phones offer their own
+  square crop) and scaled to 512 px JPEG, a few dozen kB.
+- People go into the `avatars` bucket and `profiles.avatar_url`, companies into `logos` and
+  `organizers.logo_url`; the old file is deleted, a failed upload changes nothing. Profil shows the
+  picture or the initials; a company's logo shows on its organizer page and event cards. Mock: the
+  picture is kept on the device, demo accounts keep their photos.
+- Bug fixed on the way: with Supabase switched on (the nightly preview), "Melden" crashed, because
+  the backend loader didn't pass the reports part through. TypeScript now refuses a missing part.
+- Decided myself (overrule if you like): save the picture immediately instead of with "Speichern";
+  initials instead of a grey placeholder for people without a picture; 512 px square.
+- Checks: typecheck, lint, 157 unit tests (11 new), 66 database tests (2 new), social queue tests,
+  web export, smoke test 15/15 (new flow: Emma changes and removes her picture, survives a reload;
+  Club N! sets a logo and it shows on its organizer page). Screenshots looked at.
+- Not tested: on phones and against the live Supabase project (unreachable from the cloud shell).
+- Next: hidden events and blocks saved with the account, weekly numbers for organizers, or the
+  report e-mail to the owner.
+- Owner: nothing new. After merging, add your logo or picture on hyveup.de → Profil → pencil.
+
 ## 2026-10-23 (growth run, Friday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:05), so this run worked freely; it stayed
