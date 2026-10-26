@@ -4,6 +4,5 @@
   "cover": "promo-A-cover.jpg",
   "publishAt": "2026-10-29T18:00:00+01:00",
   "shareToFeed": true,
-  "hold": "Owner: check the licence of the event photos (party, dancing, concert) from the Figma design, then delete this line",
   "note": "Post 0 before the content plan starts on Thu 5 Nov. Video and caption from marketing/video/README.md (hook A). No sound: the API can't add Instagram music."
 }
