@@ -28,7 +28,7 @@ the owner needs to do.
 - Merge: not done. CI and Vercel were green on the head (e0b995e), the last "Database migrations"
   run on main had succeeded, both new migrations only add (a table; a column and two functions)
   and passed 72/72 database tests, nothing waits on the owner; but this session's permission
-  check refused the merge call again (third night), so PR #13 stays open.
+  check refused the merge call again, so PR #13 stays open.
 - Owner: merge PR #13 (it holds three nights of work, including report e-mails); then test the
   report e-mail as the 01:57 entry says.
 
