@@ -3,6 +3,37 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-26 (nightly product run, Monday 01:57)
+
+- Checked first: no blockers. PR #13 "Nightly work" (hidden content, partner tracker) is still
+  open, so this run builds on it. Monday, so one focused item.
+- Chose "Reports reach the owner" (roadmap 7): until now a report from "Melden" only landed in a
+  database table nobody looks at. Apple and Google expect a reaction within about 24 hours, and
+  Art. 16 DSA asks to confirm receipt and tell the reporter the decision, so this has to work
+  before the store review and before real organizers post in November.
+- New Edge Function `report-notify`: after a report is saved, the app asks it to send what is new.
+  It e-mails asylbekbug@gmail.com one message per new report through Brevo: event or organizer,
+  reason, details, who reported and when, buttons to open the event/organizer and the Supabase
+  dashboard, and three ready German answers for the reporter ("Eingang bestätigen", "Entfernt",
+  "Nicht entfernt") that open a prefilled e-mail. Replying to the report e-mail goes to the reporter.
+- Database (migration `20261026010000`): `reports.notified_at` and two functions only the Edge
+  Function can call, so each report is mailed once no matter who calls it or how often; a failed
+  e-mail is given back and goes out with the next report. Reports already in the table are mailed
+  with the first new one. The report itself never waits for or depends on the e-mail.
+- Datenschutz section 4: the report goes to our own inbox by e-mail with the reporter's name and
+  address (through Brevo, section 6).
+- Decided myself (overrule if you like): one e-mail per report (not a daily digest) so nothing waits;
+  recipient asylbekbug@gmail.com only (changeable with the function secret `REPORTS_TO`, e.g. to add
+  Nisa); answers use "du".
+- Checks: typecheck, lint, 175 unit tests (11 new), 72 database tests (2 new), social queue tests,
+  web export, smoke test 15/15.
+- Not tested: the real e-mail (the function deploys when "Nightly work" is merged; the cloud shell
+  can't reach Supabase). If the app's call is ever lost, that report goes out with the next one;
+  a daily safety check is noted as a later step.
+- Next: weekly numbers for organizers, the missing `development` EAS profile, or empty/error states.
+- Owner: after merging PR #13, report any event on hyveup.de once (signed in) and check that the
+  e-mail "[hyve up] Neue Meldung: …" arrives; then set that report to `rejected` in Supabase.
+
 ## 2026-10-25 (growth run, Sunday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:07), so this run worked freely; it stayed

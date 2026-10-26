@@ -201,6 +201,12 @@ function fakeClient(
       calls.push(['rpc', name, params]);
       return result;
     },
+    functions: {
+      invoke: async (name: string, opts: unknown) => {
+        calls.push(['invoke', name, opts]);
+        return { data: null, error: null };
+      },
+    },
     auth: {
       getSession: async () => ({ data: { session }, error: null }),
       signUp: async () => result,
@@ -632,6 +638,25 @@ describe('reports on Supabase', () => {
     await api.reports.send({ target: 'organizer', id: 'o1', reason: 'other', details: '   ' });
     expect(calls).toContainEqual(['rpc', 'report_content', { p_target_type: 'event', p_target_id: 'e1', p_reason: 'scam', p_details: 'Fake-Tickets' }]);
     expect(calls).toContainEqual(['rpc', 'report_content', { p_target_type: 'organizer', p_target_id: 'o1', p_reason: 'other', p_details: null }]);
+    // Each saved report asks the Edge Function to e-mail the owner.
+    expect(calls.filter((c) => c[0] === 'invoke')).toEqual([
+      ['invoke', 'report-notify', { body: {} }],
+      ['invoke', 'report-notify', { body: {} }],
+    ]);
+  });
+
+  it('saves the report even when the e-mail function is unreachable', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1' } });
+    (client as unknown as { functions: { invoke: () => Promise<never> } }).functions.invoke = () => Promise.reject(new Error('offline'));
+    const api = createSupabaseBackend(URL, 'key', client);
+    await expect(api.reports.send({ target: 'event', id: 'e1', reason: 'scam' })).resolves.toBeUndefined();
+    expect(calls).toContainEqual(['rpc', 'report_content', expect.objectContaining({ p_target_id: 'e1' })]);
+  });
+
+  it('does not call the e-mail function when the report fails', async () => {
+    const { client, calls } = fakeClient({ data: null, error: { code: '54000', message: 'x' } }, { user: { id: 'u1' } });
+    await expect(createSupabaseBackend(URL, 'key', client).reports.send({ target: 'event', id: 'e1', reason: 'scam' })).rejects.toBeTruthy();
+    expect(calls.some((c) => c[0] === 'invoke')).toBe(false);
   });
 
   it('explains a missing target and the daily limit in German', async () => {

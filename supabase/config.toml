@@ -6,3 +6,7 @@ project_id = "hyveup"
 # own limits instead of a JWT (deployed by .github/workflows/supabase-functions.yml).
 [functions.waitlist]
 verify_jwt = false
+
+# E-mails the owner about new reports; the app calls it with the signed-in person's session.
+[functions.report-notify]
+verify_jwt = true

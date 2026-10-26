@@ -166,9 +166,18 @@ The app must keep working on mock data until the owner connects a Supabase proje
       `report_content()`; one open report per person and target, 20 a day; 7 database tests).
       Signed out: a prefilled e-mail. Hidden events and blocked organizers disappear on this device
       (map, feed, filter, organizer lists); their pages say so and offer to undo.
-- [ ] Reports reach the owner: an e-mail to the owner for each new report (database webhook or
-      Edge Function through Brevo), and a short answer template to the reporter. Until then the
-      owner looks at the table `reports` in the Supabase dashboard.
+- [x] Reports reach the owner: an e-mail to the owner for each new report, with answer templates
+      for the reporter. (2026-10-26) After "Melden" the app calls the new Edge Function
+      `report-notify`; it sends asylbekbug@gmail.com one e-mail per new report through Brevo (what,
+      reason, details, who reported, links to the event/organizer and the Supabase dashboard;
+      "Antworten" goes to the reporter) with three ready German answers as buttons ("Eingang
+      bestätigen", "Entfernt", "Nicht entfernt", Art. 16 DSA). Each report is mailed once whoever
+      calls the function; a failed e-mail is retried with the next report (migration
+      `20261026010000`, `notified_at` + two service-role functions, 2 database tests; 11 unit
+      tests). Reports already in the table are mailed with the first new one. Deployed by
+      "Supabase functions" on merge; recipient changeable with the function secret `REPORTS_TO`.
+      Datenschutz section 4 says so. Later: a daily check (GitHub Action) so a report is never
+      only mailed with the next one if the app's call is lost.
 - [x] Hidden events and blocks saved with the account, and a list in Profil to undo them.
       (2026-10-25) Table `hidden_content` (migration `20261025010000`, own rows only, at most 1000
       per person, removed with the account; 4 database tests). Hiding or blocking while signed in
@@ -369,10 +378,10 @@ posted or sent to third parties by the nightly runs.
 - [x] Launch promise on the landing page: "zum Sommersemester 2027". (2026-10-16) Confirmed.
 - [ ] Optional: install the official "Marketing" plugin (Anthropic) so the nightly runs can use its
       campaign, content and SEO skills.
-- [ ] Look at reports now and then: Supabase dashboard → Table Editor → `reports` (status `open`),
-      answer the reporter by e-mail, then set `status` to `resolved` or `rejected`. Apple and Google
-      expect a reaction within about 24 hours once the app is in the stores; an e-mail per report is
-      on the roadmap (section 7).
+- [ ] React to reports within about 24 hours (Apple and Google expect it once the app is in the
+      stores). From the merge of "Nightly work" on, each new report arrives as an e-mail
+      "[hyve up] Neue Meldung: …" with answer buttons; after deciding, set `status` to `resolved`
+      or `rejected` in Supabase → Table Editor → `reports`. (2026-10-26)
 - [ ] Pitch deck (`marketing/pitch/README.md`): fill traction numbers and team backgrounds (the
       supporter amount is set: 5.000 € for 6 months, 2026-10-22); check the LMU/TUM student figures once. Share the deck from its Share menu
       when you want to send it. (2026-10-21)

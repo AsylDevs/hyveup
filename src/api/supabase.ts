@@ -576,7 +576,16 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
           p_reason: reason,
           p_details: details?.trim().slice(0, REPORT_DETAILS_MAX) || null,
         });
-        if (!error) return;
+        if (!error) {
+          // Tell the owner by e-mail (Edge Function "report-notify"). Not awaited: the report is saved
+          // either way, and a missed e-mail goes out with the next report.
+          try {
+            void supabase.functions.invoke('report-notify', { body: {} }).catch(() => undefined);
+          } catch {
+            // Never let the e-mail stop the report.
+          }
+          return;
+        }
         const code = (error as { code?: string }).code;
         if (code === 'P0002') throw new ApiError(REPORT_TARGET_GONE, 'not_allowed');
         if (code === '54000') throw new ApiError(REPORT_LIMIT, 'not_allowed');

@@ -899,6 +899,60 @@ describe('reports', () => {
   });
 });
 
+describe('report notifications', () => {
+  const asService = (sql, params = []) =>
+    db.transaction(async (tx) => {
+      await tx.exec('set local role service_role');
+      return (await tx.query(sql, params)).rows;
+    });
+  const claim = (limit = 100) => asService('select * from public.claim_report_notifications($1)', [limit]);
+
+  it('is only for the Edge Function (service role)', async () => {
+    const can = async (role, fn) =>
+      (await db.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, fn])).rows[0].ok;
+    for (const fn of ['claim_report_notifications(integer)', 'release_report_notifications(uuid[])']) {
+      assert.equal(await can('anon', `public.${fn}`), false, fn);
+      assert.equal(await can('authenticated', `public.${fn}`), false, fn);
+      assert.equal(await can('service_role', `public.${fn}`), true, fn);
+    }
+    await fails(as(jonas, 'select * from public.claim_report_notifications(5)'), PERMISSION_DENIED);
+  });
+
+  it('hands out each open report once, with names and the reporter\'s e-mail', async () => {
+    // Reports from the tests above are still waiting.
+    const waiting = await claim();
+    assert.ok(waiting.length > 0);
+    assert.deepEqual(await claim(), []);
+
+    const ben = await signUp('ben-notify@example.com', { first_name: 'Ben', last_name: 'Kraus', username: 'ben_n' });
+    await as(ben, 'select public.report_content($1, $2, $3, $4)', ['event', SEED.theParty, 'scam', 'Fake-Tickets']);
+    await as(ben, 'select public.report_content($1, $2, $3, $4)', ['organizer', SEED.clubN, 'offensive', null]);
+    const [event, organizer] = await claim();
+    assert.equal(event.target_type, 'event');
+    assert.equal(event.target_name, 'The Party');
+    assert.equal(event.reason, 'scam');
+    assert.equal(event.details, 'Fake-Tickets');
+    assert.equal(event.reporter_name, 'Ben Kraus');
+    assert.equal(event.reporter_email, 'ben-notify@example.com');
+    assert.equal(organizer.target_name, 'Club N!');
+
+    // Reporting the same thing again while it is open is not a new e-mail.
+    await as(ben, 'select public.report_content($1, $2, $3, $4)', ['event', SEED.theParty, 'illegal', null]);
+    assert.deepEqual(await claim(), []);
+
+    // A failed e-mail gives the report back; the limit is respected.
+    await asService('select public.release_report_notifications($1)', [[event.id, organizer.id]]);
+    assert.equal((await claim(1)).length, 1);
+    assert.equal((await claim(1)).length, 1);
+    assert.deepEqual(await claim(), []);
+
+    // Closed reports are never mailed.
+    await as(ben, 'select public.report_content($1, $2, $3, $4)', ['organizer', `user:${jonas}`, 'other', null]);
+    await db.query(`update public.reports set status = 'resolved' where target_id = $1`, [`user:${jonas}`]);
+    assert.deepEqual(await claim(), []);
+  });
+});
+
 describe('hidden content', () => {
   const hide = (user, type, id) => as(user, 'insert into public.hidden_content (target_type, target_id) values ($1, $2)', [type, id]);
   const LIMIT_EXCEEDED = '54000';
