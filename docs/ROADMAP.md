@@ -274,6 +274,13 @@ posted or sent to third parties by the nightly runs.
       photos, alcohol and "Werbung", answers for comments, a weekly numbers table. Starts once the
       owner creates the accounts (see "Needs the owner"). Next: a CapCut template (violet cards,
       logo end card) with the promo video below.
+- [ ] Weekly Reels from the content plan, queued for the Instagram workflow:
+  - [x] Roundup #1 "5 Dinge für dein Wochenende" for Thu 5 Nov 18:00: five real events of 6–8 Nov
+        (one free), text-only cards, 21 s, rendered by `marketing/video/roundup.py`, queued with a
+        hold until the Wednesday re-check. (2026-10-27)
+  - [ ] Wed 4 Nov (growth run): re-check the five events on the venues' pages, re-render if needed,
+        delete the hold. Then Post 2 (build in public, needs the owner on camera, so by hand) and
+        Roundup #2 for Thu 12 Nov.
 - [x] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
       the cloud workspace, plus two variants of the hook. (2026-10-20) 21 s, three hooks
       (`marketing/video/out/promo-A|B|C.mp4` + covers), storyboard, caption and posting checklist in

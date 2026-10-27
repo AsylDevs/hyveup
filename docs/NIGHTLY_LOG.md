@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-27 (growth run, Tuesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:17), so this run worked freely; it stayed
+  in `marketing/`, `public/social/` and `docs/` (no app code changed).
+- Chose the first Thursday roundup Reel (content plan, Post 1 on Thu 5 Nov): the account goes live
+  with Post 0 on Thu 29 Oct, and without a second Reel ready the account would go quiet straight
+  after. The other growth items wait on the owner (Telegram links, store accounts).
+- Researched the weekend 6–8 Nov in public listings and picked five events for 18–30-year-olds:
+  Katzenclub Festival (Feierwerk, Sa), Eine Techno-Sinfonie (Jazzrausch Bigband, Bergson, Sa), last
+  day of the Krishna exhibition (Museum Fünf Kontinente, So), Flohmarkt Olympiapark (Fr + Sa, free,
+  the "Nr. 4 ist gratis" of the hook) and Mina Richman live (Milla, So). Sources in the queue file.
+- New `marketing/video/roundup.py`: hook on our own photo, then five text-only event cards (day,
+  name, place, time, price; free in yellow) and the end card; 21 s, 1.3 MB. Next weeks only need a
+  new entry in `ROUNDUPS`. Queued as `marketing/social/queue/2026-11-05-roundup-1.json` for Thu 5 Nov
+  18:00 with a caption listing the five events.
+- Decided myself (overrule if you like): text-only cards (venue photos need their OK); no @mentions
+  (handles not verified); "Angaben ohne Gewähr" line in the caption; a hold that the Wed 4 Nov
+  growth run removes after re-checking the events (rule added to `marketing/social/README.md`).
+- Checks: social queue tests 13/13; looked at frames of the video (hook, cards, end card).
+- Next growth step: Wed 4 Nov re-check and Roundup #2; Telegram links once they exist.
+- Owner: nothing new. If you'd rather post this Reel by hand with a sound, download it from
+  `public/social/` after the merge and delete the queue file.
+
 ## 2026-10-27 (nightly product run, Tuesday 01:57)
 
 - Checked first: no blockers. PR #13 was merged on 26 Oct (migrations and the `report-notify`

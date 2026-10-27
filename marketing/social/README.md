@@ -80,4 +80,8 @@ One file per post: `marketing/social/queue/<YYYY-MM-DD>-<name>.json`.
   `marketing/content/plan.md` ("Rules that keep the account safe") apply to every caption and video.
 - A post that needs something from the owner first (photo licences, a partner's OK) gets a `hold`
   that says what, and the item goes under "Needs the owner" in `docs/ROADMAP.md`.
-- They never remove a `hold` the owner hasn't cleared, and never touch the GitHub secrets.
+- They never remove a `hold` the owner hasn't cleared, and never touch the GitHub secrets. The one
+  exception is a hold a run set for its own re-check (it says so, e.g. "Set by the growth run …");
+  the run named in it removes it once the check is done.
+- Thursday roundups are rendered by `marketing/video/roundup.py` (events in `ROUNDUPS`, text-only
+  cards, no venue photos) and queued with such a hold until the Wednesday re-check.

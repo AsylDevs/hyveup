@@ -1,0 +1,164 @@
+"""Render the Thursday roundup Reel "Was geht am Wochenende?" (format A of marketing/content/plan.md).
+
+    pip install fonttools brotli --break-system-packages   # once, to read the Rubik .woff2 files
+    python3 marketing/video/roundup.py 2026-11-05          # writes public/social/roundup-<date>.mp4 + cover
+
+1080×1920, 30 fps, H.264, no sound (add a sound in the app if posting by hand). About 21 s:
+hook (2.6 s) · five event cards (3.2 s each) · end card (2.4 s).
+
+Event cards are text only on purpose: venue photos and flyers need the venue's written OK
+(content plan, "Rules that keep the account safe"). Only the hook uses one of our own photos.
+Add a new weekend by adding an entry to ROUNDUPS; check every event the Wednesday before posting.
+"""
+import pathlib
+import subprocess
+import sys
+
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from render import BG, F, PHOTOS, LOGO, VIOLET, WHITE, W, H, FPS, cover, ease, text_center  # noqa: E402
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+OUT = ROOT / 'public' / 'social'
+LILAC = (225, 210, 255)
+YELLOW = (255, 214, 10)
+
+# date of the post -> hook photo, hook lines, five events (day, what, where, when, price, free?)
+ROUNDUPS = {
+    '2026-11-05': {
+        'photo': 'dancing.jpg',
+        'hook': ['5 Dinge für dein', 'Wochenende', 'in München', '(Nr. 4 ist gratis)'],
+        'events': [
+            ('SA 7.11.', 'Katzenclub Festival', 'Feierwerk · Hansastraße 39',
+             'ab 17:30 · Dark Wave & Post-Punk', 'ab 48 €', False),
+            ('SA 7.11.', 'Eine Techno-Sinfonie', 'Bergson Kunstkraftwerk',
+             '18 & 20 Uhr · Jazzrausch Bigband', 'Tickets online', False),
+            ('SO 8.11.', 'Krishna: Religion,\nKunst & Popkultur', 'Museum Fünf Kontinente',
+             'letzter Tag · 9:30–17:30', '6 € · erm. 5 €', False),
+            ('FR + SA', 'Flohmarkt\nOlympiapark', 'Olympiapark · U3 Olympiazentrum',
+             'Fr + Sa · 7–16 Uhr · Vintage & Trödel', 'Eintritt frei', True),
+            ('SO 8.11.', 'Mina Richman live', 'Milla · Glockenbachviertel',
+             'Pop · "Different Flavours of Being Happy"', 'ab 26 €', False),
+        ],
+    },
+}
+
+HOOK_LEN, CARD_LEN, END_LEN = 2.6, 3.2, 2.4
+
+
+def hook_frame(photo, lines, t):
+    img = cover(photo, W, H, 1.12 - 0.08 * t / HOOK_LEN).convert('RGBA')
+    img = Image.alpha_composite(img, Image.new('RGBA', (W, H), (10, 0, 30, 130)))
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for i, line in enumerate(lines):
+        k = ease((t - 0.1 - i * 0.35) / 0.3)
+        if k <= 0:
+            continue
+        a = int(255 * k)
+        y = 560 + i * 140 + int(40 * (1 - k))
+        last = i == len(lines) - 1
+        font = F('bold', 72) if last else F('black', 104)
+        if last:
+            lw = d.textlength(line, font=font)
+            d.rounded_rectangle(((W - lw) / 2 - 30, y + 10, (W + lw) / 2 + 30, y + 112), 34,
+                                fill=YELLOW + (a,))
+            d.text(((W - lw) / 2, y + 18), line, font=font, fill=(30, 0, 80, a))
+        else:
+            text_center(d, y, line, font, alpha=a)
+    return Image.alpha_composite(img, layer).convert('RGB')
+
+
+def card_frame(n, ev, t):
+    day, what, where, when, price, free = ev
+    img = BG.copy().convert('RGBA')
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    k = ease(t / 0.4)
+    a = int(255 * k)
+    dy = int(40 * (1 - k))
+    # Big number, top left of the safe zone.
+    d.text((90, 260 + dy), f'{n}', font=F('black', 220), fill=(255, 255, 255, int(70 * k)))
+    d.text((90, 520 + dy), '/ 5', font=F('bold', 48), fill=LILAC + (a,))
+    # Day pill.
+    font = F('bold', 54)
+    lw = d.textlength(day, font=font)
+    d.rounded_rectangle((90, 640 + dy, 90 + lw + 60, 740 + dy), 50, fill=WHITE + (a,))
+    d.text((120, 655 + dy), day, font=font, fill=VIOLET + (a,))
+    # Title.
+    y = 790
+    for line in what.split('\n'):
+        d.text((90, y + dy), line, font=F('black', 92), fill=WHITE + (a,))
+        y += 108
+    k2 = ease((t - 0.25) / 0.4)
+    a2 = int(255 * k2)
+    d.text((90, y + 30), where, font=F('medium', 48), fill=LILAC + (a2,))
+    d.text((90, y + 100), when, font=F('medium', 44), fill=LILAC + (a2,))
+    # Price, gratis in yellow.
+    k3 = ease((t - 0.5) / 0.35)
+    a3 = int(255 * k3)
+    font = F('black', 64)
+    lw = d.textlength(price, font=font)
+    fill = YELLOW if free else WHITE
+    d.rounded_rectangle((90, y + 200, 90 + lw + 70, y + 310), 55, fill=fill + (a3,))
+    d.text((125, y + 215), price, font=font, fill=(30, 0, 80, a3) if free else VIOLET + (a3,))
+    return Image.alpha_composite(img, layer).convert('RGB')
+
+
+def end_frame(logo, t):
+    img = BG.copy().convert('RGBA')
+    k = ease(t / 0.4)
+    size = int(400 * (0.85 + 0.15 * k))
+    lg = logo.resize((size, int(size * logo.height / logo.width)), Image.LANCZOS)
+    lg.putalpha(lg.getchannel('A').point(lambda v: int(v * k)))
+    img.alpha_composite(lg, ((W - lg.width) // 2, 500 + (400 - size) // 2))
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    a = int(255 * ease((t - 0.3) / 0.4))
+    text_center(d, 1000, 'Alle Events + Deals', F('bold', 62), alpha=a)
+    text_center(d, 1080, 'auf einer Karte', F('bold', 62), alpha=a)
+    a3 = int(255 * ease((t - 0.6) / 0.4))
+    font = F('bold', 50)
+    label = 'hyveup.de/willkommen'
+    lw = d.textlength(label, font=font)
+    d.rounded_rectangle(((W - lw) / 2 - 40, 1220, (W + lw) / 2 + 40, 1330), 55, fill=WHITE + (a3,))
+    d.text(((W - lw) / 2, 1245), label, font=font, fill=VIOLET + (a3,))
+    text_center(d, 1370, 'Speichern, damit du\'s Samstag noch findest', F('medium', 40),
+                fill=LILAC, alpha=a3)
+    return Image.alpha_composite(img, layer).convert('RGB')
+
+
+def render(date):
+    spec = ROUNDUPS[date]
+    photo = Image.open(PHOTOS / spec['photo']).convert('RGB')
+    logo = Image.open(LOGO).convert('RGBA')
+    parts = [(HOOK_LEN, lambda t: hook_frame(photo, spec['hook'], t))]
+    for i, ev in enumerate(spec['events']):
+        parts.append((CARD_LEN, lambda t, i=i, ev=ev: card_frame(i + 1, ev, t)))
+    parts.append((END_LEN, lambda t: end_frame(logo, t)))
+    OUT.mkdir(parents=True, exist_ok=True)
+    out = OUT / f'roundup-{date}.mp4'
+    cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+           '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium',
+           '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(out)]
+    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    prev = None
+    for p, (length, fn) in enumerate(parts):
+        for f in range(round(length * FPS)):
+            frame = fn(f / FPS)
+            if prev is not None and f < 5:
+                frame = Image.blend(prev, frame, (f + 1) / 6)
+            if p == 0 and f == round(2.2 * FPS):
+                frame.save(OUT / f'roundup-{date}-cover.jpg', quality=88)
+            ff.stdin.write(frame.tobytes())
+            last = frame
+        prev = last
+    ff.stdin.close()
+    ff.wait()
+    print(out.relative_to(ROOT), f'{out.stat().st_size / 1e6:.1f} MB')
+
+
+if __name__ == '__main__':
+    for d in sys.argv[1:] or list(ROUNDUPS):
+        render(d)
