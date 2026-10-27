@@ -3,6 +3,34 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-27 (nightly product run, Tuesday 01:57)
+
+- Checked first: no blockers. PR #13 was merged on 26 Oct (migrations and the `report-notify`
+  function deployed by their workflows, both green), so tonight opens a new "Nightly work".
+  Tuesday, so one focused item.
+- Chose loading, error and empty states for the event screens (roadmap 6): once Production
+  switches to Supabase, Karte and Entdecke showed nothing at all while the events load, on a bad
+  network or when nothing matches the filters, and nothing ever said why. These are the first
+  screens every new user sees, so this matters before real users and organizers arrive.
+- Karte (map card and list) and Entdecke now say "Events werden geladen …", or "Events konnten
+  nicht geladen werden." with "Erneut versuchen", or "Gerade sind keine Events geplant." with
+  "Event erstellen", or "Keine Events für diese Filter." with "Filter zurücksetzen". Events
+  already on screen stay when a reload fails; after 20 s without an answer the error shows.
+- Two bugs found on the way and fixed: (1) opening a shared link or reloading the web page on a
+  screen other than the start page never restored the login or loaded the events (only the
+  splash started the app); on Supabase that meant an empty map after every reload. (2) The list
+  view crashed when there were no events. Events now also load without waiting for the login
+  check.
+- Decided myself (overrule if you like): the wording above ("du"); the feed keeps showing all
+  events when the filters match none (as before) instead of an empty page; 20 s timeout.
+- Checks: typecheck, lint, 181 unit tests (6 new), 72 database tests, social queue tests, web
+  export, smoke test 16/16 (new flow: filters without results, message and reset). Looked at
+  screenshots of the filter message (map and list) and of a build pointed at an unreachable
+  backend (loading, then the error on map and feed).
+- Next steps of this item: the same states on the event page, organizer profile and Profil;
+  then an offline banner and reloading when the app comes back to the foreground.
+- Owner: nothing new.
+
 ## 2026-10-26 (growth run, Monday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:05), so this run worked freely; it stayed
