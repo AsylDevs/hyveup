@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EventMap } from '@/components/EventMap';
 import { EventOfTheDay, MapEventCard, PopularRow, TodayTile } from '@/components/EventCards';
+import { EventsState } from '@/components/EventsState';
 import { FilterSheet } from '@/components/FilterSheet';
 import { MapPinOnMap } from '@/components/Glyphs';
 import { SearchBar } from '@/components/SearchBar';
@@ -21,9 +22,10 @@ import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Menu, Navigation } from '@/components/icons';
 import { Muted, SectionTitle } from '@/components/ui';
 import { MUNICH } from '@/data/events';
+import { eventsView } from '@/lib/eventsView';
 import { applyFilters } from '@/lib/filters';
 import { useApp, useEvents } from '@/store/app';
-import { DESIGN_WIDTH, colors, shadow } from '@/theme';
+import { DESIGN_WIDTH, colors, radius, shadow } from '@/theme';
 
 /** "Karte" tab: the event map with a card carousel, plus the list view and filter sheet. */
 export default function KarteScreen() {
@@ -33,6 +35,8 @@ export default function KarteScreen() {
   const filters = useApp((s) => s.filters);
   const events = useEvents();
   const visible = useMemo(() => applyFilters(events, filters), [events, filters]);
+  const status = useApp((s) => s.eventsStatus);
+  const view = eventsView(status, events.length, visible.length);
   const [mode, setMode] = useState<'map' | 'list'>('map');
   const [filterOpen, setFilterOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(events[0]?.id ?? null);
@@ -69,41 +73,47 @@ export default function KarteScreen() {
   if (mode === 'list') {
     const today = visible.filter((e) => e.date === '2025-01-25');
     const popular = visible.filter((e) => e.popular);
-    const highlight = visible.find((e) => e.eventOfTheDay) ?? events[0];
+    const highlight = visible.find((e) => e.eventOfTheDay) ?? visible[0];
     return (
       <View style={[styles.root, { backgroundColor: colors.background }]}>
         <ScrollView contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE + insets.bottom }}>
           <View style={{ paddingHorizontal: 16, marginBottom: 28 }}>{search}</View>
 
-          <SectionTitle title="Heute" />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
-            {(today.length ? today : visible).map((e) => (
-              <TodayTile key={e.id} event={e} onPress={() => open(e.id)} />
-            ))}
-          </ScrollView>
+          {view !== 'list' || !highlight ? (
+            <EventsState view={view === 'list' ? 'filtered' : view} style={{ marginTop: 48 }} />
+          ) : (
+            <>
+              <SectionTitle title="Heute" />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
+                {(today.length ? today : visible).map((e) => (
+                  <TodayTile key={e.id} event={e} onPress={() => open(e.id)} />
+                ))}
+              </ScrollView>
 
-          <View style={{ marginTop: 28 }}>
-            <SectionTitle title="Popular" action="View more" onAction={() => setFilterOpen(true)} />
-            <View style={{ gap: 14 }}>
-              {popular.map((e) => (
-                <PopularRow key={e.id} event={e} onPress={() => open(e.id)} />
-              ))}
-              {popular.length === 0 ? <Muted style={{ paddingHorizontal: 16 }}>Keine Events für diese Filter.</Muted> : null}
-            </View>
-          </View>
+              <View style={{ marginTop: 28 }}>
+                <SectionTitle title="Popular" action="View more" onAction={() => setFilterOpen(true)} />
+                <View style={{ gap: 14 }}>
+                  {popular.map((e) => (
+                    <PopularRow key={e.id} event={e} onPress={() => open(e.id)} />
+                  ))}
+                  {popular.length === 0 ? <Muted style={{ paddingHorizontal: 16 }}>Keine beliebten Events für diese Filter.</Muted> : null}
+                </View>
+              </View>
 
-          <View style={{ marginVertical: 32 }}>
-            <EventOfTheDay event={highlight} onPress={() => open(highlight.id)} />
-          </View>
+              <View style={{ marginVertical: 32 }}>
+                <EventOfTheDay event={highlight} onPress={() => open(highlight.id)} />
+              </View>
 
-          <SectionTitle title="Demnächst" />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
-            {visible
-              .filter((e) => e.date !== '2025-01-25')
-              .map((e) => (
-                <TodayTile key={e.id} event={e} onPress={() => open(e.id)} />
-              ))}
-          </ScrollView>
+              <SectionTitle title="Demnächst" />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
+                {visible
+                  .filter((e) => e.date !== '2025-01-25')
+                  .map((e) => (
+                    <TodayTile key={e.id} event={e} onPress={() => open(e.id)} />
+                  ))}
+              </ScrollView>
+            </>
+          )}
         </ScrollView>
         <FilterSheet visible={filterOpen} onClose={() => setFilterOpen(false)} />
       </View>
@@ -147,7 +157,9 @@ export default function KarteScreen() {
           getItemLayout={(_, index) => ({ length: cardWidth + cardGap, offset: (cardWidth + cardGap) * index, index })}
           onMomentumScrollEnd={onCarouselEnd}
           renderItem={({ item }) => <MapEventCard event={item} width={cardWidth} onPress={() => open(item.id)} />}
-          ListEmptyComponent={<Muted style={{ width: width - 64, textAlign: 'center' }}>Keine Events für diese Filter.</Muted>}
+          ListEmptyComponent={
+            view !== 'list' ? <EventsState view={view} style={[styles.stateCard, shadow(1), { width: cardWidth }]} /> : null
+          }
         />
       </View>
 
@@ -172,4 +184,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   hList: { paddingHorizontal: 16, gap: 14, paddingBottom: 4 },
+  stateCard: { backgroundColor: colors.white, borderRadius: radius.lg, paddingVertical: 20 },
 });

@@ -132,7 +132,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
       (used by `event_cards`, `claim_voucher()` and the new `my_vouchers()`). Same on the mock;
       section 5 of the Nutzungsbedingungen updated. (2026-10-13) Reaches the live database when
       "Nightly work" is merged into `main`.
-- [ ] Empty, loading and error states on every screen.
+- [ ] Empty, loading and error states on every screen. Steps:
+  - [x] Karte (map card and list) and Entdecke (2026-10-27): "Events werden geladen …", an error
+        with "Erneut versuchen" (also after 20 s without an answer), "Gerade sind keine Events
+        geplant." with "Event erstellen", and "Keine Events für diese Filter." with "Filter
+        zurücksetzen". Events already on screen stay when a reload fails. Fixed on the way: the
+        list view crashed with no events, and opening a link or reloading the web page directly
+        on a screen never restored the login or loaded the events (only the splash started the
+        app). Built from existing styles (no Figma frame; added to the design check list).
+  - [ ] Event page, organizer profile, Profil numbers and "Ausgeblendet & blockiert": loading
+        and error with "Erneut versuchen" instead of a blank screen.
+  - [ ] Offline banner, and reloading the events when the app comes back to the foreground.
 - [x] Simple numbers for organizers on their own profile: how often each event was saved and how
       many vouchers were claimed (the outreach kit promises these). (2026-10-21) The company Profil
       shows "Ihre Events wurden 642× gespeichert und 1 Voucher geholt." above the events and a
@@ -264,6 +274,13 @@ posted or sent to third parties by the nightly runs.
       photos, alcohol and "Werbung", answers for comments, a weekly numbers table. Starts once the
       owner creates the accounts (see "Needs the owner"). Next: a CapCut template (violet cards,
       logo end card) with the promo video below.
+- [ ] Weekly Reels from the content plan, queued for the Instagram workflow:
+  - [x] Roundup #1 "5 Dinge für dein Wochenende" for Thu 5 Nov 18:00: five real events of 6–8 Nov
+        (one free), text-only cards, 21 s, rendered by `marketing/video/roundup.py`, queued with a
+        hold until the Wednesday re-check. (2026-10-27)
+  - [ ] Wed 4 Nov (growth run): re-check the five events on the venues' pages, re-render if needed,
+        delete the hold. Then Post 2 (build in public, needs the owner on camera, so by hand) and
+        Roundup #2 for Thu 12 Nov.
 - [x] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
       the cloud workspace, plus two variants of the hook. (2026-10-20) 21 s, three hooks
       (`marketing/video/out/promo-A|B|C.mp4` + covers), storyboard, caption and posting checklist in
@@ -409,3 +426,6 @@ posted or sent to third parties by the nightly runs.
       And the profile picture / logo (2026-10-24): on "Profil bearbeiten" the grey circle shows
       the picture with a small purple camera badge, "Profilbild ändern" (purple) and "Entfernen"
       (muted) under it; people without a picture get the neon initials disc the organizers use.
+      And the event screens' loading, error and empty messages (2026-10-27): centred title in
+      medium, a muted line and a small purple button; on the map in a white card where the event
+      cards sit, in the list under the search bar, in the feed in white on black.

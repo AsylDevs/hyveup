@@ -334,6 +334,26 @@ async def flow_event(pg, base):
     await shot(pg, 'organizer')
 
 
+async def flow_empty_filters(pg, base):
+    await login(pg, base, 'emma@hyve.de')
+    # No sample event is in "Business": the map card and the list say so and reset the filters.
+    await click_top(pg, '[aria-label="Suche: München"]')
+    await expect_text(pg, 'Categories')
+    await pg.wait_for_timeout(600)  # the sheet slides in
+    await click_top(pg, 'div', 'Business')
+    await click_top(pg, 'div', 'Apply')
+    await expect_text(pg, 'Keine Events für diese Filter.')
+    await pg.wait_for_timeout(600)  # the sheet slides out
+    await shot(pg, 'map-filtered')
+    await pg.get_by_label('Listenansicht').click()
+    await expect_text(pg, 'Filter zurücksetzen')
+    await shot(pg, 'list-filtered')
+    await click_top(pg, 'div', 'Filter zurücksetzen')
+    await expect_text(pg, 'Heute')
+    await pg.get_by_label('Kartenansicht').click()
+    await expect_text(pg, 'The Party')
+
+
 async def flow_report(pg, base):
     state = "k => JSON.parse(localStorage.getItem('hyveup-app')).state[k]"
     # Signed out (direct link), the report goes out by e-mail.
@@ -626,6 +646,7 @@ FLOWS_ALL = [
     ('remembers the login after a restart, logout forgets it', flow_remembers_login),
     ('legal pages from the login screen and by direct link', flow_legal_without_account),
     ('event page and organizer profile', flow_event),
+    ('filters without results: message and reset', flow_empty_filters),
     ('voucher code shows after claiming, needs a login, stays claimed', flow_voucher),
     ('report an event and an organizer, hide and block, saved with the account, undo in Profil', flow_report),
     ('user sign-up', flow_user_signup),

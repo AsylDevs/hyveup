@@ -77,7 +77,9 @@ that might not happen.
 
 ### Week 1 (2.–8.11.): Hello, München
 
-**Post 1 · Thu · Format A · "Was geht am Wochenende?" #1**
+**Post 1 · Thu · Format A · "Was geht am Wochenende?" #1** (rendered and queued on 27 Oct:
+`public/social/roundup-2026-11-05.mp4`, queue file `2026-11-05-roundup-1.json`; events re-checked
+by the growth run on Wed 4 Nov)
 - Hook (on screen, first 1.5 s, over a fast clip of a dance floor or the app map zooming into
   München): **"5 Dinge, die du dieses Wochenende in München machen kannst (Nr. 4 ist gratis)"**
 - Alternative hooks: "Wochenende und noch keinen Plan? Hier sind 5." / "Stop scrolling, plan dein

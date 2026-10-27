@@ -16,6 +16,9 @@ export type Draft = Partial<Omit<SignUpInput, 'password'>>;
 
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
+/** After this long without an answer, the event screens show the error with "Erneut versuchen". */
+export const EVENTS_TIMEOUT_MS = 20_000;
+
 type AppState = {
   hasOnboarded: boolean;
   profile: Profile | null;
@@ -150,21 +153,29 @@ export const useApp = create<AppState>()(
 
         // Resolves once the session is known; events, likes and vouchers keep loading in the background.
         start: async () => {
+          // Events don't wait for the session: if that hangs (offline), the screens can still show loading and the error.
+          void get().loadEvents();
           try {
             set({ profile: await api.auth.currentProfile() });
           } catch {
             // Offline: keep the saved profile.
           }
-          void get().loadEvents();
           void loadPersonal().catch(() => {});
         },
 
         loadEvents: async () => {
           set({ eventsStatus: 'loading' });
+          // A request that hangs (bad mobile network) must not leave the screens loading forever: show
+          // the error after a while so "Erneut versuchen" appears; a late answer still counts.
+          const timer = setTimeout(() => {
+            if (get().eventsStatus === 'loading') set({ eventsStatus: 'error' });
+          }, EVENTS_TIMEOUT_MS);
           try {
             set({ events: await api.events.list(), eventsStatus: 'ready' });
           } catch {
             set({ eventsStatus: 'error' });
+          } finally {
+            clearTimeout(timer);
           }
         },
 
