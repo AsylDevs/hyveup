@@ -33,6 +33,36 @@ describe('starting the app', () => {
     expect(app().events.some((e) => e.id === 'the-party')).toBe(true);
   });
 
+  it('keeps the events on screen when a reload fails', async () => {
+    const { api } = require('@/api');
+    const list = jest.spyOn(api.events, 'list').mockRejectedValueOnce(new Error('offline'));
+    const before = app().events.length;
+    await app().loadEvents();
+    expect(list).toHaveBeenCalled();
+    expect(app().eventsStatus).toBe('error');
+    expect(app().events.length).toBe(before);
+    await app().loadEvents();
+    expect(app().eventsStatus).toBe('ready');
+  });
+
+  it('shows the error when the backend never answers, and takes a late answer', async () => {
+    jest.useFakeTimers();
+    try {
+      const { api } = require('@/api');
+      let answer: (events: unknown[]) => void = () => {};
+      jest.spyOn(api.events, 'list').mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+      const loading = app().loadEvents();
+      expect(app().eventsStatus).toBe('loading');
+      jest.advanceTimersByTime(store.EVENTS_TIMEOUT_MS);
+      expect(app().eventsStatus).toBe('error');
+      answer([]);
+      await loading;
+      expect(app().eventsStatus).toBe('ready');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('restores the session after a restart', async () => {
     await store.startApp();
     await app().login('mia@example.com', 'secret1');

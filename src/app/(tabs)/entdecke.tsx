@@ -5,6 +5,7 @@ import { FlatList, Pressable, Share as RNShare, StyleSheet, Text, View, type Vie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DealPill } from '@/components/EventCards';
+import { EventsState } from '@/components/EventsState';
 import { FeedVideo } from '@/components/FeedVideo';
 import { OrgAvatar } from '@/components/Organizer';
 import { SearchBar } from '@/components/SearchBar';
@@ -12,6 +13,7 @@ import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Heart, Share } from '@/components/icons';
 import { Row } from '@/components/ui';
 import { formatDate, type HyveEvent } from '@/data/events';
+import { eventsView } from '@/lib/eventsView';
 import { applyFilters } from '@/lib/filters';
 import { useApp, useEvents } from '@/store/app';
 import { colors, fonts, radius, shadow } from '@/theme';
@@ -25,6 +27,9 @@ export default function EntdeckeScreen() {
   const [height, setHeight] = useState(0);
   const filters = useApp((s) => s.filters);
   const events = useEvents();
+  const status = useApp((s) => s.eventsStatus);
+  // When nothing matches the filters the feed shows all events, so only loading, error and "no events" remain.
+  const view = eventsView(status, events.length, events.length);
   const feed = useMemo(() => {
     const list = applyFilters(events, filters);
     return list.length ? list : events;
@@ -55,6 +60,11 @@ export default function EntdeckeScreen() {
             <FeedItem event={item} height={height} bottomInset={TAB_BAR_SPACE + insets.bottom} playing={focused && item.id === activeId} />
           )}
         />
+      ) : null}
+      {view !== 'list' ? (
+        <View style={[StyleSheet.absoluteFill, styles.state]}>
+          <EventsState view={view} tone="dark" />
+        </View>
       ) : null}
       <View style={[styles.search, { top: insets.top + 12 }]} pointerEvents="box-none">
         <SearchBar value={filters.city || 'München'} onPress={() => router.navigate('/karte')} />
@@ -118,6 +128,7 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.black },
   search: { position: 'absolute', left: 16, right: 16 },
+  state: { justifyContent: 'center', paddingBottom: 80 },
   actions: { position: 'absolute', right: 18, alignItems: 'center', gap: 26 },
   action: { alignItems: 'center', gap: 4 },
   actionText: { fontFamily: fonts.regular, fontSize: 11, color: colors.white },

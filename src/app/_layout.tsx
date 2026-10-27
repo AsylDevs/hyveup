@@ -9,12 +9,19 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
+import { startApp } from '@/store/app';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({ Rubik_400Regular, Rubik_500Medium, Rubik_600SemiBold, Rubik_700Bold });
+
+  // Restore the session and load the events on every way in, not only through the splash: a shared
+  // link or a reload on the web opens a screen directly. Runs once per app start.
+  useEffect(() => {
+    startApp().catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!loaded && !error) return;
