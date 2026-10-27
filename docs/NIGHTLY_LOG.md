@@ -23,7 +23,10 @@ the owner needs to do.
   growth run removes after re-checking the events (rule added to `marketing/social/README.md`).
 - Checks: social queue tests 13/13; looked at frames of the video (hook, cards, end card).
 - Next growth step: Wed 4 Nov re-check and Roundup #2; Telegram links once they exist.
-- Owner: nothing new. If you'd rather post this Reel by hand with a sound, download it from
+- Merge: not done. CI and Vercel were green on the head (d5776cc), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but this session's
+  permission check refused the merge call again, so PR #14 stays open.
+- Owner: merge PR #14 (loading/error states and the queued Reel). If you'd rather post this Reel by hand with a sound, download it from
   `public/social/` after the merge and delete the queue file.
 
 ## 2026-10-27 (nightly product run, Tuesday 01:57)
