@@ -25,7 +25,11 @@ the owner needs to do.
   the format, not a date.
 - Next growth step: Wed 4 Nov re-check of Roundup #1 and Roundup #2; follow-ups 6 days after the
   first mails; the next 10 organizers once answers come in.
-- Owner: send the mails from Mon 2 Nov (about 2 minutes each) and set the tracker status.
+- Merge: not done. CI and Vercel were green on the head (546cafe), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but this session's
+  permission check refused the merge call again, so PR #15 stays open.
+- Owner: merge PR #15; send the mails from Mon 2 Nov (about 2 minutes each) and set the tracker
+  status.
 
 ## 2026-10-28 (nightly product run, Wednesday 01:57)
 
