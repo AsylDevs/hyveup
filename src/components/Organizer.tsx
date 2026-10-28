@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OrganizerEventCard, type CardStats } from '@/components/EventCards';
 import { CircleCheck, Flag, Pencil } from '@/components/icons';
+import { LoadError } from '@/components/LoadError';
 import { BackButton, Button } from '@/components/ui';
 import type { HyveEvent, Organizer } from '@/data/events';
 import { colors, fonts } from '@/theme';
@@ -65,6 +66,10 @@ type Props = {
   /** Shown instead of the list when the organizer has no events yet. */
   empty?: { text: string; action?: string; onAction?: () => void };
   bottomSpace?: number;
+  /** The events are still loading: a spinner instead of the list or `empty`. */
+  loading?: boolean;
+  /** The events couldn't be loaded: the message with "Erneut versuchen" instead of the list or `empty`. */
+  onRetry?: () => void;
   /** Own profile: saves and vouchers per event id, shown on the cards and summed up above them. */
   stats?: Record<string, CardStats>;
 };
@@ -85,7 +90,7 @@ export function sumStats(events: HyveEvent[], stats: Record<string, CardStats>) 
 }
 
 /** Organizer ("Club N!") profile: logo, name with verified check, contact lines and the organizer's events. */
-export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, footer, empty, bottomSpace = 32, stats }: Props) {
+export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, footer, empty, bottomSpace = 32, stats, loading, onRetry }: Props) {
   const totals = stats ? sumStats(events, stats) : null;
   const open = (id: string) => router.push({ pathname: '/event/[id]', params: { id } });
   return (
@@ -135,7 +140,11 @@ export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, 
           {events.map((e) => (
             <OrganizerEventCard key={e.id} event={e} onPress={() => open(e.id)} stats={stats?.[e.id]} />
           ))}
-          {events.length === 0 && empty ? (
+          {onRetry ? (
+            <LoadError title="Ihre Events konnten nicht geladen werden." text="Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal." onRetry={onRetry} style={styles.empty} />
+          ) : loading ? (
+            <ActivityIndicator color={colors.primary} style={{ marginTop: 12 }} />
+          ) : events.length === 0 && empty ? (
             <View style={styles.empty}>
               <Text style={styles.emptyText}>{empty.text}</Text>
               {empty.action ? <Button compact title={empty.action} onPress={empty.onAction} style={{ alignSelf: 'center' }} /> : null}

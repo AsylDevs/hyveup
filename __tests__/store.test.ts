@@ -63,6 +63,40 @@ describe('starting the app', () => {
     }
   });
 
+  it('fetches one event or organizer by id, null when it does not exist', async () => {
+    await expect(store.fetchEvent('the-party')).resolves.toMatchObject({ id: 'the-party' });
+    await expect(store.fetchEvent('gibt-es-nicht')).resolves.toBeNull();
+    const club = await store.fetchOrganizer('n-club');
+    expect(club.organizer?.id).toBe('n-club');
+    expect(club.events.length).toBeGreaterThan(0);
+    await expect(store.fetchOrganizer('gibt-es-nicht')).resolves.toMatchObject({ organizer: null });
+  });
+
+  it('reports an error (not "not found") when one event or organizer cannot be loaded', async () => {
+    const { api } = require('@/api');
+    jest.spyOn(api.events, 'get').mockRejectedValueOnce(new Error('offline'));
+    await expect(store.fetchEvent('the-party')).rejects.toThrow('offline');
+    jest.spyOn(api.organizers, 'get').mockRejectedValueOnce(new Error('offline'));
+    await expect(store.fetchOrganizer('n-club')).rejects.toThrow('offline');
+  });
+
+  it('gives up on one event or organizer when the backend never answers', async () => {
+    jest.useFakeTimers();
+    try {
+      const { api } = require('@/api');
+      const { TimeoutError } = require('@/lib/withTimeout');
+      jest.spyOn(api.events, 'get').mockReturnValueOnce(new Promise(() => {}));
+      const event = store.fetchEvent('the-party');
+      jest.spyOn(api.organizers, 'get').mockReturnValueOnce(new Promise(() => {}));
+      const organizer = store.fetchOrganizer('n-club');
+      jest.advanceTimersByTime(store.EVENTS_TIMEOUT_MS);
+      await expect(event).rejects.toBeInstanceOf(TimeoutError);
+      await expect(organizer).rejects.toBeInstanceOf(TimeoutError);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('restores the session after a restart', async () => {
     await store.startApp();
     await app().login('mia@example.com', 'secret1');

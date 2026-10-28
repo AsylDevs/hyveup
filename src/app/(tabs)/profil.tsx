@@ -54,7 +54,7 @@ function UserProfile({ profile }: { profile: Profile | null }) {
 }
 
 function CompanyProfile({ profile }: { profile: Profile }) {
-  const { organizer: published, events } = useOrganizer(profile.organizerId);
+  const { organizer: published, events, error, retry } = useOrganizer(profile.organizerId);
   const stats = useEventStats();
   // Contact details come from the profile (edited here); logo and verification from the organizer.
   const organizer: Organizer = {
@@ -72,6 +72,8 @@ function CompanyProfile({ profile }: { profile: Profile }) {
       organizer={organizer}
       events={events}
       stats={stats}
+      loading={!!profile.organizerId && published === undefined && !error}
+      onRetry={error ? retry : undefined}
       onBack={() => router.navigate('/karte')}
       onEdit={() => router.push('/profile-edit')}
       empty={{ text: 'Sie haben noch keine Events erstellt.', action: 'Event erstellen', onAction: () => router.navigate('/erstelle') }}

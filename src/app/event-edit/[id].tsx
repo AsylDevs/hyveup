@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { api, messageOf, type HyveEvent } from '@/api';
+import { messageOf, type HyveEvent } from '@/api';
 import { EventForm } from '@/components/EventForm';
+import { LoadError } from '@/components/LoadError';
 import { Trash } from '@/components/icons';
 import { BackButton, Button } from '@/components/ui';
-import { useApp } from '@/store/app';
+import { fetchEvent, useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 /**
@@ -21,7 +22,8 @@ export default function EventEdit() {
   const updateEvent = useApp((s) => s.updateEvent);
   const deleteEvent = useApp((s) => s.deleteEvent);
   // Loaded fresh: the cached copy may lack the voucher code, which only the creator gets.
-  const [loaded, setLoaded] = useState<{ id: string; event: HyveEvent | null } | null>(null);
+  const [loaded, setLoaded] = useState<{ id: string; attempt: number; event?: HyveEvent | null; error?: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -30,19 +32,31 @@ export default function EventEdit() {
   useEffect(() => {
     if (!id) return;
     let active = true;
-    api.events
-      .get(id)
-      .catch(() => null)
-      .then((event) => {
-        if (active) setLoaded({ id, event });
-      });
+    fetchEvent(id).then(
+      (event) => {
+        if (active) setLoaded({ id, attempt, event });
+      },
+      () => {
+        if (active) setLoaded({ id, attempt, error: true });
+      },
+    );
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, attempt]);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace({ pathname: '/event/[id]', params: { id } }));
-  const event = loaded?.id === id ? loaded.event : undefined;
+  const current = loaded?.id === id && loaded.attempt === attempt ? loaded : undefined;
+  const event = current?.event;
+
+  if (current?.error) {
+    return (
+      <View style={[styles.missing, { paddingTop: insets.top + 16 }]}>
+        <BackButton onPress={back} />
+        <LoadError title="Event konnte nicht geladen werden." onRetry={() => setAttempt((a) => a + 1)} style={{ marginTop: 48 }} />
+      </View>
+    );
+  }
 
   if (event === undefined || !event || !profile || event.createdBy !== profile.id) {
     return (
