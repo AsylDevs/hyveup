@@ -3,8 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { TimeoutError, withTimeout } from '@/lib/withTimeout';
 
 describe('withTimeout', () => {
-  beforeEach(() => jest.useFakeTimers());
-  afterEach(() => jest.useRealTimers());
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
 
   it('passes an answer that arrives in time', async () => {
     await expect(withTimeout(Promise.resolve(42), 1000)).resolves.toBe(42);

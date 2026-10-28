@@ -20,6 +20,9 @@ export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 /** After this long without an answer, the event screens show the error with "Erneut versuchen". */
 export const EVENTS_TIMEOUT_MS = 20_000;
 
+/** Coming back to the app after this long reloads the events (new events, changed times). */
+export const EVENTS_STALE_MS = 5 * 60_000;
+
 type AppState = {
   hasOnboarded: boolean;
   profile: Profile | null;
@@ -44,10 +47,17 @@ type AppState = {
   /** Events from the backend (cached for the map, list and feed). */
   events: HyveEvent[];
   eventsStatus: LoadStatus;
+  /** When the events last loaded (ms), 0 before that. In memory only. */
+  eventsLoadedAt: number;
 
   /** Restores the session and loads events, likes and vouchers. Use `startApp()` instead. */
   start: () => Promise<void>;
   loadEvents: () => Promise<void>;
+  /**
+   * Reloads the events when the last load failed or is older than `EVENTS_STALE_MS`: called when
+   * the app comes back to the foreground and when the browser is back online.
+   */
+  refreshEvents: () => Promise<void>;
   finishOnboarding: () => void;
   updateDraft: (patch: Draft) => void;
   login: (email: string, password: string) => Promise<void>;
@@ -151,6 +161,7 @@ export const useApp = create<AppState>()(
         // The mock knows its sample events right away, so the first screen isn't empty.
         events: api.kind === 'mock' ? sampleEvents.map(withoutDealCode) : [],
         eventsStatus: 'idle',
+        eventsLoadedAt: 0,
 
         // Resolves once the session is known; events, likes and vouchers keep loading in the background.
         start: async () => {
@@ -172,12 +183,18 @@ export const useApp = create<AppState>()(
             if (get().eventsStatus === 'loading') set({ eventsStatus: 'error' });
           }, EVENTS_TIMEOUT_MS);
           try {
-            set({ events: await api.events.list(), eventsStatus: 'ready' });
+            set({ events: await api.events.list(), eventsStatus: 'ready', eventsLoadedAt: Date.now() });
           } catch {
             set({ eventsStatus: 'error' });
           } finally {
             clearTimeout(timer);
           }
+        },
+
+        refreshEvents: async () => {
+          const { eventsStatus, eventsLoadedAt } = get();
+          if (eventsStatus === 'idle' || eventsStatus === 'loading') return;
+          if (eventsStatus === 'error' || Date.now() - eventsLoadedAt >= EVENTS_STALE_MS) await get().loadEvents();
         },
 
         finishOnboarding: () => set({ hasOnboarded: true }),

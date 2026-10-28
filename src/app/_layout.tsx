@@ -7,9 +7,9 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
 
-import { startApp } from '@/store/app';
+import { startApp, useApp } from '@/store/app';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -21,6 +21,20 @@ export default function RootLayout() {
   // link or a reload on the web opens a screen directly. Runs once per app start.
   useEffect(() => {
     startApp().catch(() => {});
+  }, []);
+
+  // Back in the foreground after a while, or back online in the browser: reload stale or failed events.
+  useEffect(() => {
+    const refresh = () => void useApp.getState().refreshEvents();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh();
+    });
+    const online = Platform.OS === 'web' && typeof window !== 'undefined';
+    if (online) window.addEventListener('online', refresh);
+    return () => {
+      sub.remove();
+      if (online) window.removeEventListener('online', refresh);
+    };
   }, []);
 
   useEffect(() => {

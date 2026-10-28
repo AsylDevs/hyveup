@@ -63,6 +63,31 @@ describe('starting the app', () => {
     }
   });
 
+  it('reloads the events in the foreground only when they are old or failed', async () => {
+    await store.startApp();
+    await app().loadEvents();
+    const { api } = require('@/api');
+    const list = jest.spyOn(api.events, 'list');
+    await app().refreshEvents();
+    expect(list).not.toHaveBeenCalled();
+
+    const now = Date.now();
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(now + store.EVENTS_STALE_MS);
+    try {
+      await app().refreshEvents();
+      expect(list).toHaveBeenCalledTimes(1);
+      expect(app().eventsStatus).toBe('ready');
+    } finally {
+      clock.mockRestore();
+    }
+
+    list.mockRejectedValueOnce(new Error('offline'));
+    await app().loadEvents();
+    expect(app().eventsStatus).toBe('error');
+    await app().refreshEvents();
+    expect(app().eventsStatus).toBe('ready');
+  });
+
   it('fetches one event or organizer by id, null when it does not exist', async () => {
     await expect(store.fetchEvent('the-party')).resolves.toMatchObject({ id: 'the-party' });
     await expect(store.fetchEvent('gibt-es-nicht')).resolves.toBeNull();

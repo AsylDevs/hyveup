@@ -140,9 +140,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
         list view crashed with no events, and opening a link or reloading the web page directly
         on a screen never restored the login or loaded the events (only the splash started the
         app). Built from existing styles (no Figma frame; added to the design check list).
-  - [ ] Event page, organizer profile, Profil numbers and "Ausgeblendet & blockiert": loading
-        and error with "Erneut versuchen" instead of a blank screen.
-  - [ ] Offline banner, and reloading the events when the app comes back to the foreground.
+  - [x] Event page, organizer profile, "Event bearbeiten", company Profil and "Ausgeblendet &
+        blockiert" (2026-10-28): a failed load, or 20 s without an answer, says "Event / Veranstalter
+        konnte nicht geladen werden." with "Erneut versuchen" (until now: "nicht gefunden" or an
+        endless spinner). Company Profil shows a spinner while its events load and "Ihre Events
+        konnten nicht geladen werden." with "Erneut versuchen" instead of "Sie haben noch keine
+        Events erstellt."; a name in "Ausgeblendet & blockiert" that can't load no longer reads as
+        deleted. The saves/voucher numbers stay hidden when they fail (a bonus; decided).
+  - [x] Reloading the events when the app comes back to the foreground after 5 minutes or after a
+        failed load, and when the browser is back online (2026-10-28).
+  - [ ] Offline banner. Needs `expo-network` (native, so a new development build); the error
+        messages with "Erneut versuchen" cover the case until then, so this waits for the next build.
 - [x] Simple numbers for organizers on their own profile: how often each event was saved and how
       many vouchers were claimed (the outreach kit promises these). (2026-10-21) The company Profil
       shows "Ihre Events wurden 642× gespeichert und 1 Voucher geholt." above the events and a
