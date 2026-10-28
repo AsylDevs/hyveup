@@ -7,6 +7,7 @@ import { api, type NewPhoto, type DealClaim, type EventStats, type NewEventInput
 import { events as sampleEvents, withoutDealCode, type HyveEvent } from '@/data/events';
 import { defaultFilters, type Filters } from '@/lib/filters';
 import { withoutHidden } from '@/lib/reports';
+import { withTimeout } from '@/lib/withTimeout';
 
 export type { AccountType, Profile } from '@/api';
 export type { Filters } from '@/lib/filters';
@@ -18,6 +19,9 @@ export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 /** After this long without an answer, the event screens show the error with "Erneut versuchen". */
 export const EVENTS_TIMEOUT_MS = 20_000;
+
+/** Coming back to the app after this long reloads the events (new events, changed times). */
+export const EVENTS_STALE_MS = 5 * 60_000;
 
 type AppState = {
   hasOnboarded: boolean;
@@ -43,10 +47,17 @@ type AppState = {
   /** Events from the backend (cached for the map, list and feed). */
   events: HyveEvent[];
   eventsStatus: LoadStatus;
+  /** When the events last loaded (ms), 0 before that. In memory only. */
+  eventsLoadedAt: number;
 
   /** Restores the session and loads events, likes and vouchers. Use `startApp()` instead. */
   start: () => Promise<void>;
   loadEvents: () => Promise<void>;
+  /**
+   * Reloads the events when the last load failed or is older than `EVENTS_STALE_MS`: called when
+   * the app comes back to the foreground and when the browser is back online.
+   */
+  refreshEvents: () => Promise<void>;
   finishOnboarding: () => void;
   updateDraft: (patch: Draft) => void;
   login: (email: string, password: string) => Promise<void>;
@@ -150,6 +161,7 @@ export const useApp = create<AppState>()(
         // The mock knows its sample events right away, so the first screen isn't empty.
         events: api.kind === 'mock' ? sampleEvents.map(withoutDealCode) : [],
         eventsStatus: 'idle',
+        eventsLoadedAt: 0,
 
         // Resolves once the session is known; events, likes and vouchers keep loading in the background.
         start: async () => {
@@ -171,12 +183,18 @@ export const useApp = create<AppState>()(
             if (get().eventsStatus === 'loading') set({ eventsStatus: 'error' });
           }, EVENTS_TIMEOUT_MS);
           try {
-            set({ events: await api.events.list(), eventsStatus: 'ready' });
+            set({ events: await api.events.list(), eventsStatus: 'ready', eventsLoadedAt: Date.now() });
           } catch {
             set({ eventsStatus: 'error' });
           } finally {
             clearTimeout(timer);
           }
+        },
+
+        refreshEvents: async () => {
+          const { eventsStatus, eventsLoadedAt } = get();
+          if (eventsStatus === 'idle' || eventsStatus === 'loading') return;
+          if (eventsStatus === 'error' || Date.now() - eventsLoadedAt >= EVENTS_STALE_MS) await get().loadEvents();
         },
 
         finishOnboarding: () => set({ hasOnboarded: true }),
@@ -345,55 +363,88 @@ export function useEvents() {
   return useMemo(() => withoutHidden(events, hidden, blocked), [events, hidden, blocked]);
 }
 
-/** One event: from the loaded list, or fetched by id (deep links). `undefined` while loading, `null` if missing. */
+/** One event by id (deep links, events not in the list). `null` if it doesn't exist; rejects on errors and after the timeout. */
+export function fetchEvent(id: string): Promise<HyveEvent | null> {
+  return withTimeout(api.events.get(id), EVENTS_TIMEOUT_MS);
+}
+
+/** An organizer and their events. `organizer` is `null` if it doesn't exist; rejects on errors and after the timeout. */
+export async function fetchOrganizer(id: string): Promise<{ organizer: Organizer | null; events: HyveEvent[] }> {
+  const [organizer, events] = await withTimeout(Promise.all([api.organizers.get(id), api.events.list({ organizerId: id })]), EVENTS_TIMEOUT_MS);
+  return { organizer, events };
+}
+
+/**
+ * One event: from the loaded list, or fetched by id (deep links). `event` is `undefined` while
+ * loading and `null` if it doesn't exist; `error` when it couldn't be loaded, with `retry`.
+ */
 export function useEvent(id: string | undefined) {
   const cached = useApp((s) => s.events.find((e) => e.id === id));
-  const [fetched, setFetched] = useState<{ id: string; event: HyveEvent | null } | null>(null);
+  const [fetched, setFetched] = useState<{ id: string; attempt: number; event?: HyveEvent | null; error?: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (cached || !id) return;
     let active = true;
-    api.events
-      .get(id)
-      .catch(() => null)
-      .then((event) => {
-        if (active) setFetched({ id, event });
-      });
+    fetchEvent(id).then(
+      (event) => {
+        if (active) setFetched({ id, attempt, event });
+      },
+      () => {
+        if (active) setFetched({ id, attempt, error: true });
+      },
+    );
     return () => {
       active = false;
     };
-  }, [cached, id]);
+  }, [cached, id, attempt]);
 
-  if (cached) return cached;
-  if (!id) return null;
-  return fetched?.id === id ? fetched.event : undefined;
+  const retry = () => setAttempt((a) => a + 1);
+  if (cached) return { event: cached, error: false, retry };
+  if (!id) return { event: null, error: false, retry };
+  // A retry shows the spinner again until its answer arrives.
+  if (fetched?.id !== id || fetched.attempt !== attempt) return { event: undefined, error: false, retry };
+  return { event: fetched.event, error: !!fetched.error, retry };
 }
 
-/** An organizer with their events. `organizer` is `undefined` while loading, `null` if missing. */
+/**
+ * An organizer with their events. `organizer` is `undefined` while loading and `null` if missing;
+ * `error` when it couldn't be loaded, with `retry`. Reloads when the event list changes; if such a
+ * reload fails, what was already shown stays.
+ */
 export function useOrganizer(id: string | undefined) {
   const events = useApp((s) => s.events);
-  const [result, setResult] = useState<{ id: string; organizer: Organizer | null; events: HyveEvent[] } | null>(null);
+  const [result, setResult] = useState<{ id: string; organizer?: Organizer | null; events: HyveEvent[]; error?: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!id) return;
     let active = true;
-    Promise.all([api.organizers.get(id), api.events.list({ organizerId: id })])
-      .catch((): [Organizer | null, HyveEvent[]] => [null, []])
-      .then(([organizer, list]) => {
+    fetchOrganizer(id).then(
+      ({ organizer, events: list }) => {
         if (active) setResult({ id, organizer, events: list });
-      });
+      },
+      () => {
+        if (active) setResult((prev) => (prev?.id === id && !prev.error ? prev : { id, events: [], error: true }));
+      },
+    );
     return () => {
       active = false;
     };
     // Reload when the event list changes, e.g. after creating an event.
-  }, [id, events]);
+  }, [id, events, attempt]);
 
   const hidden = useApp((s) => s.hidden);
   const visible = useMemo(() => (result ? result.events.filter((e) => !hidden[e.id]) : []), [result, hidden]);
 
-  if (!id) return { organizer: null, events: [] as HyveEvent[] };
-  if (result?.id !== id) return { organizer: undefined, events: [] as HyveEvent[] };
-  return { organizer: result.organizer, events: visible };
+  const retry = () => {
+    setResult(null);
+    setAttempt((a) => a + 1);
+  };
+  if (!id) return { organizer: null, events: [] as HyveEvent[], error: false, retry };
+  if (result?.id !== id) return { organizer: undefined, events: [] as HyveEvent[], error: false, retry };
+  if (result.error) return { organizer: undefined, events: [] as HyveEvent[], error: true, retry };
+  return { organizer: result.organizer, events: visible, error: false, retry };
 }
 
 /**
@@ -410,8 +461,7 @@ export function useEventStats(): Record<string, EventStats> | undefined {
   useEffect(() => {
     if (!key) return;
     let active = true;
-    api.events
-      .stats()
+    withTimeout(api.events.stats(), EVENTS_TIMEOUT_MS)
       .catch((): EventStats[] => [])
       .then((list) => {
         if (active) setResult({ key, stats: Object.fromEntries(list.map((s) => [s.eventId, s])) });

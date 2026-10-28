@@ -7,7 +7,8 @@ import { api, messageOf } from '@/api';
 import { EyeOff } from '@/components/icons';
 import { BackButton, Button } from '@/components/ui';
 import { formatDate } from '@/data/events';
-import { useApp } from '@/store/app';
+import { withTimeout } from '@/lib/withTimeout';
+import { EVENTS_TIMEOUT_MS, fetchEvent, useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 type Entry = { id: string; title: string; detail?: string };
@@ -51,13 +52,15 @@ export default function HiddenScreen() {
         const id = key.slice(key.indexOf(':') + 1);
         try {
           if (key.startsWith('event:')) {
-            const e = await api.events.get(id);
+            const e = await fetchEvent(id);
             return [key, e ? { id, title: e.title, detail: `${formatDate(e.date, 'short')} · ${e.venue}` } : null];
           }
-          const o = await api.organizers.get(id);
+          const o = await withTimeout(api.organizers.get(id), EVENTS_TIMEOUT_MS);
           return [key, o ? { id, title: o.name } : null];
         } catch {
-          return [key, null];
+          // Offline or the backend failed: not "deleted"; the entry can still be undone.
+          const title = key.startsWith('event:') ? 'Ausgeblendetes Event' : 'Blockierter Veranstalter';
+          return [key, { id, title, detail: 'Name konnte gerade nicht geladen werden.' }];
         }
       }),
     ).then((list) => {

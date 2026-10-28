@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { messageOf } from '@/api';
 import { BottomSheet } from '@/components/BottomSheet';
+import { LoadError } from '@/components/LoadError';
 import { MiniMap } from '@/components/MiniMap';
 import { OrgAvatar, VerifiedBadge } from '@/components/Organizer';
 import { ReportSheet } from '@/components/ReportSheet';
@@ -32,7 +33,7 @@ import { colors, fonts, radius } from '@/theme';
 /** Event page from the final Figma frame: photo carousel, stacked facts, organizer, Informationen, Preis, Deal, Location. */
 export default function EventDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const event = useEvent(id);
+  const { event, error, retry } = useEvent(id);
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
   const width = Math.min(windowWidth, 480);
@@ -47,6 +48,15 @@ export default function EventDetail() {
   const setHidden = useApp((s) => s.setHidden);
   const setBlocked = useApp((s) => s.setBlocked);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/karte'));
+
+  if (error) {
+    return (
+      <View style={[styles.missing, { paddingTop: insets.top + 16 }]}>
+        <BackButton onPress={back} />
+        <LoadError title="Event konnte nicht geladen werden." onRetry={retry} style={{ marginTop: 48 }} />
+      </View>
+    );
+  }
 
   if (event === undefined) {
     return (

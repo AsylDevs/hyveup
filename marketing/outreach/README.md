@@ -8,6 +8,7 @@ organizers can read the offer and put themselves on the waitlist.
 | File | What | For |
 | --- | --- | --- |
 | `one-pager.pdf` (source `one-pager.html`) | One A4 page in German: what hyve up is, the offer, how it works, contact | Attach to e-mails, show on the phone, print for visits |
+| `first-10.md` | The first 10 e-mails written out in full, each with a November event, the channel, a deal idea and what to check first; a send plan for 2–6 Nov | Copy, check one line, send (from 28.10.2026) |
 | `emails.md` | German templates: club, bar, student group, one follow-up, a short Instagram DM | Copy, personalise one sentence, send yourself |
 | Partner-Tracker ([private claude.ai page](https://claude.ai/artifact/2zUeRuABZBEaVeRCbgGbgU), source `tracker.html`) | The 30 organizers as cards: status, dates, channel, notes; flags follow-ups that are due | Keep track while sending, from 25.10.2026 |
 | `onboarding.md` (+ `partner-numbers.sql`) | After a "Ja": reply, what to collect, consent for photos, account setup, deal ideas, welcome mail, note for door staff, the Monday numbers mail and the query that fills it | From the first yes |

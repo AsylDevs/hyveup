@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LoadError } from '@/components/LoadError';
 import { OrganizerProfile } from '@/components/Organizer';
 import { ReportSheet } from '@/components/ReportSheet';
 import { EyeOff } from '@/components/icons';
@@ -14,12 +15,21 @@ import { colors, fonts } from '@/theme';
 export default function OrganizerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { organizer, events } = useOrganizer(id);
+  const { organizer, events, error, retry } = useOrganizer(id);
   const [reportOpen, setReportOpen] = useState(false);
   const blocked = useApp((s) => !!id && !!s.blocked[id]);
   const setBlocked = useApp((s) => s.setBlocked);
   const own = useApp((s) => !!s.profile && (s.profile.organizerId === id || `user:${s.profile.id}` === id));
   const back = () => (router.canGoBack() ? router.back() : router.replace('/karte'));
+
+  if (error) {
+    return (
+      <View style={[styles.missing, { paddingTop: insets.top + 16 }]}>
+        <BackButton onPress={back} />
+        <LoadError title="Veranstalter konnte nicht geladen werden." onRetry={retry} style={{ marginTop: 48 }} />
+      </View>
+    );
+  }
 
   if (organizer === undefined) {
     return (

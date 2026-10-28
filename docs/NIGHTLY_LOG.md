@@ -3,6 +3,61 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-28 (growth run, Wednesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:09), so this run worked freely; it stayed
+  in `marketing/` and `docs/` (no app code changed).
+- Chose the first 10 outreach e-mails, written out in full (`marketing/outreach/first-10.md`).
+  Supply comes first in the plan and outreach starts in November, but the kit still asked the
+  owner to look up an event and write a personal sentence for every mail; that is the step that
+  makes people put it off. Now each of the suggested first 10 has a finished mail with a November
+  event (Mondscheinexpress at Bahnwärter Thiel from 19.11., Ciao Lucifer at Lost Weekend 12.11.,
+  Mina Richman and PAULA PAULA at Milla, Frankie & The Witch Fingers at Import/Export, Black
+  Mantra Festival at Feierwerk; Malparty, Keramik & Cocktail, the Kreativstudio workshops; MeUp
+  and the TUMi concert for the summer semester), the channel, a deal idea and one "check first"
+  line.
+- Decided myself (overrule if you like): send two a day from Mon 2 Nov (workshop studios and Lost
+  Weekend first, students last); Bahnwärter Thiel and Lost Weekend with "ihr", the other venues
+  "Sie"; Mondscheinexpress deal "Glühwein aufs Haus vor 19 Uhr". Found on the way: Rausgegangen
+  lists Kreativstudio at Arabellastraße 5, not the Werksviertel (noted in the mail's check line).
+- Checks: events re-checked in public listings tonight (sources at the end of the file); the
+  workshop studios' exact November dates couldn't be checked from here, so their sentences name
+  the format, not a date.
+- Next growth step: Wed 4 Nov re-check of Roundup #1 and Roundup #2; follow-ups 6 days after the
+  first mails; the next 10 organizers once answers come in.
+- Merge: not done. CI and Vercel were green on the head (546cafe), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but this session's
+  permission check refused the merge call again, so PR #15 stays open.
+- Owner: merge PR #15; send the mails from Mon 2 Nov (about 2 minutes each) and set the tracker
+  status.
+
+## 2026-10-28 (nightly product run, Wednesday 01:57)
+
+- Checked first: no blockers. PR #14 was merged on 27 Oct (no migrations in it), so tonight opens
+  a new "Nightly work". Wednesday, so one focused item.
+- Chose the next step of "empty, loading and error states" (roadmap 6): once Production runs on
+  Supabase, a shared event link on a bad network said "Event nicht gefunden." (wrong, and people
+  give up) or spun forever; a company whose events failed to load was told "Sie haben noch keine
+  Events erstellt.". Shared links are how new people arrive, so this comes before the launch.
+- Event page, organizer profile and "Event bearbeiten" now say "… konnte nicht geladen werden."
+  with "Erneut versuchen" after an error or 20 s without an answer; "nicht gefunden" only when it
+  really doesn't exist. Company Profil: spinner while loading, an error box with "Erneut
+  versuchen" ("Sie"). "Ausgeblendet & blockiert": a name that can't load shows "Name konnte gerade
+  nicht geladen werden." instead of "nicht mehr verfügbar".
+- The app reloads the events when it comes back to the foreground after 5 minutes (or after a
+  failed load), and when the browser goes back online.
+- Decided myself (overrule if you like): the wording above; saves/voucher numbers on Profil still
+  just hide when they fail; the offline banner waits for the next development build
+  (`expo-network` is native), the error messages cover it until then.
+- Checks: typecheck, lint, 189 unit tests (8 new), 72 database tests, social queue tests, web
+  export, smoke test 16/16. Screenshots of a build pointed at an unreachable backend: event page,
+  organizer profile and "Event bearbeiten" show the error with "Erneut versuchen" after 20 s.
+- Learned: `expo export` reuses its cache and keeps old `EXPO_PUBLIC_*` values; add `--clear` when
+  building with different env vars.
+- Next: offline banner with the next development build; then "Likes saved per user" or the
+  `development` EAS profile.
+- Owner: nothing new.
+
 ## 2026-10-27 (growth run, Tuesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:17), so this run worked freely; it stayed
