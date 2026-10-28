@@ -263,6 +263,10 @@ posted or sent to third parties by the nightly runs.
       `partner-numbers.sql` (read-only weekly numbers per partner for the Supabase SQL editor,
       tried on the test database). (2026-10-26) Next: a weekly digest of these numbers by e-mail to
       the owner, once 3+ partners are live.
+- [x] The first 10 outreach e-mails written out in full (`marketing/outreach/first-10.md`): one per
+      organizer of the suggested first 10, each with a November event checked in public listings,
+      the channel, a deal idea, a "check first" line and a send plan (two a day, Mon 2 – Fri 6 Nov).
+      (2026-10-28) Next: once answers come in, the follow-ups (6 days later) and the next 10.
 - [ ] App Store and Play Store listing (`marketing/store/`), in three steps:
   - [x] German texts within the limits (name, subtitle, promotional text, keywords, description,
         Play short description; `check_listing.py`), category, URLs, what to answer in Apple's App
