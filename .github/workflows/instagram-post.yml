@@ -3,6 +3,9 @@
 # Scheduled workflows only run on the default branch, so only posts that are on `main` go out:
 # merging "Nightly work" is the owner's approval. One Reel per run at most; a post that is more than
 # 48 h late, or has a "hold", is skipped. Setup and queue format: marketing/social/README.md.
+#
+# "Run workflow" with "Test the upload" ticked posts nothing: Instagram fetches and processes every
+# queued video that isn't posted yet, so a file it can't take is found before its slot.
 name: Instagram posts
 
 on:
@@ -16,6 +19,10 @@ on:
         description: 'Only show what would be posted'
         type: boolean
         default: true
+      test_upload:
+        description: 'Test the upload instead: Instagram processes every queued video, nothing is posted'
+        type: boolean
+        default: false
 
 concurrency:
   group: instagram-post
@@ -56,5 +63,9 @@ jobs:
           node-version: 22
 
       - name: Post what is due
-        if: steps.setup.outputs.ready == 'true'
+        if: steps.setup.outputs.ready == 'true' && !inputs.test_upload
         run: node scripts/social/instagram.mjs publish ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Test the upload (nothing is posted)
+        if: steps.setup.outputs.ready == 'true' && inputs.test_upload
+        run: node scripts/social/instagram.mjs test-upload

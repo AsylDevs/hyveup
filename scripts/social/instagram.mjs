@@ -8,11 +8,15 @@
 //
 //   node scripts/social/instagram.mjs validate          # check every queue file (CI does this)
 //   node scripts/social/instagram.mjs publish [--dry-run]
+//   node scripts/social/instagram.mjs test-upload [id…] # Instagram processes the videos, nothing is posted
 //   node scripts/social/instagram.mjs check-token
 //   node scripts/social/instagram.mjs refresh-token     # prints the new token to stdout
 //
 // Env: INSTAGRAM_ACCESS_TOKEN, INSTAGRAM_USER_ID, optional SOCIAL_BASE_URL (default
 // https://hyveup.de/social/) and INSTAGRAM_API_VERSION.
+//
+// In GitHub Actions the results are also written as annotations, because the cloud workspace of the
+// nightly runs can't read job logs but can read `gh api repos/AsylDevs/hyveup/check-runs/<job id>/annotations`.
 //
 // Plain ESM without dependencies, so the workflow needs no `npm ci`. Tests: instagram.test.mjs.
 
@@ -206,6 +210,27 @@ export function createApi({
     return data;
   }
 
+  /**
+   * Uploads a Reel: Instagram fetches the video and processes it. Nothing is posted; an upload that
+   * is never published expires after 24 hours. Returns the container id once Instagram is done.
+   */
+  async function uploadReel({ videoUrl, coverUrl, caption, shareToFeed = true }) {
+    if (!userId) throw new InstagramError('INSTAGRAM_USER_ID is not set');
+    const params = { media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: String(shareToFeed) };
+    if (coverUrl) params.cover_url = coverUrl;
+    const container = await call('POST', `${userId}/media`, params);
+
+    for (let attempt = 0; ; attempt++) {
+      const { status_code: status, status: detail } = await call('GET', container.id, { fields: 'status_code,status' });
+      if (status === 'FINISHED') return { containerId: container.id };
+      if (status === 'ERROR' || status === 'EXPIRED') {
+        throw new InstagramError(`Instagram could not process the video (${status}): ${detail ?? 'no details'}`);
+      }
+      if (attempt >= pollAttempts) throw new InstagramError('Instagram is still processing the video after 10 minutes');
+      await sleep(pollIntervalMs);
+    }
+  }
+
   return {
     me: () => call('GET', 'me', { fields: 'user_id,username,account_type' }),
 
@@ -214,23 +239,11 @@ export function createApi({
       return new Set((data.data ?? []).map((media) => normalizeCaption(media.caption)).filter(Boolean));
     },
 
-    async publishReel({ videoUrl, coverUrl, caption, shareToFeed = true }) {
-      if (!userId) throw new InstagramError('INSTAGRAM_USER_ID is not set');
-      const params = { media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: String(shareToFeed) };
-      if (coverUrl) params.cover_url = coverUrl;
-      const container = await call('POST', `${userId}/media`, params);
+    uploadReel,
 
-      for (let attempt = 0; ; attempt++) {
-        const { status_code: status, status: detail } = await call('GET', container.id, { fields: 'status_code,status' });
-        if (status === 'FINISHED') break;
-        if (status === 'ERROR' || status === 'EXPIRED') {
-          throw new InstagramError(`Instagram could not process the video (${status}): ${detail ?? 'no details'}`);
-        }
-        if (attempt >= pollAttempts) throw new InstagramError('Instagram is still processing the video after 10 minutes');
-        await sleep(pollIntervalMs);
-      }
-
-      const published = await call('POST', `${userId}/media_publish`, { creation_id: container.id });
+    async publishReel(reel) {
+      const { containerId } = await uploadReel(reel);
+      const published = await call('POST', `${userId}/media_publish`, { creation_id: containerId });
       let permalink = null;
       try {
         ({ permalink } = await call('GET', published.id, { fields: 'permalink' }));
@@ -276,6 +289,17 @@ function summary(lines) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
 }
 
+/** A GitHub Actions workflow command for an annotation (level: notice, warning or error). */
+export function annotation(level, title, message) {
+  const data = (text) => String(text).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  const property = (text) => data(text).replace(/:/g, '%3A').replace(/,/g, '%2C');
+  return `::${level} title=${property(title)}::${data(message)}`;
+}
+
+function annotate(level, title, message) {
+  if (process.env.GITHUB_ACTIONS === 'true') console.log(annotation(level, title, message));
+}
+
 const describe = ({ id, entry }) => `\`${id}\` (${entry.publishAt}${entry.hold ? `, on hold: ${entry.hold}` : ''})`;
 
 async function publish({ dryRun }) {
@@ -304,6 +328,7 @@ async function publish({ dryRun }) {
   const coverUrl = next.entry.cover ? mediaUrl(next.entry.cover, baseUrl) : undefined;
   if (!(await isLive(videoUrl))) {
     lines.push(`Due: ${describe(next)}, but ${videoUrl} is not live yet (Vercel still deploying?). Trying again next run.`);
+    annotate('warning', `Not posted: ${next.id}`, `${videoUrl} is not live yet. Trying again next run.`);
     summary(lines);
     return;
   }
@@ -319,7 +344,67 @@ async function publish({ dryRun }) {
     shareToFeed: next.entry.shareToFeed ?? true,
   });
   lines.push(`Posted ${describe(next)}: ${result.permalink ?? `media ${result.id}`}`);
+  annotate('notice', `Posted: ${next.id}`, result.permalink ?? `media ${result.id}`);
   if (due.length > 1) lines.push('', `Still due: ${due.slice(1).map(describe).join(', ')} (next run).`);
+  summary(lines);
+}
+
+/**
+ * Uploads queued Reels without posting them, to find out whether Instagram accepts the videos.
+ * Without ids it tests every queued Reel that isn't posted yet (held ones too). Returns one result
+ * per Reel: { id, outcome: 'ok' | 'failed' | 'not-live', message }.
+ */
+export async function testUpload(
+  ids,
+  { api, items = loadQueue(), baseUrl = DEFAULT_BASE_URL, mediaDir = MEDIA_DIR, isLiveImpl = isLive } = {},
+) {
+  const problems = validateQueue(items, { mediaDir });
+  if (problems.length) throw new InstagramError(`The queue has problems:\n- ${problems.join('\n- ')}`);
+  const unknown = ids.filter((id) => !items.some((item) => item.id === id));
+  if (unknown.length) throw new InstagramError(`Not in the queue: ${unknown.join(', ')}`);
+
+  const posted = await api.recentCaptions();
+  const chosen = items.filter(({ id, entry }) =>
+    ids.length ? ids.includes(id) : !posted.has(normalizeCaption(entry.caption)),
+  );
+
+  // All at once, so Instagram processes the videos in parallel.
+  return Promise.all(
+    chosen.map(async ({ id, entry }) => {
+      const videoUrl = mediaUrl(entry.video, baseUrl);
+      if (!(await isLiveImpl(videoUrl))) {
+        return { id, outcome: 'not-live', message: `${videoUrl} is not live (only what is merged into main is on hyveup.de)` };
+      }
+      try {
+        await api.uploadReel({
+          videoUrl,
+          coverUrl: entry.cover ? mediaUrl(entry.cover, baseUrl) : undefined,
+          caption: entry.caption,
+          shareToFeed: entry.shareToFeed ?? true,
+        });
+        return { id, outcome: 'ok', message: `Instagram accepted and processed ${entry.video}. Nothing was posted.` };
+      } catch (error) {
+        return { id, outcome: 'failed', message: String(error.message ?? error) };
+      }
+    }),
+  );
+}
+
+const UPLOAD_TEST_LABELS = { ok: ['OK', 'notice'], failed: ['FAILED', 'error'], 'not-live': ['Skipped', 'warning'] };
+
+function reportUploadTest(results) {
+  const lines = [
+    '## Instagram upload test',
+    '',
+    'Nothing is posted: Instagram fetches and processes each video, and the upload is never published (it expires after 24 hours).',
+    '',
+  ];
+  if (!results.length) lines.push('Nothing to test: every queued Reel is already posted.');
+  for (const { id, outcome, message } of results) {
+    const [label, level] = UPLOAD_TEST_LABELS[outcome];
+    lines.push(`- \`${id}\`: **${label}**, ${message}`);
+    annotate(level, `Upload test ${label}: ${id}`, message);
+  }
   summary(lines);
 }
 
@@ -339,6 +424,12 @@ async function main(argv) {
     await publish({ dryRun: flags.includes('--dry-run') });
     return 0;
   }
+  if (command === 'test-upload') {
+    const api = createApi({ token: process.env.INSTAGRAM_ACCESS_TOKEN, userId: process.env.INSTAGRAM_USER_ID });
+    const results = await testUpload(flags, { api, baseUrl: process.env.SOCIAL_BASE_URL || DEFAULT_BASE_URL });
+    reportUploadTest(results);
+    return results.some((result) => result.outcome === 'failed') ? 1 : 0;
+  }
   if (command === 'check-token') {
     const api = createApi({ token: process.env.INSTAGRAM_ACCESS_TOKEN, userId: process.env.INSTAGRAM_USER_ID });
     const me = await api.me();
@@ -355,7 +446,7 @@ async function main(argv) {
     process.stdout.write(token);
     return 0;
   }
-  console.error('Usage: instagram.mjs validate | publish [--dry-run] | check-token | refresh-token');
+  console.error('Usage: instagram.mjs validate | publish [--dry-run] | test-upload [id…] | check-token | refresh-token');
   return 2;
 }
 
@@ -364,6 +455,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     (code) => process.exit(code),
     (error) => {
       console.error(error.message ?? error);
+      annotate('error', 'Instagram', error.message ?? error);
       process.exit(1);
     },
   );
