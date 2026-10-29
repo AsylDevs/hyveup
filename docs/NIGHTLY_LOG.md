@@ -3,6 +3,30 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-29 (growth run, Thursday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:04), so this run worked freely; it stayed
+  in `marketing/` and `docs/` (no app code changed).
+- Chose Roundup #2 for Thu 12 Nov (content plan, Post 4). Content is the demand channel, the
+  queue only had one roundup, and doing it two weeks early leaves time for the Wednesday re-check
+  and for a partner deal on card 1 if the first outreach answers come in.
+- New Reel `public/social/roundup-2026-11-12.mp4` (21 s, text-only cards, rendered by
+  `marketing/video/roundup.py 2026-11-12`), queued as `marketing/social/queue/2026-11-12-roundup-2.json`
+  for Thu 12 Nov 18:00 with a hold. Hook "Noch nichts vor? Diese 5 Events lohnen sich (Nr. 3 ist
+  gratis)"; events: Papa Roach Fr 13.11. Olympiahalle (ab 68 €), 90s Super Show Sa 14.11.
+  Olympiahalle, Münchner Bücherschau Fr–So Haus der Kunst (Eintritt frei), Hi! Spencer Sa 14.11.
+  Backstage (ab 39 €), Fatoumata Diawara So 15.11. Muffathalle (ab 48 €).
+- Decided myself (overrule if you like): a mix of one big rock show, one party, one free tip, one
+  indie gig and one world-music concert; left out the NFL game (sold out, nothing to do for most)
+  and a Rote Sonne techno night (found in only one listing). Hook photo `concert.jpg` (same licence
+  question as the promo video).
+- Checks: every event in at least one public listing tonight (sources in the queue file's note);
+  Papa Roach showed "zur Zeit nicht verfügbar" on mvp.de, so the hold asks to check for a sell-out
+  on 11 Nov; social queue tests 13/13; looked at frames of the video.
+- Next growth step: Wed 4 Nov re-check of Roundup #1; Wed 11 Nov re-check of Roundup #2 and
+  Roundup #3; follow-ups 6 days after the first outreach mails.
+- Owner: nothing new (the open items stay: photo licences, Instagram token, bio link).
+
 ## 2026-10-29 (nightly product run, Thursday 01:57)
 
 - Checked first: no blockers. PR #15 was merged on 28 Oct, so `nightly` started equal to `main`
