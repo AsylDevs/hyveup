@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-29 (daytime session with the owner, Thursday 09:15)
+
+- The owner merged PR #16 at 09:09 (CI and the Vercel production deploy are green), so
+  "Gespeichert & Voucher" is on hyveup.de. `nightly` was fast-forwarded to `main`; the next run
+  opens a new "Nightly work".
+- Owner answers to this morning's report: photo licences are fine; Instagram was already connected
+  (the reports were wrong because the roadmap box was never ticked); Apple Developer and Expo
+  accounts "later". All three are recorded in `docs/ROADMAP.md` ("Needs the owner"), so the
+  reports stop asking.
+- Checked: "Instagram token" passed its token check on Mon 26 Oct and again today (dispatched at
+  08:22 UTC). Both secrets are set; `GH_SECRETS_TOKEN` is not, so the token runs out around 22 Dec.
+- Owner asked for the media upload to be tested. Promo A (hold cleared by the owner on 26 Oct) is
+  the first real post, today at about 18:17, so the test ran now instead of tonight: new option
+  "Test the upload" in "Instagram posts" (Instagram fetches and processes every queued video,
+  nothing is posted) and results written as annotations, because the cloud workspace can't open
+  job logs (blob.core.windows.net is blocked) but can read check-run annotations. Run 40842255399
+  on `nightly`: promo-A, roundup-2026-11-05 and roundup-2026-11-12 all accepted, nothing posted.
+- Checks: social tests 16/16 (3 new), lint, typecheck, 194 unit tests, 72 database tests; CI runs
+  the rest on the push. Note for runs: starting a workflow with `gh api -X POST …/dispatches`
+  worked from this session; a scheduled run's permission check may refuse it like the merge call.
+- Next run: confirm Promo A went out (roadmap, "Fri 30 Oct (next run)").
+- Owner: is the Instagram bio link set? Promo A's caption says "Link in Bio".
+
 ## 2026-10-29 (growth run, Thursday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:04), so this run worked freely; it stayed
