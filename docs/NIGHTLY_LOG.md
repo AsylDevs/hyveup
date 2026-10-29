@@ -25,7 +25,11 @@ the owner needs to do.
   on 11 Nov; social queue tests 13/13; looked at frames of the video.
 - Next growth step: Wed 4 Nov re-check of Roundup #1; Wed 11 Nov re-check of Roundup #2 and
   Roundup #3; follow-ups 6 days after the first outreach mails.
-- Owner: nothing new (the open items stay: photo licences, Instagram token, bio link).
+- Merge: not done. CI and Vercel were green on the head (60b2cf1), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but this session's
+  permission check refused the merge call again (third night), so PR #16 stays open.
+- Owner: merge PR #16 (ships "Gespeichert & Voucher" to hyveup.de); the open items stay (photo
+  licences, Instagram token, bio link).
 
 ## 2026-10-29 (nightly product run, Thursday 01:57)
 
