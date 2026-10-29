@@ -296,6 +296,13 @@ posted or sent to third parties by the nightly runs.
       owner creates the accounts (see "Needs the owner"). Next: a CapCut template (violet cards,
       logo end card) with the promo video below.
 - [ ] Weekly Reels from the content plan, queued for the Instagram workflow:
+  - [ ] Fri 30 Oct (next run, owner request): confirm Promo A went out on Thu 29 Oct, the first real
+        post through the API. Look at the "Instagram posts" runs of 29 Oct from 17:17 UTC: step
+        "Post what is due" `failure` = the post failed; `success` lasting 10 s or more = uploaded
+        and posted; later runs of a few seconds = nothing due (already posted). The "Posted:"
+        annotation only exists once the annotation change is on `main`. Say the result in the
+        report. If it failed: put it under "Needs you" with what the step shows, fix forward on
+        `nightly`, and give Promo A a new `publishAt` (a post more than 48 h late is skipped).
   - [x] Roundup #1 "5 Dinge für dein Wochenende" for Thu 5 Nov 18:00: five real events of 6–8 Nov
         (one free), text-only cards, 21 s, rendered by `marketing/video/roundup.py`, queued with a
         hold until the Wednesday re-check. (2026-10-27)
@@ -432,12 +439,6 @@ posted or sent to third parties by the nightly runs.
         2026-10-29 at 08:27 UTC (run 40842255399): Instagram accepted and processed promo-A,
         roundup-2026-11-05 and roundup-2026-11-12 (no sound track and ffmpeg's edit list are fine
         in practice). Nothing was posted. (2026-10-29)
-  - [ ] Fri 30 Oct (next run): confirm Promo A went out. Look at the "Instagram posts" runs of
-        29 Oct from 17:17 UTC: step "Post what is due" `failure` = the post failed; `success`
-        lasting 10 s or more = uploaded and posted; a later run of a few seconds = nothing due
-        (already posted). The "Posted:" annotation only exists once the annotation change is on
-        `main`. If it failed: say so under "Needs you" with what the step shows, fix forward on
-        `nightly`, and give Promo A a new `publishAt` (a post more than 48 h late is skipped).
   - [ ] TikTok: not created yet.
 - [x] Decide: may companies publish events before they are verified? (2026-10-13) Yes: companies
       publish right away, only the purple check waits for verification (that is how the database
