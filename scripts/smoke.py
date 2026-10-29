@@ -304,6 +304,17 @@ async def flow_voucher(pg, base):
     await expect_text(pg, 'Code: drink up', 15000)
     await click_text(pg, 'Code: drink up')
     await expect_text(pg, 'Voucher gesichert ✓')
+    # "Gespeichert & Voucher" in Profil: the voucher with its code, and an event saved in the feed.
+    await pg.goto(base + '/entdecke')
+    await pg.locator('[aria-label="Gefällt mir"] >> visible=true').first.wait_for(timeout=15000)
+    await click_top(pg, '[aria-label="Gefällt mir"]')
+    await pg.get_by_role('tab', name='Profil').click()
+    await click_text(pg, 'Gespeichert & Voucher')
+    await expect_path(pg, '/saved')
+    await expect_text(pg, 'Meine Voucher')
+    await expect_text(pg, 'drink up')
+    await expect_text(pg, 'Gespeicherte Events')
+    await shot(pg, 'saved')
 
 
 async def flow_remembers_login(pg, base):

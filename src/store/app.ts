@@ -29,6 +29,11 @@ type AppState = {
   draft: Draft;
   filters: Filters;
   liked: Record<string, boolean>;
+  /**
+   * Events whose loaded `likes` count already includes this person's save (the database counts
+   * everyone's), so the feed doesn't count it twice. In memory only.
+   */
+  likesCounted: Record<string, boolean>;
   /** Claimed vouchers by event id. */
   claims: Record<string, DealClaim>;
   /**
@@ -98,8 +103,10 @@ export const useApp = create<AppState>()(
         if (!get().profile) return set({ liked: {}, claims: {} });
         const hiddenDone = loadHidden().catch(() => {});
         const [likes, claims] = await Promise.all([api.likes.list(), api.deals.claims()]);
+        const liked = Object.fromEntries(likes.map((id) => [id, true]));
         set({
-          liked: Object.fromEntries(likes.map((id) => [id, true])),
+          liked,
+          likesCounted: liked,
           claims: Object.fromEntries(claims.map((c) => [c.eventId, c])),
         });
         await hiddenDone;
@@ -154,6 +161,7 @@ export const useApp = create<AppState>()(
         draft: {},
         filters: defaultFilters,
         liked: {},
+        likesCounted: {},
         claims: {},
         hidden: {},
         blocked: {},
@@ -183,7 +191,9 @@ export const useApp = create<AppState>()(
             if (get().eventsStatus === 'loading') set({ eventsStatus: 'error' });
           }, EVENTS_TIMEOUT_MS);
           try {
-            set({ events: await api.events.list(), eventsStatus: 'ready', eventsLoadedAt: Date.now() });
+            const events = await api.events.list();
+            // The counts include this person's saves as far as the backend knows them.
+            set({ events, eventsStatus: 'ready', eventsLoadedAt: Date.now(), likesCounted: { ...get().liked } });
           } catch {
             set({ eventsStatus: 'error' });
           } finally {
@@ -224,7 +234,7 @@ export const useApp = create<AppState>()(
 
         verifySignUp: async (code) => {
           const profile = await api.auth.verifySignUp(get().draft.email ?? '', code);
-          set({ profile, hasOnboarded: true, liked: {}, claims: {} });
+          set({ profile, hasOnboarded: true, liked: {}, likesCounted: {}, claims: {} });
           // A new account: take along what was hidden on this device.
           await loadHidden().catch(() => {});
         },
@@ -246,12 +256,12 @@ export const useApp = create<AppState>()(
         // and filters stay.
         logout: async () => {
           await api.auth.signOut().catch(() => {});
-          set({ profile: null, draft: {}, liked: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
+          set({ profile: null, draft: {}, liked: {}, likesCounted: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
         },
 
         deleteAccount: async () => {
           await api.auth.deleteAccount();
-          set({ profile: null, draft: {}, liked: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
+          set({ profile: null, draft: {}, liked: {}, likesCounted: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
           // The account's own events are gone too.
           void get().loadEvents();
         },

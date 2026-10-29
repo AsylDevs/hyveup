@@ -3,6 +3,60 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-29 (growth run, Thursday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:04), so this run worked freely; it stayed
+  in `marketing/` and `docs/` (no app code changed).
+- Chose Roundup #2 for Thu 12 Nov (content plan, Post 4). Content is the demand channel, the
+  queue only had one roundup, and doing it two weeks early leaves time for the Wednesday re-check
+  and for a partner deal on card 1 if the first outreach answers come in.
+- New Reel `public/social/roundup-2026-11-12.mp4` (21 s, text-only cards, rendered by
+  `marketing/video/roundup.py 2026-11-12`), queued as `marketing/social/queue/2026-11-12-roundup-2.json`
+  for Thu 12 Nov 18:00 with a hold. Hook "Noch nichts vor? Diese 5 Events lohnen sich (Nr. 3 ist
+  gratis)"; events: Papa Roach Fr 13.11. Olympiahalle (ab 68 €), 90s Super Show Sa 14.11.
+  Olympiahalle, Münchner Bücherschau Fr–So Haus der Kunst (Eintritt frei), Hi! Spencer Sa 14.11.
+  Backstage (ab 39 €), Fatoumata Diawara So 15.11. Muffathalle (ab 48 €).
+- Decided myself (overrule if you like): a mix of one big rock show, one party, one free tip, one
+  indie gig and one world-music concert; left out the NFL game (sold out, nothing to do for most)
+  and a Rote Sonne techno night (found in only one listing). Hook photo `concert.jpg` (same licence
+  question as the promo video).
+- Checks: every event in at least one public listing tonight (sources in the queue file's note);
+  Papa Roach showed "zur Zeit nicht verfügbar" on mvp.de, so the hold asks to check for a sell-out
+  on 11 Nov; social queue tests 13/13; looked at frames of the video.
+- Next growth step: Wed 4 Nov re-check of Roundup #1; Wed 11 Nov re-check of Roundup #2 and
+  Roundup #3; follow-ups 6 days after the first outreach mails.
+- Merge: not done. CI and Vercel were green on the head (60b2cf1), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but this session's
+  permission check refused the merge call again (third night), so PR #16 stays open.
+- Owner: merge PR #16 (ships "Gespeichert & Voucher" to hyveup.de); the open items stay (photo
+  licences, Instagram token, bio link).
+
+## 2026-10-29 (nightly product run, Thursday 01:57)
+
+- Checked first: no blockers. PR #15 was merged on 28 Oct, so `nightly` started equal to `main`
+  and tonight opens a new "Nightly work". Thursday, so one focused item.
+- Chose "Likes saved per user" (roadmap 6), the next product item, and found it was half done:
+  hearts were saved with the account, but there was no place to see them, and a claimed voucher's
+  code could only be found by looking for the event again. Saving and vouchers are the north-star
+  metric, and the voucher code is what a guest shows at the door in November.
+- New screen Profil → "Gespeichert & Voucher": "Meine Voucher" (purple cards with event, date,
+  deal and the code; tap copies the code, the card opens the event) and "Gespeicherte Events"
+  (event cards, earliest first). Hidden events and blocked organizers are left out; events not in
+  the loaded list are fetched by id, with "Erneut versuchen" if that fails; an empty state says how
+  to save and links to Entdecke.
+- Fixed on the way: on the live database the number next to the heart counted your own save twice
+  (the database count already includes it). The mock now counts like the database, and the app
+  counts your save once.
+- Decided myself (overrule if you like): the menu name "Gespeichert & Voucher", first in the
+  Profil list, for people only (company accounts don't get it); the voucher card reuses the event
+  page's purple deal box. Added to the design check list.
+- Checks: typecheck, lint, 194 unit tests (5 new), 72 database tests, 13 social queue tests, web
+  export, smoke test 16/16 (the voucher flow now also saves an event in the feed and opens
+  "Gespeichert & Voucher"); looked at the screenshot.
+- Next: a heart on the event page (design question), the `development` EAS profile, or "Search and
+  filters run on the server".
+- Owner: nothing new.
+
 ## 2026-10-28 (growth run, Wednesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:09), so this run worked freely; it stayed

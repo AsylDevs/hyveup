@@ -122,7 +122,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
 ## 6. Discovery
 
 - [ ] Search and filters run on the server; marker clustering on the map.
-- [ ] Likes saved per user.
+- [x] Likes saved per user, and a place to find them again (2026-10-29). Likes were already saved
+      with the account (`likes` table / mock), but nobody could see what they had saved, and a
+      claimed voucher's code was only on the event page. New screen Profil → "Gespeichert &
+      Voucher" (`/saved`, people only): "Meine Voucher" as purple cards with event, date, deal and
+      the code (tap to copy, tap the card for the event), "Gespeicherte Events" as event cards,
+      earliest first; hidden events and blocked organizers are left out; events not in the loaded
+      list are fetched, with "Erneut versuchen" if that fails; an empty state points to Entdecke.
+      Fixed on the way: on the live database the heart's number counted your own save twice
+      (`likes_count` already includes it); the mock now counts like the database. No migration.
+      Later: a heart on the event page too (design question), and saving while signed out.
 - [x] Voucher claims: one claim per person and deal, shown as claimed afterwards (mock backend). (2026-10-10)
 - [x] Show the voucher code only after "Voucher sichern" (owner decision 2026-10-13): the event page
       shows the deal (title, terms) with "Tippe hier und sichere dir den Code"; the sheet shows a
@@ -290,9 +299,13 @@ posted or sent to third parties by the nightly runs.
   - [x] Roundup #1 "5 Dinge für dein Wochenende" for Thu 5 Nov 18:00: five real events of 6–8 Nov
         (one free), text-only cards, 21 s, rendered by `marketing/video/roundup.py`, queued with a
         hold until the Wednesday re-check. (2026-10-27)
-  - [ ] Wed 4 Nov (growth run): re-check the five events on the venues' pages, re-render if needed,
-        delete the hold. Then Post 2 (build in public, needs the owner on camera, so by hand) and
-        Roundup #2 for Thu 12 Nov.
+  - [x] Roundup #2 "Noch nichts vor? Diese 5 Events lohnen sich" for Thu 12 Nov 18:00: five real
+        events of 13–15 Nov (Papa Roach, 90s Super Show, Münchner Bücherschau free, Hi! Spencer,
+        Fatoumata Diawara), 21 s, queued with a hold until the Wednesday re-check. (2026-10-29)
+  - [ ] Wed 4 Nov (growth run): re-check Roundup #1's five events on the venues' pages, re-render
+        if needed, delete the hold. Post 2 (build in public) needs the owner on camera, so by hand.
+  - [ ] Wed 11 Nov (growth run): re-check Roundup #2 (is Papa Roach sold out?), a partner deal on
+        card 1 if one exists, delete the hold. Then Roundup #3 for Thu 19 Nov.
 - [x] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
       the cloud workspace, plus two variants of the hook. (2026-10-20) 21 s, three hooks
       (`marketing/video/out/promo-A|B|C.mp4` + covers), storyboard, caption and posting checklist in
@@ -441,3 +454,7 @@ posted or sent to third parties by the nightly runs.
       And the event screens' loading, error and empty messages (2026-10-27): centred title in
       medium, a muted line and a small purple button; on the map in a white card where the event
       cards sit, in the list under the search bar, in the feed in white on black.
+      And "Gespeichert & Voucher" (2026-10-29): first entry of the Profil list; vouchers as purple
+      cards like the event page's deal box (event, date · time · venue, deal, dashed line, code with
+      a copy icon), saved events as the grey organizer event cards. Is there a Figma frame for saved
+      events or a heart on the event page?
