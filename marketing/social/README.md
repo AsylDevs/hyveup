@@ -59,7 +59,9 @@ One file per post: `marketing/social/queue/<YYYY-MM-DD>-<name>.json`.
 - `publishAt` needs the offset: `+01:00` in winter (CET, from 25 Oct), `+02:00` in summer.
 - The post goes out at the first workflow run after `publishAt` (runs at about 08:17, 12:17 and
   16:17–20:17 München time in winter, an hour later in summer; GitHub can start scheduled runs a
-  few minutes late). So `18:00` posts at about 18:17.
+  few minutes late). In practice (seen 23–29 Oct) GitHub starts only 2–3 of these runs a day and
+  hours late, mostly around 13:10–14:15 and 20:00–20:30 UTC, so `18:00` posts at about 21:00–21:30
+  in München (Promo A: 21:16). See "Posting time is unreliable" in `docs/ROADMAP.md`.
 - At most one Reel per run. A post more than **48 h** late is skipped (a Thursday roundup must not
   appear on Sunday); give it a new date to post it.
 - A Reel counts as posted when a post with the same caption is among the account's last 50 posts,

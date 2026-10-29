@@ -23,8 +23,13 @@ the owner needs to do.
 - Checks: social tests 16/16 (3 new), lint, typecheck, 194 unit tests, 72 database tests; CI runs
   the rest on the push. Note for runs: starting a workflow with `gh api -X POST …/dispatches`
   worked from this session; a scheduled run's permission check may refuse it like the merge call.
-- Next run: confirm Promo A went out (roadmap, "Fri 30 Oct (next run)").
-- Owner: is the Instagram bio link set? Promo A's caption says "Link in Bio".
+- Evening (22:10): Promo A is live on @hyveup.muc, posted by the scheduled run at 21:16 (not
+  18:17: GitHub only starts 2–3 of the 7 scheduled posting runs a day, hours late). Confirmed by
+  an upload test at 22:08 that skipped promo-a because its caption is on the account; the two
+  roundups passed again. The owner confirmed the bio link is set.
+- Next growth run: fix or accept the posting time before Roundup #1 on Thu 5 Nov (roadmap,
+  "Posting time is unreliable"). Nothing else changes for tonight's runs.
+- Owner: nothing new.
 
 ## 2026-10-29 (growth run, Thursday 04:17)
 

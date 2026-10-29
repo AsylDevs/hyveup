@@ -296,13 +296,20 @@ posted or sent to third parties by the nightly runs.
       owner creates the accounts (see "Needs the owner"). Next: a CapCut template (violet cards,
       logo end card) with the promo video below.
 - [ ] Weekly Reels from the content plan, queued for the Instagram workflow:
-  - [ ] Fri 30 Oct (next run, owner request): confirm Promo A went out on Thu 29 Oct, the first real
-        post through the API. Look at the "Instagram posts" runs of 29 Oct from 17:17 UTC: step
-        "Post what is due" `failure` = the post failed; `success` lasting 10 s or more = uploaded
-        and posted; later runs of a few seconds = nothing due (already posted). The "Posted:"
-        annotation only exists once the annotation change is on `main`. Say the result in the
-        report. If it failed: put it under "Needs you" with what the step shows, fix forward on
-        `nightly`, and give Promo A a new `publishAt` (a post more than 48 h late is skipped).
+  - [x] Confirm Promo A went out on Thu 29 Oct, the first real post through the API. (2026-10-29)
+        Posted by the scheduled run at 20:16 UTC (21:16 in München, its "Post what is due" step
+        took 43 s); confirmed at 21:08 UTC by an upload test that skipped promo-a because its
+        caption is already on @hyveup.muc. Nothing left for the next run; mention it in the report
+        as the first Reel. The bio link is set (owner, 2026-10-29).
+  - [ ] **Posting time is unreliable** (found 2026-10-29). GitHub starts only 2–3 of the 7
+        scheduled "Instagram posts" runs a day, late: since 26 Oct one at about 13:10–14:15 UTC and
+        one at about 20:00–20:30 UTC (plus a few others before). So a Reel set for 18:00 goes out
+        at about 21:00–21:30 in München (Promo A: 21:16), and if the evening run is dropped, the
+        next afternoon. Next growth run (before Roundup #1 on Thu 5 Nov): decide and fix. Options:
+        more `cron` lines at odd minutes in `.github/workflows/instagram-post.yml` to raise the
+        odds (each run costs about 1 Actions minute; 2,000 free minutes a month), or accept ~21:00
+        and say so in `marketing/content/plan.md`. Check the effect with
+        `gh api "repos/AsylDevs/hyveup/actions/workflows/instagram-post.yml/runs?event=schedule&per_page=30" --jq '.workflow_runs[].created_at'`.
   - [x] Roundup #1 "5 Dinge für dein Wochenende" for Thu 5 Nov 18:00: five real events of 6–8 Nov
         (one free), text-only cards, 21 s, rendered by `marketing/video/roundup.py`, queued with a
         hold until the Wednesday re-check. (2026-10-27)
@@ -410,7 +417,8 @@ posted or sent to third parties by the nightly runs.
       (`marketing/social/README.md`), TikTok stays manual. Suggested: @hyveup.muc, Instagram as a Creator account, bio
       and link in `marketing/content/plan.md` ("Before the first post"); the plan's first post is
       Thursday 5 November.
-  - [ ] Instagram: **@hyveup.muc** (https://www.instagram.com/hyveup.muc/). (2026-10-23) Creator
+  - [x] Instagram: **@hyveup.muc** (https://www.instagram.com/hyveup.muc/). (2026-10-23) Done: the
+        owner set the bio link on or before 2026-10-29, and Promo A went out that evening. Creator
         account, category "Digital creator" (there is no "App page"), label hidden; name
         "hyve up · Events in München" and the bio are set. Left for you: the link
         `https://hyveup.de/willkommen?utm_source=instagram` (Instagram only lets you edit links in
@@ -431,8 +439,8 @@ posted or sent to third parties by the nightly runs.
         "Nightly work". Add the bio link first, the caption says "Link in Bio". (2026-10-23)
         Done by the owner on 2026-10-26 (commit f3c2382 on `main`), so Promo A goes out with the
         17:17 UTC run on Thu 29 Oct (about 18:17 in München), the first real post through the API.
-        Whether the bio link is set isn't known (the runs can't see the profile); asked the owner on
-        2026-10-29.
+        The bio link is set (owner, 2026-10-29). Promo A went out at 21:16, not 18:17 (see
+        "Posting time is unreliable" under Growth).
   - [x] Upload test (owner request 2026-10-29: "test the media uploading"): "Instagram posts" got a
         "Test the upload" option that lets Instagram fetch and process every queued video without
         posting, and the script now writes its results as annotations the runs can read. Run on
