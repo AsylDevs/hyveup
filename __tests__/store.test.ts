@@ -222,6 +222,24 @@ describe('events, likes and vouchers', () => {
     expect(app().liked['the-party']).toBe(false);
   });
 
+  it('counts an own save once, also after the events reload', async () => {
+    const { likeCount } = require('@/lib/saved');
+    const shown = () => {
+      const party = app().events.find((e) => e.id === 'the-party')!;
+      return likeCount(party.likes, !!app().liked['the-party'], !!app().likesCounted['the-party']);
+    };
+    await app().login('mia@example.com', 'secret1');
+    await app().loadEvents();
+    const before = shown();
+    await app().toggleLike('the-party');
+    expect(shown()).toBe(before + 1);
+    // The backend's count now includes the save.
+    await app().loadEvents();
+    expect(shown()).toBe(before + 1);
+    await app().toggleLike('the-party');
+    expect(shown()).toBe(before);
+  });
+
   it('puts created events first', async () => {
     await app().login('info@club-n.de', 'secret1');
     const { id: _id, organizer: _o, likes: _l, images: _i, feed: _f, popular: _p, eventOfTheDay: _e, ...fields } = app().events[0];

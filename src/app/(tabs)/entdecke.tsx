@@ -15,6 +15,7 @@ import { Row } from '@/components/ui';
 import { formatDate, type HyveEvent } from '@/data/events';
 import { eventsView } from '@/lib/eventsView';
 import { applyFilters } from '@/lib/filters';
+import { likeCount } from '@/lib/saved';
 import { useApp, useEvents } from '@/store/app';
 import { colors, fonts, radius, shadow } from '@/theme';
 
@@ -75,6 +76,7 @@ export default function EntdeckeScreen() {
 
 function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; height: number; bottomInset: number; playing: boolean }) {
   const liked = useApp((s) => !!s.liked[event.id]);
+  const counted = useApp((s) => !!s.likesCounted[event.id]);
   const toggleLike = useApp((s) => s.toggleLike);
   const open = () => router.push({ pathname: '/event/[id]', params: { id: event.id } });
 
@@ -95,7 +97,7 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
       <View style={[styles.actions, { bottom: bottomInset + 150 }]}>
         <Pressable onPress={() => toggleLike(event.id)} accessibilityRole="button" accessibilityLabel="Gefällt mir" style={styles.action}>
           <Heart size={30} color={colors.white} fill={liked ? colors.white : 'transparent'} strokeWidth={1.6} />
-          <Text style={styles.actionText}>{event.likes + (liked ? 1 : 0)}</Text>
+          <Text style={styles.actionText}>{likeCount(event.likes, liked, counted)}</Text>
         </Pressable>
         <Pressable onPress={share} accessibilityRole="button" accessibilityLabel="Teilen" style={styles.action}>
           <Share size={28} color={colors.white} strokeWidth={1.6} />

@@ -47,7 +47,7 @@ function UserProfile({ profile }: { profile: Profile | null }) {
           </View>
         </View>
 
-        <ProfileMenu style={{ marginTop: 72 }} />
+        <ProfileMenu style={{ marginTop: 72 }} saved />
       </ScrollView>
     </SafeAreaView>
   );
@@ -83,12 +83,13 @@ function CompanyProfile({ profile }: { profile: Profile }) {
   );
 }
 
-/** Datenschutz, Impressum, Nutzungsbedingungen, Ausgeblendet & blockiert, Konto löschen, Logout and the "Let's hyve up!" footer. */
-function ProfileMenu({ style }: { style?: StyleProp<ViewStyle> }) {
+/** Gespeichert & Voucher (people only), Datenschutz, Impressum, Nutzungsbedingungen, Ausgeblendet & blockiert, Konto löschen, Logout and the "Let's hyve up!" footer. */
+function ProfileMenu({ style, saved }: { style?: StyleProp<ViewStyle>; saved?: boolean }) {
   const logout = useApp((s) => s.logout);
   return (
     <>
       <View style={[styles.list, style]}>
+        {saved ? <Item label="Gespeichert & Voucher" onPress={() => router.push('/saved')} /> : null}
         <Item label="Datenschutz" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'datenschutz' } })} />
         <Item label="Impressum" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'impressum' } })} />
         <Item

@@ -3,6 +3,32 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-29 (nightly product run, Thursday 01:57)
+
+- Checked first: no blockers. PR #15 was merged on 28 Oct, so `nightly` started equal to `main`
+  and tonight opens a new "Nightly work". Thursday, so one focused item.
+- Chose "Likes saved per user" (roadmap 6), the next product item, and found it was half done:
+  hearts were saved with the account, but there was no place to see them, and a claimed voucher's
+  code could only be found by looking for the event again. Saving and vouchers are the north-star
+  metric, and the voucher code is what a guest shows at the door in November.
+- New screen Profil → "Gespeichert & Voucher": "Meine Voucher" (purple cards with event, date,
+  deal and the code; tap copies the code, the card opens the event) and "Gespeicherte Events"
+  (event cards, earliest first). Hidden events and blocked organizers are left out; events not in
+  the loaded list are fetched by id, with "Erneut versuchen" if that fails; an empty state says how
+  to save and links to Entdecke.
+- Fixed on the way: on the live database the number next to the heart counted your own save twice
+  (the database count already includes it). The mock now counts like the database, and the app
+  counts your save once.
+- Decided myself (overrule if you like): the menu name "Gespeichert & Voucher", first in the
+  Profil list, for people only (company accounts don't get it); the voucher card reuses the event
+  page's purple deal box. Added to the design check list.
+- Checks: typecheck, lint, 194 unit tests (5 new), 72 database tests, 13 social queue tests, web
+  export, smoke test 16/16 (the voucher flow now also saves an event in the feed and opens
+  "Gespeichert & Voucher"); looked at the screenshot.
+- Next: a heart on the event page (design question), the `development` EAS profile, or "Search and
+  filters run on the server".
+- Owner: nothing new.
+
 ## 2026-10-28 (growth run, Wednesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:09), so this run worked freely; it stayed

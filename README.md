@@ -46,6 +46,7 @@ Build: `expo export -p web`, output `dist/`.
 | Edit profile / company contact details | `src/app/profile-edit.tsx` | Persönliche Daten (with profile picture), Kontaktdaten (with logo) |
 | Delete account (type LÖSCHEN to confirm) | `src/app/account-delete.tsx` | none (built from the form screens; needs a design check) |
 | Hidden events and blocked organizers, to undo (Profil → Ausgeblendet & blockiert) | `src/app/hidden.tsx` | none (built from the Profil list style; needs a design check) |
+| Saved events and claimed vouchers with their codes (Profil → Gespeichert & Voucher) | `src/app/saved.tsx` | none (built from the deal box and organizer event cards; needs a design check) |
 
 **Demo logins** (any password with 4+ characters): any e-mail opens the user profile "Emma";
 `info@club-n.de` opens the company account of the organizer **Club N!** with its events.

@@ -192,11 +192,13 @@ export function createMockBackend(): Backend {
   }
 
   /**
-   * An event as the database would return it: with its organizer's current logo, and a deal's code
-   * only for the event's creator and people who claimed it.
+   * An event as the database would return it: with its organizer's current logo, the saves of
+   * everyone on this device in `likes` (like `likes_count`), and a deal's code only for the event's
+   * creator and people who claimed it.
    */
   function withVisibleCode(data: MockData, saved: HyveEvent): HyveEvent {
-    const event = saved.organizer.id in data.logos ? { ...saved, organizer: withLogo(data, saved.organizer) } : saved;
+    const likes = saved.likes + Object.values(data.likes).filter((ids) => ids.includes(saved.id)).length;
+    const event = { ...saved, likes, ...(saved.organizer.id in data.logos ? { organizer: withLogo(data, saved.organizer) } : {}) };
     if (!event.deal?.code) return event;
     const profile = data.session;
     const owns = !!profile && (event.organizer.id === `user:${profile.id}` || (!!profile.organizerId && event.organizer.id === profile.organizerId));
