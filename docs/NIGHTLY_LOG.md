@@ -3,6 +3,32 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-30 (nightly product run, Friday 01:57)
+
+- Checked first: no blockers. PR #16 was merged on 29 Oct; tonight opened a new "Nightly work"
+  (PR #17). Friday, so one focused item; the end-of-week sprint follows at 20:40.
+- Chose a step of "First run against the live project" (roadmap 3), the thing that stands
+  between hyveup.de and real accounts (Production still runs on sample data). The runs can't
+  reach supabase.co, and tonight the Supabase connector refused every call too ("no permission"),
+  so nobody had ever seen the app talk to the live project end to end.
+- New workflow "Live check" with `scripts/live_check.py`, read-only: builds the web app with the
+  live keys and checks the database as a visitor sees it (events readable; voucher codes,
+  waitlist, reports, claims, likes and hidden lists closed; no e-mails in profiles; all ten
+  database functions of the migrations present; both Edge Functions answer) and the app in
+  Chromium (event page → organizer, Karte, Entdecke, a wrong-password login with the German
+  message), each time making sure the requests really went to Supabase. Runs daily at 05:23 UTC,
+  on pushes that touch the backend, and by hand once it is on `main`.
+- Result on `nightly`: 18/18 passed (run 40984001429). The first run's "6 functions missing" was
+  my own mistake (wrong argument names), fixed in the second commit.
+- Decided myself (overrule if you like): a daily schedule (about 4 Actions minutes a day) so a
+  broken backend shows up before guests notice; only failures plus one summary as annotations
+  (GitHub keeps 10 per level).
+- Checks: typecheck, lint, 194 unit tests, 72 database tests, social tests, web export, smoke test
+  16/16; CI green on the head.
+- Next: signed-in flows in the live check (needs a test login as a GitHub secret, roadmap 3), then
+  switching Production to Supabase.
+- Owner: nothing new tonight.
+
 ## 2026-10-29 (daytime session with the owner, Thursday 09:15)
 
 - The owner merged PR #16 at 09:09 (CI and the Vercel production deploy are green), so

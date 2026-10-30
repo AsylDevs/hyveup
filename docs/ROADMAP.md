@@ -48,6 +48,18 @@ The app must keep working on mock data until the owner connects a Supabase proje
       from the mock (the cloud shell can't reach supabase.co; checked so far with SQL as a signed-in
       user: event list, map area, own profile from the sign-up trigger, voucher claim, likes count).
       Then switch Production over.
+  - [x] Automatic live check (2026-10-30): workflow "Live check" (daily 05:23 UTC, on pushes that
+        touch `supabase/`, `src/api/` or the check, and by hand) builds the web app with the live
+        keys and runs `scripts/live_check.py`, which changes no data: events readable, voucher
+        codes, waitlist, reports, claims, likes and hidden lists closed to visitors, no e-mail
+        addresses in profiles, every migration's database functions present, both Edge Functions
+        answering, and map, feed, event page, organizer profile and a wrong-password login working
+        in Chromium against Supabase. First run on `nightly`: 18/18 passed. Results are annotations
+        (`gh api repos/AsylDevs/hyveup/check-runs/<job id>/annotations`).
+  - [ ] Signed-in flows on the live project (sign-up code, like, voucher, Erstelle with photo,
+        report, account deletion): needs a test account for the check. Next step: a GitHub secret
+        with a test login the owner creates once (or a service-role secret so the workflow creates
+        and deletes a throwaway account), then extend the live check.
 - [x] Map and "near me" queries as database functions: `events_in_view` (visible map area) and
       `events_near` (radius, nearest first), both with the category, date and price filters.
       (2026-10-10) The app starts using them with the Supabase implementation above.
