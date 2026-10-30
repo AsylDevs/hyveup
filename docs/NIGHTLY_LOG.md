@@ -3,6 +3,24 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-30 (growth run, Friday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:11), so this run worked freely; it changed
+  only the Instagram posting script and workflow, `marketing/` and `docs/` (no app code).
+- Chose "Posting time is unreliable", the item the last log asked for before Roundup #1 (Thu 5 Nov).
+  Looked at the data: 16 scheduled posting runs since 23 Oct (7 a day were planned), and the
+  Monday token check set for 06:41 UTC started at 13:28, so GitHub drops most scheduled runs and
+  starts the rest hours late. More `cron` lines can't make the minute reliable.
+- Decided myself (overrule if you like): accept it. The Thursday Reel goes out between about 18:00
+  and 21:45 (21:00 is still prime time for 18–30), Friday afternoon if the evening run is dropped.
+  Made it safer: 7 more cron lines at :47 (about 1 Actions minute per run that starts; this month
+  so far about 720 minutes of 2,000, nearly all CI), and quiet hours: a run between 23:00 and
+  10:00 München time posts nothing, so a run GitHub starts in the night can't post at 2 am.
+- Checks: social tests 18/18 (2 new), typecheck, lint, 194 unit tests; CI runs the rest.
+- Next growth step: Wed 4 Nov re-check of Roundup #1 (and count the posting runs per day); Wed 11 Nov
+  Roundup #2 re-check and Roundup #3.
+- Owner: nothing new.
+
 ## 2026-10-30 (nightly product run, Friday 01:57)
 
 - Checked first: no blockers. PR #16 was merged on 29 Oct; tonight opened a new "Nightly work"

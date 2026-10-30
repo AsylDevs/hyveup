@@ -34,6 +34,25 @@ export const API_VERSION = 'v23.0';
 /** A post that is more than this late is not published (a Thursday roundup must not go out on Sunday). */
 export const MAX_LATE_HOURS = 48;
 
+/**
+ * No posting between 23:00 and 10:00 in München. GitHub starts scheduled runs hours late (or not at
+ * all), so a delayed run must not post a Reel in the middle of the night; it waits for the next
+ * daytime run instead.
+ */
+export const QUIET_HOURS = { from: 23, to: 10, timeZone: 'Europe/Berlin' };
+
+/** The hour (0–23) of `date` in München. */
+export function localHour(date, timeZone = QUIET_HOURS.timeZone) {
+  const hour = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone }).format(date);
+  return Number(hour);
+}
+
+/** True between QUIET_HOURS.from and QUIET_HOURS.to (München time). */
+export function isQuietHour(date, quiet = QUIET_HOURS) {
+  const hour = localHour(date, quiet.timeZone);
+  return quiet.from > quiet.to ? hour >= quiet.from || hour < quiet.to : hour >= quiet.from && hour < quiet.to;
+}
+
 const KEYS = new Set(['caption', 'video', 'cover', 'publishAt', 'shareToFeed', 'hold', 'note']);
 const ID_PATTERN = /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/;
 const TIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/;
@@ -139,17 +158,19 @@ export function normalizeCaption(caption) {
 }
 
 /**
- * Sorts valid entries into due (oldest first), held, late and upcoming.
- * `posted` is a Set of normalized captions already on the account.
+ * Sorts valid entries into due (oldest first), held, late, upcoming and waiting (due, but it is
+ * night in München, see QUIET_HOURS). `posted` is a Set of normalized captions already on the account.
  */
-export function plan(items, { now = new Date(), posted = new Set(), maxLateHours = MAX_LATE_HOURS } = {}) {
-  const result = { due: [], held: [], late: [], upcoming: [], posted: [] };
+export function plan(items, { now = new Date(), posted = new Set(), maxLateHours = MAX_LATE_HOURS, quiet = QUIET_HOURS } = {}) {
+  const result = { due: [], held: [], late: [], upcoming: [], posted: [], waiting: [] };
+  const night = quiet ? isQuietHour(now, quiet) : false;
   for (const item of items) {
     const at = Date.parse(item.entry.publishAt);
     if (posted.has(normalizeCaption(item.entry.caption))) result.posted.push(item);
     else if (item.entry.hold) result.held.push(item);
     else if (at > now.getTime()) result.upcoming.push(item);
     else if (now.getTime() - at > maxLateHours * 3600_000) result.late.push(item);
+    else if (night) result.waiting.push(item);
     else result.due.push(item);
   }
   const byTime = (a, b) => Date.parse(a.entry.publishAt) - Date.parse(b.entry.publishAt);
@@ -310,10 +331,16 @@ async function publish({ dryRun }) {
   const baseUrl = process.env.SOCIAL_BASE_URL || DEFAULT_BASE_URL;
   const api = createApi({ token: process.env.INSTAGRAM_ACCESS_TOKEN, userId: process.env.INSTAGRAM_USER_ID });
   const posted = await api.recentCaptions();
-  const { due, held, late, upcoming, posted: done } = plan(items, { posted });
+  const { due, held, late, upcoming, waiting, posted: done } = plan(items, { posted });
 
   const lines = ['## Instagram queue', ''];
-  for (const [label, list] of [['Already posted', done], ['On hold', held], ['Too late, skipped', late], ['Upcoming', upcoming]]) {
+  for (const [label, list] of [
+    ['Already posted', done],
+    ['On hold', held],
+    ['Too late, skipped', late],
+    ['Due, but night in München (posted by the next run after 10:00)', waiting],
+    ['Upcoming', upcoming],
+  ]) {
     if (list.length) lines.push(`**${label}:** ${list.map(describe).join(', ')}`, '');
   }
 

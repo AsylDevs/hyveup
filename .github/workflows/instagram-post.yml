@@ -10,9 +10,12 @@ name: Instagram posts
 
 on:
   schedule:
-    # UTC. Covers the content plan's slots (17:00–19:00 in München) plus a morning and a noon run,
-    # without an hourly run that would eat the free Actions minutes (private repo).
+    # UTC. GitHub starts scheduled runs hours late and drops most of them (Oct 2026: only 2 of 7 a
+    # day, at about 13:00–14:30 and 20:00–20:45 UTC), so there are more lines than slots, at two odd
+    # minutes. A run that lands at night in München posts nothing (quiet hours 23:00–10:00 in
+    # instagram.mjs). Each run that does start costs about 1 Actions minute (private repo).
     - cron: '17 7,11,15,16,17,18,19 * * *'
+    - cron: '47 9,12,13,14,16,17,18 * * *'
   workflow_dispatch:
     inputs:
       dry_run:

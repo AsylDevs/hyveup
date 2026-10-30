@@ -313,15 +313,20 @@ posted or sent to third parties by the nightly runs.
         took 43 s); confirmed at 21:08 UTC by an upload test that skipped promo-a because its
         caption is already on @hyveup.muc. Nothing left for the next run; mention it in the report
         as the first Reel. The bio link is set (owner, 2026-10-29).
-  - [ ] **Posting time is unreliable** (found 2026-10-29). GitHub starts only 2–3 of the 7
-        scheduled "Instagram posts" runs a day, late: since 26 Oct one at about 13:10–14:15 UTC and
-        one at about 20:00–20:30 UTC (plus a few others before). So a Reel set for 18:00 goes out
-        at about 21:00–21:30 in München (Promo A: 21:16), and if the evening run is dropped, the
-        next afternoon. Next growth run (before Roundup #1 on Thu 5 Nov): decide and fix. Options:
-        more `cron` lines at odd minutes in `.github/workflows/instagram-post.yml` to raise the
-        odds (each run costs about 1 Actions minute; 2,000 free minutes a month), or accept ~21:00
-        and say so in `marketing/content/plan.md`. Check the effect with
+  - [x] **Posting time is unreliable** (found 2026-10-29). GitHub starts only 2–3 of the 7
+        scheduled "Instagram posts" runs a day, hours late (since 26 Oct one at about 13:10–14:15
+        UTC and one at about 20:00–20:30 UTC; the Monday token check set for 06:41 ran at 13:28).
+        (2026-10-30) Decided: accept it. A Thursday 18:00 Reel goes out between about 18:00 and
+        21:45 (21:00 is still prime time for 18–30), Friday afternoon if the evening run is dropped.
+        Made it safer: 7 more `cron` lines at :47 (14 in all) for more chances, and quiet hours in
+        `instagram.mjs` (a run between 23:00 and 10:00 München time posts nothing, so a run that
+        GitHub starts in the night can't post a Reel at 2 am); 2 new tests. Documented in
+        `marketing/social/README.md` and `marketing/content/plan.md`. Check on Wed 4 Nov how many
+        runs a day start now:
         `gh api "repos/AsylDevs/hyveup/actions/workflows/instagram-post.yml/runs?event=schedule&per_page=30" --jq '.workflow_runs[].created_at'`.
+        If still only 2 a day, nothing more to do; a reliable minute would need an outside
+        trigger (e.g. Supabase pg_cron calling the workflow with a GitHub token), only worth it
+        if the evening run keeps getting dropped.
   - [x] Roundup #1 "5 Dinge für dein Wochenende" for Thu 5 Nov 18:00: five real events of 6–8 Nov
         (one free), text-only cards, 21 s, rendered by `marketing/video/roundup.py`, queued with a
         hold until the Wednesday re-check. (2026-10-27)

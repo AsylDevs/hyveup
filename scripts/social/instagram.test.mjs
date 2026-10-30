@@ -10,6 +10,8 @@ import {
   countHashtags,
   createApi,
   isLive,
+  isQuietHour,
+  localHour,
   loadQueue,
   mediaUrl,
   normalizeCaption,
@@ -100,6 +102,26 @@ test('plan sorts posts into due, held, late, upcoming and posted', () => {
   assert.deepEqual(result.late.map((i) => i.id), ['2026-11-01-late']);
   assert.deepEqual(result.upcoming.map((i) => i.id), ['2026-11-06-upcoming']);
   assert.deepEqual(result.posted.map((i) => i.id), ['2026-11-04-posted']);
+});
+
+test('quiet hours: no posting from 23:00 to 10:00 in München, summer and winter time', () => {
+  assert.equal(localHour(new Date('2026-11-05T20:16:00Z')), 21); // winter: UTC+1
+  assert.equal(localHour(new Date('2026-07-02T20:16:00Z')), 22); // summer: UTC+2
+  assert.equal(isQuietHour(new Date('2026-11-05T21:59:00Z')), false); // 22:59
+  assert.equal(isQuietHour(new Date('2026-11-05T22:00:00Z')), true); // 23:00
+  assert.equal(isQuietHour(new Date('2026-11-06T08:59:00Z')), true); // 09:59
+  assert.equal(isQuietHour(new Date('2026-11-06T09:00:00Z')), false); // 10:00
+  assert.equal(isQuietHour(new Date('2026-07-02T21:30:00Z')), true); // 23:30 summer time
+});
+
+test('a post that is due at night waits for the next daytime run', () => {
+  const items = [{ id: '2026-11-05-roundup', entry: { ...good, publishAt: '2026-11-05T17:00:00Z' } }];
+  const night = plan(items, { now: new Date('2026-11-05T23:40:00Z') }); // 00:40 in München
+  assert.deepEqual(night.due, []);
+  assert.deepEqual(night.waiting.map((i) => i.id), ['2026-11-05-roundup']);
+  const afternoon = plan(items, { now: new Date('2026-11-06T13:30:00Z') }); // 14:30 next day
+  assert.deepEqual(afternoon.due.map((i) => i.id), ['2026-11-05-roundup']);
+  assert.deepEqual(plan(items, { now: new Date('2026-11-05T23:40:00Z'), quiet: null }).due.length, 1);
 });
 
 test('media URLs point at hyveup.de/social', () => {
