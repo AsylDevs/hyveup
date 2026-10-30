@@ -19,7 +19,10 @@ the owner needs to do.
 - Checks: social tests 18/18 (2 new), typecheck, lint, 194 unit tests; CI runs the rest.
 - Next growth step: Wed 4 Nov re-check of Roundup #1 (and count the posting runs per day); Wed 11 Nov
   Roundup #2 re-check and Roundup #3.
-- Owner: nothing new.
+- Merge: not done. CI and Vercel were green on the head (c6674e9), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but this session's
+  permission check refused the merge call, so PR #17 stays open.
+- Owner: merge PR #17 (ships the live check and the posting fix before Roundup #1 on Thu 5 Nov).
 
 ## 2026-10-30 (nightly product run, Friday 01:57)
 
