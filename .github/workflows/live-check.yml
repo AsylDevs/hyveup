@@ -1,0 +1,69 @@
+# Checks the web app against the live Supabase project without changing any data
+# (scripts/live_check.py): what a visitor can read and what stays closed, that every migration's
+# database functions exist and the Edge Functions answer, and that map, feed, event page and login
+# work in a browser. The nightly runs' cloud workspace can't reach supabase.co, so this runs here.
+# Results are annotations on the run (and the job summary).
+name: Live check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * *'   # daily, after the night's runs
+  push:
+    branches: [main, nightly]
+    paths:
+      - 'supabase/**'
+      - 'src/api/**'
+      - 'scripts/live_check.py'
+      - '.github/workflows/live-check.yml'
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Public by design (row-level security protects the data); same values as scripts/vercel-build.sh.
+  EXPO_PUBLIC_SUPABASE_URL: https://cgdslqefwhxfoqtcrktp.supabase.co
+  EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_AiY_nsJ1HhNORSghCeOlKg_ZkQWzUWh
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Web build against the live project
+        run: npx expo export -p web --output-dir dist
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright
+        run: |
+          pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+
+      - name: Live check
+        run: python scripts/live_check.py dist
+
+      - name: Upload screenshots of failures
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: live-shots
+          path: live-shots
+          if-no-files-found: ignore
+          retention-days: 7

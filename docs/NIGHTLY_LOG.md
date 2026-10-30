@@ -3,6 +3,81 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-30 (growth run, Friday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 02:11), so this run worked freely; it changed
+  only the Instagram posting script and workflow, `marketing/` and `docs/` (no app code).
+- Chose "Posting time is unreliable", the item the last log asked for before Roundup #1 (Thu 5 Nov).
+  Looked at the data: 16 scheduled posting runs since 23 Oct (7 a day were planned), and the
+  Monday token check set for 06:41 UTC started at 13:28, so GitHub drops most scheduled runs and
+  starts the rest hours late. More `cron` lines can't make the minute reliable.
+- Decided myself (overrule if you like): accept it. The Thursday Reel goes out between about 18:00
+  and 21:45 (21:00 is still prime time for 18–30), Friday afternoon if the evening run is dropped.
+  Made it safer: 7 more cron lines at :47 (about 1 Actions minute per run that starts; this month
+  so far about 720 minutes of 2,000, nearly all CI), and quiet hours: a run between 23:00 and
+  10:00 München time posts nothing, so a run GitHub starts in the night can't post at 2 am.
+- Checks: social tests 18/18 (2 new), typecheck, lint, 194 unit tests; CI runs the rest.
+- Next growth step: Wed 4 Nov re-check of Roundup #1 (and count the posting runs per day); Wed 11 Nov
+  Roundup #2 re-check and Roundup #3.
+- Merge: not done. CI and Vercel were green on the head (c6674e9), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but this session's
+  permission check refused the merge call, so PR #17 stays open.
+- Owner: merge PR #17 (ships the live check and the posting fix before Roundup #1 on Thu 5 Nov).
+
+## 2026-10-30 (nightly product run, Friday 01:57)
+
+- Checked first: no blockers. PR #16 was merged on 29 Oct; tonight opened a new "Nightly work"
+  (PR #17). Friday, so one focused item; the end-of-week sprint follows at 20:40.
+- Chose a step of "First run against the live project" (roadmap 3), the thing that stands
+  between hyveup.de and real accounts (Production still runs on sample data). The runs can't
+  reach supabase.co, and tonight the Supabase connector refused every call too ("no permission"),
+  so nobody had ever seen the app talk to the live project end to end.
+- New workflow "Live check" with `scripts/live_check.py`, read-only: builds the web app with the
+  live keys and checks the database as a visitor sees it (events readable; voucher codes,
+  waitlist, reports, claims, likes and hidden lists closed; no e-mails in profiles; all ten
+  database functions of the migrations present; both Edge Functions answer) and the app in
+  Chromium (event page → organizer, Karte, Entdecke, a wrong-password login with the German
+  message), each time making sure the requests really went to Supabase. Runs daily at 05:23 UTC,
+  on pushes that touch the backend, and by hand once it is on `main`.
+- Result on `nightly`: 18/18 passed (run 40984001429). The first run's "6 functions missing" was
+  my own mistake (wrong argument names), fixed in the second commit.
+- Decided myself (overrule if you like): a daily schedule (about 4 Actions minutes a day) so a
+  broken backend shows up before guests notice; only failures plus one summary as annotations
+  (GitHub keeps 10 per level).
+- Checks: typecheck, lint, 194 unit tests, 72 database tests, social tests, web export, smoke test
+  16/16; CI green on the head.
+- Next: signed-in flows in the live check (needs a test login as a GitHub secret, roadmap 3), then
+  switching Production to Supabase.
+- Owner: nothing new tonight.
+
+## 2026-10-29 (daytime session with the owner, Thursday 09:15)
+
+- The owner merged PR #16 at 09:09 (CI and the Vercel production deploy are green), so
+  "Gespeichert & Voucher" is on hyveup.de. `nightly` was fast-forwarded to `main`; the next run
+  opens a new "Nightly work".
+- Owner answers to this morning's report: photo licences are fine; Instagram was already connected
+  (the reports were wrong because the roadmap box was never ticked); Apple Developer and Expo
+  accounts "later". All three are recorded in `docs/ROADMAP.md` ("Needs the owner"), so the
+  reports stop asking.
+- Checked: "Instagram token" passed its token check on Mon 26 Oct and again today (dispatched at
+  08:22 UTC). Both secrets are set; `GH_SECRETS_TOKEN` is not, so the token runs out around 22 Dec.
+- Owner asked for the media upload to be tested. Promo A (hold cleared by the owner on 26 Oct) is
+  the first real post, today at about 18:17, so the test ran now instead of tonight: new option
+  "Test the upload" in "Instagram posts" (Instagram fetches and processes every queued video,
+  nothing is posted) and results written as annotations, because the cloud workspace can't open
+  job logs (blob.core.windows.net is blocked) but can read check-run annotations. Run 40842255399
+  on `nightly`: promo-A, roundup-2026-11-05 and roundup-2026-11-12 all accepted, nothing posted.
+- Checks: social tests 16/16 (3 new), lint, typecheck, 194 unit tests, 72 database tests; CI runs
+  the rest on the push. Note for runs: starting a workflow with `gh api -X POST …/dispatches`
+  worked from this session; a scheduled run's permission check may refuse it like the merge call.
+- Evening (22:10): Promo A is live on @hyveup.muc, posted by the scheduled run at 21:16 (not
+  18:17: GitHub only starts 2–3 of the 7 scheduled posting runs a day, hours late). Confirmed by
+  an upload test at 22:08 that skipped promo-a because its caption is on the account; the two
+  roundups passed again. The owner confirmed the bio link is set.
+- Next growth run: fix or accept the posting time before Roundup #1 on Thu 5 Nov (roadmap,
+  "Posting time is unreliable"). Nothing else changes for tonight's runs.
+- Owner: nothing new.
+
 ## 2026-10-29 (growth run, Thursday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:04), so this run worked freely; it stayed

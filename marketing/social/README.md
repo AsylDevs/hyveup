@@ -31,7 +31,8 @@ GitHub Actions can.
    "Token works for @hyveup.muc (…, user id 1784…)". Save that number as a second secret,
    `INSTAGRAM_USER_ID`.
 5. **Test.** *Actions* → *Instagram posts* → *Run workflow* with "Only show what would be posted"
-   ticked. The summary lists the queue and what would be posted; nothing is published.
+   ticked. The summary lists the queue and what would be posted; nothing is published. To check
+   that Instagram accepts the videos, use the upload test below.
 6. **Optional, so the token never runs out:** a fine-grained GitHub token
    (<https://github.com/settings/personal-access-tokens>, only this repository, permission
    *Secrets: Read and write*), saved as the secret `GH_SECRETS_TOKEN`. Then "Instagram token"
@@ -56,14 +57,47 @@ One file per post: `marketing/social/queue/<YYYY-MM-DD>-<name>.json`.
 
 - `video` and `cover` are file names in `public/social/` (MP4, H.264, 9:16; cover JPEG). They become public on hyveup.de once merged, so put nothing private there.
 - `publishAt` needs the offset: `+01:00` in winter (CET, from 25 Oct), `+02:00` in summer.
-- The post goes out at the first workflow run after `publishAt` (runs at about 08:17, 12:17 and
-  16:17–20:17 München time in winter, an hour later in summer; GitHub can start scheduled runs a
-  few minutes late). So `18:00` posts at about 18:17.
+- The post goes out at the first workflow run after `publishAt`. GitHub starts scheduled runs
+  hours late and drops most of them (seen 23–29 Oct: 2–3 runs a day, mostly around 13:10–14:15 and
+  20:00–20:30 UTC), so the workflow has 14 `cron` lines for more chances. **Expect a Thursday
+  18:00 Reel between about 18:00 and 21:45 in München** (Promo A: 21:16). If the evening run is
+  dropped, it goes out the next afternoon (about 14:00–15:30).
+- **Quiet hours:** a run between 23:00 and 10:00 München time posts nothing; the Reel waits for
+  the next daytime run (`QUIET_HOURS` in `scripts/social/instagram.mjs`). So keep `publishAt`
+  between 10:00 and about 19:00; a later slot will mostly land the next afternoon.
 - At most one Reel per run. A post more than **48 h** late is skipped (a Thursday roundup must not
   appear on Sunday); give it a new date to post it.
 - A Reel counts as posted when a post with the same caption is among the account's last 50 posts,
   so the queue file can stay. Captions in the queue must therefore differ.
 - `npm run test:social` (also in CI) checks every queue file.
+
+## Upload test (posts nothing)
+
+*Actions* → *Instagram posts* → *Run workflow* with **"Test the upload instead"** ticked. Instagram
+fetches and processes every queued video that isn't posted yet (held ones too), and the upload is
+never published (it expires after 24 hours). A red run means Instagram can't take a file; the
+summary says which one and why. Only videos that are on `main` can be tested, because Instagram
+fetches them from hyveup.de. Meta's file rules for Reels: MP4 or MOV with the moov atom at the
+front and no edit lists, H.264 or HEVC, 23–60 fps, AAC audio if there is a sound track, 3 s to
+15 min, at most 300 MB.
+
+A session can start it with
+`gh api -X POST repos/AsylDevs/hyveup/actions/workflows/instagram-post.yml/dispatches -f ref=main -f 'inputs[test_upload]=true'`
+(`ref=nightly` tests with the script on `nightly`, but still only the videos on hyveup.de).
+
+## Reading the results from a run
+
+The cloud workspace can't open job logs (they live on blob.core.windows.net), but it can read job
+steps and annotations, and the script writes its results as annotations:
+
+- Runs: `gh api "repos/AsylDevs/hyveup/actions/workflows/instagram-post.yml/runs?per_page=10"`, then
+  `gh api repos/AsylDevs/hyveup/actions/runs/<run id>/jobs` for the job id and its steps.
+- Results: `gh api repos/AsylDevs/hyveup/check-runs/<job id>/annotations` shows "Posted: <id>" with
+  the Reel's link, "Upload test OK/FAILED: <id>", "Not posted: <id>" (video not live yet) or an
+  "Instagram" error with Meta's message.
+- Is Instagram connected? In the newest "Instagram token" run, the step "Check the token" is
+  `success` when it is (it is `skipped` without the secret and `failure` with a bad token). Check
+  this before telling the owner to connect it.
 
 ## What the API can't do
 

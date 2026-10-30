@@ -6,13 +6,17 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import {
+  annotation,
   countHashtags,
   createApi,
   isLive,
+  isQuietHour,
+  localHour,
   loadQueue,
   mediaUrl,
   normalizeCaption,
   plan,
+  testUpload,
   validateEntry,
   validateQueue,
 } from './instagram.mjs';
@@ -100,6 +104,26 @@ test('plan sorts posts into due, held, late, upcoming and posted', () => {
   assert.deepEqual(result.posted.map((i) => i.id), ['2026-11-04-posted']);
 });
 
+test('quiet hours: no posting from 23:00 to 10:00 in München, summer and winter time', () => {
+  assert.equal(localHour(new Date('2026-11-05T20:16:00Z')), 21); // winter: UTC+1
+  assert.equal(localHour(new Date('2026-07-02T20:16:00Z')), 22); // summer: UTC+2
+  assert.equal(isQuietHour(new Date('2026-11-05T21:59:00Z')), false); // 22:59
+  assert.equal(isQuietHour(new Date('2026-11-05T22:00:00Z')), true); // 23:00
+  assert.equal(isQuietHour(new Date('2026-11-06T08:59:00Z')), true); // 09:59
+  assert.equal(isQuietHour(new Date('2026-11-06T09:00:00Z')), false); // 10:00
+  assert.equal(isQuietHour(new Date('2026-07-02T21:30:00Z')), true); // 23:30 summer time
+});
+
+test('a post that is due at night waits for the next daytime run', () => {
+  const items = [{ id: '2026-11-05-roundup', entry: { ...good, publishAt: '2026-11-05T17:00:00Z' } }];
+  const night = plan(items, { now: new Date('2026-11-05T23:40:00Z') }); // 00:40 in München
+  assert.deepEqual(night.due, []);
+  assert.deepEqual(night.waiting.map((i) => i.id), ['2026-11-05-roundup']);
+  const afternoon = plan(items, { now: new Date('2026-11-06T13:30:00Z') }); // 14:30 next day
+  assert.deepEqual(afternoon.due.map((i) => i.id), ['2026-11-05-roundup']);
+  assert.deepEqual(plan(items, { now: new Date('2026-11-05T23:40:00Z'), quiet: null }).due.length, 1);
+});
+
 test('media URLs point at hyveup.de/social', () => {
   assert.equal(mediaUrl('promo-B.mp4'), 'https://hyveup.de/social/promo-B.mp4');
   assert.equal(mediaUrl('a b.mp4', 'https://example.org/x'), 'https://example.org/x/a%20b.mp4');
@@ -167,4 +191,62 @@ test('recentCaptions returns normalized captions', async () => {
   const { fetchImpl } = fakeInstagram([]);
   const api = createApi({ token: 'T', userId: '42', fetchImpl });
   assert.deepEqual([...(await api.recentCaptions())], ['Hallo München']);
+});
+
+test('uploadReel waits for Instagram and never publishes', async () => {
+  const { calls, fetchImpl } = fakeInstagram(['IN_PROGRESS', 'FINISHED']);
+  const api = createApi({ token: 'T', userId: '42', fetchImpl, sleep: async () => {} });
+  assert.deepEqual(await api.uploadReel({ videoUrl: 'u', caption: 'c' }), { containerId: 'container-1' });
+  assert.equal(calls.length, 3);
+  assert.ok(!calls.some((call) => call.path.endsWith('media_publish')));
+});
+
+test('testUpload uploads every Reel not posted yet, held ones too, and posts nothing', async () => {
+  const { media } = fixture();
+  const item = (id, entry) => ({ id, entry: { ...good, ...entry } });
+  const items = [
+    item('2026-11-01-posted', { caption: 'schon online' }),
+    item('2026-11-05-held', { caption: 'gehalten', hold: 'Events prüfen' }),
+    item('2026-11-12-broken', { caption: 'kaputt' }),
+    item('2026-11-19-unmerged', { caption: 'neu', video: 'neu.mp4' }),
+  ];
+  writeFileSync(path.join(media, 'neu.mp4'), 'video');
+  const uploaded = [];
+  const api = {
+    recentCaptions: async () => new Set([normalizeCaption('schon  online')]),
+    uploadReel: async (reel) => {
+      uploaded.push(reel);
+      if (reel.caption === 'kaputt') throw new Error('Instagram could not process the video (ERROR): 2207026');
+      return { containerId: 'c' };
+    },
+  };
+  const results = await testUpload([], {
+    api,
+    items,
+    mediaDir: media,
+    isLiveImpl: async (url) => !url.endsWith('neu.mp4'),
+  });
+  assert.deepEqual(
+    results.map(({ id, outcome }) => [id, outcome]),
+    [
+      ['2026-11-05-held', 'ok'],
+      ['2026-11-12-broken', 'failed'],
+      ['2026-11-19-unmerged', 'not-live'],
+    ],
+  );
+  assert.match(results[1].message, /2207026/);
+  assert.deepEqual(uploaded[0], {
+    videoUrl: 'https://hyveup.de/social/promo.mp4',
+    coverUrl: 'https://hyveup.de/social/cover.jpg',
+    caption: 'gehalten',
+    shareToFeed: true,
+  });
+
+  // Named ids test exactly those, posted or not; unknown ids are refused.
+  assert.deepEqual((await testUpload(['2026-11-01-posted'], { api, items, mediaDir: media, isLiveImpl: async () => true })).map((r) => r.outcome), ['ok']);
+  await assert.rejects(testUpload(['2026-12-24-x'], { api, items, mediaDir: media }), /Not in the queue/);
+});
+
+test('annotations are escaped for GitHub', () => {
+  assert.equal(annotation('error', 'Upload test: a, b', '50% done\nnext'), '::error title=Upload test%3A a%2C b::50%25 done%0Anext');
 });

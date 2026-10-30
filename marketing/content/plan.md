@@ -216,6 +216,9 @@ nightly runs (a line in `docs/ROADMAP.md` is enough) so the next plan builds on 
   simpler and needs nothing built; the plan uses whichever the partner prefers, (b) by default.
 - **Handle** @hyveup.muc: short, says München, works on both platforms. Check availability.
 - **Posting times** are starting values for 18–30-year-olds in Germany; adjust after week 2 with
-  the accounts' own insights.
+  the accounts' own insights. Instagram Reels are posted by GitHub Actions, which starts runs
+  late: a Thursday 18:00 Reel goes out between about 18:00 and 21:45 (decided 2026-10-30: accepted,
+  21:00 is still prime time for this age group; if the evening run is dropped, Friday afternoon,
+  still before the weekend). Nothing is posted between 23:00 and 10:00 (`marketing/social/README.md`).
 - **A template file** for CapCut (fonts, violet #620CF6 cards, logo end card) is the next step
   together with the first promo video (roadmap 8).

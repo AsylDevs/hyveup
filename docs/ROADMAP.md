@@ -48,6 +48,18 @@ The app must keep working on mock data until the owner connects a Supabase proje
       from the mock (the cloud shell can't reach supabase.co; checked so far with SQL as a signed-in
       user: event list, map area, own profile from the sign-up trigger, voucher claim, likes count).
       Then switch Production over.
+  - [x] Automatic live check (2026-10-30): workflow "Live check" (daily 05:23 UTC, on pushes that
+        touch `supabase/`, `src/api/` or the check, and by hand) builds the web app with the live
+        keys and runs `scripts/live_check.py`, which changes no data: events readable, voucher
+        codes, waitlist, reports, claims, likes and hidden lists closed to visitors, no e-mail
+        addresses in profiles, every migration's database functions present, both Edge Functions
+        answering, and map, feed, event page, organizer profile and a wrong-password login working
+        in Chromium against Supabase. First run on `nightly`: 18/18 passed. Results are annotations
+        (`gh api repos/AsylDevs/hyveup/check-runs/<job id>/annotations`).
+  - [ ] Signed-in flows on the live project (sign-up code, like, voucher, Erstelle with photo,
+        report, account deletion): needs a test account for the check. Next step: a GitHub secret
+        with a test login the owner creates once (or a service-role secret so the workflow creates
+        and deletes a throwaway account), then extend the live check.
 - [x] Map and "near me" queries as database functions: `events_in_view` (visible map area) and
       `events_near` (radius, nearest first), both with the category, date and price filters.
       (2026-10-10) The app starts using them with the Supabase implementation above.
@@ -296,6 +308,25 @@ posted or sent to third parties by the nightly runs.
       owner creates the accounts (see "Needs the owner"). Next: a CapCut template (violet cards,
       logo end card) with the promo video below.
 - [ ] Weekly Reels from the content plan, queued for the Instagram workflow:
+  - [x] Confirm Promo A went out on Thu 29 Oct, the first real post through the API. (2026-10-29)
+        Posted by the scheduled run at 20:16 UTC (21:16 in München, its "Post what is due" step
+        took 43 s); confirmed at 21:08 UTC by an upload test that skipped promo-a because its
+        caption is already on @hyveup.muc. Nothing left for the next run; mention it in the report
+        as the first Reel. The bio link is set (owner, 2026-10-29).
+  - [x] **Posting time is unreliable** (found 2026-10-29). GitHub starts only 2–3 of the 7
+        scheduled "Instagram posts" runs a day, hours late (since 26 Oct one at about 13:10–14:15
+        UTC and one at about 20:00–20:30 UTC; the Monday token check set for 06:41 ran at 13:28).
+        (2026-10-30) Decided: accept it. A Thursday 18:00 Reel goes out between about 18:00 and
+        21:45 (21:00 is still prime time for 18–30), Friday afternoon if the evening run is dropped.
+        Made it safer: 7 more `cron` lines at :47 (14 in all) for more chances, and quiet hours in
+        `instagram.mjs` (a run between 23:00 and 10:00 München time posts nothing, so a run that
+        GitHub starts in the night can't post a Reel at 2 am); 2 new tests. Documented in
+        `marketing/social/README.md` and `marketing/content/plan.md`. Check on Wed 4 Nov how many
+        runs a day start now:
+        `gh api "repos/AsylDevs/hyveup/actions/workflows/instagram-post.yml/runs?event=schedule&per_page=30" --jq '.workflow_runs[].created_at'`.
+        If still only 2 a day, nothing more to do; a reliable minute would need an outside
+        trigger (e.g. Supabase pg_cron calling the workflow with a GitHub token), only worth it
+        if the evening run keeps getting dropped.
   - [x] Roundup #1 "5 Dinge für dein Wochenende" for Thu 5 Nov 18:00: five real events of 6–8 Nov
         (one free), text-only cards, 21 s, rendered by `marketing/video/roundup.py`, queued with a
         hold until the Wednesday re-check. (2026-10-27)
@@ -329,8 +360,11 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
-- [ ] Before posting the promo video (`marketing/video/`): check the licence of the event photos from
+- [x] Before posting the promo video (`marketing/video/`): check the licence of the event photos from
       the Figma design (party, dancing, concert), or tell the runs to use other photos. (2026-10-20)
+      Done: the owner cleared Promo A's hold on 2026-10-26 ("photo licences checked") and said again
+      on 2026-10-29 that the licences should be fine, so the runs may use these photos (Reels,
+      roundup hooks). Don't list this under "Needs you" again.
 - [x] Renew the GitHub secret `SUPABASE_ACCESS_TOKEN` (found 2026-10-19). (Done: the re-run of
       "Database migrations" on `main` succeeded on 2026-10-20, so `upload_limits` is live.) Was: after the merge of PR #6
       the "Database migrations" run failed at "Link the project" with "Invalid access token" (also on
@@ -355,7 +389,9 @@ posted or sent to third parties by the nightly runs.
       workflow has skipped every time, so the live database still has only the first schema;
       account deletion and the voucher-code lock (merged with PR #3) are not live, and on the
       nightly preview signed-in people's likes and vouchers don't load.
-- [ ] Apple Developer account and an Expo account for store builds. (2026-10-22: the Google Play
+- [ ] Apple Developer account and an Expo account for store builds. **Later** (owner, 2026-10-29:
+      "will do later"): don't put it under "Needs you" until the owner brings it up again; in the
+      Blockers table it can stay as `Waiting on you (later)`. (2026-10-22: the Google Play
       Console account exists; next for Android: start the closed test with 12+ testers for 14 days.)
       2026-10-23: the Expo connector is connected to Claude and `eas.json` is in the repo (profiles
       `preview` = installable APK, `production` = Play bundle, submit to the internal track as a
@@ -398,18 +434,36 @@ posted or sent to third parties by the nightly runs.
       (`marketing/social/README.md`), TikTok stays manual. Suggested: @hyveup.muc, Instagram as a Creator account, bio
       and link in `marketing/content/plan.md` ("Before the first post"); the plan's first post is
       Thursday 5 November.
-  - [ ] Instagram: **@hyveup.muc** (https://www.instagram.com/hyveup.muc/). (2026-10-23) Creator
+  - [x] Instagram: **@hyveup.muc** (https://www.instagram.com/hyveup.muc/). (2026-10-23) Done: the
+        owner set the bio link on or before 2026-10-29, and Promo A went out that evening. Creator
         account, category "Digital creator" (there is no "App page"), label hidden; name
         "hyve up · Events in München" and the bio are set. Left for you: the link
         `https://hyveup.de/willkommen?utm_source=instagram` (Instagram only lets you edit links in
         the mobile app) and the profile picture `hyveup-instagram-profilbild.png`. Later the same
         day: the profile picture is up (owner).
-  - [ ] Connect Instagram to the posting workflow (about 20 min): a Meta app, the token as GitHub
+  - [x] Connect Instagram to the posting workflow (about 20 min): a Meta app, the token as GitHub
         secret `INSTAGRAM_ACCESS_TOKEN`, then `INSTAGRAM_USER_ID`; optional `GH_SECRETS_TOKEN` so
         the token renews itself. Steps in `marketing/social/README.md` ("Setup"). (2026-10-23)
-  - [ ] Clear the `hold` on the first queued Reel (`marketing/social/queue/2026-10-29-promo-a.json`,
+        Done by the owner on 2026-10-23; the reports kept asking because this box wasn't ticked.
+        Checked 2026-10-29: "Instagram token" passed its token check (Mon 26 Oct and again on
+        29 Oct, step "Check the token" = success), and an upload test of all three queued videos
+        passed (see below). `GH_SECRETS_TOKEN` is not set, so the token is checked every Monday but
+        not renewed: it runs out about 60 days after it was made (made ~23 Oct, so around 22 Dec).
+        Early December: remind the owner to make a new one or set `GH_SECRETS_TOKEN`. How a run
+        checks the connection itself: `marketing/social/README.md`, "Reading the results from a run".
+  - [x] Clear the `hold` on the first queued Reel (`marketing/social/queue/2026-10-29-promo-a.json`,
         promo video A, Thu 29 Oct 18:00) once the photo licences are checked, and merge
         "Nightly work". Add the bio link first, the caption says "Link in Bio". (2026-10-23)
+        Done by the owner on 2026-10-26 (commit f3c2382 on `main`), so Promo A goes out with the
+        17:17 UTC run on Thu 29 Oct (about 18:17 in München), the first real post through the API.
+        The bio link is set (owner, 2026-10-29). Promo A went out at 21:16, not 18:17 (see
+        "Posting time is unreliable" under Growth).
+  - [x] Upload test (owner request 2026-10-29: "test the media uploading"): "Instagram posts" got a
+        "Test the upload" option that lets Instagram fetch and process every queued video without
+        posting, and the script now writes its results as annotations the runs can read. Run on
+        2026-10-29 at 08:27 UTC (run 40842255399): Instagram accepted and processed promo-A,
+        roundup-2026-11-05 and roundup-2026-11-12 (no sound track and ffmpeg's edit list are fine
+        in practice). Nothing was posted. (2026-10-29)
   - [ ] TikTok: not created yet.
 - [x] Decide: may companies publish events before they are verified? (2026-10-13) Yes: companies
       publish right away, only the purple check waits for verification (that is how the database
