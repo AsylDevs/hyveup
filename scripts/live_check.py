@@ -40,15 +40,16 @@ CLUB_N_ID = '5d513b3f-0ed9-2888-d5a5-71aff5d33f2e'
 # Every function the migrations create, with arguments that make a call harmless. "exists" only
 # needs PostgREST to know it (a permission error or an empty answer is fine, PGRST202 is not).
 FUNCTIONS = {
-    'events_in_view': {'min_lat': 48.0, 'min_lng': 11.4, 'max_lat': 48.3, 'max_lng': 11.8},
-    'events_near': {'lat': 48.137, 'lng': 11.575},
+    'events_in_view': {'p_south': 48.0, 'p_west': 11.4, 'p_north': 48.3, 'p_east': 11.8},
+    'events_near': {'p_latitude': 48.137, 'p_longitude': 11.575},
     'my_vouchers': {},
     'my_event_stats': {},
-    'deal_code': {'p_deal_id': '00000000-0000-0000-0000-000000000000'},
-    'claim_voucher': {'p_deal_id': '00000000-0000-0000-0000-000000000000'},
-    'report_content': {},
+    # The rest is closed to visitors (or refuses without a login), so a call changes nothing.
+    'deal_code': {'p_event_id': PARTY_ID},
+    'claim_voucher': {'p_event_id': PARTY_ID},
+    'report_content': {'p_target_type': 'event', 'p_target_id': PARTY_ID, 'p_reason': 'live-check'},
     'delete_my_account': {},
-    'waitlist_request': {},
+    'waitlist_request': {'p_email': 'x', 'p_role': 'x', 'p_organization': 'x', 'p_consent_version': 'x'},
     'claim_report_notifications': {},
 }
 
@@ -58,10 +59,9 @@ results = []
 def report(ok, name, detail=''):
     results.append((ok, name, detail))
     print(f"{'ok  ' if ok else 'FAIL'}  {name}{': ' + detail if detail else ''}", flush=True)
-    if ON_GITHUB:
-        level = 'notice' if ok else 'error'
+    if ON_GITHUB and not ok:  # GitHub keeps 10 annotations per level and step: errors, then one summary
         text = f'{name}: {detail}' if detail else name
-        print(f"::{level} title=Live check::{text.replace(chr(10), ' ')[:900]}", flush=True)
+        print(f"::error title=Live check::{text.replace(chr(10), ' ')[:900]}", flush=True)
 
 
 def call(method, path, body=None, headers=None):
@@ -258,6 +258,9 @@ def main():
     failed = [r for r in results if not r[0]]
     summary = f'{len(results) - len(failed)}/{len(results)} live checks passed'
     print('\n' + summary)
+    if ON_GITHUB:
+        passed = '; '.join(name for ok, name, _ in results if ok)
+        print(f'::notice title={summary}::Passed: {passed}'[:4000], flush=True)
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
             f.write(f'### {summary}\n\n' + ''.join(
