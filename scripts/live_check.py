@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Live check: the web build against the real Supabase project, without changing any data.
+
+    EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx expo export -p web --output-dir dist
+    EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… python3 scripts/live_check.py [dist-dir] [--db-only]
+
+Run by the workflow "Live check" (.github/workflows/live-check.yml), because the cloud workspace of
+the nightly runs can't reach *.supabase.co. Two parts:
+
+1. The database as a visitor sees it (anon key, plain HTTP): events can be read, what must stay
+   closed is closed (voucher codes, waitlist, reports, other people's data), and every database
+   function of the migrations exists, so a missing migration shows up here.
+2. The app in headless Chromium: map, feed, event page and organizer profile load from Supabase,
+   and a login with a wrong password gets the German error message.
+
+Nothing is written: no sign-up, no e-mail, no like, no report. Each result is printed and, on
+GitHub, also written as an annotation (readable with the check-runs API, unlike the job log).
+"""
+import asyncio
+import functools
+import http.server
+import json
+import os
+import sys
+import threading
+import urllib.error
+import urllib.request
+
+URL = os.environ.get('EXPO_PUBLIC_SUPABASE_URL', '').rstrip('/')
+KEY = os.environ.get('EXPO_PUBLIC_SUPABASE_ANON_KEY', '')
+HERE = os.path.dirname(os.path.abspath(__file__))
+_paths = [a for a in sys.argv[1:] if not a.startswith('--')]
+ROOT = os.path.abspath(_paths[0] if _paths else os.path.join(HERE, '..', 'dist'))
+ON_GITHUB = os.environ.get('GITHUB_ACTIONS') == 'true'
+
+# Sample data from supabase/seed.sql (generated from src/data/events.ts).
+PARTY_ID = '860684ef-8681-b3b8-9e0f-07721fee2eab'
+CLUB_N_ID = '5d513b3f-0ed9-2888-d5a5-71aff5d33f2e'
+
+# Every function the migrations create, with arguments that make a call harmless. "exists" only
+# needs PostgREST to know it (a permission error or an empty answer is fine, PGRST202 is not).
+FUNCTIONS = {
+    'events_in_view': {'min_lat': 48.0, 'min_lng': 11.4, 'max_lat': 48.3, 'max_lng': 11.8},
+    'events_near': {'lat': 48.137, 'lng': 11.575},
+    'my_vouchers': {},
+    'my_event_stats': {},
+    'deal_code': {'p_deal_id': '00000000-0000-0000-0000-000000000000'},
+    'claim_voucher': {'p_deal_id': '00000000-0000-0000-0000-000000000000'},
+    'report_content': {},
+    'delete_my_account': {},
+    'waitlist_request': {},
+    'claim_report_notifications': {},
+}
+
+results = []
+
+
+def report(ok, name, detail=''):
+    results.append((ok, name, detail))
+    print(f"{'ok  ' if ok else 'FAIL'}  {name}{': ' + detail if detail else ''}", flush=True)
+    if ON_GITHUB:
+        level = 'notice' if ok else 'error'
+        text = f'{name}: {detail}' if detail else name
+        print(f"::{level} title=Live check::{text.replace(chr(10), ' ')[:900]}", flush=True)
+
+
+def call(method, path, body=None, headers=None):
+    """Returns (status, parsed JSON or text). Never raises for HTTP errors."""
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(URL + path, data=data, method=method, headers={
+        'apikey': KEY, 'Authorization': f'Bearer {KEY}', 'Content-Type': 'application/json',
+        'Accept': 'application/json', **(headers or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as res:
+            status, raw = res.status, res.read()
+    except urllib.error.HTTPError as e:
+        status, raw = e.code, e.read()
+    except Exception as e:  # noqa: BLE001 - network errors are a result too
+        return 0, str(e)
+    try:
+        return status, json.loads(raw or b'null')
+    except ValueError:
+        return status, raw.decode(errors='replace')[:300]
+
+
+def check(name, fn):
+    try:
+        ok, detail = fn()
+    except Exception as e:  # noqa: BLE001 - report every failing check
+        ok, detail = False, f'{type(e).__name__}: {e}'
+    report(ok, name, detail)
+
+
+def rows_or_denied(status, body):
+    """True when a visitor gets nothing: an error, or an empty list."""
+    return status in (401, 403) or (status == 200 and body == []) or (
+        isinstance(body, dict) and str(body.get('code', '')).startswith(('42501', 'PGRST')))
+
+
+# ---------- 1. Database as a visitor ----------
+
+def db_checks():
+    def events():
+        s, b = call('GET', '/rest/v1/event_cards?select=id,title&limit=100')
+        ok = s == 200 and isinstance(b, list) and len(b) > 0
+        return ok, f'{len(b)} events' if ok else f'HTTP {s} {str(b)[:200]}'
+    check('events can be read (event_cards)', events)
+
+    def party():
+        s, b = call('GET', f'/rest/v1/event_cards?select=title&id=eq.{PARTY_ID}')
+        return s == 200 and b and b[0]['title'] == 'The Party', f'HTTP {s} {str(b)[:200]}'
+    check('sample event "The Party" is there', party)
+
+    def codes_closed():
+        s, b = call('GET', '/rest/v1/deals?select=code&limit=1')
+        return s in (401, 403) or (isinstance(b, dict) and b.get('code') == '42501'), f'HTTP {s} {str(b)[:200]}'
+    check('voucher codes are closed to visitors (deals.code)', codes_closed)
+
+    def card_codes_hidden():
+        s, b = call('GET', '/rest/v1/event_cards?select=*&limit=100')
+        if s != 200:
+            return False, f'HTTP {s} {str(b)[:200]}'
+        leaked = [r['id'] for r in b if any(r.get(k) for k in ('deal_code', 'code'))]
+        return not leaked, f'codes visible on {len(leaked)} events' if leaked else 'no codes in event_cards'
+    check('event_cards shows no voucher codes to visitors', card_codes_hidden)
+
+    for table in ('waitlist', 'reports', 'voucher_claims', 'hidden_content', 'likes'):
+        def closed(table=table):
+            s, b = call('GET', f'/rest/v1/{table}?select=*&limit=1')
+            return rows_or_denied(s, b), f'HTTP {s} {str(b)[:120]}'
+        check(f'{table} gives visitors nothing', closed)
+
+    def profiles():
+        s, b = call('GET', '/rest/v1/profiles?select=*&limit=5')
+        ok = rows_or_denied(s, b) or (s == 200 and all('email' not in r for r in b))
+        return ok, f'HTTP {s}, {len(b) if isinstance(b, list) else 0} rows'
+    check('profiles show no e-mail addresses to visitors', profiles)
+
+    def organizer_contacts():
+        s, b = call('GET', f'/rest/v1/organizers?select=id,name&id=eq.{CLUB_N_ID}')
+        return s == 200 and b and b[0]['name'] == 'Club N!', f'HTTP {s} {str(b)[:120]}'
+    check('organizer "Club N!" can be read', organizer_contacts)
+
+    missing = []
+    for fn, args in FUNCTIONS.items():
+        s, b = call('POST', f'/rest/v1/rpc/{fn}', args)
+        if s == 0 or (isinstance(b, dict) and b.get('code') == 'PGRST202'):
+            missing.append(fn)
+    report(not missing, 'every database function of the migrations exists',
+           f'missing: {", ".join(missing)} (a migration did not reach the live database)' if missing
+           else f'{len(FUNCTIONS)} functions')
+
+    def waitlist_fn():
+        s, b = call('POST', '/functions/v1/waitlist', {'action': 'live-check'})
+        # Deployed: answers the unknown action with a 4xx and a German message. 404 = not deployed.
+        return 400 <= s < 500 and s != 404, f'HTTP {s} {str(b)[:160]}'
+    check('Edge Function "waitlist" is deployed and answers', waitlist_fn)
+
+    def report_fn():
+        s, b = call('OPTIONS', '/functions/v1/report-notify', headers={'Origin': 'https://hyveup.de',
+                    'Access-Control-Request-Method': 'POST'})
+        return s in (200, 204), f'HTTP {s}'
+    check('Edge Function "report-notify" is deployed (CORS preflight)', report_fn)
+
+
+# ---------- 2. The app in a browser ----------
+
+class SpaHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def send_head(self):
+        if not os.path.exists(self.translate_path(self.path)):
+            self.path = '/index.html'
+        return super().send_head()
+
+
+def visible(pg, text):
+    return pg.locator(f'text={text} >> visible=true').first
+
+
+async def app_checks():
+    from playwright.async_api import async_playwright
+    if not os.path.exists(os.path.join(ROOT, 'index.html')):
+        report(False, 'web build', f'no index.html in {ROOT}')
+        return
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(SpaHandler, directory=ROOT))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f'http://127.0.0.1:{server.server_address[1]}'
+
+    async def flow(name, pg, steps):
+        errors, live = [], []
+        pg.on('pageerror', lambda e: errors.append(str(e)[:200]))
+        pg.on('request', lambda r: live.append(r.url) if r.url.startswith(URL) else None)
+        try:
+            await steps(pg)
+            if not live:
+                raise AssertionError('the app made no request to Supabase (built without the env vars?)')
+            if errors:
+                raise AssertionError('page error: ' + errors[0])
+            report(True, name)
+        except Exception as e:  # noqa: BLE001
+            report(False, name, str(e).splitlines()[0][:300])
+            os.makedirs('live-shots', exist_ok=True)
+            await pg.screenshot(path=os.path.join('live-shots', name.split()[0] + '.png'))
+
+    async def event_page(pg):
+        await pg.goto(f'{base}/event/{PARTY_ID}')
+        await visible(pg, 'Informationen').wait_for(timeout=20000)
+        await visible(pg, 'The Party').wait_for(timeout=5000)
+        await visible(pg, 'Freigetränk').wait_for(timeout=5000)
+        await pg.get_by_label('Veranstalter Club N!').click()
+        await pg.wait_for_function('p => location.pathname.startsWith(p)', arg='/organizer/', timeout=10000)
+        await visible(pg, 'Events').wait_for(timeout=10000)
+
+    async def map_tab(pg):
+        await pg.goto(base + '/karte')
+        await pg.wait_for_function(
+            "() => ['The Party', 'The Concert', 'The Workshop', 'Pulse Loft', 'Schwabing Night']"
+            ".some(t => document.body.innerText.includes(t))", timeout=20000)
+        text = await pg.evaluate('document.body.innerText')
+        if 'konnten nicht geladen werden' in text:
+            raise AssertionError('Karte shows the loading error')
+
+    async def feed_tab(pg):
+        await pg.goto(base + '/entdecke')
+        await pg.get_by_label('Gefällt mir').first.wait_for(timeout=20000)
+
+    async def wrong_password(pg):
+        await pg.goto(base + '/login')
+        await visible(pg, 'Welcome Hyvers!').wait_for(timeout=20000)
+        await pg.locator('input[placeholder="E-Mail"] >> visible=true').fill('live-check@hyveup.de')
+        await pg.locator('input[placeholder="Passwort"] >> visible=true').fill('kein-echtes-passwort-1')
+        await visible(pg, 'Login').click()
+        await visible(pg, 'E-Mail oder Passwort ist falsch.').wait_for(timeout=20000)
+
+    async with async_playwright() as p:
+        browser = await p.chromium.launch()
+        for name, steps in [
+            ('app: event page and organizer profile load from Supabase', event_page),
+            ('app: Karte shows the events', map_tab),
+            ('app: Entdecke shows the feed', feed_tab),
+            ('app: wrong password gets the German error message', wrong_password),
+        ]:
+            pg = await browser.new_page(viewport={'width': 414, 'height': 896})
+            await flow(name, pg, steps)
+            await pg.close()
+        await browser.close()
+    server.shutdown()
+
+
+def main():
+    if not URL or not KEY:
+        sys.exit('Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.')
+    db_checks()
+    if '--db-only' not in sys.argv:
+        asyncio.run(app_checks())
+    failed = [r for r in results if not r[0]]
+    summary = f'{len(results) - len(failed)}/{len(results)} live checks passed'
+    print('\n' + summary)
+    if os.environ.get('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+            f.write(f'### {summary}\n\n' + ''.join(
+                f"- {'✅' if ok else '❌'} {name}{' — ' + detail if detail else ''}\n" for ok, name, detail in results))
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == '__main__':
+    main()
