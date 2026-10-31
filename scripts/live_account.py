@@ -490,7 +490,7 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
     async def company_delete(pg):
         await pg.goto(base + '/account-delete')
         await expect_text(pg, 'Konto endgültig löschen', 20000)
-        await fill(pg, 'Gib LÖSCHEN ein', 'löschen')
+        await fill(pg, 'Geben Sie LÖSCHEN ein', 'löschen')
         await visible(pg, 'Konto endgültig löschen').click()
         await expect_path(pg, '/login', 30000)
         uid = state['c_uid']
