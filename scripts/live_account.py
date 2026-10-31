@@ -288,7 +288,9 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
         # Photon is someone else's service; the app's own fallback (sample venues) keeps this stable.
         await pg.route(PHOTON + '**', lambda route: route.abort())
         await pg.locator('input[aria-label="Adresse suchen"] >> visible=true').fill('Creative Hub')
-        await click_top(pg, '[aria-label="Creative Hub, Türkenstraße 21, 80799 München"]')
+        place = '[aria-label="Creative Hub, Türkenstraße 21, 80799 München"]'
+        await pg.locator(f'{place} >> visible=true').first.wait_for(timeout=15000)
+        await click_top(pg, place)
         async with pg.expect_file_chooser() as chooser:
             await pg.get_by_label('Titelbild hinzufügen').click()
         await (await chooser.value).set_files(os.path.join(REPO, 'assets/images/events/concert.jpg'))
