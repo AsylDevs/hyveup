@@ -321,13 +321,16 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
         await title.wait_for(timeout=20000)
         await title.fill(f'Live-Check {tag} (geändert)')
         await click_top(pg, 'div', 'Änderungen speichern')
+        await pg.wait_for_function('p => location.pathname === p', arg=f'/event/{event_id}', timeout=20000)
         await expect_text(pg, f'Live-Check {tag} (geändert)')
         await until(lambda: admin.rows('events', f'id=eq.{event_id}&title=eq.{urllib.parse.quote(f"Live-Check {tag} (geändert)")}&select=id'),
                     'new title not saved')
         await pg.get_by_label('Event bearbeiten').click()
         await expect_path(pg, '/event-edit/')
+        await expect_text(pg, 'Event löschen', 20000)
         await click_top(pg, 'div', 'Event löschen')
         await expect_text(pg, 'Möchtest du dieses Event wirklich löschen?')
+        await pg.wait_for_timeout(400)  # the dialog fades in
         await click_top(pg, 'div', 'Endgültig löschen')
         await expect_path(pg, '/karte')
         await until(lambda: admin.rows('events', f'id=eq.{event_id}&select=id') == [], 'event still there after deleting')
@@ -348,6 +351,7 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
 
     async def password_reset(pg):
         await pg.goto(base + '/profil')
+        await expect_text(pg, 'Logout', 20000)
         await click_top(pg, 'div', 'Logout')
         await expect_path(pg, '/login')
         await pg.route('**/auth/v1/recover**', answer_recover)
