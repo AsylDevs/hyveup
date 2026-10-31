@@ -67,7 +67,8 @@ Supporting code:
 - `CLAUDE.md`: commands, gotchas and conventions for working on the code.
 - `python3 scripts/smoke.py` walks the main flows in a headless browser against the web build.
 - The workflow "Live check" (`scripts/live_check.py`) checks the web app and database against the live
-  Supabase project every day without changing data.
+  Supabase project every day: what visitors can read, and the signed-in flows (sign-up, voucher,
+  Erstelle, password reset, account deletion) with throwaway accounts it removes again.
 - `npm run test:db` checks the Supabase schema in `supabase/` (PGlite with PostGIS, no Docker needed).
 - `scripts/build-preview.sh` builds the shared web preview.
 

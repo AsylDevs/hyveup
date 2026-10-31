@@ -3,6 +3,37 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-10-31 (nightly product run, Saturday 01:57)
+
+- Checked first: no blockers. PR #17 was merged; no end-of-week sprint entry since, so `nightly`
+  started equal to `main` and tonight opens a new "Nightly work". Saturday, so a bigger item.
+- Chose "Signed-in flows on the live project" (roadmap 3), the last thing between hyveup.de and
+  real accounts: nobody had ever signed up, claimed a voucher or deleted an account on the live
+  project end to end.
+- No new secret needed after all: the live check now reads the project's secret key with the
+  existing `SUPABASE_ACCESS_TOKEN` (Management API, masked in the log) and walks the app with two
+  throwaway accounts (`scripts/live_account.py`). The app's sign-up and password-reset requests
+  are answered with codes from the Admin API, so no e-mail goes out. Person: sign-up with the
+  code, like, voucher and "Gespeichert & Voucher", Erstelle with a cover photo, edit, delete,
+  bio/city and profile picture, password reset and login with the new password, Konto löschen.
+  Company: sign-up (organizer "pending"), phone, logo, event with a deal and the numbers on
+  Profil, Konto löschen. Database and storage are checked after every step; both accounts and
+  their files are always removed (and leftovers older than 30 minutes swept).
+- Result: 30/30 on `nightly` (run 41155363485). The app needed no fix; the four failed runs before
+  were the check's own timing and one "Sie" placeholder. Roadmap 4 (sign-up, password reset,
+  company sign-up, profile editing) ticked.
+- Decided myself (overrule if you like): "Melden" stays out of the check (reports are kept and
+  each one e-mails the owner); the signed-in part runs daily with the rest (a test event is
+  visible for about a minute).
+- Not done on purpose: switching hyveup.de to Supabase. It means real people's data on
+  Production, so it waits for the Supabase and Vercel DPAs (owner, ~5 min, new "Needs the owner"
+  item); after "switch" it is a one-line change.
+- Checks: typecheck, lint, 194 unit tests, 72 database tests, social tests, web export, smoke test
+  16/16 (no app code changed).
+- Next: the switch once the owner says so; then "Search and filters run on the server", the
+  `development` EAS profile.
+- Owner: sign the Supabase DPA and accept Vercel's, then reply "switch".
+
 ## 2026-10-30 (growth run, Friday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:11), so this run worked freely; it changed
