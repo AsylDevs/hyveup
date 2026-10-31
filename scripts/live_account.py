@@ -12,8 +12,11 @@ Supabase Management API (masked in the log, never written anywhere) and uses it 
 - clean up: whatever happens, the throwaway account and its files are removed at the end, and
   leftovers of earlier runs (live-check-…@hyveup.de older than 30 minutes) too.
 
+A second throwaway company account signs up (organizer "pending"), edits its contact data, uploads a
+logo, publishes an event with a deal (numbers on its Profil) and deletes itself.
+
 Left out on purpose: "Melden" (reports are kept after an account is deleted and every new report
-is e-mailed to the owner) and company sign-up (next step).
+is e-mailed to the owner).
 """
 import asyncio
 import datetime
@@ -195,7 +198,10 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
     email = f'{EMAIL_PREFIX}{tag}@{EMAIL_DOMAIN}'
     password, new_password = f'Lc-{secrets.token_hex(8)}', f'Lc-{secrets.token_hex(8)}'
     username = f'livecheck{tag}'
-    state = {'uid': None, 'code': None, 'reset_code': None, 'event': None}
+    company_email = f'{EMAIL_PREFIX}{tag}-firma@{EMAIL_DOMAIN}'
+    company_name = f'Live-Check Firma {tag}'
+    # uid/code: the person; c_uid/c_code: the company account.
+    state = {'uid': None, 'code': None, 'reset_code': None, 'event': None, 'c_uid': None, 'c_code': None}
 
     async def answer_signup(route):
         """The app's sign-up request: the user is made by generate_link, so no e-mail goes out."""
@@ -208,7 +214,8 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
             await route.fulfill(status=500, content_type='application/json', headers=CORS,
                                 body=json.dumps({'code': 500, 'msg': str(e)}))
             return
-        state['uid'], state['code'] = user['id'], code
+        prefix = 'c_' if body['email'] == company_email else ''
+        state[prefix + 'uid'], state[prefix + 'code'] = user['id'], code
         await route.fulfill(status=200, content_type='application/json', headers=CORS, body=json.dumps(user))
 
     async def answer_recover(route):
@@ -340,6 +347,14 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
     async def profile_picture(pg):
         await pg.goto(base + '/profile-edit')
         await expect_text(pg, 'Persönliche Daten', 20000)
+        await pg.locator('[placeholder="Profilbeschreibung"] >> visible=true').fill(f'Live-Check {tag}')
+        await fill(pg, 'Stadt', 'Augsburg')
+        await visible(pg, 'Speichern').click()
+        await expect_path(pg, '/profil')
+        await until(lambda: admin.rows('profiles', f'id=eq.{state["uid"]}&bio=eq.{urllib.parse.quote(f"Live-Check {tag}")}&city=eq.Augsburg&select=id'),
+                    'bio and city not saved')
+        await pg.goto(base + '/profile-edit')
+        await expect_text(pg, 'Persönliche Daten', 20000)
         async with pg.expect_file_chooser() as chooser:
             await pg.locator('[aria-label="Profilbild hinzufügen"] >> visible=true').first.click()
         await (await chooser.value).set_files(os.path.join(REPO, 'assets/images/events/dancing.jpg'))
@@ -347,7 +362,7 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
                     'avatar_url not set')
         if not admin.files('avatars', state['uid']):
             raise AssertionError('no file in the avatars bucket')
-        return 'picture saved in storage and on the profile'
+        return 'bio and city saved; picture saved in storage and on the profile'
 
     async def password_reset(pg):
         await pg.goto(base + '/profil')
@@ -390,38 +405,149 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
                 raise AssertionError(f'{name} rows left')
         return 'account, profile, likes, voucher and files gone'
 
+
+    # ----- Company account -----
+
+    async def company_sign_up(pg):
+        await pg.goto(base + '/register/role')
+        await expect_text(pg, 'Profil anlegen', 20000)
+        await visible(pg, 'Unternehmen').click()
+        await fill(pg, 'Name der Veranstaltungsorganisation', company_name)
+        await fill(pg, 'Telefonnummer', '089 123456')
+        await fill(pg, 'Adresse', 'Türkenstraße 21, 80799 München')
+        await visible(pg, 'Weiter').click()
+        await fill(pg, 'E-Mail', company_email)
+        await fill(pg, 'Passwort', password)
+        await fill(pg, 'Passwort wiederholen', password)
+        await expect_text(pg, 'Mit der Registrierung akzeptieren Sie')
+        await visible(pg, 'Weiter').click()
+        code = await wait_for('c_code')
+        await pg.get_by_label('Bestätigungscode eingeben').click()
+        await pg.keyboard.type(code)
+        await visible(pg, 'Bestätigen').click()
+        await expect_text(pg, 'Vielen Dank für Ihre Registrierung!', 20000)
+        await visible(pg, 'Alles klar!').click()
+        await visible(pg, 'Los geht’s!').click()
+        await expect_path(pg, '/karte')
+        uid = state['c_uid']
+        org = await until(lambda: admin.rows('organizers', f'owner_id=eq.{uid}&select=id,name,phone,verification_status'),
+                          'no organizer row after the company sign-up')
+        o = org[0]
+        if (o['name'], o['phone'], o['verification_status']) != (company_name, '089 123456', 'pending'):
+            raise AssertionError(f'organizer has {o}')
+        kind = admin.rows('profiles', f'id=eq.{uid}&select=account_type')[0]['account_type']
+        if kind != 'company':
+            raise AssertionError(f'profile account_type {kind}')
+        state['org'] = o['id']
+        await pg.goto(base + '/profil')
+        await expect_text(pg, company_name, 20000)
+        return 'organizer "pending" made by the sign-up trigger'
+
+    async def company_edit(pg):
+        await pg.goto(base + '/profile-edit')
+        await expect_text(pg, 'Kontaktdaten', 20000)
+        await fill(pg, 'Telefonnummer', '089 7654321')
+        await visible(pg, 'Speichern').click()
+        await expect_path(pg, '/profil')
+        await until(lambda: admin.rows('organizers', f'id=eq.{state["org"]}&phone=eq.{urllib.parse.quote("089 7654321")}&select=id'),
+                    'phone not saved')
+        await pg.goto(base + '/profile-edit')
+        await expect_text(pg, 'Kontaktdaten', 20000)
+        async with pg.expect_file_chooser() as chooser:
+            await pg.locator('[aria-label="Logo hinzufügen"] >> visible=true').first.click()
+        await (await chooser.value).set_files(os.path.join(REPO, 'assets/images/events/concert.jpg'))
+        await until(lambda: (admin.rows('organizers', f'id=eq.{state["org"]}&select=logo_url')[0] or {}).get('logo_url'),
+                    'logo_url not set')
+        if not admin.files('logos', state['c_uid']):
+            raise AssertionError('no file in the logos bucket')
+        return 'phone saved; logo saved in storage and on the organizer'
+
+    async def company_event(pg):
+        await pg.goto(base + '/erstelle')
+        await fill(pg, 'Titel...', f'Live-Check Firma {tag} Event')
+        day = (datetime.date.today() + datetime.timedelta(days=4)).isoformat()
+        await pg.locator('input[aria-label="Datum wählen"] >> visible=true').fill(day)
+        await pg.locator('input[aria-label="Beginn wählen"] >> visible=true').fill('20:00')
+        await pg.route(PHOTON + '**', lambda route: route.abort())
+        await pg.locator('input[aria-label="Adresse suchen"] >> visible=true').fill('Creative Hub')
+        place = '[aria-label="Creative Hub, Türkenstraße 21, 80799 München"]'
+        await pg.locator(f'{place} >> visible=true').first.wait_for(timeout=15000)
+        await click_top(pg, place)
+        await fill(pg, 'Titel', 'Freigetränk')
+        await fill(pg, 'Code', f'LC{tag}'.upper())
+        await click_top(pg, 'div', 'Event erstellen')
+        await expect_path(pg, '/event/', 30000)
+        event_id = (await pg.evaluate('location.pathname')).split('/')[-1]
+        await until(lambda: admin.rows('events', f'id=eq.{event_id}&organizer_id=eq.{state["org"]}&select=id'),
+                    'event not published under the organizer')
+        if not admin.rows('deals', f'event_id=eq.{event_id}&select=event_id'):
+            raise AssertionError('deal not saved')
+        await pg.goto(base + '/profil')
+        await expect_text(pg, f'Live-Check Firma {tag} Event', 20000)
+        await expect_text(pg, 'Ihre Events wurden 0× gespeichert', 20000)
+        return 'event with a deal under the organizer, numbers on the company Profil'
+
+    async def company_delete(pg):
+        await pg.goto(base + '/account-delete')
+        await expect_text(pg, 'Konto endgültig löschen', 20000)
+        await fill(pg, 'Gib LÖSCHEN ein', 'löschen')
+        await visible(pg, 'Konto endgültig löschen').click()
+        await expect_path(pg, '/login', 30000)
+        uid = state['c_uid']
+        await until(lambda: not admin.user_exists(uid), 'auth user still there')
+        if admin.rows('organizers', f'owner_id=eq.{uid}&select=id') or admin.rows('events', f'created_by=eq.{uid}&select=id'):
+            raise AssertionError('organizer or events left')
+        left = {b: len(admin.files(b, uid)) for b in BUCKETS}
+        if any(left.values()):
+            raise AssertionError(f'files left in storage: {left}')
+        return 'account, organizer, event, deal and logo gone'
+
     steps = [
         ('signed in: sign-up with the e-mail code', sign_up),
         ('signed in: like an event', like),
         ('signed in: claim a voucher', voucher),
         ('signed in: Erstelle with a cover photo', create_event),
         ('signed in: edit and delete the event', edit_delete_event),
-        ('signed in: profile picture', profile_picture),
+        ('signed in: Profil bearbeiten (text and picture)', profile_picture),
         ('signed in: password reset with the e-mail code', password_reset),
         ('signed in: Konto löschen', delete_account),
     ]
-    pg = await browser.new_page(viewport={'width': 414, 'height': 896})
-    errors = []
-    pg.on('pageerror', lambda e: errors.append(str(e)[:200]))
-    await pg.route('**/auth/v1/signup**', answer_signup)
-    # "Melden" is not walked, but make sure nothing here can e-mail the owner a report.
-    await pg.route('**/functions/v1/report-notify**', lambda route: route.abort())
+    company_steps = [
+        ('company: sign-up with the e-mail code', company_sign_up),
+        ('company: Kontaktdaten and logo', company_edit),
+        ('company: event with a deal, numbers on Profil', company_event),
+        ('company: Konto löschen', company_delete),
+    ]
+
+    async def walk(label, steps):
+        pg = await browser.new_page(viewport={'width': 414, 'height': 896})
+        errors = []
+        pg.on('pageerror', lambda e: errors.append(str(e)[:200]))
+        await pg.route('**/auth/v1/signup**', answer_signup)
+        # "Melden" is not walked, but make sure nothing here can e-mail the owner a report.
+        await pg.route('**/functions/v1/report-notify**', lambda route: route.abort())
+        try:
+            for i, (name, fn) in enumerate(steps):
+                try:
+                    detail = await fn(pg)
+                    if errors:
+                        raise AssertionError('page error: ' + errors[0])
+                    report(True, name, detail)
+                except Exception as e:  # noqa: BLE001
+                    skipped = len(steps) - i - 1
+                    report(False, name, str(e).splitlines()[0][:300] + (f' ({skipped} later steps skipped)' if skipped else ''))
+                    os.makedirs(shots_dir, exist_ok=True)
+                    await pg.screenshot(path=os.path.join(shots_dir, f'{label}-{i + 1}.png'))
+                    break
+        finally:
+            await pg.close()
+
     try:
-        for i, (name, fn) in enumerate(steps):
-            try:
-                detail = await fn(pg)
-                if errors:
-                    raise AssertionError('page error: ' + errors[0])
-                report(True, name, detail)
-            except Exception as e:  # noqa: BLE001
-                skipped = len(steps) - i - 1
-                report(False, name, str(e).splitlines()[0][:300] + (f' ({skipped} later steps skipped)' if skipped else ''))
-                os.makedirs(shots_dir, exist_ok=True)
-                await pg.screenshot(path=os.path.join(shots_dir, f'signed-in-{i + 1}.png'))
-                break
+        await walk('person', steps)
+        await walk('company', company_steps)
     finally:
-        await pg.close()
-        if state['uid']:
-            await asyncio.to_thread(admin.remove_account, state['uid'])
-            if await asyncio.to_thread(admin.user_exists, state['uid']):
-                report(False, 'signed in: clean-up', f'throwaway account {state["uid"]} could not be removed')
+        for key in ('uid', 'c_uid'):
+            if state[key]:
+                await asyncio.to_thread(admin.remove_account, state[key])
+                if await asyncio.to_thread(admin.user_exists, state[key]):
+                    report(False, 'signed in: clean-up', f'throwaway account {state[key]} could not be removed')
