@@ -314,6 +314,12 @@ posted or sent to third parties by the nightly runs.
       organizer of the suggested first 10, each with a November event checked in public listings,
       the channel, a deal idea, a "check first" line and a send plan (two a day, Mon 2 – Fri 6 Nov).
       (2026-10-28) Next: once answers come in, the follow-ups (6 days later) and the next 10.
+- [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
+      answers to the likely questions and objections (user numbers, honest; cost later; "already on
+      Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the
+      code at the door; who is behind it; guest data; call me; no; later; self-service; Instagram),
+      a 10-minute call script and a guide for walking in. Linked from `first-10.md` and the kit's
+      README. (2026-11-01) Next: after the first week of replies, add what was really asked.
 - [ ] App Store and Play Store listing (`marketing/store/`), in three steps:
   - [x] German texts within the limits (name, subtitle, promotional text, keywords, description,
         Play short description; `check_listing.py`), category, URLs, what to answer in Apple's App

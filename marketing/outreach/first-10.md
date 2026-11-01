@@ -18,6 +18,7 @@ So geht's pro Mail (2 Minuten):
    Status auf "angefragt" setzen. Nach 6 Tagen zeigt er "Follow-up fällig"; dann die Nachfass-Mail
    (Vorlage 4 in `emails.md`), danach nicht mehr.
 
+Bei einer Rückfrage oder einem Einwand ("Wie viele Nutzer habt ihr?", "Rufen Sie an"): `replies.md`.
 Bei einem "Ja": `onboarding.md`. Bei einem "Nein": bedanken, im Tracker auf "nein", nie wieder
 anschreiben.
 

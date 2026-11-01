@@ -3,6 +3,30 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-01 (growth run, Sunday 04:17)
+
+- The 01:57 run had finished (log entry, last commit ~02:15), so this run worked freely; it changed
+  only `marketing/` and `docs/` (no app code).
+- Chose a reply playbook for the outreach: the first two e-mails go out tomorrow (Mon 2 Nov), and
+  most answers will be questions ("Wie viele Nutzer habt ihr?", "Was kostet das später?", "Rufen
+  Sie an"), not a yes or no. The kit had templates for the first mail, the follow-up and the
+  "Ja", but nothing for these. The Wednesday roundup re-check and Roundup #3 have fixed dates
+  later in the week.
+- What changed: `marketing/outreach/replies.md`, 15 ready answers in German ("Sie"), a 10-minute
+  call script and a guide for walking in; linked from `first-10.md` and the kit's README.
+- Decided myself (overrule if you like): the answer on user numbers is plainly "none yet, we start
+  for the summer semester", with the founding-partner deal and the voucher count as the argument
+  (made-up reach would be misleading advertising under § 5 UWG). "Kosten später" cites the terms:
+  the basic use is never made paid without the partner's explicit consent. The demo on hyveup.de
+  is called a demo with sample events, and `info@club-n.de` is suggested to show the organizer
+  view.
+- Owner: before first using answer I ("Wer steckt dahinter?"), put the line about the idea in your
+  own words and check that Nisa is happy to be named.
+- Checks: no app code changed; links point to existing pages (`/info/impressum`, `/info/datenschutz`,
+  `/info/nutzungsbedingungen`, `/willkommen#veranstalter`).
+- Next growth step: Wed 4 Nov re-check of Roundup #1 (and count the posting runs per day); Wed 11 Nov
+  Roundup #2 re-check and Roundup #3; after the first week of replies, add what was really asked.
+
 ## 2026-11-01 (nightly product run, Sunday 01:57)
 
 - Checked first: no blockers. PR #18 "Nightly work" is open (the 31 Oct live-check work); the

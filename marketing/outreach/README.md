@@ -11,6 +11,7 @@ organizers can read the offer and put themselves on the waitlist.
 | `first-10.md` | The first 10 e-mails written out in full, each with a November event, the channel, a deal idea and what to check first; a send plan for 2–6 Nov | Copy, check one line, send (from 28.10.2026) |
 | `emails.md` | German templates: club, bar, student group, one follow-up, a short Instagram DM | Copy, personalise one sentence, send yourself |
 | Partner-Tracker ([private claude.ai page](https://claude.ai/artifact/2zUeRuABZBEaVeRCbgGbgU), source `tracker.html`) | The 30 organizers as cards: status, dates, channel, notes; flags follow-ups that are due | Keep track while sending, from 25.10.2026 |
+| `replies.md` | Fertige Antworten auf die häufigsten Rückfragen und Einwände (Nutzerzahlen, Kosten später, "wir sind schon bei Rausgegangen", Code an der Tür, Datenschutz …), ein Leitfaden für das 10-Minuten-Telefonat und für einen Besuch vor Ort | From the first reply (01.11.2026) |
 | `onboarding.md` (+ `partner-numbers.sql`) | After a "Ja": reply, what to collect, consent for photos, account setup, deal ideas, welcome mail, note for door staff, the Monday numbers mail and the query that fills it | From the first yes |
 | `organizers.md` | 30 München organizers (clubs, bars, student groups, workshop studios) with priority, public website, one current event where it could be checked, a deal idea and a status column | Who to contact first, in which order |
 
