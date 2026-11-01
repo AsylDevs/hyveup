@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { api, type NewPhoto, type DealClaim, type EventStats, type NewEventInput, type Organizer, type Profile, type ReportInput, type SignUpInput } from '@/api';
+import { rebaseSamples } from '@/lib/upcoming';
 import { events as sampleEvents, withoutDealCode, type HyveEvent } from '@/data/events';
 import { defaultFilters, type Filters } from '@/lib/filters';
 import { withoutHidden } from '@/lib/reports';
@@ -167,7 +168,7 @@ export const useApp = create<AppState>()(
         blocked: {},
         hiddenOwner: null,
         // The mock knows its sample events right away, so the first screen isn't empty.
-        events: api.kind === 'mock' ? sampleEvents.map(withoutDealCode) : [],
+        events: api.kind === 'mock' ? rebaseSamples(sampleEvents).map(withoutDealCode) : [],
         eventsStatus: 'idle',
         eventsLoadedAt: 0,
 

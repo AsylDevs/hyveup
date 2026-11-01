@@ -17,6 +17,7 @@ import { eventImages, events as seedEvents, organizers as seedOrganizers, withou
 import { applyFilters } from '@/lib/filters';
 import { slug } from '@/lib/format';
 import { REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
+import { rebaseSamples, upcoming } from '@/lib/upcoming';
 
 /**
  * Backend stand-in that runs on the device: sample events and organizers plus whatever people create,
@@ -167,7 +168,8 @@ export function createMockBackend(): Backend {
   }
 
   const allOrganizers = (data: MockData) => [...seedOrganizers, ...data.organizers];
-  const allEvents = (data: MockData) => [...data.events, ...seedEvents];
+  // The sample events always lie in the coming days (their January 2025 dates come from the design).
+  const allEvents = (data: MockData) => [...data.events, ...rebaseSamples(seedEvents)];
 
   /** An event the signed-in person created (only those can be changed), or a German error. */
   function ownEvent(data: MockData, profile: Profile, id: string): HyveEvent {
@@ -358,7 +360,9 @@ export function createMockBackend(): Backend {
       async list(query = {}) {
         const data = await load();
         let list = allEvents(data);
+        // Events that are over leave the map and feed; an organizer's own list keeps them.
         if (query.organizerId) list = list.filter((e) => e.organizer.id === query.organizerId);
+        else list = upcoming(list);
         if (query.filters) list = applyFilters(list, query.filters);
         if (query.bounds) list = list.filter((e) => inBounds(e, query.bounds!));
         return list.map((e) => withVisibleCode(data, e));
