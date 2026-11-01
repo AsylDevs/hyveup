@@ -47,7 +47,7 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] First run against the live project: walk every flow on the nightly preview and fix what differs
       from the mock (the cloud shell can't reach supabase.co; checked so far with SQL as a signed-in
       user: event list, map area, own profile from the sign-up trigger, voucher claim, likes count).
-      Then switch Production over.
+      Then switch Production over (waits on the owner's Supabase DPA, see "Needs the owner").
   - [x] Automatic live check (2026-10-30): workflow "Live check" (daily 05:23 UTC, on pushes that
         touch `supabase/`, `src/api/` or the check, and by hand) builds the web app with the live
         keys and runs `scripts/live_check.py`, which changes no data: events readable, voucher
@@ -56,10 +56,18 @@ The app must keep working on mock data until the owner connects a Supabase proje
         answering, and map, feed, event page, organizer profile and a wrong-password login working
         in Chromium against Supabase. First run on `nightly`: 18/18 passed. Results are annotations
         (`gh api repos/AsylDevs/hyveup/check-runs/<job id>/annotations`).
-  - [ ] Signed-in flows on the live project (sign-up code, like, voucher, Erstelle with photo,
-        report, account deletion): needs a test account for the check. Next step: a GitHub secret
-        with a test login the owner creates once (or a service-role secret so the workflow creates
-        and deletes a throwaway account), then extend the live check.
+  - [x] Signed-in flows on the live project (2026-10-31), no new secret needed: with the existing
+        `SUPABASE_ACCESS_TOKEN` the check reads the project's secret key from the Management API
+        (masked) and walks the app with two throwaway accounts (`scripts/live_account.py`). Person:
+        sign-up with the code (the app's request is answered with the Admin API's `generate_link`,
+        so no e-mail goes out), like, voucher + "Gespeichert & Voucher", Erstelle with a cover
+        photo, edit, delete, bio/city and profile picture, password reset with the code and login
+        with the new password, Konto löschen. Company: sign-up (organizer "pending"), phone, logo,
+        event with a deal and the numbers on Profil, Konto löschen. After each step the database
+        and storage are checked; both accounts and their files are always removed, leftovers
+        (`live-check-…@hyveup.de` older than 30 min) swept. 30/30 passed on `nightly` (run
+        41155363485). "Melden" is left out on purpose: reports are kept and each one is e-mailed
+        to the owner. Runs daily once on `main`.
 - [x] Map and "near me" queries as database functions: `events_in_view` (visible map area) and
       `events_near` (radius, nearest first), both with the category, date and price filters.
       (2026-10-10) The app starts using them with the Supabase implementation above.
@@ -69,11 +77,15 @@ The app must keep working on mock data until the owner connects a Supabase proje
 
 ## 4. Accounts on Supabase
 
-- [ ] Sign-up with e-mail and password plus the 6-digit e-mail code (Bestätigungscode); login and logout.
-- [ ] Password reset with the e-mail code (Passwort vergessen?, Code eingeben, Neues Passwort erstellen).
-- [ ] Company sign-up creates an organization with status "pending" (the "Vielen Dank" screen); only
-      verified organizations get the purple check.
-- [ ] Profile editing saved to the database, avatar and logo upload. Steps:
+- [x] Sign-up with e-mail and password plus the 6-digit e-mail code (Bestätigungscode); login and logout.
+      (2026-10-31: walked on the live project by the live check; the real e-mail delivery itself
+      is covered by the owner's test sign-up on /willkommen and the Brevo sender.)
+- [x] Password reset with the e-mail code (Passwort vergessen?, Code eingeben, Neues Passwort erstellen).
+      (2026-10-31, live check)
+- [x] Company sign-up creates an organization with status "pending" (the "Vielen Dank" screen); only
+      verified organizations get the purple check. (2026-10-31, live check: organizer row
+      "pending" with name and phone; the check is `organizer_verified` in `event_cards`.)
+- [x] Profile editing saved to the database, avatar and logo upload. (2026-10-31) Steps:
   - [x] Profile picture and logo (2026-10-24): "Profil bearbeiten" has the picture at the top
         (tap it or "Profilbild ändern" / "Logo ändern", "Entfernen"); it is cropped square, scaled
         to 512 px JPEG and saved right away into the `avatars` (people) or `logos` (companies)
@@ -82,8 +94,8 @@ The app must keep working on mock data until the owner connects a Supabase proje
         No migration (columns, buckets and policies existed; 2 more database tests). Needs a new
         development build for iOS/Android only if `expo-image-picker`'s crop UI is not in it yet
         (it is already used by Erstelle).
-  - [ ] Check the text fields against the live project (part of "First run against the live
-        project" above).
+  - [x] Check the text fields against the live project (2026-10-31, live check: bio and city for
+        a person, phone for a company).
 - [x] Account deletion in Profil (required by the App Store and Play Store): "Konto löschen" with a
       typed confirmation (LÖSCHEN). The app removes the account's uploaded files through the Storage
       API (no Edge Function needed: the "Delete own uploads" policy allows it), then calls
@@ -134,6 +146,20 @@ The app must keep working on mock data until the owner connects a Supabase proje
 ## 6. Discovery
 
 - [ ] Search and filters run on the server; marker clustering on the map.
+- [ ] Events that are over leave the lists, and the demo never looks old. Steps:
+  - [x] On the device (2026-11-01): the sample events (January 2025 in the design) move together
+        so the earliest is today (gaps kept: today, tomorrow, the day after), so the demo on
+        hyveup.de and in the store screenshots always shows the coming days. Events whose end has
+        passed (the next morning for an end before the start, the end of the day without an end
+        time) leave the map, list, feed and filter dates; an organizer's own list keeps them and
+        their pages still open by link. Karte's "Heute" and "Demnächst" use the real date instead
+        of a fixed 25 Jan 2025. Mock backend only; 7 unit tests (`src/lib/upcoming.ts`).
+  - [ ] On the server: `event_cards`, `events_in_view` and `events_near` leave out ended events
+        (Europe/Berlin time). Needs a decision first: the live database's sample events still say
+        January 2025, so the live map would be empty and the live check (which opens a sample
+        event) would fail. Suggested: a daily job (pg_cron) that moves the seed events
+        (`created_by is null`) to the coming days until real partner events exist, then remove
+        them. A new migration plus database tests and a live-check run.
 - [x] Likes saved per user, and a place to find them again (2026-10-29). Likes were already saved
       with the account (`likes` table / mock), but nobody could see what they had saved, and a
       claimed voucher's code was only on the event page. New screen Profil → "Gespeichert &
@@ -288,6 +314,12 @@ posted or sent to third parties by the nightly runs.
       organizer of the suggested first 10, each with a November event checked in public listings,
       the channel, a deal idea, a "check first" line and a send plan (two a day, Mon 2 – Fri 6 Nov).
       (2026-10-28) Next: once answers come in, the follow-ups (6 days later) and the next 10.
+- [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
+      answers to the likely questions and objections (user numbers, honest; cost later; "already on
+      Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the
+      code at the door; who is behind it; guest data; call me; no; later; self-service; Instagram),
+      a 10-minute call script and a guide for walking in. Linked from `first-10.md` and the kit's
+      README. (2026-11-01) Next: after the first week of replies, add what was really asked.
 - [ ] App Store and Play Store listing (`marketing/store/`), in three steps:
   - [x] German texts within the limits (name, subtitle, promotional text, keywords, description,
         Play short description; `check_listing.py`), category, URLs, what to answer in Apple's App
@@ -359,6 +391,13 @@ posted or sent to third parties by the nightly runs.
         landing page and in the outreach kit, plus the Datenschutz section.
 
 ## Needs the owner
+
+- [ ] **Switch hyveup.de to real accounts** (found 2026-10-31). Every flow now passes on the live
+      project (live check 30/30), so Production can leave the sample data. Before real people sign
+      up there: sign Supabase's DPA (Dashboard → Organization → Legal Documents, ~2 min) and accept
+      Vercel's (`marketing/legal/README.md`, section 2). Then reply "switch": the next run removes
+      the `main` exception in `scripts/vercel-build.sh` and it goes live with the next merge. Until
+      then hyveup.de keeps the demo logins (any e-mail works).
 
 - [x] Before posting the promo video (`marketing/video/`): check the licence of the event photos from
       the Figma design (party, dancing, concert), or tell the runs to use other photos. (2026-10-20)

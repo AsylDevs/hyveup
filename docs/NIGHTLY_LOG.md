@@ -3,6 +3,89 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-01 (growth run, Sunday 04:17)
+
+- The 01:57 run had finished (log entry, last commit ~02:15), so this run worked freely; it changed
+  only `marketing/` and `docs/` (no app code).
+- Chose a reply playbook for the outreach: the first two e-mails go out tomorrow (Mon 2 Nov), and
+  most answers will be questions ("Wie viele Nutzer habt ihr?", "Was kostet das später?", "Rufen
+  Sie an"), not a yes or no. The kit had templates for the first mail, the follow-up and the
+  "Ja", but nothing for these. The Wednesday roundup re-check and Roundup #3 have fixed dates
+  later in the week.
+- What changed: `marketing/outreach/replies.md`, 15 ready answers in German ("Sie"), a 10-minute
+  call script and a guide for walking in; linked from `first-10.md` and the kit's README.
+- Decided myself (overrule if you like): the answer on user numbers is plainly "none yet, we start
+  for the summer semester", with the founding-partner deal and the voucher count as the argument
+  (made-up reach would be misleading advertising under § 5 UWG). "Kosten später" cites the terms:
+  the basic use is never made paid without the partner's explicit consent. The demo on hyveup.de
+  is called a demo with sample events, and `info@club-n.de` is suggested to show the organizer
+  view.
+- Owner: before first using answer I ("Wer steckt dahinter?"), put the line about the idea in your
+  own words and check that Nisa is happy to be named.
+- Checks: no app code changed; links point to existing pages (`/info/impressum`, `/info/datenschutz`,
+  `/info/nutzungsbedingungen`, `/willkommen#veranstalter`).
+- Next growth step: Wed 4 Nov re-check of Roundup #1 (and count the posting runs per day); Wed 11 Nov
+  Roundup #2 re-check and Roundup #3; after the first week of replies, add what was really asked.
+- Merge: not done. CI and Vercel were green on the head (6b88aec), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but this session's
+  permission check refused the merge call (as on 30 Oct), so PR #18 stays open for the owner.
+
+## 2026-11-01 (nightly product run, Sunday 01:57)
+
+- Checked first: no blockers. PR #18 "Nightly work" is open (the 31 Oct live-check work); the
+  switch to real accounts still waits on the owner's DPAs. Sunday, so one focused item.
+- Chose "Events that are over leave the lists" (new roadmap item under Discovery) over the
+  planned server-side search: hyveup.de, the nightly preview's mock mode and the store
+  screenshots all showed the design's January 2025 dates ("25.01.2025"), and Karte's "Heute"
+  was hard-wired to 25 Jan 2025. Anyone opening the app from the outreach e-mails (from Mon 2
+  Nov) or the first Reel would see a stale app; and with real events, last week's would never
+  disappear. Server-side search matters only with many events.
+- What changed: the sample events now move together so the earliest is today (the gaps stay:
+  today, tomorrow, the day after). Events whose end has passed (next morning for an overnight
+  event) leave the map, list, feed and the filter's dates; an organizer's own list keeps them and
+  their pages still open by link. "Heute" and "Demnächst" use the real date. Only the on-device
+  backend; the database seed is unchanged.
+- Decided myself (overrule if you like): the Supabase side waits for its own step, because the
+  live database's sample events are still in January 2025 and hiding them would empty the live
+  map and break the live check. Suggested in the roadmap: a daily job that moves the sample
+  events forward until real partner events exist.
+- Checks: typecheck, lint, 201 unit tests (7 new), 72 database tests, social tests, web export,
+  smoke test 16/16 (list screenshot shows "Heute" with 1 Nov and the next days).
+- Next: the server step above, then search and filters on the server, the `development` EAS
+  profile.
+- Owner: nothing new (the DPAs and "switch" from yesterday still stand).
+
+## 2026-10-31 (nightly product run, Saturday 01:57)
+
+- Checked first: no blockers. PR #17 was merged; no end-of-week sprint entry since, so `nightly`
+  started equal to `main` and tonight opens a new "Nightly work". Saturday, so a bigger item.
+- Chose "Signed-in flows on the live project" (roadmap 3), the last thing between hyveup.de and
+  real accounts: nobody had ever signed up, claimed a voucher or deleted an account on the live
+  project end to end.
+- No new secret needed after all: the live check now reads the project's secret key with the
+  existing `SUPABASE_ACCESS_TOKEN` (Management API, masked in the log) and walks the app with two
+  throwaway accounts (`scripts/live_account.py`). The app's sign-up and password-reset requests
+  are answered with codes from the Admin API, so no e-mail goes out. Person: sign-up with the
+  code, like, voucher and "Gespeichert & Voucher", Erstelle with a cover photo, edit, delete,
+  bio/city and profile picture, password reset and login with the new password, Konto löschen.
+  Company: sign-up (organizer "pending"), phone, logo, event with a deal and the numbers on
+  Profil, Konto löschen. Database and storage are checked after every step; both accounts and
+  their files are always removed (and leftovers older than 30 minutes swept).
+- Result: 30/30 on `nightly` (run 41155363485). The app needed no fix; the four failed runs before
+  were the check's own timing and one "Sie" placeholder. Roadmap 4 (sign-up, password reset,
+  company sign-up, profile editing) ticked.
+- Decided myself (overrule if you like): "Melden" stays out of the check (reports are kept and
+  each one e-mails the owner); the signed-in part runs daily with the rest (a test event is
+  visible for about a minute).
+- Not done on purpose: switching hyveup.de to Supabase. It means real people's data on
+  Production, so it waits for the Supabase and Vercel DPAs (owner, ~5 min, new "Needs the owner"
+  item); after "switch" it is a one-line change.
+- Checks: typecheck, lint, 194 unit tests, 72 database tests, social tests, web export, smoke test
+  16/16 (no app code changed).
+- Next: the switch once the owner says so; then "Search and filters run on the server", the
+  `development` EAS profile.
+- Owner: sign the Supabase DPA and accept Vercel's, then reply "switch".
+
 ## 2026-10-30 (growth run, Friday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 02:11), so this run worked freely; it changed

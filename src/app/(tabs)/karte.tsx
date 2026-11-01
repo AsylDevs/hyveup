@@ -24,6 +24,7 @@ import { Muted, SectionTitle } from '@/components/ui';
 import { MUNICH } from '@/data/events';
 import { eventsView } from '@/lib/eventsView';
 import { applyFilters } from '@/lib/filters';
+import { isoDay } from '@/lib/schedule';
 import { useApp, useEvents } from '@/store/app';
 import { DESIGN_WIDTH, colors, radius, shadow } from '@/theme';
 
@@ -71,7 +72,8 @@ export default function KarteScreen() {
   );
 
   if (mode === 'list') {
-    const today = visible.filter((e) => e.date === '2025-01-25');
+    const todayIso = isoDay(new Date());
+    const today = visible.filter((e) => e.date === todayIso);
     const popular = visible.filter((e) => e.popular);
     const highlight = visible.find((e) => e.eventOfTheDay) ?? visible[0];
     return (
@@ -107,7 +109,7 @@ export default function KarteScreen() {
               <SectionTitle title="Demnächst" />
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
                 {visible
-                  .filter((e) => e.date !== '2025-01-25')
+                  .filter((e) => e.date > todayIso)
                   .map((e) => (
                     <TodayTile key={e.id} event={e} onPress={() => open(e.id)} />
                   ))}

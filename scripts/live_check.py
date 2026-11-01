@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Live check: the web build against the real Supabase project, without changing any data.
+"""Live check: the web build against the real Supabase project.
 
     EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… npx expo export -p web --output-dir dist
     EXPO_PUBLIC_SUPABASE_URL=… EXPO_PUBLIC_SUPABASE_ANON_KEY=… python3 scripts/live_check.py [dist-dir] [--db-only]
 
 Run by the workflow "Live check" (.github/workflows/live-check.yml), because the cloud workspace of
-the nightly runs can't reach *.supabase.co. Two parts:
+the nightly runs can't reach *.supabase.co. Three parts:
 
 1. The database as a visitor sees it (anon key, plain HTTP): events can be read, what must stay
    closed is closed (voucher codes, waitlist, reports, other people's data), and every database
@@ -13,8 +13,12 @@ the nightly runs can't reach *.supabase.co. Two parts:
 2. The app in headless Chromium: map, feed, event page and organizer profile load from Supabase,
    and a login with a wrong password gets the German error message.
 
-Nothing is written: no sign-up, no e-mail, no like, no report. Each result is printed and, on
-GitHub, also written as an annotation (readable with the check-runs API, unlike the job log).
+3. Only with SUPABASE_ACCESS_TOKEN set: a throwaway account signs up, likes, claims a voucher,
+   creates, edits and deletes an event with a photo, sets a profile picture, resets its password
+   and deletes itself (scripts/live_account.py). No e-mail is sent and nothing is left behind.
+
+Parts 1 and 2 write nothing. Each result is printed and, on GitHub, also written as an annotation
+(readable with the check-runs API, unlike the job log).
 """
 import asyncio
 import functools
@@ -245,6 +249,12 @@ async def app_checks():
             pg = await browser.new_page(viewport={'width': 414, 'height': 896})
             await flow(name, pg, steps)
             await pg.close()
+        token = os.environ.get('SUPABASE_ACCESS_TOKEN', '')
+        if token and '--read-only' not in sys.argv:
+            import live_account
+            await live_account.run(browser, base, URL, token, PARTY_ID, report)
+        else:
+            print('signed-in flows skipped (no SUPABASE_ACCESS_TOKEN or --read-only)', flush=True)
         await browser.close()
     server.shutdown()
 

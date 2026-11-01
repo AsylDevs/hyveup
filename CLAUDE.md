@@ -35,7 +35,7 @@ Read `AGENTS.md` as well (Expo rules). This file covers the project specifics.
 | `marketing/social/` | Instagram posting queue (`queue/*.json`, videos in `public/social/`), posted by `.github/workflows/instagram-post.yml` via `scripts/social/instagram.mjs` once merged into `main`; setup and rules in its README |
 | `marketing/landing/` | Landing page source (`page.html`); `build.py` writes the hosted copy to `public/willkommen/` (served at `/willkommen`) |
 | `scripts/smoke.py` | Playwright smoke test of the main flows against the web build |
-| `scripts/live_check.py` | Read-only check of the web app and database against the live Supabase project; run by `.github/workflows/live-check.yml` (the cloud shell can't reach supabase.co), results as annotations |
+| `scripts/live_check.py` | Check of the web app and database against the live Supabase project; run by `.github/workflows/live-check.yml` (the cloud shell can't reach supabase.co), results as annotations. Read-only, plus (with `SUPABASE_ACCESS_TOKEN`) the signed-in flows of two throwaway accounts in `scripts/live_account.py`, which removes them again |
 | `docs/STRATEGY.md` | Business plan for the nightly runs: goal, phases, channels, how to pick the night's work, guardrails, the report e-mail to the owner after every run |
 | `docs/ROADMAP.md` | Prioritised backlog: what to build next, and what needs the owner |
 | `docs/NIGHTLY_LOG.md` | What each nightly run did |

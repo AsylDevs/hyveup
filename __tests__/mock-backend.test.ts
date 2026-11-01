@@ -5,6 +5,8 @@ import { createMockBackend } from '@/api/mock';
 import { ApiError, type NewEventInput } from '@/api/types';
 import { eventImages, events, organizers } from '@/data/events';
 import { defaultFilters } from '@/lib/filters';
+import { isoDay } from '@/lib/schedule';
+import { addDays } from '@/lib/upcoming';
 
 let api = createMockBackend();
 
@@ -15,7 +17,8 @@ beforeEach(async () => {
 
 const newEvent = (patch: Partial<NewEventInput> = {}): NewEventInput => {
   const { id: _id, organizer: _o, likes: _l, images: _i, feed: _f, popular: _p, eventOfTheDay: _e, ...fields } = events[0];
-  return { ...fields, title: 'Jazz im Keller', ...patch };
+  // Next week: events that are over leave the lists.
+  return { ...fields, title: 'Jazz im Keller', date: addDays(isoDay(new Date()), 7), ...patch };
 };
 
 async function expectApiError(promise: Promise<unknown>, code: ApiError['code']) {
