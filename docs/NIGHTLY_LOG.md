@@ -3,6 +3,31 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-01 (nightly product run, Sunday 01:57)
+
+- Checked first: no blockers. PR #18 "Nightly work" is open (the 31 Oct live-check work); the
+  switch to real accounts still waits on the owner's DPAs. Sunday, so one focused item.
+- Chose "Events that are over leave the lists" (new roadmap item under Discovery) over the
+  planned server-side search: hyveup.de, the nightly preview's mock mode and the store
+  screenshots all showed the design's January 2025 dates ("25.01.2025"), and Karte's "Heute"
+  was hard-wired to 25 Jan 2025. Anyone opening the app from the outreach e-mails (from Mon 2
+  Nov) or the first Reel would see a stale app; and with real events, last week's would never
+  disappear. Server-side search matters only with many events.
+- What changed: the sample events now move together so the earliest is today (the gaps stay:
+  today, tomorrow, the day after). Events whose end has passed (next morning for an overnight
+  event) leave the map, list, feed and the filter's dates; an organizer's own list keeps them and
+  their pages still open by link. "Heute" and "Demnächst" use the real date. Only the on-device
+  backend; the database seed is unchanged.
+- Decided myself (overrule if you like): the Supabase side waits for its own step, because the
+  live database's sample events are still in January 2025 and hiding them would empty the live
+  map and break the live check. Suggested in the roadmap: a daily job that moves the sample
+  events forward until real partner events exist.
+- Checks: typecheck, lint, 201 unit tests (7 new), 72 database tests, social tests, web export,
+  smoke test 16/16 (list screenshot shows "Heute" with 1 Nov and the next days).
+- Next: the server step above, then search and filters on the server, the `development` EAS
+  profile.
+- Owner: nothing new (the DPAs and "switch" from yesterday still stand).
+
 ## 2026-10-31 (nightly product run, Saturday 01:57)
 
 - Checked first: no blockers. PR #17 was merged; no end-of-week sprint entry since, so `nightly`

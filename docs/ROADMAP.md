@@ -146,6 +146,20 @@ The app must keep working on mock data until the owner connects a Supabase proje
 ## 6. Discovery
 
 - [ ] Search and filters run on the server; marker clustering on the map.
+- [ ] Events that are over leave the lists, and the demo never looks old. Steps:
+  - [x] On the device (2026-11-01): the sample events (January 2025 in the design) move together
+        so the earliest is today (gaps kept: today, tomorrow, the day after), so the demo on
+        hyveup.de and in the store screenshots always shows the coming days. Events whose end has
+        passed (the next morning for an end before the start, the end of the day without an end
+        time) leave the map, list, feed and filter dates; an organizer's own list keeps them and
+        their pages still open by link. Karte's "Heute" and "Demnächst" use the real date instead
+        of a fixed 25 Jan 2025. Mock backend only; 7 unit tests (`src/lib/upcoming.ts`).
+  - [ ] On the server: `event_cards`, `events_in_view` and `events_near` leave out ended events
+        (Europe/Berlin time). Needs a decision first: the live database's sample events still say
+        January 2025, so the live map would be empty and the live check (which opens a sample
+        event) would fail. Suggested: a daily job (pg_cron) that moves the seed events
+        (`created_by is null`) to the coming days until real partner events exist, then remove
+        them. A new migration plus database tests and a live-check run.
 - [x] Likes saved per user, and a place to find them again (2026-10-29). Likes were already saved
       with the account (`likes` table / mock), but nobody could see what they had saved, and a
       claimed voucher's code was only on the event page. New screen Profil → "Gespeichert &
