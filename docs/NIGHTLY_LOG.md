@@ -26,6 +26,9 @@ the owner needs to do.
   `/info/nutzungsbedingungen`, `/willkommen#veranstalter`).
 - Next growth step: Wed 4 Nov re-check of Roundup #1 (and count the posting runs per day); Wed 11 Nov
   Roundup #2 re-check and Roundup #3; after the first week of replies, add what was really asked.
+- Merge: not done. CI and Vercel were green on the head (6b88aec), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but this session's
+  permission check refused the merge call (as on 30 Oct), so PR #18 stays open for the owner.
 
 ## 2026-11-01 (nightly product run, Sunday 01:57)
 
