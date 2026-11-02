@@ -3,6 +3,26 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-02 (growth run, Monday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:03 UTC), so this run worked freely; it
+  changed only `marketing/` and `docs/` (no app code).
+- Chose round 2 of the organizer outreach: round 1 goes out this week (two a day, 2–6 Nov) and the
+  kit ended there, so next Monday the owner would have had nothing ready to send. Supply is the
+  phase-1 bottleneck; the Wednesday roundup re-check has its own fixed date (4 Nov).
+- What changed: `marketing/outreach/next-10.md`, ten German e-mails in full ("Sie" for venues,
+  "ihr" for the two groups) with channel, "check first" line, deal idea and sources; send plan
+  Mon 9 – Fri 13 Nov. November events checked in public listings for five (Sternenflotte market
+  at Alte Utting 27.11.–23.12., Cosimo and the Hot Coals at Jazzbar Vogler 10.–13.11., WE PLAY at
+  Palais 14.11., Converge and Bosca at Backstage 12./13.11.); the other five say "check first"
+  (their sites and Instagram can't be opened from the cloud). Linked from `first-10.md` and the
+  kit's README.
+- Decided myself (overrule if you like): Alte Utting goes first on Monday because its Christmas
+  market opens on 27 Nov; Neuraum, Harry Klein and Rote Sonne wait for round 3 (big clubs, better
+  approached with the first partners named); Kilian's and Barschwein dropped for now.
+- Owner: nothing new. Send round 2 from Mon 9 Nov alongside round 1's follow-ups.
+- Next growth step: Wed 4 Nov re-check of Roundup #1; Wed 11 Nov Roundup #2 re-check and #3.
+
 ## 2026-11-02 (nightly product run, Monday 01:57)
 
 - Checked first: no blockers. PR #18 was merged into `main` (so `nightly` started equal to `main`

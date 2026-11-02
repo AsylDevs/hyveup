@@ -325,6 +325,13 @@ posted or sent to third parties by the nightly runs.
       organizer of the suggested first 10, each with a November event checked in public listings,
       the channel, a deal idea, a "check first" line and a send plan (two a day, Mon 2 – Fri 6 Nov).
       (2026-10-28) Next: once answers come in, the follow-ups (6 days later) and the next 10.
+- [x] Round 2 of the outreach e-mails written out in full (`marketing/outreach/next-10.md`): ten
+      more organizers (Alte Utting with its ship Christmas market from 27 Nov, Silberfabrik, Link &
+      Bikini, Entkorkte Kunst, Jazzbar Vogler, Kongressbar, Palais, Backstage, ISARNOISE, Fachschaft
+      MPI TUM), a November event for five of them checked in public listings, "check first" lines
+      for the rest, a send plan Mon 9 – Fri 13 Nov next to round 1's follow-ups. (2026-11-02)
+      Next: round 3 (Neuraum, Harry Klein, Rote Sonne, more Fachschaften) once the first answers
+      show what works.
 - [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
       answers to the likely questions and objections (user numbers, honest; cost later; "already on
       Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the
