@@ -4,6 +4,7 @@ Stand: 28.10.2026 (growth run). Für den Owner: **nichts davon ist verschickt.**
 Organizer aus "Suggested first 10" (`organizers.md`), jede Mail fertig ausformuliert mit einem
 persönlichen Satz zu einem Event im November. Vorschlag: ab Montag, 2.11., zwei pro Tag, dann
 ist die erste Runde am Freitag, 6.11., durch und die Nachfass-Mails fallen in die Woche ab 9.11.
+Die zweite Runde (zehn weitere, ab Mo 9.11.) steht fertig in `next-10.md`.
 
 So geht's pro Mail (2 Minuten):
 

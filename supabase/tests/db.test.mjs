@@ -63,10 +63,13 @@ async function signUp(email, meta) {
   return result.rows[0].id;
 }
 
+/** "YYYY-MM-DD" some days from now (UTC; far enough ahead that the time zone doesn't matter). */
+const daysAhead = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+
 const newEvent = (overrides = {}) => ({
   title: 'Spieleabend',
   category: 'kultur',
-  starts_on: '2026-11-14',
+  starts_on: daysAhead(14),
   start_time: '19:00',
   end_time: '23:00',
   venue: 'Café Kosmos',
@@ -109,6 +112,9 @@ before(async () => {
     await db.exec(read(SUPABASE, 'migrations', file));
   }
   await db.exec(read(SUPABASE, 'seed.sql'));
+  // The seed has the design's January 2025 dates; start the sample events tomorrow (München), so
+  // none of them is over while the tests run, whatever the time of day.
+  await db.query(`select public.move_sample_events((now() at time zone 'Europe/Berlin')::date + 1)`);
 
   emma = await signUp('emma@example.com', {
     first_name: 'Emma',
@@ -178,7 +184,8 @@ describe('schema and seed', () => {
     assert.equal(await can('authenticated', 'public.my_vouchers()'), true);
     assert.equal(await can('anon', 'public.my_event_stats()'), false);
     assert.equal(await can('authenticated', 'public.my_event_stats()'), true);
-    for (const fn of ['handle_new_user()', 'prepare_event()', 'count_likes()', 'set_updated_at()']) {
+    assert.equal(await can('anon', 'public.event_ends_at(date, time, time)'), true);
+    for (const fn of ['handle_new_user()', 'prepare_event()', 'count_likes()', 'set_updated_at()', 'move_sample_events(date)']) {
       assert.equal(await can('authenticated', `public.${fn}`), false, fn);
       assert.equal(await can('anon', `public.${fn}`), false, fn);
     }
@@ -584,7 +591,8 @@ describe('map queries', () => {
     assert.equal(any.length, SEED.events + 2);
     const free = await inView(MUNICH, ', p_price_max => $5', [0]);
     assert.deepEqual(free.map((e) => e.title).sort(), ['Schwabing Night', 'Street Food Markt', 'Winter Picknick']);
-    const onDay = await inView(MUNICH, ', p_on => $5', ['2025-01-26']);
+    const [{ day }] = (await db.query('select starts_on::text as day from public.events where id = $1', [SEED.runAndBrunch])).rows;
+    const onDay = await inView(MUNICH, ', p_on => $5', [day]);
     assert.deepEqual(onDay.map((e) => e.title).sort(), ['Run & Brunch', 'The Concert']);
     const pricey = await inView(MUNICH, ', p_price_min => $5', [20]);
     assert.deepEqual(pricey.map((e) => e.title), ['The Concert']);
@@ -603,6 +611,53 @@ describe('map queries', () => {
     assert.ok(near.every((e) => distance(e) < 0.03));
     const all = await rows(null, 'select id from public.events_near($1, $2, $3)', [MARIENPLATZ.latitude, MARIENPLATZ.longitude, 30000]);
     assert.equal(all.length, SEED.events + 2);
+  });
+});
+
+describe('events that are over', () => {
+  const endsAt = async (day, start, end) =>
+    (await db.query(`select public.event_ends_at($1::date, $2::time, $3::time) as t`, [day, start, end])).rows[0].t.toISOString();
+
+  it('end at their end time in München, the next day after midnight, or at midnight without an end', async () => {
+    assert.equal(await endsAt('2026-11-20', '19:00', '23:00'), '2026-11-20T22:00:00.000Z');
+    assert.equal(await endsAt('2026-11-20', '22:00', '04:00'), '2026-11-21T03:00:00.000Z');
+    assert.equal(await endsAt('2026-11-20', '19:00', null), '2026-11-20T23:00:00.000Z');
+    assert.equal(await endsAt('2026-07-10', '19:00', '23:00'), '2026-07-10T21:00:00.000Z'); // summer time
+  });
+
+  it('leave the map and "near me", but keep their page and the organizer list', async () => {
+    const before = (await rows(null, 'select id from public.events_in_view(48.0, 11.4, 48.3, 11.8)')).length;
+    const over = await createEvent(club, { organizer_id: clubOrganizer, title: 'Schon vorbei', starts_on: daysAhead(-3) });
+    const overnight = await createEvent(emma, { title: 'Lange Nacht', starts_on: daysAhead(-3), start_time: '22:00', end_time: '05:00' });
+    const ids = async (sql, params) => (await rows(null, sql, params)).map((r) => r.id);
+    const inView = await ids('select id from public.events_in_view(48.0, 11.4, 48.3, 11.8)');
+    assert.equal(inView.length, before);
+    assert.ok(!inView.includes(over) && !inView.includes(overnight));
+    const near = await ids('select id from public.events_near($1, $2, 30000)', [MARIENPLATZ.latitude, MARIENPLATZ.longitude]);
+    assert.ok(!near.includes(over) && !near.includes(overnight));
+    assert.equal((await cardOf(null, over)).title, 'Schon vorbei');
+    assert.ok((await ids('select id from public.event_cards where organizer_id = $1', [clubOrganizer])).includes(over));
+    await db.query('delete from public.events where id = any ($1)', [[over, overnight]]);
+  });
+
+  it('move the sample events forward together, and only them', async () => {
+    const days = async () =>
+      (await db.query(`select id, starts_on::text as day, created_by from public.events order by id`)).rows;
+    const start = await days();
+    const first = start.filter((e) => !e.created_by).map((e) => e.day).sort()[0];
+    const later = new Date(Date.parse(first) + 10 * 86_400_000).toISOString().slice(0, 10);
+    const [{ moved }] = (await db.query('select public.move_sample_events($1::date) as moved', [later])).rows;
+    assert.equal(moved, 10);
+    const after = await days();
+    for (const [i, e] of start.entries()) {
+      const shift = (Date.parse(after[i].day) - Date.parse(e.day)) / 86_400_000;
+      assert.equal(shift, e.created_by ? 0 : 10, e.id);
+    }
+    // Already current: nothing moves, and never backwards.
+    assert.equal((await db.query('select public.move_sample_events($1::date) as moved', [later])).rows[0].moved, 0);
+    assert.equal((await db.query('select public.move_sample_events($1::date) as moved', [first])).rows[0].moved, 0);
+    await fails(as(emma, 'select public.move_sample_events()'), PERMISSION_DENIED);
+    await fails(as(null, 'select public.move_sample_events()'), PERMISSION_DENIED);
   });
 });
 
