@@ -154,12 +154,23 @@ The app must keep working on mock data until the owner connects a Supabase proje
         time) leave the map, list, feed and filter dates; an organizer's own list keeps them and
         their pages still open by link. Karte's "Heute" and "Demnächst" use the real date instead
         of a fixed 25 Jan 2025. Mock backend only; 7 unit tests (`src/lib/upcoming.ts`).
-  - [ ] On the server: `event_cards`, `events_in_view` and `events_near` leave out ended events
-        (Europe/Berlin time). Needs a decision first: the live database's sample events still say
-        January 2025, so the live map would be empty and the live check (which opens a sample
-        event) would fail. Suggested: a daily job (pg_cron) that moves the seed events
-        (`created_by is null`) to the coming days until real partner events exist, then remove
-        them. A new migration plus database tests and a live-check run.
+  - [x] On the server (2026-11-02, migration `20261102010000_upcoming_events`): decided myself
+        to keep the sample events and move them instead of hiding them. `move_sample_events()`
+        moves the seed events (`created_by is null`) forward together so the earliest is today
+        (München), gaps kept, never backwards; it runs once in the migration and every hour
+        through pg_cron (job `move-sample-events`, a no-op once current; skipped with a notice if
+        pg_cron can't be set up). `event_ends_at()` says when an event is over (same rule as the
+        app); `events_in_view` and `events_near` leave ended events out, `event_cards` keeps them
+        (event page by link, organizer's own list). Visitors can't call `move_sample_events`.
+        3 new database tests (75); the tests now start the samples tomorrow, and the test event's
+        date is relative, so nothing breaks as the calendar moves on. Live with the next merge.
+  - [ ] After that merge: the app's list (map and feed, `src/api/supabase.ts`) skips ended events
+        too (`starts_on >= yesterday` plus `upcoming()`; an organizer's own list keeps them), and
+        the live check lists `event_ends_at` / `move_sample_events` and checks that the earliest
+        sample event is today. Held back on purpose: before the merge the live database still
+        has January 2025, so the nightly preview's map would be empty and the live check fail.
+        When the samples are no longer needed: remove them and unschedule the job
+        (`select cron.unschedule('move-sample-events')`).
 - [x] Likes saved per user, and a place to find them again (2026-10-29). Likes were already saved
       with the account (`likes` table / mock), but nobody could see what they had saved, and a
       claimed voucher's code was only on the event page. New screen Profil → "Gespeichert &

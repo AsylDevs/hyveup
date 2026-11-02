@@ -3,6 +3,35 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-02 (nightly product run, Monday 01:57)
+
+- Checked first: no blockers. PR #18 was merged into `main` (so `nightly` started equal to `main`
+  and tonight opens a new "Nightly work"); the switch to real accounts still waits on the owner's
+  DPAs. Monday, so one focused item.
+- Chose the server step of "Events that are over leave the lists": the live database's sample
+  events still say January 2025, which blocks the switch of hyveup.de to real accounts (the live
+  map would show old events, or nothing once ended events are hidden). The outreach e-mails start
+  today, so the demo partners see should look current after the switch.
+- What changed: migration `20261102010000_upcoming_events`. The sample events (`created_by is
+  null`) move forward together so the earliest is today (München), keeping the gaps, once now and
+  every hour through pg_cron (a no-op once current; never backwards). `event_ends_at()` (same rule
+  as the app: the end time, the next day after midnight, midnight without an end) and the map
+  functions `events_in_view` / `events_near` leave ended events out; `event_cards` keeps them so
+  an event page opens by link and an organizer's own list shows its past events.
+- Decided myself (overrule if you like): move the sample events instead of hiding them, until real
+  partner events exist; then remove them and unschedule the job (written in the roadmap).
+- Held back on purpose: the app-side filter for the list (prepared and tested tonight, ~15 lines)
+  and two new live-check entries. Before the merge the live database still has January 2025, so
+  they would empty the nightly preview's map and fail the live check. They follow right after
+  the merge.
+- Checks: typecheck, lint, 201 unit tests, 75 database tests (3 new: end times incl. summer time
+  and overnight, ended events off the map but still by link, moving only the samples, closed to
+  visitors), social tests, web export, smoke test 16/16. The database tests no longer depend on
+  today's date (the test event was fixed on 14 Nov 2026 and would have dropped off the map then).
+- Next: after the merge, the app-side filter and the live-check entries (roadmap); then search and
+  filters on the server, the `development` EAS profile.
+- Owner: nothing new. Merging "Nightly work" applies the migration (and with it the hourly job).
+
 ## 2026-11-01 (growth run, Sunday 04:17)
 
 - The 01:57 run had finished (log entry, last commit ~02:15), so this run worked freely; it changed
