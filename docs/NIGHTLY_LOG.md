@@ -22,6 +22,10 @@ the owner needs to do.
   approached with the first partners named); Kilian's and Barschwein dropped for now.
 - Owner: nothing new. Send round 2 from Mon 9 Nov alongside round 1's follow-ups.
 - Next growth step: Wed 4 Nov re-check of Roundup #1; Wed 11 Nov Roundup #2 re-check and #3.
+- Merge: not done. CI and Vercel were green on the head (a899913), the last "Database migrations"
+  run on main had succeeded, tonight's migration only adds functions and moves the sample events'
+  dates (no user data), and `npm run test:db` passed here (75/75); but this session's permission
+  check refused the merge call again (as on 30 Oct and 1 Nov), so PR #19 stays open for the owner.
 
 ## 2026-11-02 (nightly product run, Monday 01:57)
 
