@@ -26,6 +26,10 @@ the owner needs to do.
   hold is removed.
 - Next growth step: Wed 4 Nov re-check of Roundup #1 (and count the posting runs per day);
   Wed 11 Nov Roundup #2 re-check and #3; Fri 13 Nov post 5 re-check.
+- Merge: not done. CI and Vercel were green on the head (9b0fb2c), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but this session's
+  permission check refused the merge call again (as on 30 Oct, 1 and 2 Nov), so PR #20 stays open
+  for the owner.
 
 ## 2026-11-03 (nightly product run, Tuesday 01:57)
 
