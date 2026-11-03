@@ -58,6 +58,26 @@ ROUNDUPS = {
              '20 Uhr · Afro-Pop & Jazz aus Mali', 'ab 48 €', False),
         ],
     },
+    # Format D ("München-Hacks für Studis"), post 5 of the content plan. Same cards; its own
+    # file name and save line. Facts checked 3 Nov on muenchen.de; re-check the Friday before.
+    '2026-11-15': {
+        'file': 'studi-gratis-2026-11-15',
+        'photo': 'party.jpg',
+        'hook': ['Studi in München', 'und pleite?', 'Diese 5 Sachen', 'kosten (fast) nix'],
+        'save': 'Speichern fürs Monatsende',
+        'events': [
+            ('JEDEN TAG', 'Eisbach-Surfer\ngucken', 'Englischer Garten · Haus der Kunst',
+             'Tram 16 / Bus 100 · Nationalmuseum', '0 €', True),
+            ('JEDEN ABEND', 'Sonnenuntergang\nOlympiaberg', 'Olympiapark · U3 Olympiazentrum',
+             'Mitte Nov. gegen 16:35 · Blick auf die Stadt', '0 €', True),
+            ('DI – SO', 'NS-Dokumentations-\nzentrum', 'Max-Mannheimer-Platz · U2 Königsplatz',
+             'Dauer- & Wechselausstellung', 'Eintritt frei', True),
+            ('SONNTAGS', 'Museum für 1 €', 'Pinakotheken · Brandhorst · Glyptothek',
+             'Dauerausstellungen · meist 10–18 Uhr', '1 €', False),
+            ('AB 24.11.', 'Tollwood\nWinterfestival', 'Theresienwiese · U4/U5',
+             'Markt der Ideen · 90 % der Kultur gratis', 'Eintritt frei', True),
+        ],
+    },
 }
 
 HOOK_LEN, CARD_LEN, END_LEN = 2.6, 3.2, 2.4
@@ -122,7 +142,7 @@ def card_frame(n, ev, t):
     return Image.alpha_composite(img, layer).convert('RGB')
 
 
-def end_frame(logo, t):
+def end_frame(logo, t, save='Speichern, damit du\'s Samstag noch findest'):
     img = BG.copy().convert('RGBA')
     k = ease(t / 0.4)
     size = int(400 * (0.85 + 0.15 * k))
@@ -140,7 +160,7 @@ def end_frame(logo, t):
     lw = d.textlength(label, font=font)
     d.rounded_rectangle(((W - lw) / 2 - 40, 1220, (W + lw) / 2 + 40, 1330), 55, fill=WHITE + (a3,))
     d.text(((W - lw) / 2, 1245), label, font=font, fill=VIOLET + (a3,))
-    text_center(d, 1370, 'Speichern, damit du\'s Samstag noch findest', F('medium', 40),
+    text_center(d, 1370, save, F('medium', 40),
                 fill=LILAC, alpha=a3)
     return Image.alpha_composite(img, layer).convert('RGB')
 
@@ -152,9 +172,10 @@ def render(date):
     parts = [(HOOK_LEN, lambda t: hook_frame(photo, spec['hook'], t))]
     for i, ev in enumerate(spec['events']):
         parts.append((CARD_LEN, lambda t, i=i, ev=ev: card_frame(i + 1, ev, t)))
-    parts.append((END_LEN, lambda t: end_frame(logo, t)))
+    parts.append((END_LEN, lambda t: end_frame(logo, t, spec.get('save', 'Speichern, damit du\'s Samstag noch findest'))))
     OUT.mkdir(parents=True, exist_ok=True)
-    out = OUT / f'roundup-{date}.mp4'
+    name = spec.get('file', f'roundup-{date}')
+    out = OUT / f'{name}.mp4'
     cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
            '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium',
            '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(out)]
@@ -166,7 +187,7 @@ def render(date):
             if prev is not None and f < 5:
                 frame = Image.blend(prev, frame, (f + 1) / 6)
             if p == 0 and f == round(2.2 * FPS):
-                frame.save(OUT / f'roundup-{date}-cover.jpg', quality=88)
+                frame.save(OUT / f'{name}-cover.jpg', quality=88)
             ff.stdin.write(frame.tobytes())
             last = frame
         prev = last

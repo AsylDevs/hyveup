@@ -3,6 +3,30 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-03 (growth run, Tuesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:06 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- Chose the next Reel: from Thu 5 Nov the account has only the Thursday roundups queued (post 2 needs
+  the owner on camera, post 3 needs filming), so week 2 would have had one post. Post 5 of the
+  content plan (format D, "München-Hacks für Studis", Sun 15 Nov) can be made from public facts
+  alone and reaches people outside the going-out bubble. The Roundup #1 re-check stays on its
+  date (Wed 4 Nov), closer to the weekend.
+- What changed: Reel "Studi in München und pleite? Diese 5 Sachen kosten (fast) nix" (21 s, same
+  violet cards as the roundups): Eisbach-Surfer gucken, Sonnenuntergang am Olympiaberg,
+  NS-Dokumentationszentrum (Eintritt frei), Sonntagsmuseum für 1 €, Tollwood Winterfestival ab
+  24.11. (Eintritt frei). Facts checked on muenchen.de (Eisbach surfing allowed again since 8 May
+  2026; Tollwood 24 Nov – 23 Dec, free entry). Queued for Sun 15 Nov 19:00 with a hold until the
+  Fri 13 Nov growth run re-checks them. `roundup.py` now takes a file name and an end-card line per
+  entry, so other list Reels reuse it.
+- Decided myself (overrule if you like): hook says "(fast) nix" instead of "0 €" because the
+  museum costs 1 €; the Tollwood card runs nine days early as a "save it" tip.
+- Checks: social queue tests 18/18; frames looked at (no text clipped).
+- Owner: nothing new. Merging "Nightly work" puts the video on hyveup.de; it can't post before the
+  hold is removed.
+- Next growth step: Wed 4 Nov re-check of Roundup #1 (and count the posting runs per day);
+  Wed 11 Nov Roundup #2 re-check and #3; Fri 13 Nov post 5 re-check.
+
 ## 2026-11-03 (nightly product run, Tuesday 01:57)
 
 - Checked first: no blockers. PR #19 was merged on 2 Nov (07:19 UTC) and "Database migrations"

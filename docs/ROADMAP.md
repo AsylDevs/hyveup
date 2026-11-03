@@ -385,10 +385,17 @@ posted or sent to third parties by the nightly runs.
   - [x] Roundup #2 "Noch nichts vor? Diese 5 Events lohnen sich" for Thu 12 Nov 18:00: five real
         events of 13–15 Nov (Papa Roach, 90s Super Show, Münchner Bücherschau free, Hi! Spencer,
         Fatoumata Diawara), 21 s, queued with a hold until the Wednesday re-check. (2026-10-29)
+  - [x] Post 5 "Studi in München und pleite? Diese 5 Sachen kosten (fast) nix" (format D) for
+        Sun 15 Nov 19:00: Eisbach surfers, Olympiaberg sunset, NS-Dokumentationszentrum, 1-euro
+        Sunday museums, Tollwood from 24 Nov; facts checked on muenchen.de, 21 s, rendered by
+        `roundup.py` (now also takes a file name and end-card line per entry), queued with a hold.
+        (2026-11-03) Week 2 now has two queued Reels; the Spot-Check (post 3) needs filming.
   - [ ] Wed 4 Nov (growth run): re-check Roundup #1's five events on the venues' pages, re-render
         if needed, delete the hold. Post 2 (build in public) needs the owner on camera, so by hand.
   - [ ] Wed 11 Nov (growth run): re-check Roundup #2 (is Papa Roach sold out?), a partner deal on
         card 1 if one exists, delete the hold. Then Roundup #3 for Thu 19 Nov.
+  - [ ] Fri 13 Nov (growth run): re-check post 5's facts (Eisbach open, Tollwood dates, free
+        entry), re-render if needed, delete the hold.
 - [x] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
       the cloud workspace, plus two variants of the hook. (2026-10-20) 21 s, three hooks
       (`marketing/video/out/promo-A|B|C.mp4` + covers), storyboard, caption and posting checklist in

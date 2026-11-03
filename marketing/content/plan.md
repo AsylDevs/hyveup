@@ -125,6 +125,11 @@ the first-10 list, filmed from outside/the bar without people in focus)
 - As week 1; if a partner deal exists, put it on card 1 with a `🎁 Freigetränk mit hyve up` badge.
 
 **Post 5 · Sun · Format D · "5 Orte in München, an denen Studis gratis was erleben"**
+(rendered and queued on 3 Nov: `public/social/studi-gratis-2026-11-15.mp4`, queue file
+`2026-11-15-studi-gratis.json`, Sun 15 Nov 19:00, held until the growth run re-checks the facts on
+Fri 13 Nov. Final five: Eisbach-Surfer gucken, Sonnenuntergang Olympiaberg, NS-Dokumentationszentrum
+(free), Sonntagsmuseum für 1 €, Tollwood Winterfestival from 24 Nov (free entry); hook changed to
+"kosten (fast) nix" because the museum costs 1 €.)
 - Hook: **"Studi in München und pleite? Diese 5 Sachen kosten 0 €."**
 - Cards: e.g. Sonntagseintritt 1 € in den staatlichen Museen (Pinakotheken; price check before
   posting), Eisbach-Surfer gucken, Olympiaberg zum Sonnenuntergang, Englischer Garten
