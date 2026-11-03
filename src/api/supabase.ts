@@ -16,6 +16,8 @@ import { ApiError, type Backend, type DealClaim, type EventQuery, type EventStat
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { readFileBytes } from '@/lib/readFile';
+import { isoDay } from '@/lib/schedule';
+import { addDays, upcoming } from '@/lib/upcoming';
 import { base64ToBytes, coverPath, FEED_POSITION, feedPath, MAX_VIDEO_BYTES, photoPath } from '@/lib/upload';
 
 /**
@@ -402,13 +404,16 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         }
 
         let request = supabase.from('event_cards').select('*');
+        // Events that are over leave the map and feed (the map functions do the same on the server);
+        // an organizer's own list keeps them. Yesterday's events can still run past midnight.
         if (query.organizerId) request = request.eq('organizer_id', query.organizerId);
+        else request = request.gte('starts_on', addDays(isoDay(new Date()), -1));
         if (categories) request = request.in('category', categories);
         if (filters?.date) request = request.eq('starts_on', filters.date);
         if (priceMin > 0) request = request.gte('min_price', priceMin);
         if (priceMax != null) request = request.lte('min_price', priceMax);
         const rows = unwrap(await request.order('starts_on').order('start_time').limit(500)) as EventCardRow[] | null;
-        return cards(rows);
+        return query.organizerId ? cards(rows) : upcoming(cards(rows));
       },
 
       get: getEvent,

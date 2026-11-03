@@ -146,7 +146,7 @@ The app must keep working on mock data until the owner connects a Supabase proje
 ## 6. Discovery
 
 - [ ] Search and filters run on the server; marker clustering on the map.
-- [ ] Events that are over leave the lists, and the demo never looks old. Steps:
+- [x] Events that are over leave the lists, and the demo never looks old (2026-11-03). Steps:
   - [x] On the device (2026-11-01): the sample events (January 2025 in the design) move together
         so the earliest is today (gaps kept: today, tomorrow, the day after), so the demo on
         hyveup.de and in the store screenshots always shows the coming days. Events whose end has
@@ -164,11 +164,13 @@ The app must keep working on mock data until the owner connects a Supabase proje
         (event page by link, organizer's own list). Visitors can't call `move_sample_events`.
         3 new database tests (75); the tests now start the samples tomorrow, and the test event's
         date is relative, so nothing breaks as the calendar moves on. Live with the next merge.
-  - [ ] After that merge: the app's list (map and feed, `src/api/supabase.ts`) skips ended events
-        too (`starts_on >= yesterday` plus `upcoming()`; an organizer's own list keeps them), and
-        the live check lists `event_ends_at` / `move_sample_events` and checks that the earliest
-        sample event is today. Held back on purpose: before the merge the live database still
-        has January 2025, so the nightly preview's map would be empty and the live check fail.
+  - [x] After that merge (2026-11-03; the migration reached the live database with PR #19 on
+        2 Nov, "Database migrations" run 41405553298): the app's list on Supabase (map and feed,
+        `src/api/supabase.ts`) skips ended events too (`starts_on >= yesterday` plus `upcoming()`;
+        an organizer's own list keeps them; 2 new unit tests). The live check now lists
+        `event_ends_at` / `move_sample_events` and checks that the earliest sample event is today
+        (yesterday is accepted until 02:00, before the hourly job has run) and that the map
+        function returns no past events.
         When the samples are no longer needed: remove them and unschedule the job
         (`select cron.unschedule('move-sample-events')`).
 - [x] Likes saved per user, and a place to find them again (2026-10-29). Likes were already saved

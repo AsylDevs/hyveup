@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
 // Feed videos are read from the picked file; here the "file" is three bytes.
 jest.mock('@/lib/readFile', () => ({ readFileBytes: async () => new Uint8Array([7, 8, 9]) }));
@@ -234,7 +234,12 @@ function fakeClient(
 }
 
 describe('Supabase backend queries', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('lists events from event_cards with the filters', async () => {
+    jest.useFakeTimers({ now: new Date(2025, 0, 25, 20, 0) });
     const { client, calls } = fakeClient({ data: [card()], error: null });
     const api = createSupabaseBackend(URL, 'key', client);
     const list = await api.events.list({ filters: { ...defaultFilters, categories: ['party'], date: '2025-01-25', price: [5, 20] } });
@@ -242,12 +247,37 @@ describe('Supabase backend queries', () => {
     expect(calls).toEqual(
       expect.arrayContaining([
         ['from', 'event_cards'],
+        ['gte', 'starts_on', '2025-01-24'],
         ['in', 'category', ['party']],
         ['eq', 'starts_on', '2025-01-25'],
         ['gte', 'min_price', 5],
         ['lte', 'min_price', 20],
       ]),
     );
+  });
+
+  it('leaves events that are over out of the list, an overnight event until the next morning', async () => {
+    jest.useFakeTimers({ now: new Date(2025, 0, 26, 3, 0) });
+    const rows = [
+      card({ id: 'a', starts_on: '2025-01-25', start_time: '22:00:00', end_time: '04:00:00' }),
+      card({ id: 'b', starts_on: '2025-01-25', start_time: '18:00:00', end_time: '23:00:00' }),
+      card({ id: 'c', starts_on: '2025-01-26', start_time: '20:00:00', end_time: null }),
+    ];
+    const { client, calls } = fakeClient({ data: rows, error: null });
+    const api = createSupabaseBackend(URL, 'key', client);
+    const list = await api.events.list({ filters: defaultFilters });
+    expect(list.map((e) => e.id)).toEqual(['a', 'c']);
+    expect(calls).toContainEqual(['gte', 'starts_on', '2025-01-25']);
+  });
+
+  it("keeps an organizer's past events in their own list", async () => {
+    jest.useFakeTimers({ now: new Date(2026, 10, 3, 12, 0) });
+    const { client, calls } = fakeClient({ data: [card({ organizer_id: 'o1' })], error: null });
+    const api = createSupabaseBackend(URL, 'key', client);
+    const list = await api.events.list({ organizerId: 'o1' });
+    expect(list).toHaveLength(1);
+    expect(calls).toContainEqual(['eq', 'organizer_id', 'o1']);
+    expect(calls.some((c) => c[0] === 'gte' && c[1] === 'starts_on')).toBe(false);
   });
 
   it('asks the map function for the visible area; the top price means "and more"', async () => {
