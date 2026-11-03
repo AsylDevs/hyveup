@@ -3,6 +3,27 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-03 (nightly product run, Tuesday 01:57)
+
+- Checked first: no blockers. PR #19 was merged on 2 Nov (07:19 UTC) and "Database migrations"
+  applied `20261102010000_upcoming_events` to the live project (run 41405553298), so `nightly`
+  started equal to `main` and tonight opens a new "Nightly work". (The Supabase connector here
+  only sees another account's project, so the migration was confirmed from the workflow log.)
+  Tuesday, so one focused item.
+- Chose the step held back yesterday until that merge: with the live samples now in the coming
+  days, the app can drop ended events on Supabase too, and the live check can guard the dates.
+- What changed: the app's map and feed list on Supabase asks only for events from yesterday on and
+  drops those that are over (same rule as the mock and the map functions); an organizer's own list
+  keeps its past events. The live check lists the two new database functions and checks that the
+  earliest sample event is today (yesterday accepted until 02:00, before the hourly job) and that
+  the map function returns no past events. "Events that are over leave the lists" is done.
+- Checks: typecheck, lint, 203 unit tests (2 new: an overnight event stays until the morning, an
+  organizer's own list keeps past events), 75 database tests, social tests, web export, smoke test
+  16/16; "Live check" on the pushed `nightly` 32/32 against the live project (run 41557052484:
+  earliest sample event today, 9 events on the map, none over); Vercel preview green.
+- Next: search and filters on the server and marker clustering; the `development` EAS profile.
+- Owner: nothing new.
+
 ## 2026-11-02 (growth run, Monday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:03 UTC), so this run worked freely; it
