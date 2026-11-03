@@ -29,6 +29,8 @@ import sys
 import threading
 import urllib.error
 import urllib.request
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 URL = os.environ.get('EXPO_PUBLIC_SUPABASE_URL', '').rstrip('/')
 KEY = os.environ.get('EXPO_PUBLIC_SUPABASE_ANON_KEY', '')
@@ -48,6 +50,7 @@ FUNCTIONS = {
     'events_near': {'p_latitude': 48.137, 'p_longitude': 11.575},
     'my_vouchers': {},
     'my_event_stats': {},
+    'event_ends_at': {'p_starts_on': '2026-11-14', 'p_start_time': '22:00', 'p_end_time': '04:00'},
     # The rest is closed to visitors (or refuses without a login), so a call changes nothing.
     'deal_code': {'p_event_id': PARTY_ID},
     'claim_voucher': {'p_event_id': PARTY_ID},
@@ -55,6 +58,7 @@ FUNCTIONS = {
     'delete_my_account': {},
     'waitlist_request': {'p_email': 'x', 'p_role': 'x', 'p_organization': 'x', 'p_consent_version': 'x'},
     'claim_report_notifications': {},
+    'move_sample_events': {},
 }
 
 results = []
@@ -114,6 +118,28 @@ def db_checks():
         s, b = call('GET', f'/rest/v1/event_cards?select=title&id=eq.{PARTY_ID}')
         return s == 200 and b and b[0]['title'] == 'The Party', f'HTTP {s} {str(b)[:200]}'
     check('sample event "The Party" is there', party)
+
+    def samples_current():
+        # move_sample_events() (pg_cron, hourly at :07) keeps the earliest sample event on today
+        # in München. Shortly after midnight the job may not have run yet: yesterday is fine then.
+        s, b = call('GET', '/rest/v1/event_cards?select=starts_on&created_by=is.null&order=starts_on&limit=1')
+        if s != 200 or not b:
+            return False, f'HTTP {s} {str(b)[:200]}'
+        now = datetime.now(ZoneInfo('Europe/Berlin'))
+        today = now.date().isoformat()
+        allowed = {today} | ({(now.date() - timedelta(days=1)).isoformat()} if now.hour < 2 else set())
+        first = b[0]['starts_on']
+        return first in allowed, f'earliest sample event on {first}, today is {today}'
+    check('sample events start today (move_sample_events)', samples_current)
+
+    def ended_off_map():
+        s, b = call('POST', '/rest/v1/rpc/events_in_view', {'p_south': 47.0, 'p_west': 10.0, 'p_north': 49.5, 'p_east': 13.0})
+        if s != 200 or not isinstance(b, list):
+            return False, f'HTTP {s} {str(b)[:200]}'
+        now = datetime.now(ZoneInfo('Europe/Berlin'))
+        old = [r['id'] for r in b if r['starts_on'] < (now.date() - timedelta(days=1)).isoformat()]
+        return not old, f'{len(old)} past events on the map' if old else f'{len(b)} events on the map, none over'
+    check('the map leaves events that are over out (events_in_view)', ended_off_map)
 
     def codes_closed():
         s, b = call('GET', '/rest/v1/deals?select=code&limit=1')

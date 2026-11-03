@@ -3,6 +3,55 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-03 (growth run, Tuesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:06 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- Chose the next Reel: from Thu 5 Nov the account has only the Thursday roundups queued (post 2 needs
+  the owner on camera, post 3 needs filming), so week 2 would have had one post. Post 5 of the
+  content plan (format D, "München-Hacks für Studis", Sun 15 Nov) can be made from public facts
+  alone and reaches people outside the going-out bubble. The Roundup #1 re-check stays on its
+  date (Wed 4 Nov), closer to the weekend.
+- What changed: Reel "Studi in München und pleite? Diese 5 Sachen kosten (fast) nix" (21 s, same
+  violet cards as the roundups): Eisbach-Surfer gucken, Sonnenuntergang am Olympiaberg,
+  NS-Dokumentationszentrum (Eintritt frei), Sonntagsmuseum für 1 €, Tollwood Winterfestival ab
+  24.11. (Eintritt frei). Facts checked on muenchen.de (Eisbach surfing allowed again since 8 May
+  2026; Tollwood 24 Nov – 23 Dec, free entry). Queued for Sun 15 Nov 19:00 with a hold until the
+  Fri 13 Nov growth run re-checks them. `roundup.py` now takes a file name and an end-card line per
+  entry, so other list Reels reuse it.
+- Decided myself (overrule if you like): hook says "(fast) nix" instead of "0 €" because the
+  museum costs 1 €; the Tollwood card runs nine days early as a "save it" tip.
+- Checks: social queue tests 18/18; frames looked at (no text clipped).
+- Owner: nothing new. Merging "Nightly work" puts the video on hyveup.de; it can't post before the
+  hold is removed.
+- Next growth step: Wed 4 Nov re-check of Roundup #1 (and count the posting runs per day);
+  Wed 11 Nov Roundup #2 re-check and #3; Fri 13 Nov post 5 re-check.
+- Merge: not done. CI and Vercel were green on the head (9b0fb2c), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but this session's
+  permission check refused the merge call again (as on 30 Oct, 1 and 2 Nov), so PR #20 stays open
+  for the owner.
+
+## 2026-11-03 (nightly product run, Tuesday 01:57)
+
+- Checked first: no blockers. PR #19 was merged on 2 Nov (07:19 UTC) and "Database migrations"
+  applied `20261102010000_upcoming_events` to the live project (run 41405553298), so `nightly`
+  started equal to `main` and tonight opens a new "Nightly work". (The Supabase connector here
+  only sees another account's project, so the migration was confirmed from the workflow log.)
+  Tuesday, so one focused item.
+- Chose the step held back yesterday until that merge: with the live samples now in the coming
+  days, the app can drop ended events on Supabase too, and the live check can guard the dates.
+- What changed: the app's map and feed list on Supabase asks only for events from yesterday on and
+  drops those that are over (same rule as the mock and the map functions); an organizer's own list
+  keeps its past events. The live check lists the two new database functions and checks that the
+  earliest sample event is today (yesterday accepted until 02:00, before the hourly job) and that
+  the map function returns no past events. "Events that are over leave the lists" is done.
+- Checks: typecheck, lint, 203 unit tests (2 new: an overnight event stays until the morning, an
+  organizer's own list keeps past events), 75 database tests, social tests, web export, smoke test
+  16/16; "Live check" on the pushed `nightly` 32/32 against the live project (run 41557052484:
+  earliest sample event today, 9 events on the map, none over); Vercel preview green.
+- Next: search and filters on the server and marker clustering; the `development` EAS profile.
+- Owner: nothing new.
+
 ## 2026-11-02 (growth run, Monday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:03 UTC), so this run worked freely; it
