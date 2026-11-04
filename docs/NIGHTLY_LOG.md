@@ -18,6 +18,10 @@ the owner needs to do.
 - Checks: social queue tests 18/18.
 - Owner: nothing new. The Reel posts only if "Nightly work" is on `main` before Thu ~18:00.
 - Next growth step: Wed 11 Nov Roundup #2 re-check and Roundup #3; Fri 13 Nov post 5 re-check.
+- Merge: not done. CI and Vercel were green on the head (ae05c20), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but this session's
+  permission check refused the merge call again (as on 30 Oct and 1–3 Nov), so PR #21 stays open.
+  The owner must merge it before Thu 5 Nov ~18:00, or Roundup #1 stays on hold on `main`.
 
 ## 2026-11-04 (nightly product run, Wednesday 01:57)
 
