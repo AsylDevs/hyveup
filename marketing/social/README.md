@@ -59,7 +59,8 @@ One file per post: `marketing/social/queue/<YYYY-MM-DD>-<name>.json`.
 - `publishAt` needs the offset: `+01:00` in winter (CET, from 25 Oct), `+02:00` in summer.
 - The post goes out at the first workflow run after `publishAt`. GitHub starts scheduled runs
   hours late and drops most of them (seen 23–29 Oct: 2–3 runs a day, mostly around 13:10–14:15 and
-  20:00–20:30 UTC), so the workflow has 14 `cron` lines for more chances. **Expect a Thursday
+  20:00–20:30 UTC), so the workflow has 14 `cron` lines for more chances; with them, 30 Oct – 3 Nov
+  saw 3–5 runs a day, the evening ones at about 17:00–23:00 UTC. **Expect a Thursday
   18:00 Reel between about 18:00 and 21:45 in München** (Promo A: 21:16). If the evening run is
   dropped, it goes out the next afternoon (about 14:00–15:30).
 - **Quiet hours:** a run between 23:00 and 10:00 München time posts nothing; the Reel waits for

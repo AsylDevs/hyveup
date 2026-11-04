@@ -3,6 +3,22 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-04 (growth run, Wednesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:04 UTC), so this run worked freely; it
+  changed only `marketing/` and `docs/` (no app code).
+- Chose the dated item: the Wednesday re-check of Roundup #1, the first Thursday roundup (Thu 5 Nov
+  18:00). Without it the Reel stays on hold and week 1 has no roundup.
+- What changed: all five events re-checked on the venues' or ticket pages and unchanged
+  (Katzenclub Festival Sa 7.11. Feierwerk; Techno-Sinfonie Sa 7.11. Bergson, not sold out; Krishna
+  ends So 8.11.; Flohmarkt Olympiapark Fr 6. + Sa 7.11., only 28.11. is cancelled; Mina Richman
+  So 8.11. Milla, on sale). Hold removed, no re-render. Posting runs counted: 3–5 a day since the
+  14 `cron` lines (30 Oct), evening runs at about 17:00–23:00 UTC; noted in the social README. No
+  outside trigger needed.
+- Checks: social queue tests 18/18.
+- Owner: nothing new. The Reel posts only if "Nightly work" is on `main` before Thu ~18:00.
+- Next growth step: Wed 11 Nov Roundup #2 re-check and Roundup #3; Fri 13 Nov post 5 re-check.
+
 ## 2026-11-04 (nightly product run, Wednesday 01:57)
 
 - Checked first: no blockers. PR #20 was merged into `main`, so `nightly` started equal to `main`
