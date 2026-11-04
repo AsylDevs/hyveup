@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-04 (nightly product run, Wednesday 01:57)
+
+- Checked first: no blockers. PR #20 was merged into `main`, so `nightly` started equal to `main`
+  and tonight opens a new "Nightly work". No new migrations since 2 Nov. Wednesday, so one
+  focused item.
+- Chose the first open product item, "Search and filters on the server; marker clustering".
+  Filters already run on the server (since the Supabase data layer), and a text search has no
+  field to type into yet, so the useful part tonight was clustering: with 20–30 partners in the
+  same few districts, dots would pile up on top of each other (two Schwabing samples already do).
+- What changed: on the map, dots that would overlap become one purple bubble with the number of
+  events, on the web and on iOS/Android; tapping it zooms in until it splits, events at the same
+  address select the first one instead, and from zoom 17 nothing merges. The bubble gets the white
+  ring when it holds the selected event. Pure JavaScript, no new native library, so no new
+  development build.
+- Decided myself (overrule if you like): the bubble's look (purple with white ring and count,
+  added to the design check list), merging only dots that really overlap (24 px), so the demo
+  map still looks like the Figma frame apart from the one pair.
+- Checks: typecheck, lint, 210 unit tests (7 new), 75 database tests, social tests, web export,
+  smoke test 16/16 (it now taps the bubble and checks that more dots appear); screenshots looked at.
+- Next: text search on the server once the search bar has a text field (design question); the
+  `development` EAS profile.
+- Owner: nothing new.
+
 ## 2026-11-03 (growth run, Tuesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:06 UTC), so this run worked freely; it
