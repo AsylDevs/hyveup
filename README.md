@@ -36,7 +36,7 @@ Build: `expo export -p web`, output `dist/`.
 | Login, Google/Apple buttons | `src/app/login.tsx` | Login › "Welcome Hyvers!" |
 | Registration (User & Unternehmen) | `src/app/register/[step].tsx` | Profil anlegen → … → Willkommen; Kontaktdaten → Zugangsdaten → Vielen Dank |
 | Password reset | `src/app/password/[step].tsx` | Passwort vergessen? / Code eingeben / Neues Passwort erstellen |
-| **Karte**: map with pins, card carousel (with category badge), filter sheet, list view | `src/app/(tabs)/karte.tsx` | Map, Map List |
+| **Karte**: map with pins (overlapping ones merge into a bubble with the count), card carousel (with category badge), filter sheet, list view | `src/app/(tabs)/karte.tsx` | Map, Map List |
 | **Entdecke**: full-screen vertical feed | `src/app/(tabs)/entdecke.tsx` | Discover |
 | **Erstelle**: create event form with address search (form in `src/components/EventForm.tsx`, search in `src/lib/places.ts`) | `src/app/(tabs)/erstelle.tsx` | Create Event |
 | Edit or delete an own event (pencil on the event page) | `src/app/event-edit/[id].tsx` | Create Event (same form) |

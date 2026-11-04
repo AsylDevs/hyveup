@@ -166,6 +166,14 @@ async def flow_legal_without_account(pg, base):
 async def flow_user_tabs(pg, base):
     await login(pg, base, 'emma@hyve.de')
     await shot(pg, 'map')
+    # Dots that would overlap show as one bubble with the count; a tap zooms in until it splits.
+    bubble = pg.get_by_label('Events hier, hineinzoomen')
+    await bubble.first.wait_for(timeout=8000)
+    dots = await pg.get_by_label('Event anzeigen').count()
+    await bubble.first.click()
+    await pg.wait_for_function(
+        "n => document.querySelectorAll('[aria-label=\"Event anzeigen\"]').length > n", arg=dots, timeout=8000)
+    await shot(pg, 'map-zoomed')
     await pg.get_by_label('Listenansicht').click()
     await expect_text(pg, 'Heute')
     await shot(pg, 'list')

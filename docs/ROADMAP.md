@@ -145,7 +145,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
 
 ## 6. Discovery
 
-- [ ] Search and filters run on the server; marker clustering on the map.
+- [ ] Search and filters run on the server; marker clustering on the map. Steps:
+  - [x] Filters on the server (already done with the Supabase data layer, 2026-10-11): category,
+        date and price go to `event_cards` / `events_in_view` as query parameters.
+  - [x] Marker clustering (2026-11-04): dots that would overlap on screen (closer than 24 px)
+        become one purple bubble with the number of events, on the web map and on iOS/Android;
+        a tap zooms in until the bubble splits (events at the same address select the first one
+        instead); from zoom 17 nothing merges. The bubble gets the white ring when it holds the
+        selected event. Pure JS (`src/lib/cluster.ts`, 7 unit tests), no new native library, so
+        no new development build. On the demo map two Schwabing events now show as "2".
+  - [ ] Text search on the server, once there is a search field (the search bar opens the
+        filter sheet today; a text field needs a design decision, see "Needs the owner").
 - [x] Events that are over leave the lists, and the demo never looks old (2026-11-03). Steps:
   - [x] On the device (2026-11-01): the sample events (January 2025 in the design) move together
         so the earliest is today (gaps kept: today, tomorrow, the day after), so the demo on
@@ -578,3 +588,6 @@ posted or sent to third parties by the nightly runs.
       cards like the event page's deal box (event, date · time · venue, deal, dashed line, code with
       a copy icon), saved events as the grey organizer event cards. Is there a Figma frame for saved
       events or a heart on the event page?
+      And the map's cluster bubble (2026-11-04): a purple circle (36 pt, 42 pt from 10 events)
+      with a white 2 pt ring and the count in white Rubik SemiBold 14; 4 pt ring when it holds
+      the selected event. Is there a frame for it, and should the search bar get a text field?

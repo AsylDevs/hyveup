@@ -1,12 +1,13 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 import type { ErrorEvent as MlErrorEvent, Map as MlMap, Marker as MlMarker, StyleSpecification } from 'maplibre-gl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { EventMapProps } from '@/components/EventMap.types';
 import { hyveLogoSvg } from '@/components/svg-sources';
-import { colors } from '@/theme';
+import { clusterItems, clusterZoom, zoomIntoCluster } from '@/lib/cluster';
+import { colors, fonts } from '@/theme';
 
 /** Free vector tiles (no API key) with a light style close to the Figma map. */
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
@@ -53,6 +54,35 @@ function dotElement(selected: boolean, onClick?: () => void) {
   return el;
 }
 
+/** A bubble for several events that would overlap: purple, with the number in white. */
+function clusterElement(count: number, selected: boolean, onClick: () => void) {
+  const el = document.createElement('button');
+  el.setAttribute('aria-label', `${count} Events hier, hineinzoomen`);
+  el.textContent = String(count);
+  const size = count > 9 ? 38 : 32;
+  Object.assign(el.style, {
+    width: `${size}px`,
+    height: `${size}px`,
+    borderRadius: '50%',
+    background: colors.primary,
+    color: colors.white,
+    fontFamily: fonts.semibold,
+    fontSize: '14px',
+    lineHeight: `${size}px`,
+    textAlign: 'center',
+    border: `${selected ? 4 : 2}px solid ${colors.white}`,
+    boxShadow: '0 2px 8px rgba(98,12,246,0.35)',
+    padding: '0',
+    cursor: 'pointer',
+    boxSizing: 'content-box',
+  });
+  el.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    onClick();
+  });
+  return el;
+}
+
 function beeElement() {
   const el = document.createElement('div');
   el.innerHTML = hyveLogoSvg(colors.primary).replace('width="80"', 'width="56"').replace('height="80"', 'height="56"');
@@ -76,6 +106,8 @@ export function EventMap({
   const map = useRef<MlMap | null>(null);
   const markers = useRef<MlMarker[]>([]);
   const [ready, setReady] = useState(false);
+  const [mapZoom, setMapZoom] = useState(clusterZoom(zoom));
+  const clusters = useMemo(() => clusterItems(events, mapZoom), [events, mapZoom]);
   const onSelect = useRef(onSelectEvent);
   useEffect(() => {
     onSelect.current = onSelectEvent;
@@ -105,6 +137,8 @@ export function EventMap({
         }
       });
       m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+      // Clusters follow the zoom in half steps, once a zoom gesture has ended.
+      m.on('zoomend', () => setMapZoom(clusterZoom(m.getZoom())));
       created = m;
       lib.current = maplibregl;
       map.current = m;
@@ -123,11 +157,18 @@ export function EventMap({
     const maplibregl = lib.current;
     if (!ready || !m || !maplibregl) return;
     markers.current.forEach((mk) => mk.remove());
-    markers.current = events.map((e) =>
-      new maplibregl.Marker({ element: dotElement(e.id === selectedId, () => onSelect.current?.(e.id)) })
-        .setLngLat([e.coordinate.longitude, e.coordinate.latitude])
-        .addTo(m),
-    );
+    markers.current = clusters.map((c) => {
+      const selected = c.items.some((e) => e.id === selectedId);
+      const element =
+        c.items.length === 1
+          ? dotElement(selected, () => onSelect.current?.(c.items[0].id))
+          : clusterElement(c.items.length, selected, () => {
+              const target = zoomIntoCluster(c, m.getZoom());
+              if (target) m.flyTo({ center: [target.center.longitude, target.center.latitude], zoom: target.zoom, duration: 450 });
+              else onSelect.current?.(c.items[0].id);
+            });
+      return new maplibregl.Marker({ element }).setLngLat([c.coordinate.longitude, c.coordinate.latitude]).addTo(m);
+    });
     if (userLocation) {
       markers.current.push(
         new maplibregl.Marker({ element: beeElement(), anchor: 'bottom' })
@@ -135,7 +176,7 @@ export function EventMap({
           .addTo(m),
       );
     }
-  }, [ready, events, selectedId, userLocation]);
+  }, [ready, clusters, selectedId, userLocation]);
 
   useEffect(() => {
     if (recenterKey === undefined || !map.current) return;
