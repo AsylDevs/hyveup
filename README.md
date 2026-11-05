@@ -65,7 +65,7 @@ Supporting code:
 - `docs/ROADMAP.md`: what gets built next, and what only the owner can do (accounts, keys, texts).
 - `docs/NIGHTLY_LOG.md`: what each nightly run changed.
 - `CLAUDE.md`: commands, gotchas and conventions for working on the code.
-- `python3 scripts/smoke.py` walks the main flows in a headless browser against the web build.
+- `python3 scripts/smoke.py` walks the main flows in a headless browser against the web build and runs an axe-core accessibility check (WCAG 2.1 AA) on the main screens.
 - The workflow "Live check" (`scripts/live_check.py`) checks the web app and database against the live
   Supabase project every day: what visitors can read, and the signed-in flows (sign-up, voucher,
   Erstelle, password reset, account deletion) with throwaway accounts it removes again.

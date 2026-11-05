@@ -239,7 +239,18 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Error reporting (Sentry).
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
-- [ ] Accessibility pass: labels, contrast, larger font sizes.
+- [ ] Accessibility pass: labels, contrast, larger font sizes. Steps:
+  - [x] Labels, roles and contrast (2026-11-05): every main screen and sheet passes axe-core's
+        WCAG 2.1 A/AA check (before: 9 kinds of problems on 13 of 14 screens), and the smoke
+        test now runs it on 20 screens and sheets, so new screens can't slip back. Decided myself
+        (overrule if you like): the muted grey goes from #8A8A8A to #6E6E6E (contrast 3.5:1 →
+        5.1:1; added to the design check list). Photos are silent for screen readers except the
+        event gallery ("The Party, Bild 1 von 3"); selected/checked states, the tab bar, the price
+        slider (values, swipe up/down with VoiceOver/TalkBack) and the login password field
+        (password managers) fixed. No new development build needed.
+  - [ ] Larger font sizes: check the screens with the system text size at 200 % (iOS/Android),
+        cap `maxFontSizeMultiplier` where the Figma layout would break, fix clipped texts.
+  - [ ] Keyboard on the web: the price slider with the arrow keys, visible focus rings.
 - [x] Accept the terms at sign-up: "Mit der Registrierung akzeptierst du unsere Nutzungsbedingungen.
       Wie wir deine Daten verarbeiten, steht in der Datenschutzerklärung." with both links, under
       "Weiter" on the step that creates the account (Anmeldedaten; "Sie" on the company's
@@ -597,3 +608,6 @@ posted or sent to third parties by the nightly runs.
       And the map's cluster bubble (2026-11-04): a purple circle (36 pt, 42 pt from 10 events)
       with a white 2 pt ring and the count in white Rubik SemiBold 14; 4 pt ring when it holds
       the selected event. Is there a frame for it, and should the search bar get a text field?
+      And the muted grey (2026-11-05): #8A8A8A became #6E6E6E everywhere (secondary texts,
+      inactive tab labels, field values), because #8A8A8A on white fails the WCAG contrast
+      minimum (3.5:1, needs 4.5:1). Fine to keep, or should Figma's token change too?

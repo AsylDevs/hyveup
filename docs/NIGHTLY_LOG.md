@@ -3,6 +3,30 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-05 (nightly product run, Thursday 01:57)
+
+- Checked first: no blockers for the product. PR #21 "Nightly work" is still open; the owner must
+  merge it before Thu ~18:00 for Roundup #1 to post (the growth run reports it). Thursday, so one
+  focused item.
+- Chose the first open product item that needs neither the owner nor a design decision: the
+  accessibility pass (Release section). Apple and Google review it, screen-reader users are part
+  of the audience, and an automatic check keeps it from slipping. Text search still waits on the
+  search-field design question; the offline banner waits on the next native build.
+- What changed: ran axe-core (WCAG 2.1 A/AA) on 14 screens: problems on 13 of them (grey text
+  too light, photos without text, the tab bar's and radio buttons' states missing on the web
+  because react-native-web ignores `accessibilityState`, a button inside a button in Erstelle,
+  the price slider without values, the login password field mislabelled for password managers).
+  All fixed; the smoke test has a new flow that runs axe-core on 20 screens and sheets (person,
+  company, signed out) and fails on any problem. Price slider: swipe up/down with
+  VoiceOver/TalkBack moves a thumb.
+- Decided myself (overrule if you like): muted grey #8A8A8A → #6E6E6E (contrast 5.1:1), added to
+  the design check list.
+- Checks: typecheck, lint, 210 unit tests, 75 database tests, 18 social tests, web export, smoke
+  test 17/17 (new accessibility flow); screenshots looked at.
+- Next: larger system font sizes (200 %), then keyboard use on the web; the `development` EAS
+  profile.
+- Owner: nothing new.
+
 ## 2026-11-04 (growth run, Wednesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:04 UTC), so this run worked freely; it
