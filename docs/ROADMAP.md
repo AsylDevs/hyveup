@@ -145,7 +145,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
 
 ## 6. Discovery
 
-- [ ] Search and filters run on the server; marker clustering on the map.
+- [ ] Search and filters run on the server; marker clustering on the map. Steps:
+  - [x] Filters on the server (already done with the Supabase data layer, 2026-10-11): category,
+        date and price go to `event_cards` / `events_in_view` as query parameters.
+  - [x] Marker clustering (2026-11-04): dots that would overlap on screen (closer than 24 px)
+        become one purple bubble with the number of events, on the web map and on iOS/Android;
+        a tap zooms in until the bubble splits (events at the same address select the first one
+        instead); from zoom 17 nothing merges. The bubble gets the white ring when it holds the
+        selected event. Pure JS (`src/lib/cluster.ts`, 7 unit tests), no new native library, so
+        no new development build. On the demo map two Schwabing events now show as "2".
+  - [ ] Text search on the server, once there is a search field (the search bar opens the
+        filter sheet today; a text field needs a design decision, see "Needs the owner").
 - [x] Events that are over leave the lists, and the demo never looks old (2026-11-03). Steps:
   - [x] On the device (2026-11-01): the sample events (January 2025 in the design) move together
         so the earliest is today (gaps kept: today, tomorrow, the day after), so the demo on
@@ -229,7 +239,18 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Error reporting (Sentry).
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
-- [ ] Accessibility pass: labels, contrast, larger font sizes.
+- [ ] Accessibility pass: labels, contrast, larger font sizes. Steps:
+  - [x] Labels, roles and contrast (2026-11-05): every main screen and sheet passes axe-core's
+        WCAG 2.1 A/AA check (before: 9 kinds of problems on 13 of 14 screens), and the smoke
+        test now runs it on 20 screens and sheets, so new screens can't slip back. Decided myself
+        (overrule if you like): the muted grey goes from #8A8A8A to #6E6E6E (contrast 3.5:1 →
+        5.1:1; added to the design check list). Photos are silent for screen readers except the
+        event gallery ("The Party, Bild 1 von 3"); selected/checked states, the tab bar, the price
+        slider (values, swipe up/down with VoiceOver/TalkBack) and the login password field
+        (password managers) fixed. No new development build needed.
+  - [ ] Larger font sizes: check the screens with the system text size at 200 % (iOS/Android),
+        cap `maxFontSizeMultiplier` where the Figma layout would break, fix clipped texts.
+  - [ ] Keyboard on the web: the price slider with the arrow keys, visible focus rings.
 - [x] Accept the terms at sign-up: "Mit der Registrierung akzeptierst du unsere Nutzungsbedingungen.
       Wie wir deine Daten verarbeiten, steht in der Datenschutzerklärung." with both links, under
       "Weiter" on the step that creates the account (Anmeldedaten; "Sie" on the company's
@@ -390,12 +411,25 @@ posted or sent to third parties by the nightly runs.
         Sunday museums, Tollwood from 24 Nov; facts checked on muenchen.de, 21 s, rendered by
         `roundup.py` (now also takes a file name and end-card line per entry), queued with a hold.
         (2026-11-03) Week 2 now has two queued Reels; the Spot-Check (post 3) needs filming.
-  - [ ] Wed 4 Nov (growth run): re-check Roundup #1's five events on the venues' pages, re-render
+  - [x] Wed 4 Nov (growth run): re-check Roundup #1's five events on the venues' pages, re-render
         if needed, delete the hold. Post 2 (build in public) needs the owner on camera, so by hand.
+        (2026-11-04) All five unchanged (Feierwerk/mvp.de, bergson.com, museum-fuenf-kontinente.de,
+        olympiapark.de, Songkick); hold removed, no re-render. It posts only once "Nightly work" is
+        merged into `main` before Thu 5 Nov ~18:00. Posting runs counted: since the 14 `cron` lines
+        (30 Oct) GitHub starts 3–5 runs a day (before: 2–3), the evening ones at about 17:00–23:00
+        UTC, so a Thursday 18:00 Reel should go out by about 21:00. Nothing more to do; no outside
+        trigger needed.
+  - [x] Post 9 "Marienplatz ist voll. Geh lieber hierhin" (format D, five Christmas markets that
+        aren't Marienplatz) for Tue 24 Nov 19:00: Tollwood, Mittelaltermarkt Wittelsbacherplatz,
+        Pink Christmas, Haidhauser Weihnachtsmarkt, Chinesischer Turm; dates and hours checked on
+        public listings and the Haidhauser market's own site, 21 s, rendered by `roundup.py`,
+        queued with a hold. (2026-11-05) Week 4 now has a ready Reel next to Roundup #4.
   - [ ] Wed 11 Nov (growth run): re-check Roundup #2 (is Papa Roach sold out?), a partner deal on
         card 1 if one exists, delete the hold. Then Roundup #3 for Thu 19 Nov.
   - [ ] Fri 13 Nov (growth run): re-check post 5's facts (Eisbach open, Tollwood dates, free
         entry), re-render if needed, delete the hold.
+  - [ ] Mon 23 Nov (growth run): re-check post 9's markets (dates, hours, Tollwood free entry,
+        Chinesischer Turm days), re-render if needed, delete the hold.
 - [x] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
       the cloud workspace, plus two variants of the hook. (2026-10-20) 21 s, three hooks
       (`marketing/video/out/promo-A|B|C.mp4` + covers), storyboard, caption and posting checklist in
@@ -578,3 +612,9 @@ posted or sent to third parties by the nightly runs.
       cards like the event page's deal box (event, date · time · venue, deal, dashed line, code with
       a copy icon), saved events as the grey organizer event cards. Is there a Figma frame for saved
       events or a heart on the event page?
+      And the map's cluster bubble (2026-11-04): a purple circle (36 pt, 42 pt from 10 events)
+      with a white 2 pt ring and the count in white Rubik SemiBold 14; 4 pt ring when it holds
+      the selected event. Is there a frame for it, and should the search bar get a text field?
+      And the muted grey (2026-11-05): #8A8A8A became #6E6E6E everywhere (secondary texts,
+      inactive tab labels, field values), because #8A8A8A on white fails the WCAG contrast
+      minimum (3.5:1, needs 4.5:1). Fine to keep, or should Figma's token change too?

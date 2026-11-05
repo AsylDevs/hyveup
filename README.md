@@ -36,7 +36,7 @@ Build: `expo export -p web`, output `dist/`.
 | Login, Google/Apple buttons | `src/app/login.tsx` | Login › "Welcome Hyvers!" |
 | Registration (User & Unternehmen) | `src/app/register/[step].tsx` | Profil anlegen → … → Willkommen; Kontaktdaten → Zugangsdaten → Vielen Dank |
 | Password reset | `src/app/password/[step].tsx` | Passwort vergessen? / Code eingeben / Neues Passwort erstellen |
-| **Karte**: map with pins, card carousel (with category badge), filter sheet, list view | `src/app/(tabs)/karte.tsx` | Map, Map List |
+| **Karte**: map with pins (overlapping ones merge into a bubble with the count), card carousel (with category badge), filter sheet, list view | `src/app/(tabs)/karte.tsx` | Map, Map List |
 | **Entdecke**: full-screen vertical feed | `src/app/(tabs)/entdecke.tsx` | Discover |
 | **Erstelle**: create event form with address search (form in `src/components/EventForm.tsx`, search in `src/lib/places.ts`) | `src/app/(tabs)/erstelle.tsx` | Create Event |
 | Edit or delete an own event (pencil on the event page) | `src/app/event-edit/[id].tsx` | Create Event (same form) |
@@ -65,7 +65,7 @@ Supporting code:
 - `docs/ROADMAP.md`: what gets built next, and what only the owner can do (accounts, keys, texts).
 - `docs/NIGHTLY_LOG.md`: what each nightly run changed.
 - `CLAUDE.md`: commands, gotchas and conventions for working on the code.
-- `python3 scripts/smoke.py` walks the main flows in a headless browser against the web build.
+- `python3 scripts/smoke.py` walks the main flows in a headless browser against the web build and runs an axe-core accessibility check (WCAG 2.1 AA) on the main screens.
 - The workflow "Live check" (`scripts/live_check.py`) checks the web app and database against the live
   Supabase project every day: what visitors can read, and the signed-in flows (sign-up, voucher,
   Erstelle, password reset, account deletion) with throwaway accounts it removes again.

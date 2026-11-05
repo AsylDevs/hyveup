@@ -50,7 +50,7 @@ export default function Login() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.white }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled" bounces={false}>
         <View style={styles.hero}>
-          <Image source={eventImages.concert} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <Image source={eventImages.concert} accessibilityLabel="" style={StyleSheet.absoluteFill} contentFit="cover" />
           <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.6)', '#FFFFFF']} locations={[0.45, 0.75, 1]} style={StyleSheet.absoluteFill} />
         </View>
 
@@ -73,7 +73,7 @@ export default function Login() {
               value={password}
               onChangeText={setPassword}
               secure
-              autoComplete="password"
+              autoComplete="current-password"
               textContentType="password"
               onSubmitEditing={submit}
             />

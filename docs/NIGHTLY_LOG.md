@@ -3,6 +3,95 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-05 (growth run, Thursday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:09 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- Chose the next Reel that can be made from public facts alone: post 9 of the content plan
+  (format D, Tue 24 Nov), so week 4 has a ready post besides Roundup #4. Christmas markets are
+  the topic every 18–30-year-old in München searches for in late November, and the dates for 2026
+  are out now.
+- What changed: "Marienplatz ist voll. Geh lieber hierhin" – Tollwood (bis 23.12., Eintritt
+  frei), Mittelaltermarkt Wittelsbacherplatz, Pink Christmas (Stephansplatz), Haidhauser
+  Weihnachtsmarkt, Chinesischer Turm; 21 s, rendered by `roundup.py`, queued for Tue 24 Nov 19:00
+  with a hold until the Mon 23 Nov re-check. Decided myself: the card's pill shows opening hours
+  instead of a price, because only Tollwood states free entry for 2026.
+- Checks: social queue tests 18/18; frames looked at.
+- Next growth step: Wed 11 Nov Roundup #2 re-check and Roundup #3; Fri 13 Nov post 5 re-check;
+  Mon 23 Nov post 9 re-check.
+- Owner: PR #21 must be on `main` before today ~18:00, or Roundup #1 stays on hold.
+- Merge: not done. CI and Vercel were green on the head (98f671e), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but the session's
+  permission check refused the merge call again (as on 30 Oct and 1–4 Nov), so PR #21 stays open.
+  Reported as ACTION NEEDED: merge before Thu 5 Nov ~18:00.
+
+## 2026-11-05 (nightly product run, Thursday 01:57)
+
+- Checked first: no blockers for the product. PR #21 "Nightly work" is still open; the owner must
+  merge it before Thu ~18:00 for Roundup #1 to post (the growth run reports it). Thursday, so one
+  focused item.
+- Chose the first open product item that needs neither the owner nor a design decision: the
+  accessibility pass (Release section). Apple and Google review it, screen-reader users are part
+  of the audience, and an automatic check keeps it from slipping. Text search still waits on the
+  search-field design question; the offline banner waits on the next native build.
+- What changed: ran axe-core (WCAG 2.1 A/AA) on 14 screens: problems on 13 of them (grey text
+  too light, photos without text, the tab bar's and radio buttons' states missing on the web
+  because react-native-web ignores `accessibilityState`, a button inside a button in Erstelle,
+  the price slider without values, the login password field mislabelled for password managers).
+  All fixed; the smoke test has a new flow that runs axe-core on 20 screens and sheets (person,
+  company, signed out) and fails on any problem. Price slider: swipe up/down with
+  VoiceOver/TalkBack moves a thumb.
+- Decided myself (overrule if you like): muted grey #8A8A8A → #6E6E6E (contrast 5.1:1), added to
+  the design check list.
+- Checks: typecheck, lint, 210 unit tests, 75 database tests, 18 social tests, web export, smoke
+  test 17/17 (new accessibility flow); screenshots looked at.
+- Next: larger system font sizes (200 %), then keyboard use on the web; the `development` EAS
+  profile.
+- Owner: nothing new.
+
+## 2026-11-04 (growth run, Wednesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:04 UTC), so this run worked freely; it
+  changed only `marketing/` and `docs/` (no app code).
+- Chose the dated item: the Wednesday re-check of Roundup #1, the first Thursday roundup (Thu 5 Nov
+  18:00). Without it the Reel stays on hold and week 1 has no roundup.
+- What changed: all five events re-checked on the venues' or ticket pages and unchanged
+  (Katzenclub Festival Sa 7.11. Feierwerk; Techno-Sinfonie Sa 7.11. Bergson, not sold out; Krishna
+  ends So 8.11.; Flohmarkt Olympiapark Fr 6. + Sa 7.11., only 28.11. is cancelled; Mina Richman
+  So 8.11. Milla, on sale). Hold removed, no re-render. Posting runs counted: 3–5 a day since the
+  14 `cron` lines (30 Oct), evening runs at about 17:00–23:00 UTC; noted in the social README. No
+  outside trigger needed.
+- Checks: social queue tests 18/18.
+- Owner: nothing new. The Reel posts only if "Nightly work" is on `main` before Thu ~18:00.
+- Next growth step: Wed 11 Nov Roundup #2 re-check and Roundup #3; Fri 13 Nov post 5 re-check.
+- Merge: not done. CI and Vercel were green on the head (ae05c20), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but this session's
+  permission check refused the merge call again (as on 30 Oct and 1–3 Nov), so PR #21 stays open.
+  The owner must merge it before Thu 5 Nov ~18:00, or Roundup #1 stays on hold on `main`.
+
+## 2026-11-04 (nightly product run, Wednesday 01:57)
+
+- Checked first: no blockers. PR #20 was merged into `main`, so `nightly` started equal to `main`
+  and tonight opens a new "Nightly work". No new migrations since 2 Nov. Wednesday, so one
+  focused item.
+- Chose the first open product item, "Search and filters on the server; marker clustering".
+  Filters already run on the server (since the Supabase data layer), and a text search has no
+  field to type into yet, so the useful part tonight was clustering: with 20–30 partners in the
+  same few districts, dots would pile up on top of each other (two Schwabing samples already do).
+- What changed: on the map, dots that would overlap become one purple bubble with the number of
+  events, on the web and on iOS/Android; tapping it zooms in until it splits, events at the same
+  address select the first one instead, and from zoom 17 nothing merges. The bubble gets the white
+  ring when it holds the selected event. Pure JavaScript, no new native library, so no new
+  development build.
+- Decided myself (overrule if you like): the bubble's look (purple with white ring and count,
+  added to the design check list), merging only dots that really overlap (24 px), so the demo
+  map still looks like the Figma frame apart from the one pair.
+- Checks: typecheck, lint, 210 unit tests (7 new), 75 database tests, social tests, web export,
+  smoke test 16/16 (it now taps the bubble and checks that more dots appear); screenshots looked at.
+- Next: text search on the server once the search bar has a text field (design question); the
+  `development` EAS profile.
+- Owner: nothing new.
+
 ## 2026-11-03 (growth run, Tuesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:06 UTC), so this run worked freely; it

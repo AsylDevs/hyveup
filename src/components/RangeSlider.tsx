@@ -33,6 +33,17 @@ export function RangeSlider({ min, max, value, onChange, histogram = [], step = 
     onChange(thumb === 0 ? [Math.min(v, hi - step), hi] : [lo, Math.max(v, lo + step)]);
   };
 
+  // VoiceOver / TalkBack: swiping up or down moves a thumb by a twentieth of the range.
+  const nudge = (thumb: 0 | 1, dir: 1 | -1) => {
+    const by = Math.max(step, Math.round((max - min) / 20 / step) * step) * dir;
+    const [lo, hi] = value;
+    onChange(
+      thumb === 0
+        ? [Math.min(Math.max(lo + by, min), hi - step), hi]
+        : [lo, Math.max(Math.min(hi + by, max), lo + step)],
+    );
+  };
+
   const lowX = toX(value[0]);
   const highX = toX(value[1]);
 
@@ -59,6 +70,7 @@ export function RangeSlider({ min, max, value, onChange, histogram = [], step = 
           a11y={{ min, max, now: value[0] }}
           onStart={() => setDragFrom(value[0])}
           onMove={(dx) => move(0, dx)}
+          onNudge={(dir) => nudge(0, dir)}
         />
         <Thumb
           x={highX}
@@ -66,6 +78,7 @@ export function RangeSlider({ min, max, value, onChange, histogram = [], step = 
           a11y={{ min, max, now: value[1] }}
           onStart={() => setDragFrom(value[1])}
           onMove={(dx) => move(1, dx)}
+          onNudge={(dir) => nudge(1, dir)}
         />
       </View>
     </View>
@@ -78,12 +91,14 @@ function Thumb({
   a11y,
   onStart,
   onMove,
+  onNudge,
 }: {
   x: number;
   label: string;
   a11y: { min: number; max: number; now: number };
   onStart: () => void;
   onMove: (dx: number) => void;
+  onNudge: (dir: 1 | -1) => void;
 }) {
   const startX = useRef(0);
   return (
@@ -99,7 +114,13 @@ function Thumb({
       hitSlop={12}
       accessibilityRole="adjustable"
       accessibilityLabel={label}
-      accessibilityValue={a11y}
+      // aria-value* reach the web as well (accessibilityValue only reaches iOS/Android).
+      aria-valuemin={a11y.min}
+      aria-valuemax={a11y.max}
+      aria-valuenow={a11y.now}
+      aria-valuetext={`${a11y.now} €`}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => onNudge(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
       style={[styles.thumb, { left: x - THUMB / 2 }]}
     />
   );

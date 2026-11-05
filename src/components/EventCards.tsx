@@ -51,7 +51,7 @@ function DateTime({ event, color = colors.text, size = 13 }: { event: HyveEvent;
 export function MapEventCard({ event, onPress, width }: { event: HyveEvent; onPress: () => void; width: number }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={[styles.mapCard, shadow(1), { width }]}>
-      <Image source={event.images[0]} style={styles.mapCardImage} contentFit="cover" />
+      <Image source={event.images[0]} accessibilityLabel="" style={styles.mapCardImage} contentFit="cover" />
       <View style={styles.mapCardBody}>
         <Text style={[styles.mapCardTitle, { paddingRight: 28 }]} numberOfLines={1}>
           {event.title}
@@ -90,7 +90,7 @@ function StatsLine({ event, stats }: { event: HyveEvent; stats: CardStats }) {
 export function OrganizerEventCard({ event, onPress, stats }: { event: HyveEvent; onPress: () => void; stats?: CardStats }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.orgCard, pressed && { opacity: 0.85 }]}>
-      <Image source={event.images[0]} style={styles.orgCardImage} contentFit="cover" />
+      <Image source={event.images[0]} accessibilityLabel="" style={styles.orgCardImage} contentFit="cover" />
       <View style={styles.orgCardBody}>
         <Text style={[styles.orgCardTitle, { paddingRight: 30 }]} numberOfLines={1}>
           {event.title}
@@ -110,7 +110,7 @@ export function TodayTile({ event, onPress, style }: { event: HyveEvent; onPress
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={[styles.tile, style]}>
       <View>
-        <Image source={event.images[0]} style={styles.tileImage} contentFit="cover" />
+        <Image source={event.images[0]} accessibilityLabel="" style={styles.tileImage} contentFit="cover" />
         <View style={styles.badge}>
           <Text style={styles.badgeDay}>{b.day}</Text>
           <Text style={styles.badgeMonth}>{b.month}</Text>
@@ -136,7 +136,7 @@ export function TodayTile({ event, onPress, style }: { event: HyveEvent; onPress
 export function PopularRow({ event, onPress }: { event: HyveEvent; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={styles.row}>
-      <Image source={event.images[0]} style={styles.rowImage} contentFit="cover" />
+      <Image source={event.images[0]} accessibilityLabel="" style={styles.rowImage} contentFit="cover" />
       <View style={{ flex: 1, gap: 8 }}>
         <DateTime event={event} size={12} />
         <Text style={styles.rowTitle} numberOfLines={1}>
@@ -151,7 +151,7 @@ export function PopularRow({ event, onPress }: { event: HyveEvent; onPress: () =
 export function EventOfTheDay({ event, onPress }: { event: HyveEvent; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={styles.eotd}>
-      <Image source={event.images[0]} style={StyleSheet.absoluteFill} contentFit="cover" />
+      <Image source={event.images[0]} accessibilityLabel="" style={StyleSheet.absoluteFill} contentFit="cover" />
       <LinearGradient
         colors={['rgba(98,12,246,0.95)', 'rgba(98,12,246,0.75)', 'rgba(98,12,246,0.25)']}
         start={{ x: 0, y: 0.5 }}

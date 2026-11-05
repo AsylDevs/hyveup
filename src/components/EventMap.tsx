@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE, type MapStyleElement } from 'react-native-maps';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Platform, StyleSheet, Text, View } from 'react-native';
+import MapView, { Marker, PROVIDER_GOOGLE, type MapStyleElement, type Region } from 'react-native-maps';
 
 import { zoomToDelta, type EventMapProps } from '@/components/EventMap.types';
 import { HyveLogo } from '@/components/ui';
-import { colors } from '@/theme';
+import { clusterItems, clusterZoom, zoomForRegion, zoomIntoCluster } from '@/lib/cluster';
+import { colors, fonts } from '@/theme';
 
 /** Light, lavender-tinted map style matching the Figma map background (Android / Google Maps). */
 const lightStyle: MapStyleElement[] = [
@@ -33,6 +34,35 @@ export function EventMap({
 }: EventMapProps) {
   const ref = useRef<MapView>(null);
   const delta = zoomToDelta(zoom);
+  const region = useRef<Region>({ ...center, latitudeDelta: delta, longitudeDelta: delta });
+  const [width, setWidth] = useState(0);
+  const [regionDelta, setRegionDelta] = useState(delta);
+  // The same pixel scale as the web map, so dots merge at the same distance on screen.
+  const mapZoom = clusterZoom(zoomForRegion(regionDelta, width));
+  const clusters = useMemo(() => (width > 0 ? clusterItems(events, mapZoom) : []), [events, mapZoom, width]);
+
+  const onRegionChangeComplete = (r: Region) => {
+    region.current = r;
+    setRegionDelta(r.longitudeDelta);
+  };
+
+  const pressCluster = (c: (typeof clusters)[number]) => {
+    const current = zoomForRegion(region.current.longitudeDelta, width);
+    const target = zoomIntoCluster(c, current);
+    if (!target) {
+      onSelectEvent?.(c.items[0].id);
+      return;
+    }
+    const scale = Math.pow(2, current - target.zoom);
+    ref.current?.animateToRegion(
+      {
+        ...target.center,
+        latitudeDelta: region.current.latitudeDelta * scale,
+        longitudeDelta: region.current.longitudeDelta * scale,
+      },
+      400,
+    );
+  };
 
   useEffect(() => {
     if (recenterKey === undefined) return;
@@ -43,6 +73,8 @@ export function EventMap({
     <MapView
       ref={ref}
       style={[StyleSheet.absoluteFill, style]}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      onRegionChangeComplete={onRegionChangeComplete}
       provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
       customMapStyle={lightStyle}
       mapType={Platform.OS === 'ios' ? 'mutedStandard' : 'standard'}
@@ -53,16 +85,32 @@ export function EventMap({
       pitchEnabled={false}
       toolbarEnabled={false}
       showsPointsOfInterests={false}>
-      {events.map((e) => {
-        const selected = e.id === selectedId;
+      {clusters.map((c) => {
+        const selected = c.items.some((e) => e.id === selectedId);
+        if (c.items.length === 1) {
+          return (
+            <Marker
+              key={`${c.key}:${selected}`}
+              coordinate={c.coordinate}
+              onPress={() => onSelectEvent?.(c.items[0].id)}
+              tracksViewChanges={false}
+              anchor={{ x: 0.5, y: 0.5 }}>
+              <View style={[styles.dot, selected && styles.dotSelected]} />
+            </Marker>
+          );
+        }
+        const big = c.items.length > 9;
         return (
           <Marker
-            key={e.id}
-            coordinate={e.coordinate}
-            onPress={() => onSelectEvent?.(e.id)}
+            key={`${c.key}:${c.items.length}:${selected}`}
+            coordinate={c.coordinate}
+            onPress={() => pressCluster(c)}
             tracksViewChanges={false}
-            anchor={{ x: 0.5, y: 0.5 }}>
-            <View style={[styles.dot, selected && styles.dotSelected]} />
+            anchor={{ x: 0.5, y: 0.5 }}
+            accessibilityLabel={`${c.items.length} Events hier, hineinzoomen`}>
+            <View style={[styles.cluster, big && styles.clusterBig, selected && styles.clusterSelected]}>
+              <Text style={styles.clusterText}>{c.items.length}</Text>
+            </View>
           </Marker>
         );
       })}
@@ -78,4 +126,17 @@ export function EventMap({
 const styles = StyleSheet.create({
   dot: { width: 19, height: 19, borderRadius: 10, backgroundColor: colors.primary },
   dotSelected: { width: 26, height: 26, borderRadius: 13, borderWidth: 4, borderColor: colors.white },
+  cluster: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clusterBig: { width: 42, height: 42, borderRadius: 21 },
+  clusterSelected: { borderWidth: 4 },
+  clusterText: { color: colors.white, fontFamily: fonts.semibold, fontSize: 14 },
 });
