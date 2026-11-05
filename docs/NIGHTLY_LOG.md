@@ -20,6 +20,10 @@ the owner needs to do.
 - Next growth step: Wed 11 Nov Roundup #2 re-check and Roundup #3; Fri 13 Nov post 5 re-check;
   Mon 23 Nov post 9 re-check.
 - Owner: PR #21 must be on `main` before today ~18:00, or Roundup #1 stays on hold.
+- Merge: not done. CI and Vercel were green on the head (98f671e), the last "Database migrations"
+  run on main had succeeded, no new migrations, nothing waits on the owner; but the session's
+  permission check refused the merge call again (as on 30 Oct and 1–4 Nov), so PR #21 stays open.
+  Reported as ACTION NEEDED: merge before Thu 5 Nov ~18:00.
 
 ## 2026-11-05 (nightly product run, Thursday 01:57)
 
