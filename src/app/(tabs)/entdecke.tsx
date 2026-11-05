@@ -91,7 +91,7 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
   return (
     <View style={{ height }}>
       {/* The "Feed" picture or video when the organizer added one, else the cover (also the video's backdrop). */}
-      <Image source={event.feed?.kind === 'image' ? event.feed.source : event.images[0]} style={StyleSheet.absoluteFill} contentFit="cover" />
+      <Image source={event.feed?.kind === 'image' ? event.feed.source : event.images[0]} accessibilityLabel="" style={StyleSheet.absoluteFill} contentFit="cover" />
       {event.feed?.kind === 'video' ? <FeedVideo uri={event.feed.uri} playing={playing} /> : null}
 
       <View style={[styles.actions, { bottom: bottomInset + 150 }]}>

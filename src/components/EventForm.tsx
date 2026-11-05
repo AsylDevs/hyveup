@@ -196,13 +196,16 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom + 8 }} keyboardShouldPersistTaps="handled">
-        <Pressable onPress={pickCover} accessibilityRole="button" accessibilityLabel={shownCover ? 'Titelbild ändern' : 'Titelbild hinzufügen'} style={[styles.header, { paddingTop: insets.top + 16 }]}>
-          {shownCover ? <Image source={shownCover} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
-          <View style={styles.headerTop}>
+        {/* The cover button lies behind the back button, so the two controls are siblings, not nested. */}
+        <View style={styles.header}>
+          <Pressable onPress={pickCover} accessibilityRole="button" accessibilityLabel={shownCover ? 'Titelbild ändern' : 'Titelbild hinzufügen'} style={[StyleSheet.absoluteFill, styles.coverButton, { paddingTop: insets.top + 16 }]}>
+            {shownCover ? <Image source={shownCover} accessibilityLabel="" style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+            {!shownCover ? <ImagePlus size={48} color={colors.white} strokeWidth={1.6} style={{ marginTop: 24 }} /> : null}
+          </Pressable>
+          <View pointerEvents="box-none" style={styles.headerTop}>
             <BackButton tone="white" onPress={onBack} />
           </View>
-          {!shownCover ? <ImagePlus size={48} color={colors.white} strokeWidth={1.6} style={{ marginTop: 24 }} /> : null}
-        </Pressable>
+        </View>
 
         <View style={styles.form}>
           <TextField variant="filled" placeholder="Titel..." value={title} onChangeText={setTitle} />
@@ -324,7 +327,7 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
                     key={d.id}
                     accessibilityRole="radio"
                     accessibilityLabel={d.label}
-                    accessibilityState={{ checked: active }}
+                    aria-checked={active}
                     onPress={() => setDealType(d.id)}
                     style={[styles.dealType, active && { backgroundColor: colors.primary }]}>
                     <Icon size={20} color={active ? colors.white : colors.text} strokeWidth={1.6} />
@@ -384,6 +387,7 @@ function Field({ label, children, flex }: { label?: string; children: React.Reac
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   header: { height: 296, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  coverButton: { alignItems: 'center', justifyContent: 'center' },
   headerTop: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 40 },
   form: { paddingHorizontal: 24, paddingTop: 28, gap: 16 },
   row: { flexDirection: 'row', gap: 12 },

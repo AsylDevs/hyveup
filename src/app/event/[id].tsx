@@ -136,11 +136,14 @@ export default function EventDetail() {
               <FlatList
                 data={gallery}
                 horizontal
+                focusable
                 pagingEnabled
                 showsHorizontalScrollIndicator={false}
                 onMomentumScrollEnd={onScroll}
                 keyExtractor={(_, i) => String(i)}
-                renderItem={({ item }) => <Image source={item} style={{ width, height: 300 }} contentFit="cover" />}
+                renderItem={({ item, index }) => (
+                  <Image source={item} accessibilityLabel={`${event.title}, Bild ${index + 1} von ${gallery.length}`} style={{ width, height: 300 }} contentFit="cover" />
+                )}
               />
               {gallery.length > 1 ? (
                 <View style={styles.dots}>

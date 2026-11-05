@@ -39,7 +39,7 @@ export function OrgAvatar({ name, logo, size = 42, label = `Logo ${name}` }: { n
 /** Purple check shown next to verified organizers. */
 export function VerifiedBadge({ size = 22 }: { size?: number }) {
   return (
-    <View accessibilityLabel="Verifiziert">
+    <View accessibilityRole="image" accessibilityLabel="Verifiziert">
       <CircleCheck size={size} color={colors.primary} strokeWidth={2} />
     </View>
   );

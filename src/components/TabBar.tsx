@@ -20,7 +20,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) + 16 }]}>
-      <View style={[styles.bar, shadow(2)]}>
+      <View accessibilityRole="tablist" style={[styles.bar, shadow(2)]}>
         {state.routes.map((route, index) => {
           const item = items[route.name];
           if (!item) return null;
@@ -31,7 +31,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             <Pressable
               key={route.key}
               accessibilityRole="tab"
-              accessibilityState={{ selected: focused }}
+              aria-selected={focused}
               accessibilityLabel={item.label}
               onPress={() => {
                 const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });

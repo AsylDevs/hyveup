@@ -527,6 +527,53 @@ async def flow_company_demo(pg, base):
     await shot(pg, 'company-profile')
 
 
+AXE_JS = os.path.join(REPO, 'node_modules', 'axe-core', 'axe.min.js')
+AXE_RUN = """async () => {
+  const r = await axe.run(document, {runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']});
+  return r.violations.map(v => `${v.id} (${v.nodes.length}×): ${v.nodes[0].html.slice(0, 120)}`);
+}"""
+
+
+async def axe_check(pg, where):
+    """Fails on any WCAG 2.1 A/AA problem axe-core finds on the current screen."""
+    await pg.wait_for_timeout(1200)  # images and sheets settle
+    if not await pg.evaluate('typeof axe !== "undefined"'):
+        await pg.add_script_tag(path=AXE_JS)
+    problems = await pg.evaluate(AXE_RUN)
+    if problems:
+        raise AssertionError(f'accessibility on {where}: ' + ' | '.join(problems))
+
+
+async def flow_accessibility(pg, base):
+    # Signed out: onboarding, login, sign-up and the legal pages.
+    for path in ['/onboarding', '/login', '/register/role', '/info/datenschutz']:
+        await pg.goto(base + path)
+        await pg.wait_for_load_state('networkidle')
+        await axe_check(pg, path)
+    # A person: the tabs, the list, the filter sheet, an event with its voucher sheet, Profil's screens.
+    await login(pg, base, 'emma@hyve.de')
+    await axe_check(pg, '/karte')
+    await pg.get_by_label('Listenansicht').click()
+    await axe_check(pg, 'Karte list')
+    await click_top(pg, '[aria-label="Suche: München"]')
+    await expect_text(pg, 'Categories')
+    await axe_check(pg, 'filter sheet')
+    for path in ['/entdecke', '/erstelle', '/profil', '/saved', '/hidden', '/profile-edit', '/account-delete', '/organizer/n-club']:
+        await pg.goto(base + path)
+        await axe_check(pg, path)
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Tippe hier und sichere dir den Code', 15000)
+    await axe_check(pg, '/event/the-party')
+    await click_text(pg, 'Tippe hier und sichere dir den Code')
+    await expect_text(pg, 'Voucher sichern')
+    await axe_check(pg, 'voucher sheet')
+    # A company: its Profil with the numbers.
+    await login(pg, base, 'info@club-n.de')
+    await pg.goto(base + '/profil')
+    await expect_text(pg, 'Ihre Events wurden', 15000)
+    await axe_check(pg, 'company Profil')
+
+
 JPEG_IMG = "() => [...document.querySelectorAll('img')].some(i => i.src.startsWith('data:image/jpeg') && i.naturalWidth > 0)"
 
 
@@ -675,6 +722,7 @@ FLOWS_ALL = [
     ('profile picture and company logo', flow_profile_photo),
     ('account deletion removes the account and its events', flow_delete_account),
     ('landing page: waitlist, confirm and unsubscribe links', flow_landing),
+    ('accessibility (axe-core, WCAG 2.1 AA) on the main screens and sheets', flow_accessibility),
 ]
 FLOWS = [f for f in FLOWS_ALL if not os.environ.get('ONLY') or os.environ['ONLY'] in f[0]]
 

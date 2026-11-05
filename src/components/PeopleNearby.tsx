@@ -22,7 +22,7 @@ export function PeopleNearby() {
           <Svg width={52} height={62} viewBox="0 0 52 62">
             <Path d="M26 0C11.6 0 0 11.6 0 26c0 15.4 18.6 31.6 23.4 35.3a4.2 4.2 0 0 0 5.2 0C33.4 57.6 52 41.4 52 26 52 11.6 40.4 0 26 0Z" fill={colors.primary} />
           </Svg>
-          <Image source={a.source} style={styles.avatar} contentFit="cover" />
+          <Image source={a.source} accessibilityLabel="" style={styles.avatar} contentFit="cover" />
         </View>
       ))}
     </View>

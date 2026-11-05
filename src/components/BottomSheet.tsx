@@ -38,7 +38,7 @@ export function BottomSheet({ visible, onClose, children, style, dim = true }: P
     <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <View style={StyleSheet.absoluteFill}>
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: dim ? colors.overlay : 'transparent', opacity: progress }]}>
-          <Pressable accessibilityLabel="Schließen" style={StyleSheet.absoluteFill} onPress={onClose} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Schließen" style={StyleSheet.absoluteFill} onPress={onClose} />
         </Animated.View>
         <Animated.View
           style={[

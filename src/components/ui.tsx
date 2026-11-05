@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -246,6 +247,15 @@ export function TextField({
 
 /* ---------- Chips ---------- */
 
+/**
+ * "Selected" for a toggle button: `aria-pressed` on the web (ARIA allows no `aria-selected` on a
+ * button), the selected state on iOS/Android.
+ */
+function toggleState(on: boolean | undefined) {
+  if (on === undefined) return {};
+  return Platform.OS === 'web' ? ({ 'aria-pressed': on } as object) : { 'aria-selected': on };
+}
+
 export function Chip({
   label,
   active,
@@ -267,7 +277,7 @@ export function Chip({
       disabled={!onPress}
       onPress={onPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityState={onPress ? { selected: !!active } : undefined}
+      {...toggleState(onPress ? !!active : undefined)}
       style={[
         styles.chip,
         isTag && styles.chipTag,

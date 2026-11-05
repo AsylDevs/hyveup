@@ -24,7 +24,7 @@ export function WelcomeScreen({ image, title, subtitle, cta, onPress }: Props) {
 
   return (
     <View style={styles.root}>
-      <Image source={image} style={{ width: '100%', height: photoHeight + waveHeight }} contentFit="cover" />
+      <Image source={image} accessibilityLabel="" style={{ width: '100%', height: photoHeight + waveHeight }} contentFit="cover" />
       {/* Wave edge between the photo and the purple panel, with the thin light line from the design. */}
       <Svg
         width={width}

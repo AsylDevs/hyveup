@@ -16,7 +16,8 @@ export default function InfoPage() {
         {/* Opened from a direct link (landing page, store listing) there is no history to go back to. */}
         <BackButton onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       </View>
-      <ScrollView contentContainerStyle={{ padding: 32 }}>
+      {/* focusable: keyboard users can scroll the text on the web (it has no links to tab to). */}
+      <ScrollView focusable contentContainerStyle={{ padding: 32 }}>
         <Text style={styles.title} role="heading">
           {content.title}
         </Text>

@@ -112,7 +112,7 @@ function ReportForm({ target, onClose, onHidden }: Omit<Props, 'visible'>) {
               <Pressable
                 key={r.id}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: active }}
+                aria-checked={active}
                 onPress={() => {
                   setReason(r.id);
                   setError(null);
@@ -138,7 +138,7 @@ function ReportForm({ target, onClose, onHidden }: Omit<Props, 'visible'>) {
 
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: hide }}
+          aria-checked={hide}
           onPress={() => setHide((h) => !h)}
           style={({ pressed }) => [styles.toggle, pressed && { opacity: 0.85 }]}>
           <View style={[styles.box, hide && styles.boxActive]}>{hide ? <Check size={14} color={colors.white} strokeWidth={3} /> : null}</View>
