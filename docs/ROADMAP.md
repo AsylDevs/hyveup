@@ -419,10 +419,17 @@ posted or sent to third parties by the nightly runs.
         (30 Oct) GitHub starts 3–5 runs a day (before: 2–3), the evening ones at about 17:00–23:00
         UTC, so a Thursday 18:00 Reel should go out by about 21:00. Nothing more to do; no outside
         trigger needed.
+  - [x] Post 9 "Marienplatz ist voll. Geh lieber hierhin" (format D, five Christmas markets that
+        aren't Marienplatz) for Tue 24 Nov 19:00: Tollwood, Mittelaltermarkt Wittelsbacherplatz,
+        Pink Christmas, Haidhauser Weihnachtsmarkt, Chinesischer Turm; dates and hours checked on
+        public listings and the Haidhauser market's own site, 21 s, rendered by `roundup.py`,
+        queued with a hold. (2026-11-05) Week 4 now has a ready Reel next to Roundup #4.
   - [ ] Wed 11 Nov (growth run): re-check Roundup #2 (is Papa Roach sold out?), a partner deal on
         card 1 if one exists, delete the hold. Then Roundup #3 for Thu 19 Nov.
   - [ ] Fri 13 Nov (growth run): re-check post 5's facts (Eisbach open, Tollwood dates, free
         entry), re-render if needed, delete the hold.
+  - [ ] Mon 23 Nov (growth run): re-check post 9's markets (dates, hours, Tollwood free entry,
+        Chinesischer Turm days), re-render if needed, delete the hold.
 - [x] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
       the cloud workspace, plus two variants of the hook. (2026-10-20) 21 s, three hooks
       (`marketing/video/out/promo-A|B|C.mp4` + covers), storyboard, caption and posting checklist in

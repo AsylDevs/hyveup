@@ -167,6 +167,11 @@ whatever a partner gives; never buy prizes without the owner's OK)
 ### Week 4 (23.–29.11.): Winter season
 
 **Post 9 · Tue · Format D · "Weihnachtsmärkte in München, die nicht der Marienplatz sind"**
+(rendered and queued on 5 Nov: `public/social/weihnachtsmaerkte-2026-11-24.mp4`, queue file
+`2026-11-24-weihnachtsmaerkte.json`, Tue 24 Nov 19:00, held until the growth run re-checks the dates
+on Mon 23 Nov. Final five: Tollwood, Mittelaltermarkt Wittelsbacherplatz, Pink Christmas,
+Haidhauser Weihnachtsmarkt, Chinesischer Turm; the pill shows opening hours instead of a price,
+because only Tollwood states free entry.)
 - Hook: **"Marienplatz ist voll. Geh lieber hierhin."**
 - 4–5 cards (e.g. Tollwood Winterfestival on the Theresienwiese, Mittelaltermarkt am
   Wittelsbacherplatz, Pink Christmas, Haidhauser Weihnachtsmarkt am Weißenburger Platz,

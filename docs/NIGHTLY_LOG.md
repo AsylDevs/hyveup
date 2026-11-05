@@ -3,6 +3,24 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-05 (growth run, Thursday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:09 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- Chose the next Reel that can be made from public facts alone: post 9 of the content plan
+  (format D, Tue 24 Nov), so week 4 has a ready post besides Roundup #4. Christmas markets are
+  the topic every 18–30-year-old in München searches for in late November, and the dates for 2026
+  are out now.
+- What changed: "Marienplatz ist voll. Geh lieber hierhin" – Tollwood (bis 23.12., Eintritt
+  frei), Mittelaltermarkt Wittelsbacherplatz, Pink Christmas (Stephansplatz), Haidhauser
+  Weihnachtsmarkt, Chinesischer Turm; 21 s, rendered by `roundup.py`, queued for Tue 24 Nov 19:00
+  with a hold until the Mon 23 Nov re-check. Decided myself: the card's pill shows opening hours
+  instead of a price, because only Tollwood states free entry for 2026.
+- Checks: social queue tests 18/18; frames looked at.
+- Next growth step: Wed 11 Nov Roundup #2 re-check and Roundup #3; Fri 13 Nov post 5 re-check;
+  Mon 23 Nov post 9 re-check.
+- Owner: PR #21 must be on `main` before today ~18:00, or Roundup #1 stays on hold.
+
 ## 2026-11-05 (nightly product run, Thursday 01:57)
 
 - Checked first: no blockers for the product. PR #21 "Nightly work" is still open; the owner must

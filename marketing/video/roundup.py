@@ -78,6 +78,27 @@ ROUNDUPS = {
              'Markt der Ideen · 90 % der Kultur gratis', 'Eintritt frei', True),
         ],
     },
+    # Format D, post 9 of the content plan ("Weihnachtsmärkte, die nicht der Marienplatz sind").
+    # Dates checked 5 Nov (in-muenchen.de, haidhauser-weihnachtsmarkt.de, muc-blog.com); re-check
+    # the Monday before (23 Nov). The pill shows hours, not a price: only Tollwood states free entry.
+    '2026-11-24': {
+        'file': 'weihnachtsmaerkte-2026-11-24',
+        'photo': 'party.jpg',
+        'hook': ['Marienplatz', 'ist voll.', 'Geh lieber hierhin', '5 Weihnachtsmärkte'],
+        'save': 'Speichern für den ersten Glühwein-Abend',
+        'events': [
+            ('BIS 23.12.', 'Tollwood\nWinterfestival', 'Theresienwiese · U4/U5',
+             'Markt der Ideen · Kultur meist gratis', 'Eintritt frei', True),
+            ('BIS 23.12.', 'Mittelalter-\nmarkt', 'Wittelsbacherplatz · U Odeonsplatz',
+             'Adventsspektakel · Programm am Wochenende', 'tägl. 11–21 Uhr', False),
+            ('BIS 20.12.', 'Pink\nChristmas', 'Stephansplatz · Glockenbachviertel',
+             'queerer Markt · DJ ab 18 Uhr', 'ab 16 Uhr', False),
+            ('BIS 24.12.', 'Haidhauser\nWeihnachtsmarkt', 'Weißenburger Platz · S Rosenheimer Pl.',
+             'Kunsthandwerk rund um den Brunnen', 'tägl. 11–21 Uhr', False),
+            ('MI – SO', 'Chinesischer\nTurm', 'Englischer Garten · bis 23.12.',
+             'Markt unter der Pagode im Park', 'ab 11:30 Uhr', False),
+        ],
+    },
 }
 
 HOOK_LEN, CARD_LEN, END_LEN = 2.6, 3.2, 2.4
