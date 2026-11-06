@@ -248,8 +248,15 @@ The app must keep working on mock data until the owner connects a Supabase proje
         event gallery ("The Party, Bild 1 von 3"); selected/checked states, the tab bar, the price
         slider (values, swipe up/down with VoiceOver/TalkBack) and the login password field
         (password managers) fixed. No new development build needed.
-  - [ ] Larger font sizes: check the screens with the system text size at 200 % (iOS/Android),
-        cap `maxFontSizeMultiplier` where the Figma layout would break, fix clipped texts.
+  - [x] Larger font sizes (2026-11-06): all text goes through `@/components/Text` (lint blocks
+        React Native's own). Decided myself (overrule if you like): running text grows up to
+        200 %, headings from 24 px and text fields up to 150 %, boxes of fixed height (tab bar,
+        map card, search bar, date badges, code boxes, "Event of the day") up to 130 %. At
+        200 % 13 screens had cut-off or off-screen text (profile name "E…", "Nutzungsbedingungen"
+        past the edge, the map card's title cut in half, Erstelle's time past the edge, the deal
+        title, stats running out of the card); all fixed. The web simulates the phones' text size,
+        and a new smoke flow checks those screens at 200 % on a small phone. Still worth a look on
+        a real phone with the next build.
   - [ ] Keyboard on the web: the price slider with the arrow keys, visible focus rings.
 - [x] Accept the terms at sign-up: "Mit der Registrierung akzeptierst du unsere Nutzungsbedingungen.
       Wie wir deine Daten verarbeiten, steht in der Datenschutzerklärung." with both links, under
@@ -424,8 +431,17 @@ posted or sent to third parties by the nightly runs.
         Pink Christmas, Haidhauser Weihnachtsmarkt, Chinesischer Turm; dates and hours checked on
         public listings and the Haidhauser market's own site, 21 s, rendered by `roundup.py`,
         queued with a hold. (2026-11-05) Week 4 now has a ready Reel next to Roundup #4.
-  - [ ] Wed 11 Nov (growth run): re-check Roundup #2 (is Papa Roach sold out?), a partner deal on
-        card 1 if one exists, delete the hold. Then Roundup #3 for Thu 19 Nov.
+  - [x] Roundup #3 "Glühwein-Start + 4 Ideen fürs Wochenende" for Thu 19 Nov 18:00: Christkindlmarkt
+        opening Fr 20 Nov (free), Beast in Black (Zenith), Jazzrausch Bigband "Euphoria" (Bergson),
+        Eisbach Treasures (Haus der Kunst), Lakecia Benjamin (Bergson); Sunday 22 Nov is
+        Totensonntag (stiller Tag), so no parties that day; 21 s, rendered by `roundup.py`, queued
+        with a hold. (2026-11-06)
+  - [ ] Wed 11 Nov (growth run): re-check Roundup #2 (is Papa Roach sold out? Sun 15 Nov is
+        Volkstrauertag: is the Fatoumata Diawara concert still on?), a partner deal on card 1 if
+        one exists, delete the hold.
+  - [ ] Wed 18 Nov (growth run): re-check Roundup #3 (Beast in Black tickets, Jazzrausch and
+        Lakecia Benjamin times, Eisbach Treasures), a partner deal on card 1 if one exists, delete
+        the hold. Then Roundup #4 "Erstes Adventswochenende" for Thu 26 Nov.
   - [ ] Fri 13 Nov (growth run): re-check post 5's facts (Eisbach open, Tollwood dates, free
         entry), re-render if needed, delete the hold.
   - [ ] Mon 23 Nov (growth run): re-check post 9's markets (dates, hours, Tollwood free entry,
@@ -618,3 +634,7 @@ posted or sent to third parties by the nightly runs.
       And the muted grey (2026-11-05): #8A8A8A became #6E6E6E everywhere (secondary texts,
       inactive tab labels, field values), because #8A8A8A on white fails the WCAG contrast
       minimum (3.5:1, needs 4.5:1). Fine to keep, or should Figma's token change too?
+      And large system text (2026-11-06): with the phone's text size turned up, Figma's one-line
+      titles may take two lines, menu rows, buttons and chips grow taller, Datum and Zeit stack in
+      Erstelle, and the tab bar, map card, date badges and "Event of the day" grow only to 130 %.
+      Is that how the designs should behave, or are there frames for large text?

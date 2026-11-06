@@ -1,8 +1,9 @@
 import type { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { maxFontScale, Text } from '@/components/Text';
 import { CirclePlay, CirclePlus, MapPin, User, type LucideIcon } from '@/components/icons';
 import { colors, fonts, shadow } from '@/theme';
 
@@ -39,7 +40,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               }}
               style={styles.item}>
               <Icon size={26} color={tint} strokeWidth={1.7} />
-              <Text style={[styles.label, { color: tint, fontFamily: focused ? fonts.semibold : fonts.regular }]}>
+              <Text maxFontSizeMultiplier={maxFontScale.tight} style={[styles.label, { color: tint, fontFamily: focused ? fonts.semibold : fonts.regular }]}>
                 {item.label}
               </Text>
             </Pressable>

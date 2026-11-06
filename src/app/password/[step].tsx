@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { api } from '@/api';
 import { FormStep } from '@/components/FormStep';
 import { TextField } from '@/components/ui';

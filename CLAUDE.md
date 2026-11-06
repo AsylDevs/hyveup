@@ -68,6 +68,10 @@ only imitates Supabase for the tests; never run it against a real project.
 - `maplibre-gl` must stay on v5: v6's ESM worker fails under Metro. Maps: `EventMap.tsx` (native,
   react-native-maps) and `EventMap.web.tsx` (MapLibre + OpenFreeMap). Map tiles are blocked from the
   cloud shell, so web maps show the plain fallback there; that is expected.
+- **Text:** import `Text` and `TextInput` from `@/components/Text` (lint blocks React Native's own).
+  It caps the phone's text size (200 % running text, 150 % headings and fields; pass
+  `maxFontSizeMultiplier={maxFontScale.tight}` in boxes of fixed height) and lets the smoke test
+  simulate 200 % on the web; `useLargeText()` lets one-line titles take two lines.
 - **Icons:** import Lucide icons from `@/components/icons` (one file per icon). Importing from
   `lucide-react-native` itself pulls every icon into the web bundle; lint blocks it. Add new icons to
   `src/components/icons.ts`.

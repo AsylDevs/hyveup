@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { BackButton } from '@/components/ui';
 import { legalPages, type LegalPageId } from '@/content/legal';
 import { colors, fonts } from '@/theme';

@@ -1,7 +1,8 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { maxFontScale, Text } from '@/components/Text';
 import { BottomSheet } from '@/components/BottomSheet';
 import type { DateTimeFieldProps } from '@/components/DateTimeField.types';
 import { Button } from '@/components/ui';
@@ -41,7 +42,7 @@ export function DateTimeField({ mode, value, onChange, placeholder, accessibilit
         accessibilityLabel={accessibilityLabel}
         accessibilityValue={value ? { text: shown } : undefined}
         style={[bare ? styles.bare : styles.box, style]}>
-        <Text style={[styles.text, !value && { color: colors.textMuted }]} numberOfLines={1}>
+        <Text style={[styles.text, !value && { color: colors.textMuted }]} numberOfLines={1} maxFontSizeMultiplier={maxFontScale.heading}>
           {shown}
         </Text>
       </Pressable>

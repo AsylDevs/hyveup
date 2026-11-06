@@ -1,6 +1,7 @@
 import { createElement, type ChangeEvent, type MouseEvent } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { maxFontScale, Text } from '@/components/Text';
 import type { DateTimeFieldProps } from '@/components/DateTimeField.types';
 import { germanDay } from '@/lib/schedule';
 import { colors, fonts } from '@/theme';
@@ -44,7 +45,7 @@ export function DateTimeField({ mode, value, onChange, placeholder, accessibilit
   const shown = value ? (mode === 'date' ? germanDay(value) : value) : placeholder;
   return (
     <View style={[bare ? styles.bare : styles.box, style]}>
-      <Text style={[styles.text, !value && { color: colors.textMuted }]} numberOfLines={1}>
+      <Text style={[styles.text, !value && { color: colors.textMuted }]} numberOfLines={1} maxFontSizeMultiplier={maxFontScale.heading}>
         {shown}
       </Text>
       {input}

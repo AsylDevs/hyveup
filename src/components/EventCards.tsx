@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { maxFontScale, Text, useLargeText } from '@/components/Text';
 import { categoryIcons } from '@/components/categoryIcons';
 import { Calendar, Clock, Heart, MapPin, PartyPopper, Ticket } from '@/components/icons';
 import { Chip, DrinkIcon, Row } from '@/components/ui';
@@ -23,12 +24,14 @@ export function CategoryBadge({ category, size = 30, style }: { category: Catego
   );
 }
 
-function Meta({ icon, text, color = colors.text, size = 13 }: { icon: 'clock' | 'pin' | 'calendar'; text: string; color?: string; size?: number }) {
+type MetaProps = { color?: string; size?: number; /** inside a box of fixed height */ tight?: boolean };
+
+function Meta({ icon, text, color = colors.text, size = 13, tight }: MetaProps & { icon: 'clock' | 'pin' | 'calendar'; text: string }) {
   const Icon = icon === 'clock' ? Clock : icon === 'pin' ? MapPin : Calendar;
   return (
     <Row gap={6}>
       <Icon size={size + 1} color={color} strokeWidth={1.8} />
-      <Text style={[styles.meta, { color, fontSize: size }]} numberOfLines={1}>
+      <Text style={[styles.meta, { color, fontSize: size }]} numberOfLines={1} maxFontSizeMultiplier={tight ? maxFontScale.tight : undefined}>
         {text}
       </Text>
     </Row>
@@ -36,13 +39,19 @@ function Meta({ icon, text, color = colors.text, size = 13 }: { icon: 'clock' | 
 }
 
 /** "25.01.2025 | 09:00 Uhr" with the thin divider used throughout the design. */
-function DateTime({ event, color = colors.text, size = 13 }: { event: HyveEvent; color?: string; size?: number }) {
+function DateTime({ event, color = colors.text, size = 13, tight }: MetaProps & { event: HyveEvent }) {
+  const max = tight ? maxFontScale.tight : undefined;
   return (
-    <Row gap={6}>
+    // With large system text the time moves to the next line instead of breaking "22:00 / Uhr".
+    <Row gap={6} style={styles.wrap}>
       <Clock size={size + 1} color={color} strokeWidth={1.8} />
-      <Text style={[styles.meta, { color, fontSize: size }]}>{formatDate(event.date)}</Text>
+      <Text style={[styles.meta, { color, fontSize: size }]} maxFontSizeMultiplier={max}>
+        {formatDate(event.date)}
+      </Text>
       <View style={[styles.sep, { backgroundColor: color }]} />
-      <Text style={[styles.meta, { color, fontSize: size }]}>{event.start} Uhr</Text>
+      <Text style={[styles.meta, { color, fontSize: size }]} numberOfLines={1} maxFontSizeMultiplier={max}>
+        {event.start} Uhr
+      </Text>
     </Row>
   );
 }
@@ -53,11 +62,11 @@ export function MapEventCard({ event, onPress, width }: { event: HyveEvent; onPr
     <Pressable onPress={onPress} accessibilityRole="button" style={[styles.mapCard, shadow(1), { width }]}>
       <Image source={event.images[0]} accessibilityLabel="" style={styles.mapCardImage} contentFit="cover" />
       <View style={styles.mapCardBody}>
-        <Text style={[styles.mapCardTitle, { paddingRight: 28 }]} numberOfLines={1}>
+        <Text style={[styles.mapCardTitle, { paddingRight: 28 }]} numberOfLines={1} maxFontSizeMultiplier={maxFontScale.tight}>
           {event.title}
         </Text>
-        <DateTime event={event} />
-        <Meta icon="pin" text={event.city} />
+        <DateTime event={event} tight />
+        <Meta icon="pin" text={event.city} tight />
       </View>
       <CategoryBadge category={event.category} size={28} style={styles.cornerBadge} />
     </Pressable>
@@ -88,11 +97,12 @@ function StatsLine({ event, stats }: { event: HyveEvent; stats: CardStats }) {
 }
 
 export function OrganizerEventCard({ event, onPress, stats }: { event: HyveEvent; onPress: () => void; stats?: CardStats }) {
+  const large = useLargeText();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.orgCard, pressed && { opacity: 0.85 }]}>
       <Image source={event.images[0]} accessibilityLabel="" style={styles.orgCardImage} contentFit="cover" />
       <View style={styles.orgCardBody}>
-        <Text style={[styles.orgCardTitle, { paddingRight: 30 }]} numberOfLines={1}>
+        <Text style={[styles.orgCardTitle, { paddingRight: 30 }]} numberOfLines={large ? 2 : 1} maxFontSizeMultiplier={maxFontScale.heading}>
           {event.title}
         </Text>
         <DateTime event={event} size={12} />
@@ -106,14 +116,15 @@ export function OrganizerEventCard({ event, onPress, stats }: { event: HyveEvent
 
 /** Tile in the "Heute" carousel of the list view. */
 export function TodayTile({ event, onPress, style }: { event: HyveEvent; onPress: () => void; style?: StyleProp<ViewStyle> }) {
+  const large = useLargeText();
   const b = badgeDate(event.date);
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={[styles.tile, style]}>
       <View>
         <Image source={event.images[0]} accessibilityLabel="" style={styles.tileImage} contentFit="cover" />
         <View style={styles.badge}>
-          <Text style={styles.badgeDay}>{b.day}</Text>
-          <Text style={styles.badgeMonth}>{b.month}</Text>
+          <Text style={styles.badgeDay} maxFontSizeMultiplier={maxFontScale.tight}>{b.day}</Text>
+          <Text style={styles.badgeMonth} maxFontSizeMultiplier={maxFontScale.tight}>{b.month}</Text>
         </View>
       </View>
       <View style={styles.tileBody}>
@@ -122,7 +133,7 @@ export function TodayTile({ event, onPress, style }: { event: HyveEvent; onPress
           {event.deal ? <Chip tone="tag" label={event.deal.title} /> : null}
           <Chip tone="tag" label={priceFrom(event)} icon={<Ticket size={12} color={colors.text} />} />
         </Row>
-        <Text style={styles.tileTitle} numberOfLines={1}>
+        <Text style={styles.tileTitle} numberOfLines={large ? 2 : 1}>
           {event.title}
         </Text>
         <Meta icon="pin" text={event.venue} size={12} />
@@ -134,12 +145,13 @@ export function TodayTile({ event, onPress, style }: { event: HyveEvent; onPress
 
 /** Row in the "Popular" list. */
 export function PopularRow({ event, onPress }: { event: HyveEvent; onPress: () => void }) {
+  const large = useLargeText();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={styles.row}>
       <Image source={event.images[0]} accessibilityLabel="" style={styles.rowImage} contentFit="cover" />
       <View style={{ flex: 1, gap: 8 }}>
         <DateTime event={event} size={12} />
-        <Text style={styles.rowTitle} numberOfLines={1}>
+        <Text style={styles.rowTitle} numberOfLines={large ? 2 : 1}>
           {event.title}
         </Text>
       </View>
@@ -149,6 +161,8 @@ export function PopularRow({ event, onPress }: { event: HyveEvent; onPress: () =
 
 /** Purple "Event of the day" banner. */
 export function EventOfTheDay({ event, onPress }: { event: HyveEvent; onPress: () => void }) {
+  // A banner with three narrow columns: its text grows only a little (the event page has it all).
+  const max = maxFontScale.tight;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={styles.eotd}>
       <Image source={event.images[0]} accessibilityLabel="" style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -160,20 +174,20 @@ export function EventOfTheDay({ event, onPress }: { event: HyveEvent; onPress: (
       />
       <View style={styles.eotdLead}>
         <PartyPopper size={30} color={colors.white} strokeWidth={1.6} />
-        <Text style={styles.eotdKicker}>Event of{'\n'}the day</Text>
+        <Text style={styles.eotdKicker} maxFontSizeMultiplier={max}>Event of{'\n'}the day</Text>
       </View>
       <View style={{ flex: 1.2, gap: 4 }}>
-        <Text style={styles.eotdTitle} numberOfLines={1}>
+        <Text style={styles.eotdTitle} numberOfLines={1} maxFontSizeMultiplier={max}>
           {event.title}
         </Text>
-        <Text style={styles.eotdTagline} numberOfLines={3}>
+        <Text style={styles.eotdTagline} numberOfLines={3} maxFontSizeMultiplier={max}>
           {event.tagline}
         </Text>
       </View>
       <View style={{ flex: 1.3, gap: 6 }}>
-        <Meta icon="calendar" text={formatDate(event.date)} color={colors.white} size={12} />
-        <Meta icon="clock" text={`${event.start} - ${event.end} Uhr`} color={colors.white} size={12} />
-        <Meta icon="pin" text={event.venue} color={colors.white} size={12} />
+        <Meta icon="calendar" text={formatDate(event.date)} color={colors.white} size={12} tight />
+        <Meta icon="clock" text={`${event.start} - ${event.end} Uhr`} color={colors.white} size={12} tight />
+        <Meta icon="pin" text={event.venue} color={colors.white} size={12} tight />
       </View>
     </Pressable>
   );
@@ -191,8 +205,9 @@ export function DealPill({ title, onPress }: { title: string; onPress?: () => vo
 
 const styles = StyleSheet.create({
   meta: { fontFamily: fonts.regular, color: colors.text, flexShrink: 1 },
-  statItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  stat: { fontFamily: fonts.medium, fontSize: 12, color: colors.primary },
+  wrap: { flexWrap: 'wrap', rowGap: 2 },
+  statItem: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' },
+  stat: { fontFamily: fonts.medium, fontSize: 12, color: colors.primary, flexShrink: 1 },
   cornerBadge: { position: 'absolute', top: 10, right: 10 },
   orgCard: {
     backgroundColor: '#F4F4F4',
@@ -245,7 +260,7 @@ const styles = StyleSheet.create({
   rowImage: { width: 108, height: 84, borderRadius: 10 },
   rowTitle: { fontFamily: fonts.bold, fontSize: 18, color: colors.text },
   eotd: {
-    height: 148,
+    minHeight: 148,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
@@ -257,7 +272,7 @@ const styles = StyleSheet.create({
   eotdTitle: { fontFamily: fonts.bold, fontSize: 18, color: colors.white },
   eotdTagline: { fontFamily: fonts.regular, fontSize: 10, color: colors.white, lineHeight: 13 },
   dealPill: {
-    height: 32,
+    minHeight: 32,
     borderRadius: 16,
     paddingHorizontal: 14,
     backgroundColor: colors.primary,

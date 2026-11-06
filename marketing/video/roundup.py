@@ -58,6 +58,25 @@ ROUNDUPS = {
              '20 Uhr · Afro-Pop & Jazz aus Mali', 'ab 48 €', False),
         ],
     },
+    # Roundup #3 (post 7 of the content plan). Events checked 6 Nov in public listings; Sunday
+    # 22 Nov is Totensonntag (stiller Tag: no parties, the Christkindlmarkt is closed), so the
+    # Sunday picks are an exhibition and a seated jazz concert. Re-check Wed 18 Nov.
+    '2026-11-19': {
+        'photo': 'concert.jpg',
+        'hook': ['Glühwein-Start', '+ 4 Ideen fürs', 'Wochenende', '(Nr. 1 ist gratis)'],
+        'events': [
+            ('FR 20.11.', 'Christkindlmarkt\nEröffnung', 'Marienplatz · 138 Stände',
+             '17 Uhr Christbaum-Beleuchtung', 'Eintritt frei', True),
+            ('FR 20.11.', 'Beast in Black', 'Zenith · Lilienthalallee 29',
+             '19 Uhr · Metal · mit Sonata Arctica', 'Tickets online', False),
+            ('SA 21.11.', 'Jazzrausch\nBigband: Euphoria', 'Bergson Kunstkraftwerk · Barbastelle',
+             '19 Uhr · Album-Release im Club', 'Tickets online', False),
+            ('SA + SO', 'Eisbach\nTreasures', 'Haus der Kunst',
+             'Fundstücke aus dem Eisbach · bis 7.2.', 'Tickets vor Ort', False),
+            ('SO 22.11.', 'Lakecia Benjamin', 'Bergson · Elektra Tonquartier',
+             '18:30 · Jazz · "We Dream"', 'Tickets online', False),
+        ],
+    },
     # Format D ("München-Hacks für Studis"), post 5 of the content plan. Same cards; its own
     # file name and save line. Facts checked 3 Nov on muenchen.de; re-check the Friday before.
     '2026-11-15': {

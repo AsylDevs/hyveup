@@ -574,6 +574,88 @@ async def flow_accessibility(pg, base):
     await axe_check(pg, 'company Profil')
 
 
+# Finds text that is cut off, runs past its box or off the screen. Truncation with "…" is by design.
+CLIPPED_JS = """() => {
+  const out = [];
+  const vw = window.innerWidth;
+  const all = [...document.querySelectorAll('body *')];
+  for (const el of all) {
+    const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if (!own || /^(TEXTAREA|INPUT)$/.test(el.tagName)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    // only what is on screen and on top (tab screens stay mounted)
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+    let hiddenAnc = false;
+    for (let a = el; a; a = a.parentElement) { const s = getComputedStyle(a); if (s.display === 'none' || s.visibility === 'hidden' || s.opacity === '0') { hiddenAnc = true; break; } }
+    if (hiddenAnc) continue;
+    const cx = Math.min(Math.max(r.x + 2, 0), vw - 1), cy = Math.min(Math.max(r.y + r.height / 2, 0), innerHeight - 1);
+    if (r.top < 0 || r.bottom > innerHeight) continue;
+    const hit = document.elementFromPoint(cx, cy);
+    if (!hit || !(hit === el || el.contains(hit) || hit.contains(el))) continue;
+    const text = el.textContent.trim().slice(0, 40);
+    const clamp = cs.webkitLineClamp && cs.webkitLineClamp !== 'none' || cs.textOverflow === 'ellipsis';
+    if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) {
+      out.push(`${clamp ? 'truncated' : 'overflow'}: "${text}" (${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight})`);
+      continue;
+    }
+    let hscroll = false;
+    for (let a = el.parentElement; a; a = a.parentElement) { if (/(auto|scroll)/.test(getComputedStyle(a).overflowX)) { hscroll = true; break; } }
+    if (!hscroll && (r.right > vw + 1 || r.x < -1)) { out.push(`off screen: "${text}"`); continue; }
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (/(auto|scroll)/.test(s.overflowY + s.overflowX)) break;
+      if (s.overflowX === 'hidden' || s.overflowY === 'hidden' || s.overflow === 'clip') {
+        const ar = a.getBoundingClientRect();
+        if (r.bottom > ar.bottom + 1 || r.top < ar.top - 1 || r.right > ar.right + 1 || r.left < ar.left - 1) {
+          out.push(`cut off: "${text}" (text ${Math.round(r.height)}px tall, box ${Math.round(ar.height)}px)`); break;
+        }
+      }
+      if (/(auto|scroll)/.test(s.overflowY + s.overflowX)) break;
+    }
+  }
+  return [...new Set(out)];
+}"""
+
+
+async def clipped_check(pg, where):
+    await pg.wait_for_timeout(1000)
+    problems = [p for p in await pg.evaluate(CLIPPED_JS) if not p.startswith('truncated')]
+    if problems:
+        raise AssertionError(f'large text on {where}: ' + ' | '.join(problems[:5]))
+
+
+async def flow_large_text(pg, base):
+    # The phones' text size at 200 %, simulated on the web by the Text wrapper (src/components/Text.tsx),
+    # on a small phone; the tall window shows whole scrolling screens at once.
+    await pg.add_init_script('window.__HYVE_FONT_SCALE__ = 2')
+    for height in [812, 1800]:
+        await pg.set_viewport_size({'width': 375, 'height': height})
+        for path in ['/onboarding', '/login', '/register/role']:
+            await pg.goto(base + path)
+            await pg.wait_for_load_state('networkidle')
+            await clipped_check(pg, f'{path} ({height})')
+        await login(pg, base, 'emma@hyve.de')
+        await clipped_check(pg, f'/karte ({height})')
+        await pg.get_by_label('Listenansicht').click()
+        await clipped_check(pg, f'Karte list ({height})')
+        for path in ['/entdecke', '/erstelle', '/profil', '/saved', '/profile-edit', '/organizer/n-club', '/event/the-party']:
+            await pg.goto(base + path)
+            await pg.wait_for_load_state('networkidle')
+            await clipped_check(pg, f'{path} ({height})')
+        if height == 812:
+            await shot(pg, 'large-text-event')
+        await login(pg, base, 'info@club-n.de')
+        await pg.goto(base + '/profil')
+        await expect_text(pg, 'Ihre Events wurden', 15000)
+        await clipped_check(pg, f'company Profil ({height})')
+    await pg.set_viewport_size({'width': 375, 'height': 812})
+    await pg.goto(base + '/karte')
+    await expect_text(pg, 'Karte', 15000)
+    await shot(pg, 'large-text-karte')
+
+
 JPEG_IMG = "() => [...document.querySelectorAll('img')].some(i => i.src.startsWith('data:image/jpeg') && i.naturalWidth > 0)"
 
 
@@ -723,6 +805,7 @@ FLOWS_ALL = [
     ('account deletion removes the account and its events', flow_delete_account),
     ('landing page: waitlist, confirm and unsubscribe links', flow_landing),
     ('accessibility (axe-core, WCAG 2.1 AA) on the main screens and sheets', flow_accessibility),
+    ('large system text (200 %): nothing cut off or off screen', flow_large_text),
 ]
 FLOWS = [f for f in FLOWS_ALL if not os.environ.get('ONLY') or os.environ['ONLY'] in f[0]]
 

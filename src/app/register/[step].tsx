@@ -1,9 +1,10 @@
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { FormStep } from '@/components/FormStep';
 import { TermsNotice } from '@/components/LegalLinks';
 import { PersonFilled, PinFilled } from '@/components/Glyphs';
