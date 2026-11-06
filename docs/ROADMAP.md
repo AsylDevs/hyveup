@@ -431,8 +431,17 @@ posted or sent to third parties by the nightly runs.
         Pink Christmas, Haidhauser Weihnachtsmarkt, Chinesischer Turm; dates and hours checked on
         public listings and the Haidhauser market's own site, 21 s, rendered by `roundup.py`,
         queued with a hold. (2026-11-05) Week 4 now has a ready Reel next to Roundup #4.
-  - [ ] Wed 11 Nov (growth run): re-check Roundup #2 (is Papa Roach sold out?), a partner deal on
-        card 1 if one exists, delete the hold. Then Roundup #3 for Thu 19 Nov.
+  - [x] Roundup #3 "Glühwein-Start + 4 Ideen fürs Wochenende" for Thu 19 Nov 18:00: Christkindlmarkt
+        opening Fr 20 Nov (free), Beast in Black (Zenith), Jazzrausch Bigband "Euphoria" (Bergson),
+        Eisbach Treasures (Haus der Kunst), Lakecia Benjamin (Bergson); Sunday 22 Nov is
+        Totensonntag (stiller Tag), so no parties that day; 21 s, rendered by `roundup.py`, queued
+        with a hold. (2026-11-06)
+  - [ ] Wed 11 Nov (growth run): re-check Roundup #2 (is Papa Roach sold out? Sun 15 Nov is
+        Volkstrauertag: is the Fatoumata Diawara concert still on?), a partner deal on card 1 if
+        one exists, delete the hold.
+  - [ ] Wed 18 Nov (growth run): re-check Roundup #3 (Beast in Black tickets, Jazzrausch and
+        Lakecia Benjamin times, Eisbach Treasures), a partner deal on card 1 if one exists, delete
+        the hold. Then Roundup #4 "Erstes Adventswochenende" for Thu 26 Nov.
   - [ ] Fri 13 Nov (growth run): re-check post 5's facts (Eisbach open, Tollwood dates, free
         entry), re-render if needed, delete the hold.
   - [ ] Mon 23 Nov (growth run): re-check post 9's markets (dates, hours, Tollwood free entry,

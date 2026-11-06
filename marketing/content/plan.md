@@ -148,6 +148,11 @@ Spot-Check)
 - Caption starts with `Werbung |` (or the platform label).
 
 **Post 7 · Thu · Format A · Roundup #3** – as before; the giveaway partner's event first.
+(rendered and queued on 6 Nov: `public/social/roundup-2026-11-19.mp4`, queue file
+`2026-11-19-roundup-3.json`, Thu 19 Nov 18:00, held until the growth run re-checks on Wed 18 Nov.
+Hook "Glühwein-Start + 4 Ideen fürs Wochenende": Christkindlmarkt opening (free), Beast in Black,
+Jazzrausch "Euphoria", Eisbach Treasures, Lakecia Benjamin. Sunday 22 Nov is Totensonntag, a
+stiller Tag: no parties on the Sunday cards. If a partner deal exists by then, it goes on card 1.)
 
 **Post 8 · Fri · Giveaway "2× 2 Gästelistenplätze"** (or 2 Tickets / 2 Freigetränke-Gutscheine,
 whatever a partner gives; never buy prizes without the owner's OK)

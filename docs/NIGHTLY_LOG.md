@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-06 (growth run, Friday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:18 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- Confirmed first: Roundup #1 went out on Thu 5 Nov at 18:39 (München), the second Reel through
+  the API (https://www.instagram.com/reel/DfXlsj0hUOI/), 39 minutes after its slot.
+- Chose Roundup #3 (post 7 of the content plan, Thu 19 Nov): week 3 had no ready Reel yet, and the
+  weekend of 20–22 Nov is now listed. Doing it two weeks early leaves a full re-check before it goes
+  out.
+- What changed: "Glühwein-Start + 4 Ideen fürs Wochenende" – Christkindlmarkt Marienplatz opens
+  Fr 20 Nov (Christbaum 17 Uhr, free), Beast in Black with Sonata Arctica (Zenith), Jazzrausch
+  Bigband "Euphoria" album release (Bergson), Eisbach Treasures (Haus der Kunst), Lakecia Benjamin
+  (Bergson); 21 s, rendered by `roundup.py`, queued for Thu 19 Nov 18:00 with a hold until the
+  Wed 18 Nov re-check.
+- Decided myself (overrule if you like): Sunday 22 Nov is Totensonntag, a stiller Tag in Bavaria
+  (the Christkindlmarkt is closed that day), so no party or comedy on the Sunday cards and a line in
+  the caption; The Pogues (Kesselhaus, from 70 €) left out because tickets show "not available".
+  Roundup #2's hold now also asks to confirm the Sun 15 Nov concert (Volkstrauertag).
+- Checks: social queue tests; frames looked at.
+- Next growth step: Wed 11 Nov Roundup #2 re-check; Fri 13 Nov post 5 re-check; Wed 18 Nov
+  Roundup #3 re-check and Roundup #4; Mon 23 Nov post 9 re-check.
+- Owner: nothing new.
+
 ## 2026-11-06 (nightly product run, Friday 01:57)
 
 - Checked first: no blockers. PR #21 was merged into `main` (so Roundup #1 could post), so
