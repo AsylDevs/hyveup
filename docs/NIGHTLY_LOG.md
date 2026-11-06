@@ -3,6 +3,31 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-06 (nightly product run, Friday 01:57)
+
+- Checked first: no blockers. PR #21 was merged into `main` (so Roundup #1 could post), so
+  `nightly` started equal to `main` and tonight opens a new "Nightly work". No new migrations.
+  Friday, so one focused item; the end-of-week sprint follows at 20:40.
+- Chose the next step of the accessibility pass, larger system text (200 %): Apple and Google
+  review it, many people turn their phone's text size up, and until now nothing capped it, so
+  screens built pixel-exact from Figma would break for them.
+- What changed: one `Text`/`TextInput` for the whole app (`src/components/Text.tsx`; lint blocks
+  React Native's own) with caps: running text up to 200 %, headings (24 px and up) and text fields
+  up to 150 %, fixed-height boxes (tab bar, map card, search bar, date badges, code boxes, "Event
+  of the day") up to 130 %. Layout fixes found at 200 %: profile name and menu rows ("E…",
+  "Nutzungsbedingungen" past the edge), the map card title cut in half, Entdecke's card hiding the
+  like/share buttons and truncating "T…", one-line titles (may take two lines now), date and time
+  breaking as "22:00 / Uhr", the company stats running out of the card, Erstelle's time past the
+  edge (Datum and Zeit stack now), buttons, chips and pills of fixed height. At normal text size
+  nothing looks different.
+- Decided myself (overrule if you like): the three caps above; added to the design check list.
+- Checks: typecheck, lint, 215 unit tests (5 new), 75 database tests, 18 social tests, web export,
+  smoke test 18/18 (new flow: 13 screens at 200 % on a 375 pt phone, at screen height and as one
+  tall page, fails on any cut-off or off-screen text); screenshots looked at, at 100 % and 200 %.
+- Next: keyboard use on the web (price slider with arrow keys, focus rings); a look at large
+  text on a real phone with the next build; the `development` EAS profile.
+- Owner: nothing new.
+
 ## 2026-11-05 (growth run, Thursday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:09 UTC), so this run worked freely; it
