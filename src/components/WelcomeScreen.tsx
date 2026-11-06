@@ -1,8 +1,9 @@
 import { Image, type ImageSource } from 'expo-image';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { Text } from '@/components/Text';
 import { HyveLogo } from '@/components/ui';
 import { colors, fonts } from '@/theme';
 

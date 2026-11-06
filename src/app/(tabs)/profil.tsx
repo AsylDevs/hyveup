@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { maxFontScale, Text, useLargeText } from '@/components/Text';
 import type { Organizer } from '@/api';
 import { photoSource } from '@/api/photo';
 import { OrgAvatar, OrganizerProfile } from '@/components/Organizer';
@@ -19,6 +20,7 @@ export default function ProfilScreen() {
 }
 
 function UserProfile({ profile }: { profile: Profile | null }) {
+  const large = useLargeText();
   const name = profile?.firstName || 'Emma';
   const city = profile?.city || 'München';
 
@@ -32,12 +34,12 @@ function UserProfile({ profile }: { profile: Profile | null }) {
           </Pressable>
         </View>
 
-        <View style={styles.header}>
+        <View style={[styles.header, large && styles.wide]}>
           <Pressable accessibilityRole="button" accessibilityLabel="Profilbild ändern" onPress={() => router.push('/profile-edit')}>
             <OrgAvatar name={[profile?.firstName, profile?.lastName].filter(Boolean).join(' ') || name} logo={photoSource(profile?.photo)} size={106} label="Profilbild" />
           </Pressable>
           <View style={{ flex: 1, gap: 8 }}>
-            <Text style={styles.name} numberOfLines={1}>
+            <Text style={styles.name} numberOfLines={large ? 2 : 1}>
               {name}
             </Text>
             <View style={styles.city}>
@@ -86,9 +88,10 @@ function CompanyProfile({ profile }: { profile: Profile }) {
 /** Gespeichert & Voucher (people only), Datenschutz, Impressum, Nutzungsbedingungen, Ausgeblendet & blockiert, Konto löschen, Logout and the "Let's hyve up!" footer. */
 function ProfileMenu({ style, saved }: { style?: StyleProp<ViewStyle>; saved?: boolean }) {
   const logout = useApp((s) => s.logout);
+  const large = useLargeText();
   return (
     <>
-      <View style={[styles.list, style]}>
+      <View style={[styles.list, large && styles.wide, style]}>
         {saved ? <Item label="Gespeichert & Voucher" onPress={() => router.push('/saved')} /> : null}
         <Item label="Datenschutz" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'datenschutz' } })} />
         <Item label="Impressum" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'impressum' } })} />
@@ -104,7 +107,7 @@ function ProfileMenu({ style, saved }: { style?: StyleProp<ViewStyle>; saved?: b
             void logout();
             router.replace('/login');
           }}
-          style={styles.logout}>
+          style={[styles.logout, large && styles.logoutWide]}>
           <Power size={20} color={colors.primary} strokeWidth={2} />
           <Text style={styles.logoutText}>Logout</Text>
         </Pressable>
@@ -122,7 +125,9 @@ function ProfileMenu({ style, saved }: { style?: StyleProp<ViewStyle>; saved?: b
 function Item({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.item}>
-      <Text style={styles.itemText}>{label}</Text>
+      <Text style={styles.itemText} maxFontSizeMultiplier={maxFontScale.heading}>
+        {label}
+      </Text>
       <ChevronRight size={22} color={colors.text} />
     </Pressable>
   );
@@ -136,16 +141,21 @@ const styles = StyleSheet.create({
   city: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   cityText: { fontFamily: fonts.regular, fontSize: 13, color: colors.text },
   list: { paddingHorizontal: 52 },
+  // Large system text: long words like "Nutzungsbedingungen" need the room.
+  wide: { paddingHorizontal: 30 },
   item: {
-    height: 66,
+    minHeight: 66,
+    paddingVertical: 8,
+    gap: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderBottomWidth: 1,
     borderBottomColor: colors.divider,
   },
-  itemText: { fontFamily: fonts.medium, fontSize: 16, color: colors.text },
+  itemText: { fontFamily: fonts.medium, fontSize: 16, color: colors.text, flexShrink: 1 },
   logout: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20, marginLeft: -30 },
+  logoutWide: { marginLeft: -8 },
   logoutText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.primary },
   footer: { alignItems: 'center', marginTop: 'auto', paddingTop: 72, gap: 10 },
   footerTitle: { fontFamily: fonts.semibold, fontSize: 13, color: colors.textMuted },

@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { messageOf } from '@/api';
 import { photoSource } from '@/api/photo';
 import { Camera } from '@/components/icons';

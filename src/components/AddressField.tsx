@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { MapPin, Search } from '@/components/icons';
 import { TextField } from '@/components/ui';
 import { MIN_QUERY, searchPlaces, type Place } from '@/lib/places';

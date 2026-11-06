@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { maxFontScale, Text, useLargeText } from '@/components/Text';
 import { messageOf, type NewEventInput } from '@/api';
 import { categoryIcons, dealTypes } from '@/components/categoryIcons';
 import { AddressField, placeText } from '@/components/AddressField';
@@ -48,6 +49,8 @@ const formatAmount = (amount: number) => String(amount).replace('.', ',');
  */
 export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Props) {
   const insets = useSafeAreaInsets();
+  // Large system text: Datum and Zeit don't fit side by side, so Zeit goes below.
+  const large = useLargeText();
   const profile = useApp((s) => s.profile);
   const [busy, setBusy] = useState(false);
 
@@ -211,8 +214,8 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
           <TextField variant="filled" placeholder="Titel..." value={title} onChangeText={setTitle} />
           <TextField variant="filled" placeholder="Beschreibung..." value={description} onChangeText={setDescription} multilineHeight={190} />
 
-          <View style={styles.row}>
-            <Field label="Datum" flex={1}>
+          <View style={large ? styles.stack : styles.row}>
+            <Field label="Datum" flex={large ? undefined : 1}>
               <DateTimeField
                 mode="date"
                 value={date}
@@ -223,7 +226,7 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
                 maximumDate={lastDay}
               />
             </Field>
-            <Field label="Zeit" flex={1.35}>
+            <Field label="Zeit" flex={large ? undefined : 1.35}>
               <View style={styles.timeBox}>
                 <DateTimeField
                   bare
@@ -237,9 +240,9 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
                   accessibilityLabel="Beginn wählen"
                   style={styles.timePart}
                 />
-                <Text style={[styles.timeUnit, !start && !end && { color: colors.textMuted }]}>–</Text>
+                <Text style={[styles.timeUnit, !start && !end && { color: colors.textMuted }]} maxFontSizeMultiplier={maxFontScale.heading}>–</Text>
                 <DateTimeField bare mode="time" value={end} onChange={setEnd} placeholder="22:00" accessibilityLabel="Ende wählen" style={styles.timePart} />
-                <Text style={[styles.timeUnit, !start && !end && { color: colors.textMuted }]}>Uhr</Text>
+                <Text style={[styles.timeUnit, !start && !end && { color: colors.textMuted }]} maxFontSizeMultiplier={maxFontScale.heading}>Uhr</Text>
               </View>
             </Field>
           </View>
@@ -391,6 +394,7 @@ const styles = StyleSheet.create({
   headerTop: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 40 },
   form: { paddingHorizontal: 24, paddingTop: 28, gap: 16 },
   row: { flexDirection: 'row', gap: 12 },
+  stack: { gap: 12 },
   label: { fontFamily: fonts.medium, fontSize: 14, color: colors.text, marginBottom: 10, marginTop: 8 },
   addPrice: { marginTop: -2, borderColor: colors.border },
   addPriceText: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },

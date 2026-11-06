@@ -10,7 +10,6 @@ import {
   Pressable,
   Share,
   StyleSheet,
-  Text,
   View,
   useWindowDimensions,
   type NativeScrollEvent,
@@ -18,6 +17,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text } from '@/components/Text';
 import { messageOf } from '@/api';
 import { BottomSheet } from '@/components/BottomSheet';
 import { LoadError } from '@/components/LoadError';

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE, type MapStyleElement, type Region } from 'react-native-maps';
 
+import { Text } from '@/components/Text';
 import { zoomToDelta, type EventMapProps } from '@/components/EventMap.types';
 import { HyveLogo } from '@/components/ui';
 import { clusterItems, clusterZoom, zoomForRegion, zoomIntoCluster } from '@/lib/cluster';

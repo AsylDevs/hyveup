@@ -4,8 +4,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
   type StyleProp,
   type TextInputProps,
@@ -14,6 +12,7 @@ import {
 } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
+import { Text, TextInput } from '@/components/Text';
 import { ArrowLeft, ChevronLeft, Eye, EyeOff, type LucideIcon } from '@/components/icons';
 import { drinkSvg, hyveLogoSvg, splashLogoSvg } from '@/components/svg-sources';
 import { colors, fonts, radius, shadow } from '@/theme';
@@ -331,7 +330,8 @@ const styles = StyleSheet.create({
   section: { fontFamily: fonts.semibold, fontSize: 16, color: colors.text },
   sectionAction: { fontFamily: fonts.regular, fontSize: 14, color: colors.primary },
   button: {
-    height: 52,
+    minHeight: 52,
+    paddingVertical: 8,
     borderRadius: radius.md,
     flexDirection: 'row',
     alignItems: 'center',
@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 20,
   },
-  buttonCompact: { height: 40, borderRadius: 10 },
+  buttonCompact: { minHeight: 40, borderRadius: 10 },
   buttonPrimary: { backgroundColor: colors.primary },
   buttonOutline: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
   buttonText: { fontFamily: fonts.medium, fontSize: 18 },
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     outlineStyle: 'none',
   } as unknown as TextStyle,
   chip: {
-    height: 36,
+    minHeight: 36,
     borderRadius: radius.pill,
     paddingHorizontal: 16,
     backgroundColor: '#F0F0F0',
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   chipText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.primary },
-  chipTag: { height: 24, paddingHorizontal: 10, backgroundColor: colors.chip },
+  chipTag: { minHeight: 24, paddingHorizontal: 10, backgroundColor: colors.chip },
   chipTagText: { fontFamily: fonts.regular, fontSize: 12, color: colors.text },
-  chipOutline: { height: 30, paddingHorizontal: 10, backgroundColor: colors.white, borderColor: '#EFEFEF' },
+  chipOutline: { minHeight: 30, paddingHorizontal: 10, backgroundColor: colors.white, borderColor: '#EFEFEF' },
 });

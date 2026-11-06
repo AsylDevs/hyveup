@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
 import { router, useIsFocused } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, Share as RNShare, StyleSheet, Text, View, type ViewToken } from 'react-native';
+import { FlatList, Pressable, Share as RNShare, StyleSheet, View, type ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Text, useLargeText } from '@/components/Text';
 import { DealPill } from '@/components/EventCards';
 import { EventsState } from '@/components/EventsState';
 import { FeedVideo } from '@/components/FeedVideo';
@@ -77,6 +78,9 @@ export default function EntdeckeScreen() {
 function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; height: number; bottomInset: number; playing: boolean }) {
   const liked = useApp((s) => !!s.liked[event.id]);
   const counted = useApp((s) => !!s.likesCounted[event.id]);
+  const large = useLargeText();
+  // The buttons on the right sit above the card, which grows with large system text.
+  const [cardHeight, setCardHeight] = useState(0);
   const toggleLike = useApp((s) => s.toggleLike);
   const open = () => router.push({ pathname: '/event/[id]', params: { id: event.id } });
 
@@ -94,7 +98,7 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
       <Image source={event.feed?.kind === 'image' ? event.feed.source : event.images[0]} accessibilityLabel="" style={StyleSheet.absoluteFill} contentFit="cover" />
       {event.feed?.kind === 'video' ? <FeedVideo uri={event.feed.uri} playing={playing} /> : null}
 
-      <View style={[styles.actions, { bottom: bottomInset + 150 }]}>
+      <View style={[styles.actions, { bottom: bottomInset + Math.max(150, cardHeight + 20) }]}>
         <Pressable onPress={() => toggleLike(event.id)} accessibilityRole="button" accessibilityLabel="Gefällt mir" style={styles.action}>
           <Heart size={30} color={colors.white} fill={liked ? colors.white : 'transparent'} strokeWidth={1.6} />
           <Text style={styles.actionText}>{likeCount(event.likes, liked, counted)}</Text>
@@ -104,9 +108,10 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
         </Pressable>
       </View>
 
-      <Pressable onPress={open} accessibilityRole="button" style={[styles.card, shadow(1), { bottom: bottomInset }]}>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Text style={styles.title} numberOfLines={1}>
+      <Pressable onPress={open} accessibilityRole="button" style={[styles.card, shadow(1), { bottom: bottomInset }]}
+        onLayout={(e) => setCardHeight(e.nativeEvent.layout.height)}>
+        <Row style={[{ justifyContent: 'space-between' }, large && styles.wrap]}>
+          <Text style={styles.title} numberOfLines={large ? 2 : 1}>
             {event.title}
           </Text>
           {event.deal ? <DealPill title={event.deal.title} onPress={open} /> : null}
@@ -115,7 +120,7 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
           <OrgAvatar name={event.organizer.name} logo={event.organizer.logo} size={24} />
           <Text style={styles.meta}>{event.organizer.name}</Text>
         </Row>
-        <Row gap={6} style={{ marginTop: 10 }}>
+        <Row gap={6} style={[{ marginTop: 10 }, styles.wrap]}>
           <Text style={styles.meta}>{formatDate(event.date, 'short')}</Text>
           <View style={styles.sep} />
           <Text style={styles.meta}>{event.start} Uhr</Text>
@@ -147,4 +152,5 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.bold, fontSize: 24, color: colors.text, flexShrink: 1 },
   meta: { fontFamily: fonts.regular, fontSize: 14, color: colors.text },
   sep: { width: 1, height: 14, backgroundColor: colors.text },
+  wrap: { flexWrap: 'wrap', rowGap: 6 },
 });

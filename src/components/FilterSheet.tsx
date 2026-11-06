@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { BottomSheet } from '@/components/BottomSheet';
 import { RangeSlider } from '@/components/RangeSlider';
 import { CalendarDays, MapPin } from '@/components/icons';

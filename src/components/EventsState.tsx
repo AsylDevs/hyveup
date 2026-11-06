@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
 import type { EventsView } from '@/lib/eventsView';
 import { useApp } from '@/store/app';

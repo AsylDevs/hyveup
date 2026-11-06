@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type TextStyle } from 'react-native';
 
+import { maxFontScale, Text, TextInput, type TextInputRef } from '@/components/Text';
 import { FormStep } from '@/components/FormStep';
 import { KeyFilled } from '@/components/Glyphs';
 import { colors, fonts } from '@/theme';
@@ -24,7 +25,7 @@ export function VerifyCode({
   const [code, setCode] = useState('');
   const [focused, setFocused] = useState(false);
   const [seconds, setSeconds] = useState(RESEND_AFTER);
-  const input = useRef<TextInput>(null);
+  const input = useRef<TextInputRef>(null);
 
   useEffect(() => {
     if (seconds <= 0) return;
@@ -47,7 +48,7 @@ export function VerifyCode({
             const active = focused && (i === code.length || (i === LENGTH - 1 && code.length === LENGTH));
             return (
               <View key={i} style={[styles.box, active && styles.boxActive]}>
-                <Text style={styles.digit}>{code[i] ?? ''}</Text>
+                <Text style={styles.digit} maxFontSizeMultiplier={maxFontScale.tight}>{code[i] ?? ''}</Text>
               </View>
             );
           })}

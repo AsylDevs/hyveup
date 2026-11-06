@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { maxFontScale, Text } from '@/components/Text';
 import { Search } from '@/components/icons';
 import { colors, fonts, shadow } from '@/theme';
 
@@ -23,7 +24,7 @@ export function SearchBar({ value, onPress, trailingIcon: Trailing, trailingLabe
         onPress={onPress}
         style={styles.main}>
         <Search size={24} color={colors.text} strokeWidth={1.8} />
-        <Text style={styles.text} numberOfLines={1}>
+        <Text style={styles.text} numberOfLines={1} maxFontSizeMultiplier={maxFontScale.tight}>
           {value}
         </Text>
       </Pressable>
