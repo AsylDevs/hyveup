@@ -172,7 +172,7 @@ async def flow_user_tabs(pg, base):
     dots = await pg.get_by_label('Event anzeigen').count()
     await bubble.first.click()
     await pg.wait_for_function(
-        "n => document.querySelectorAll('[aria-label=\"Event anzeigen\"]').length > n", arg=dots, timeout=8000)
+        "n => document.querySelectorAll('[aria-label^=\"Event anzeigen\"]').length > n", arg=dots, timeout=8000)
     await shot(pg, 'map-zoomed')
     await pg.get_by_label('Listenansicht').click()
     await expect_text(pg, 'Heute')
@@ -574,6 +574,105 @@ async def flow_accessibility(pg, base):
     await axe_check(pg, 'company Profil')
 
 
+# Is the keyboard focus visible? Every control shows the purple ring (public/index.html), text
+# fields their purple border, the date and time fields (invisible inputs) a ring on their box.
+FOCUS_JS = """() => {
+  const el = document.activeElement;
+  if (!el || el === document.body) return null;
+  const ring = e => { const s = getComputedStyle(e); return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 && s.outlineColor === 'rgb(98, 12, 246)'; };
+  const name = (el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.textContent || el.tagName).trim().slice(0, 40);
+  if (ring(el)) return {ok: true, name};
+  if (/^(INPUT|TEXTAREA)$/.test(el.tagName)) {
+    for (let a = el.parentElement, i = 0; a && i < 3; a = a.parentElement, i++) {
+      const s = getComputedStyle(a);
+      if (s.borderTopColor === 'rgb(98, 12, 246)' && parseFloat(s.borderTopWidth) >= 1 || ring(a)) return {ok: true, name};
+    }
+  }
+  return {ok: false, name};
+}"""
+
+
+async def tab_through(pg, where, presses=40):
+    """Presses Tab and fails when a focused control shows no focus; returns the names reached."""
+    names = []
+    for _ in range(presses):
+        await pg.keyboard.press('Tab')
+        info = await pg.evaluate(FOCUS_JS)
+        if info is None:
+            continue
+        if not info['ok']:
+            raise AssertionError(f'no visible keyboard focus on {where}: "{info["name"]}"')
+        names.append(info['name'])
+    return names
+
+
+async def tab_to(pg, label, presses=60):
+    for _ in range(presses):
+        await pg.keyboard.press('Tab')
+        if await pg.evaluate('l => { const e = document.activeElement; return !!e && (e.getAttribute("aria-label") || e.textContent.trim()) === l; }', label):
+            return
+    raise AssertionError(f'Tab never reaches "{label}"')
+
+
+async def flow_keyboard(pg, base):
+    # Signed out: log in with the keyboard alone.
+    await pg.goto(base + '/login')
+    await expect_text(pg, 'Welcome Hyvers!', 15000)
+    await tab_through(pg, '/login', 12)
+    await pg.get_by_placeholder('E-Mail').first.focus()
+    await pg.keyboard.type('emma@hyve.de')
+    await pg.keyboard.press('Tab')
+    await pg.keyboard.type('secret123')
+    await tab_to(pg, 'Login')
+    await pg.keyboard.press('Enter')
+    await expect_path(pg, '/karte')
+    await pg.wait_for_timeout(1500)
+    await tab_through(pg, '/karte', 30)
+    # The filter opens with Enter; the price slider moves with the arrow keys, Home/End and Page
+    # Up/Down; Escape closes the sheet and the focus goes back to the search.
+    await tab_to(pg, 'Suche: München')
+    await pg.keyboard.press('Enter')
+    await expect_text(pg, 'Categories')
+    await pg.wait_for_timeout(500)
+    await tab_through(pg, 'filter sheet', 25)
+    await tab_to(pg, 'Höchstpreis')
+    high = pg.locator('[aria-label="Höchstpreis"]')
+    top = int(await high.get_attribute('aria-valuenow'))
+    await pg.keyboard.press('ArrowLeft')
+    assert int(await high.get_attribute('aria-valuenow')) == top - 1, 'ArrowLeft does not move the price slider'
+    await pg.keyboard.press('Home')
+    low = int(await pg.locator('[aria-label="Mindestpreis"]').get_attribute('aria-valuenow'))
+    assert int(await high.get_attribute('aria-valuenow')) == low + 1, 'Home does not move the price slider'
+    await pg.keyboard.press('End')
+    assert int(await high.get_attribute('aria-valuenow')) == top, 'End does not move the price slider'
+    await pg.keyboard.press('Escape')
+    await pg.wait_for_function('() => ![...document.querySelectorAll("*")].some(e => e.textContent === "Categories" && e.offsetParent)', timeout=5000)
+    assert await pg.evaluate('document.activeElement?.getAttribute("aria-label")') == 'Suche: München', 'focus lost after Escape'
+    # A map dot opens its event card with Enter; the tab bar works with Enter as well.
+    for _ in range(40):
+        await pg.keyboard.press('Tab')
+        if (await pg.evaluate('document.activeElement?.getAttribute("aria-label") || ""')).startswith('Event anzeigen: '):
+            break
+    else:
+        raise AssertionError('Tab never reaches a map dot')
+    await pg.keyboard.press('Enter')
+    await pg.locator('[aria-label^="Event anzeigen: "][aria-pressed="true"]').first.wait_for(timeout=5000)
+    assert await pg.evaluate('document.activeElement?.getAttribute("aria-pressed")') == 'true', 'focus lost after picking a map dot'
+    await tab_to(pg, 'Profil')
+    await pg.keyboard.press('Enter')
+    await expect_path(pg, '/profil')
+    await tab_through(pg, '/profil', 14)
+    # Screens with a back button over a photo: it comes first.
+    for path in ['/event/the-party', '/erstelle', '/organizer/n-club']:
+        await pg.goto(base + path)
+        await pg.wait_for_timeout(2000)
+        names = await tab_through(pg, path, 25)
+        assert names and names[0] == 'Zurück', f'{path}: first stop is "{names[0] if names else None}", not Zurück'
+    await pg.goto(base + '/entdecke')
+    await pg.wait_for_timeout(2000)
+    await tab_through(pg, '/entdecke', 12)
+
+
 # Finds text that is cut off, runs past its box or off the screen. Truncation with "…" is by design.
 CLIPPED_JS = """() => {
   const out = [];
@@ -806,6 +905,7 @@ FLOWS_ALL = [
     ('landing page: waitlist, confirm and unsubscribe links', flow_landing),
     ('accessibility (axe-core, WCAG 2.1 AA) on the main screens and sheets', flow_accessibility),
     ('large system text (200 %): nothing cut off or off screen', flow_large_text),
+    ('keyboard on the web: visible focus, login, filter and price slider, Escape, tab bar', flow_keyboard),
 ]
 FLOWS = [f for f in FLOWS_ALL if not os.environ.get('ONLY') or os.environ['ONLY'] in f[0]]
 

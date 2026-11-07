@@ -114,7 +114,8 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
           <Text style={styles.title} numberOfLines={large ? 2 : 1}>
             {event.title}
           </Text>
-          {event.deal ? <DealPill title={event.deal.title} onPress={open} /> : null}
+          {/* Part of the card's button (no own stop for the keyboard). */}
+          {event.deal ? <DealPill title={event.deal.title} /> : null}
         </Row>
         <Row gap={8} style={{ marginTop: 14 }}>
           <OrgAvatar name={event.organizer.name} logo={event.organizer.logo} size={24} />

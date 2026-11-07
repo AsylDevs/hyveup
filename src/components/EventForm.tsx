@@ -199,15 +199,16 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom + 8 }} keyboardShouldPersistTaps="handled">
-        {/* The cover button lies behind the back button, so the two controls are siblings, not nested. */}
+        {/* The cover button lies behind the back button, so the two controls are siblings, not nested.
+            The back button comes first (keyboard and screen-reader order) and is drawn on top. */}
         <View style={styles.header}>
+          <View pointerEvents="box-none" style={styles.headerTop}>
+            <BackButton tone="white" onPress={onBack} />
+          </View>
           <Pressable onPress={pickCover} accessibilityRole="button" accessibilityLabel={shownCover ? 'Titelbild ändern' : 'Titelbild hinzufügen'} style={[StyleSheet.absoluteFill, styles.coverButton, { paddingTop: insets.top + 16 }]}>
             {shownCover ? <Image source={shownCover} accessibilityLabel="" style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
             {!shownCover ? <ImagePlus size={48} color={colors.white} strokeWidth={1.6} style={{ marginTop: 24 }} /> : null}
           </Pressable>
-          <View pointerEvents="box-none" style={styles.headerTop}>
-            <BackButton tone="white" onPress={onBack} />
-          </View>
         </View>
 
         <View style={styles.form}>
@@ -391,7 +392,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   header: { height: 296, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   coverButton: { alignItems: 'center', justifyContent: 'center' },
-  headerTop: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 40 },
+  headerTop: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 40, zIndex: 1 },
   form: { paddingHorizontal: 24, paddingTop: 28, gap: 16 },
   row: { flexDirection: 'row', gap: 12 },
   stack: { gap: 12 },

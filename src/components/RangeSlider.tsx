@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { Platform, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
+import { bigStep, keyTarget, setThumb } from '@/lib/slider';
 import { colors } from '@/theme';
 
 type Props = {
@@ -33,15 +34,17 @@ export function RangeSlider({ min, max, value, onChange, histogram = [], step = 
     onChange(thumb === 0 ? [Math.min(v, hi - step), hi] : [lo, Math.max(v, lo + step)]);
   };
 
+  const set = (thumb: 0 | 1, v: number) => onChange(setThumb(value, thumb, v, min, max, step));
+
   // VoiceOver / TalkBack: swiping up or down moves a thumb by a twentieth of the range.
-  const nudge = (thumb: 0 | 1, dir: 1 | -1) => {
-    const by = Math.max(step, Math.round((max - min) / 20 / step) * step) * dir;
-    const [lo, hi] = value;
-    onChange(
-      thumb === 0
-        ? [Math.min(Math.max(lo + by, min), hi - step), hi]
-        : [lo, Math.max(Math.min(hi + by, max), lo + step)],
-    );
+  const nudge = (thumb: 0 | 1, dir: 1 | -1) => set(thumb, value[thumb] + bigStep(min, max, step) * dir);
+
+  // Keyboard on the web: arrows, Page Up/Down, Home/End. Returns whether the key was used.
+  const key = (thumb: 0 | 1, k: string) => {
+    const target = keyTarget(k, value[thumb], min, max, step);
+    if (target === null) return false;
+    set(thumb, target);
+    return true;
   };
 
   const lowX = toX(value[0]);
@@ -71,6 +74,7 @@ export function RangeSlider({ min, max, value, onChange, histogram = [], step = 
           onStart={() => setDragFrom(value[0])}
           onMove={(dx) => move(0, dx)}
           onNudge={(dir) => nudge(0, dir)}
+          onKey={(k) => key(0, k)}
         />
         <Thumb
           x={highX}
@@ -79,6 +83,7 @@ export function RangeSlider({ min, max, value, onChange, histogram = [], step = 
           onStart={() => setDragFrom(value[1])}
           onMove={(dx) => move(1, dx)}
           onNudge={(dir) => nudge(1, dir)}
+          onKey={(k) => key(1, k)}
         />
       </View>
     </View>
@@ -92,6 +97,7 @@ function Thumb({
   onStart,
   onMove,
   onNudge,
+  onKey,
 }: {
   x: number;
   label: string;
@@ -99,8 +105,19 @@ function Thumb({
   onStart: () => void;
   onMove: (dx: number) => void;
   onNudge: (dir: 1 | -1) => void;
+  onKey: (key: string) => boolean;
 }) {
   const startX = useRef(0);
+  // react-native-web: a focusable thumb (Tab) that takes the arrow keys.
+  const web =
+    Platform.OS === 'web'
+      ? {
+          focusable: true,
+          onKeyDown: (e: { key: string; preventDefault: () => void }) => {
+            if (onKey(e.key)) e.preventDefault();
+          },
+        }
+      : null;
   return (
     <View
       onStartShouldSetResponder={() => true}
@@ -122,6 +139,7 @@ function Thumb({
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => onNudge(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
       style={[styles.thumb, { left: x - THUMB / 2 }]}
+      {...web}
     />
   );
 }
