@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState, Platform, StyleSheet, View } from 'react-native';
 
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { useReminders } from '@/lib/useReminders';
 import { startApp, useApp } from '@/store/app';
 import { colors } from '@/theme';
@@ -57,6 +58,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="event/[id]" />
       </Stack>
+      <OfflineBanner />
     </>
   );
 

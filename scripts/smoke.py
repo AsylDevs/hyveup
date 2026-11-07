@@ -673,6 +673,19 @@ async def flow_keyboard(pg, base):
     await tab_through(pg, '/entdecke', 12)
 
 
+async def flow_offline(pg, base):
+    # No connection: a pill says so on every screen, what is loaded stays; back online it goes.
+    await login(pg, base, 'emma@hyve.de')
+    await expect_text(pg, 'The Party')
+    await pg.context.set_offline(True)
+    await expect_text(pg, 'Keine Internetverbindung')
+    await pg.get_by_role('tab', name='Entdecke').click()
+    await expect_text(pg, 'Keine Internetverbindung')
+    await shot(pg, 'offline')
+    await pg.context.set_offline(False)
+    await pg.locator('text=Keine Internetverbindung').wait_for(state='detached', timeout=8000)
+
+
 # Finds text that is cut off, runs past its box or off the screen. Truncation with "…" is by design.
 CLIPPED_JS = """() => {
   const out = [];
@@ -906,6 +919,7 @@ FLOWS_ALL = [
     ('accessibility (axe-core, WCAG 2.1 AA) on the main screens and sheets', flow_accessibility),
     ('large system text (200 %): nothing cut off or off screen', flow_large_text),
     ('keyboard on the web: visible focus, login, filter and price slider, Escape, tab bar', flow_keyboard),
+    ('offline: banner while the connection is gone', flow_offline),
 ]
 FLOWS = [f for f in FLOWS_ALL if not os.environ.get('ONLY') or os.environ['ONLY'] in f[0]]
 
