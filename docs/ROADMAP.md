@@ -202,7 +202,7 @@ The app must keep working on mock data until the owner connects a Supabase proje
       (used by `event_cards`, `claim_voucher()` and the new `my_vouchers()`). Same on the mock;
       section 5 of the Nutzungsbedingungen updated. (2026-10-13) Reaches the live database when
       "Nightly work" is merged into `main`.
-- [ ] Empty, loading and error states on every screen. Steps:
+- [x] Empty, loading and error states on every screen (2026-11-07). Steps:
   - [x] Karte (map card and list) and Entdecke (2026-10-27): "Events werden geladen …", an error
         with "Erneut versuchen" (also after 20 s without an answer), "Gerade sind keine Events
         geplant." with "Event erstellen", and "Keine Events für diese Filter." with "Filter
@@ -219,8 +219,12 @@ The app must keep working on mock data until the owner connects a Supabase proje
         deleted. The saves/voucher numbers stay hidden when they fail (a bonus; decided).
   - [x] Reloading the events when the app comes back to the foreground after 5 minutes or after a
         failed load, and when the browser is back online (2026-10-28).
-  - [ ] Offline banner. Needs `expo-network` (native, so a new development build); the error
-        messages with "Erneut versuchen" cover the case until then, so this waits for the next build.
+  - [x] Offline banner (2026-11-07): while the phone or browser has no connection, a dark pill
+        "Keine Internetverbindung" sits under the search bar on every screen (taps go through it);
+        what is loaded stays, and back online the events reload. `expo-network`, so it arrives on
+        phones with the next native build (the reminders need one anyway); live on the web now.
+        Smoke flow switches the browser offline and back. Decided myself: the pill's look (design
+        check list).
 - [x] Simple numbers for organizers on their own profile: how often each event was saved and how
       many vouchers were claimed (the outreach kit promises these). (2026-10-21) The company Profil
       shows "Ihre Events wurden 642× gespeichert und 1 Voucher geholt." above the events and a
@@ -232,14 +236,25 @@ The app must keep working on mock data until the owner connects a Supabase proje
 
 ## 7. Release
 
-- [ ] `eas.json` with development, preview and production profiles; version and build numbers.
+- [x] `eas.json` with development, preview and production profiles; version and build numbers.
       (2026-10-23, PR #12: `preview` and `production` exist, build numbers counted by EAS;
-      a `development` profile is still missing.)
-- [ ] Push notifications (`expo-notifications`) for reminders about liked events.
+      2026-11-07: `development` added, with `expo-dev-client`, internal, Android as APK.)
+- [x] Reminders about saved events (2026-11-07), as local notifications (`expo-notifications`;
+      the phone schedules them, no push server, no token, nothing sent to us). Decided myself
+      (overrule if you like): three hours before the start, never after 21:00 (then 21:00) or
+      before 09:00 (then 19:00 the evening before); "Heute: The Party" / "22:00 Uhr · Club N!,
+      Schwabing"; tapping opens the event. The permission is asked the first time someone saves
+      an event in Entdecke; the reminders follow saves, unsaves, changed times, hiding, blocking
+      and logout; at most 50 (iOS keeps 64). Logic in `src/lib/reminders.ts` (5 unit tests);
+      Datenschutz section 10 says so. Not on the web. Needs the next native build to try; not
+      tested on a phone yet.
+- [ ] Push notifications from the server (an organizer changes or cancels an event, a new event
+      from an organizer you follow): needs push tokens, APNs/FCM keys and a server sender, so
+      after the Apple Developer account.
 - [ ] Error reporting (Sentry).
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
-- [ ] Accessibility pass: labels, contrast, larger font sizes. Steps:
+- [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:
   - [x] Labels, roles and contrast (2026-11-05): every main screen and sheet passes axe-core's
         WCAG 2.1 A/AA check (before: 9 kinds of problems on 13 of 14 screens), and the smoke
         test now runs it on 20 screens and sheets, so new screens can't slip back. Decided myself
@@ -257,7 +272,15 @@ The app must keep working on mock data until the owner connects a Supabase proje
         title, stats running out of the card); all fixed. The web simulates the phones' text size,
         and a new smoke flow checks those screens at 200 % on a small phone. Still worth a look on
         a real phone with the next build.
-  - [ ] Keyboard on the web: the price slider with the arrow keys, visible focus rings.
+  - [x] Keyboard on the web (2026-11-07): one visible focus ring for every control (purple with
+        a white gap, only for keyboard use; date and time fields show it on their box). The
+        price slider's thumbs are reachable with Tab and move with the arrows, Page Up/Down and
+        Home/End (`src/lib/slider.ts`, 3 unit tests). Back button first in the order on the event
+        page and in Erstelle/Bearbeiten; map dots named after their event ("Event anzeigen: The
+        Party") and keeping the focus when picked; Entdecke's deal pill no longer an extra stop.
+        Sheets already trapped the focus and closed with Escape. New smoke flow: log in, filter,
+        slider, Escape, a map dot, the tab bar with the keyboard alone, and a visible focus on
+        every stop of 7 screens.
 - [x] Accept the terms at sign-up: "Mit der Registrierung akzeptierst du unsere Nutzungsbedingungen.
       Wie wir deine Daten verarbeiten, steht in der Datenschutzerklärung." with both links, under
       "Weiter" on the step that creates the account (Anmeldedaten; "Sie" on the company's
@@ -638,3 +661,9 @@ posted or sent to third parties by the nightly runs.
       titles may take two lines, menu rows, buttons and chips grow taller, Datum and Zeit stack in
       Erstelle, and the tab bar, map card, date badges and "Event of the day" grow only to 130 %.
       Is that how the designs should behave, or are there frames for large text?
+      And keyboard focus on the web (2026-11-07): every control shows a 2 px purple ring with a
+      2 px white gap when reached with Tab (not on taps or clicks); text fields keep their purple
+      border. And the offline pill (2026-11-07): a dark pill with a Wi-Fi-off icon and "Keine
+      Internetverbindung" in white Rubik Medium 14, centred under the search bar while there is
+      no connection. And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
+      Club N!, Schwabing". Fine, or are there frames for these?

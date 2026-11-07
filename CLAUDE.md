@@ -77,6 +77,12 @@ only imitates Supabase for the tests; never run it against a real project.
   `src/components/icons.ts`.
 - **Web bundle:** MapLibre loads lazily as its own chunk (`EventMap.web.tsx`). Keep big web-only
   libraries behind `import()` so the first load stays small (entry bundle about 1.5 MB).
+- **Keyboard (web):** `public/index.html` draws one focus ring for every control (`:focus-visible`);
+  don't set `outline: none` or a CSS `transition: all` on focusable elements. The smoke test tabs
+  through the main screens and fails on a stop without a visible focus.
+- **Reminders and offline:** saved events get local notifications (`src/lib/reminders.ts` plans
+  them, `src/lib/notifications.ts` schedules them, `.web.ts` does nothing); `OfflineBanner` uses
+  `expo-network`. Both are native modules: they reach phones only with a new native build.
 - **Web splash:** `public/index.html` is the HTML template (Expo uses it instead of its default). It
   shows a purple splash that `src/app/_layout.tsx` removes once the fonts are loaded.
 - On the web, tab screens stay mounted, so a button text can exist several times in the DOM. In

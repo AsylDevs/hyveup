@@ -3,6 +3,35 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-07 (nightly product run, Saturday 01:57)
+
+- Checked first: no blockers. PR #22 was merged into `main` on Friday, so `nightly` started
+  equal to `main` and tonight opens a new "Nightly work". No new migrations. No sprint entry
+  for Friday evening. Saturday, so a bigger batch: the three open product items that need
+  neither the owner nor a design frame, and that together make one new native build worthwhile.
+- 1. Keyboard on the web (finishes the accessibility pass): one visible purple focus ring for
+  every control (keyboard only), the price slider with arrows / Page Up/Down / Home/End, back
+  buttons first in the tab order, map dots named after their event and keeping the focus,
+  Entdecke's deal pill no extra stop. Sheets already trapped focus and closed with Escape.
+- 2. Reminders for saved events on iOS/Android: local notifications three hours before the
+  start (never after 21:00 or before 09:00), "Heute: The Party · 22:00 Uhr · Club N!,
+  Schwabing", tap opens the event; asked the first time someone saves an event; follows
+  unsaves, edits, hiding, logout. No push server and no data leaves the phone; Datenschutz
+  section 10 says so (Stand November 2026). Plus the `development` EAS profile.
+- 3. Offline banner: "Keine Internetverbindung" pill on every screen while offline, events
+  reload when back (native); live on the web now.
+- Decided myself (overrule if you like): the reminder timing and text, the focus ring and the
+  offline pill's look (all on the design check list).
+- Checks: typecheck, lint, 223 unit tests (8 new), 75 database tests, 18 social tests, web
+  export, smoke test 20/20 (new: keyboard flow with a focus check on every stop, offline flow);
+  screenshots looked at. Web entry bundle +3 kB.
+- Not tested on a phone: reminders and the offline banner need a new native build (new modules
+  `expo-notifications`, `expo-network`, `expo-dev-client`); nothing in the app depends on them
+  working, the web is unaffected. Try them with the next build.
+- Next: text search once the search bar has a field (design question); push from the server
+  after the Apple Developer account; Sentry/PostHog need the owner's accounts.
+- Owner: nothing new.
+
 ## 2026-11-06 (growth run, Friday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:18 UTC), so this run worked freely; it
