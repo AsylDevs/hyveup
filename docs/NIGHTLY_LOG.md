@@ -3,6 +3,27 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-08 (nightly product run, Sunday 01:57)
+
+- Checked first: no blockers. PR #22 is merged, `nightly` is ahead of `main` by Saturday's
+  keyboard, reminders and offline work (no "Nightly work" PR open yet; opened tonight). Sunday,
+  so one focused item.
+- The remaining product items need the owner (Sentry/PostHog accounts, Apple account for push)
+  or a design call (search field). Chose the open "Later" of the report e-mails: Apple and Google
+  expect a reaction to a report within about 24 hours, and a report whose e-mail call was lost
+  (phone offline, app closed) waited until somebody else reported something.
+- What changed: the daily "Live check" (05:23 UTC on `main`) now asks `report-notify`, signed in
+  as its throwaway person, to send any report still waiting, then checks that none is left; a
+  failure is reported without skipping the rest of the check. E-mails go out only if something
+  waits, each report once. No app code, no migration, no new secret.
+- Checks: typecheck, lint, 223 unit tests, 75 database tests, 18 social tests, web export,
+  smoke test 20/20; "Live check" on `nightly` (run 42432577919) 31/31 passed, the new step
+  included. No report was waiting, so the call to the function itself is not exercised until one
+  is; it uses the same session call the app makes.
+- Next: text search once the search field is designed; Sentry/PostHog once the owner has
+  accounts; a heart on the event page (design question).
+- Owner: nothing new.
+
 ## 2026-11-07 (nightly product run, Saturday 01:57)
 
 - Checked first: no blockers. PR #22 was merged into `main` on Friday, so `nightly` started

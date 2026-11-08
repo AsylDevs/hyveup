@@ -305,8 +305,11 @@ The app must keep working on mock data until the owner connects a Supabase proje
       `20261026010000`, `notified_at` + two service-role functions, 2 database tests; 11 unit
       tests). Reports already in the table are mailed with the first new one. Deployed by
       "Supabase functions" on merge; recipient changeable with the function secret `REPORTS_TO`.
-      Datenschutz section 4 says so. Later: a daily check (GitHub Action) so a report is never
-      only mailed with the next one if the app's call is lost.
+      Datenschutz section 4 says so.
+  - [x] Daily safety net (2026-11-08): if the app's call is lost (no connection, app closed), the
+        report no longer waits for the next one. The daily "Live check" asks `report-notify`, with
+        its throwaway person's session, to send whatever is waiting, and fails if anything stays
+        unsent. It mails only when something waits (each report once). No migration, no new secret.
 - [x] Hidden events and blocks saved with the account, and a list in Profil to undo them.
       (2026-10-25) Table `hidden_content` (migration `20261025010000`, own rows only, at most 1000
       per person, removed with the account; 4 database tests). Hiding or blocking while signed in
