@@ -23,6 +23,10 @@ the owner needs to do.
   Roundup #3 re-check; Mon 23 Nov post 9 re-check; Wed 25 Nov Roundup #4 re-check. Then a new
   4-week content plan for December (Christmas, Silvester, semester break).
 - Owner: nothing new.
+- Merge: not done. CI and Vercel were green on the head (9c3c231), the last "Database migrations"
+  run on main (2 Nov) had succeeded, no new migrations, nothing waits on the owner; but the
+  session's permission check refused the merge call again, so PR #23 stays open. Nothing in it is
+  time-critical; merge it when convenient to put the keyboard and offline-banner work live.
 
 ## 2026-11-08 (nightly product run, Sunday 01:57)
 
