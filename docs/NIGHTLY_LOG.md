@@ -6,7 +6,7 @@ the owner needs to do.
 ## 2026-11-08 (nightly product run, Sunday 01:57)
 
 - Checked first: no blockers. PR #22 is merged, `nightly` is ahead of `main` by Saturday's
-  keyboard, reminders and offline work (no "Nightly work" PR open yet; opened tonight). Sunday,
+  keyboard, reminders and offline work (PR #23 "Nightly work" open). Sunday,
   so one focused item.
 - The remaining product items need the owner (Sentry/PostHog accounts, Apple account for push)
   or a design call (search field). Chose the open "Later" of the report e-mails: Apple and Google
