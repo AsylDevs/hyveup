@@ -3,6 +3,27 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-08 (growth run, Sunday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:08 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- Chose Roundup #4 (post 10 of the content plan, Thu 26 Nov): it was the last week of the
+  4-week plan without a ready Reel, and doing it now leaves the Wednesday-before re-check as the
+  only step. The dated re-checks (Roundup #2 on Wed 11 Nov etc.) aren't due yet.
+- What changed: "Erstes Adventswochenende: 5 Ideen" – Polyphia (Zenith, Fr, ab 55 €), Niklas Dee
+  (Backstage Halle, Fr, ab 30 €), Tollwood Winterfestival (Fr–So, Eintritt frei), Dicht &
+  Ergreifend (Kesselhaus, Fr + Sa, ab 59 €), HBz Club Edition (Neuraum, Sa, ab 35 €); 21 s,
+  rendered by `roundup.py`, queued for Thu 26 Nov 18:00 with a hold until the Wed 25 Nov re-check.
+- Decided myself (overrule if you like): the cards show the genre instead of a start time,
+  because tonight only the mvp.de listing could be read (detail pages, tollwood.de and the venues'
+  sites were blocked from the cloud shell); no Sunday card, the caption points to Glühwein on the
+  first Advent instead; Little Big and Nils Landgren left out as too pricey for students.
+- Checks: social queue tests 18/18; frames looked at.
+- Next growth step: Wed 11 Nov Roundup #2 re-check; Fri 13 Nov post 5 re-check; Wed 18 Nov
+  Roundup #3 re-check; Mon 23 Nov post 9 re-check; Wed 25 Nov Roundup #4 re-check. Then a new
+  4-week content plan for December (Christmas, Silvester, semester break).
+- Owner: nothing new.
+
 ## 2026-11-08 (nightly product run, Sunday 01:57)
 
 - Checked first: no blockers. PR #22 is merged, `nightly` is ahead of `main` by Saturday's

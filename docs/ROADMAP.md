@@ -467,7 +467,15 @@ posted or sent to third parties by the nightly runs.
         one exists, delete the hold.
   - [ ] Wed 18 Nov (growth run): re-check Roundup #3 (Beast in Black tickets, Jazzrausch and
         Lakecia Benjamin times, Eisbach Treasures), a partner deal on card 1 if one exists, delete
-        the hold. Then Roundup #4 "Erstes Adventswochenende" for Thu 26 Nov.
+        the hold.
+  - [x] Roundup #4 "Erstes Adventswochenende: 5 Ideen" for Thu 26 Nov 18:00: Polyphia (Zenith),
+        Niklas Dee (Backstage Halle), Tollwood (free), Dicht & Ergreifend (Kesselhaus), HBz Club
+        Edition (Neuraum), from the mvp.de listing; 21 s, rendered by `roundup.py`, queued with a
+        hold. (2026-11-08) The detail pages couldn't be opened from the cloud shell, so the cards
+        show genres instead of start times.
+  - [ ] Wed 25 Nov (growth run): re-check Roundup #4 (start times, sold out, prices; Tollwood
+        hours; a Sunday 29 Nov pick if one exists; NIVO at Sugar Shack ab 18 € as the swap), a
+        partner deal on card 1 if one exists, re-render, delete the hold.
   - [ ] Fri 13 Nov (growth run): re-check post 5's facts (Eisbach open, Tollwood dates, free
         entry), re-render if needed, delete the hold.
   - [ ] Mon 23 Nov (growth run): re-check post 9's markets (dates, hours, Tollwood free entry,

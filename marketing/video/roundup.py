@@ -77,6 +77,26 @@ ROUNDUPS = {
              '18:30 · Jazz · "We Dream"', 'Tickets online', False),
         ],
     },
+    # Roundup #4 (post 10 of the content plan), first Advent weekend 27–29 Nov. Events from the
+    # mvp.de concert listing on 8 Nov (prices "ab", no start times or sold-out flags there, so the
+    # cards show the genre instead of a time); Tollwood from posts 5 and 9 (24.11.–23.12., free).
+    # Re-check Wed 25 Nov: start times, sold out, and a Sunday pick if one turns up.
+    '2026-11-26': {
+        'photo': 'party.jpg',
+        'hook': ['Erstes', 'Advents-', 'wochenende:', '5 Ideen (Nr. 3 gratis)'],
+        'events': [
+            ('FR 27.11.', 'Polyphia', 'Zenith · Lilienthalallee 29',
+             'Instrumental-Rock · Welttournee', 'ab 55 €', False),
+            ('FR 27.11.', 'Niklas Dee', 'Backstage Halle',
+             'Electro · "Keiner kennt mich"-Tour', 'ab 30 €', False),
+            ('FR – SO', 'Tollwood\nWinterfestival', 'Theresienwiese · U4/U5',
+             'erstes Wochenende · Kultur meist gratis', 'Eintritt frei', True),
+            ('FR + SA', 'Dicht &\nErgreifend', 'Kesselhaus · Lilienthalallee 29',
+             'Bairischer Rap · Zweiländerdreieck-Tour', 'ab 59 €', False),
+            ('SA 28.11.', 'HBz Club Edition', 'Neuraum · Arnulfstraße 17',
+             'Hardtekk & Party · "Erinner mich"-Tour', 'ab 35 €', False),
+        ],
+    },
     # Format D ("München-Hacks für Studis"), post 5 of the content plan. Same cards; its own
     # file name and save line. Facts checked 3 Nov on muenchen.de; re-check the Friday before.
     '2026-11-15': {
