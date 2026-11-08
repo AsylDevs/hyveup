@@ -27,17 +27,51 @@ A discovery app is empty without events, and organizers won't post without guest
    they choose, and simple numbers (views, saved, vouchers claimed).
 2. **Then demand, through content.** Turn the event data into short videos and posts ("Was geht am
    Wochenende in München?"). Every post points to the app and every voucher is a reason to install.
-3. **Launch at a semester start.** The next big moment is the LMU/TUM summer semester (mid-April 2027),
-   with welcome weeks and student parties.
+3. **Launch at a semester start, with a quiet beta before it.** The big moment stays the LMU/TUM
+   summer semester (lectures from Mon 12 Apr 2027), with welcome weeks and student parties. But the
+   apps go public earlier, in a quiet beta during the last four weeks of the winter semester
+   (11 Jan – 5 Feb 2027), so the April launch starts with real users, reviews, numbers and content
+   instead of an empty app.
 
-## Phases
+## Timeline (tightened with the owner on 2026-11-08)
 
-| Phase | When | Done when |
+Fixed dates: winter-semester lectures end Fri 5 Feb 2027; Christmas break 24 Dec – 6 Jan; Fasching
+4–9 Feb 2027 (Rosenmontag 8 Feb); exams and semester break 8 Feb – 11 Apr; summer-semester lectures
+start Mon 12 Apr 2027 (LMU and TUM). Google Play needs a closed test with 12+ testers for 14 days
+before the public release; Apple has no such rule, so the Apple Developer Program (99 EUR/year) is
+only paid once iOS is about four weeks from going public.
+
+| Phase | When | Done when (targets) |
 | --- | --- | --- |
-| 0. Make it real | Oct–Nov 2026 | Real accounts and events on Supabase, organizers post with photos, vouchers work, web version live with real Impressum/Datenschutz, TestFlight and Play internal test with friends |
-| 1. Supply in München | Nov 2026–Jan 2027 | 20–30 organizers live, 50+ real events per month, outreach kit and organizer page ready |
-| 2. Demand | Jan–Apr 2027 | TikTok/Instagram running weekly, 1,000 people on the waitlist, app in both stores, launch campaign for the summer semester |
-| 3. Grow and earn | from Apr 2027 | Paid extras for organizers (promoted events, insights), then the next city |
+| 0. Make it real | Oct – mid-Nov 2026 | Real accounts on Supabase, vouchers work, web version with real Impressum/Datenschutz, Play internal test running (done 7 Nov) |
+| 1. Supply sprint | 9 Nov – 20 Dec 2026 | 12 organizers live, 40+ real events for Dec–Jan, Play closed test with 12+ testers done, iOS build in TestFlight |
+| – Holiday | 21 Dec – 6 Jan | Content only (Christmas markets, Silvester roundup); no outreach |
+| 2. Quiet beta | 7 Jan – 9 Feb 2027 | Both apps public (no paid promotion); 20 organizers, 80+ events per month, 300 installs, 50 vouchers claimed, 10 feedback calls with users |
+| 3. Launch prep | 10 Feb – 11 Apr 2027 | 30 organizers, welcome-week partners confirmed (MeUp, Fachschaften, ESN TUMi), 10 campus ambassadors, 1,000 on the waitlist, launch assets ready by 22 Mar |
+| 4. Semester launch | 12 Apr – 9 May 2027 | 1,500 installs, 400 weekly active people, 300 vouchers claimed per month |
+| 5. Grow and earn | from May 2027 | Paid extras for organizers (promoted events, insights), then the next city |
+
+### Deadlines
+
+| Date | What | Who |
+| --- | --- | --- |
+| Mon 9 – Fri 13 Nov | Organizer mails round 1 (drafts in the owner's Gmail since 8 Nov), 2–3 per day; Play closed test sent for review | Owner |
+| Fri 20 Nov | Round 2 (`marketing/outreach/next-10.md`) and round-1 follow-ups; Supabase and Vercel DPAs signed, "[Prüfen: …]" placeholders gone from Datenschutz, hyveup.de switched to real accounts | Owner, nightly runs prepare |
+| Fri 27 Nov | Round 3 (organizers 21–30, in person for bars); 12+ Android testers opted in via hyveup-testers@googlegroups.com | Owner |
+| Mon 30 Nov | Checkpoint: 5 organizers live, 20+ real events | |
+| Fri 11 Dec | Apply for Play production access (14 days after 12 testers opted in) | Owner |
+| Mon 14 Dec | Pay the Apple Developer Program; Google/Apple login buttons work (incl. Sign in with Apple) or are hidden | Owner, nightly runs |
+| Sun 20 Dec | Checkpoint: 12 organizers live, 40+ events for Dec–Jan, iOS in TestFlight | |
+| Thu 7 Jan | Both apps public in the stores | Owner |
+| Mon 11 Jan | Beta announcement to the waitlist, partners' channels and Instagram | Owner, growth runs |
+| 4 – 9 Feb | Fasching roundup and deals | Growth runs |
+| Fri 5 Feb | Checkpoint: beta targets above; decide what to fix before April | |
+| Mon 1 Mar | Welcome-week partners confirmed; ambassadors recruited | Owner |
+| Mon 22 Mar | Launch campaign ready: Reels, flyers, posters, store texts updated | Growth runs, owner |
+| Mon 12 Apr | Semester launch | |
+
+If a checkpoint is missed by more than a week, the next phase moves by the same amount; the
+semester launch on 12 Apr stays fixed.
 
 ## Channels, in order of expected value
 
