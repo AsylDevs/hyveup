@@ -23,6 +23,9 @@ the owner needs to do.
 - Next growth step: Wed 11 Nov Roundup #2 re-check; Fri 13 Nov post 5 re-check; then the second
   organizer list.
 - Owner: nothing new (send rounds 1–2 as planned; round 3 from 23 Nov).
+- Merge: not done. CI and Vercel green on the head (e6c3f0b), last "Database migrations" run on
+  main (2 Nov) succeeded, no new migrations, nothing waits on the owner; but the session's
+  permission check refused the merge call again, so PR #23 stays open for the owner to merge.
 
 ## 2026-11-09 (nightly product run, Monday 01:57)
 
