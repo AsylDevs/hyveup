@@ -3,6 +3,31 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-09 (nightly product run, Monday 01:57)
+
+- Checked first: no blockers. `nightly` merged `main` (the Android Maps key fix, PR #24, and the
+  tightened timeline, PR #25). PR #23 "Nightly work" is still open. Monday, so one focused item.
+- Phase 1 (supply sprint) starts today: the target is 12 organizers and 40+ real events by
+  20 Dec. Bars and clubs mostly run weekly nights, and posting the same night again meant filling
+  the whole form each week. So tonight: copying an own event.
+- What changed: "Als neues Event kopieren" in Event bearbeiten opens the form filled with the
+  event, dated the same weekday one week later (or the next such day from today), with a muted
+  line "Kopie von „…“: Bilder, Preise und Deal sind übernommen. Prüf Datum und Zeit." ("Sie" for
+  companies). Cover, feed picture/video, prices and deal come along unless changed; on Supabase
+  the uploaded files are copied in the account's own folder, so deleting one event never breaks
+  the other. No migration, no new native module. Fixed on the way: mock event ids could clash
+  when two events with the same title were saved in the same millisecond.
+- Decided myself (overrule if you like): the button's place (above "Event löschen") and the
+  one-week default; added to the design check list.
+- Checks: typecheck, lint, 229 unit tests (6 new), 75 database tests, 18 social tests, web export,
+  smoke test 20/20 (the edit flow now copies, checks the form and date, deletes the original and
+  keeps the copy); screenshot looked at. "Live check" on `nightly` (run 42543709543) passed
+  31/31, including the new step that copies the throwaway event on the live project and checks
+  both covers in storage.
+- Next: "repeat weekly for N weeks" in one go and the button on the company Profil cards; text
+  search once the search field is designed; Sentry/PostHog once the owner has accounts.
+- Owner: nothing new.
+
 ## 2026-11-08 (growth run, Sunday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:08 UTC), so this run worked freely; it

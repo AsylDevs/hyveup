@@ -143,6 +143,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
       uploaded files. Only the creator sees the pencil (sample events have none). No migration
       needed: the database already allowed this (now covered by 2 more database tests).
 
+- [x] Copy an own event as a new one (2026-11-09), for the weekly nights bars and clubs run (Phase 1:
+      organizers should post their next weeks in a minute). "Als neues Event kopieren" in Event
+      bearbeiten opens the form filled with the event, dated the same weekday one week later (or the
+      next such day from today), with a muted line "Kopie von „…“: Bilder, Preise und Deal sind
+      übernommen. Prüf Datum und Zeit." Cover, feed item, prices and deal come along unless changed;
+      on Supabase the uploaded files are copied in the account's folder, so deleting one event never
+      breaks the other. No migration. Live check copies its throwaway event too. Decided myself
+      (overrule if you like): the button's place and the one-week default (design check list).
+      Later: "repeat weekly for N weeks" in one go, and the same button on the company Profil cards.
+
 ## 6. Discovery
 
 - [ ] Search and filters run on the server; marker clustering on the map. Steps:
@@ -681,5 +691,6 @@ posted or sent to third parties by the nightly runs.
       2 px white gap when reached with Tab (not on taps or clicks); text fields keep their purple
       border. And the offline pill (2026-11-07): a dark pill with a Wi-Fi-off icon and "Keine
       Internetverbindung" in white Rubik Medium 14, centred under the search bar while there is
-      no connection. And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
+      no connection. And "Als neues Event kopieren" (2026-11-09): an outline button above "Event
+      löschen" in Event bearbeiten; the copy form has a muted line on top. And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
       Club N!, Schwabing". Fine, or are there frames for these?
