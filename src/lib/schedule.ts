@@ -44,6 +44,19 @@ export function endsNextDay(start: string | null, end: string | null) {
   return !!start && !!end && minutes(end) < minutes(start);
 }
 
+/**
+ * The date suggested for a copy of an event ("Als neues Event kopieren"): the same weekday one week
+ * later, or the first such day from today on when that is already past. Weekly nights at a bar are
+ * the usual reason to copy.
+ */
+export function nextWeekSameDay(day: string, now = new Date()) {
+  const today = toDate(isoDay(now));
+  const next = toDate(day);
+  do next.setDate(next.getDate() + 7);
+  while (next < today);
+  return isoDay(next);
+}
+
 /** How far ahead an event may be planned. */
 export const MAX_YEARS_AHEAD = 2;
 

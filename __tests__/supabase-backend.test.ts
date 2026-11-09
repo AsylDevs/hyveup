@@ -168,13 +168,14 @@ type Result = { data: unknown; error: unknown };
 
 /**
  * Records every query-builder call and answers with the given result (or the one for the table in
- * `options.tables`). Storage uploads are recorded too and fail with `options.uploadError`.
+ * `options.tables`). Storage uploads and copies are recorded too and fail with `options.uploadError` /
+ * `options.copyError`.
  */
 function fakeClient(
   result: Result,
   session: unknown = null,
   files: Record<string, { name: string; id: string | null }[]> = {},
-  options: { tables?: Record<string, Result>; uploadError?: unknown } = {},
+  options: { tables?: Record<string, Result>; uploadError?: unknown; copyError?: unknown } = {},
 ) {
   const calls: unknown[][] = [];
   const chainFor = (answer: Result): unknown => {
@@ -222,6 +223,10 @@ function fakeClient(
         remove: async (paths: string[]) => {
           calls.push(['remove', bucket, paths]);
           return { data: [], error: null };
+        },
+        copy: async (from: string, to: string) => {
+          calls.push(['copy', bucket, from, to]);
+          return options.copyError ? { data: null, error: options.copyError } : { data: { path: to }, error: null };
         },
         upload: async (path: string, body: Uint8Array, opts: unknown) => {
           calls.push(['upload', bucket, path, Array.from(body), opts]);
@@ -405,6 +410,92 @@ describe('creating an event with a photo on Supabase', () => {
     await createSupabaseBackend(URL, 'key', client).events.create({ ...input, coverUri: 'https://example.com/a.jpg', coverData: null });
     expect(calls.some(([name]) => name === 'upload')).toBe(false);
     expect(calls).toContainEqual(['insert', { event_id: eventId, url: 'https://example.com/a.jpg', position: 0 }]);
+  });
+});
+
+describe('copying an own event on Supabase', () => {
+  const sourceId = '99999999-2222-3333-4444-555555555555';
+  const newId = '11111111-2222-3333-4444-555555555555';
+  const input: NewEventInput = {
+    title: 'Jazz im Keller',
+    tagline: '',
+    description: 'Jeden Donnerstag',
+    category: 'kultur',
+    date: '2026-11-19',
+    start: '20:00',
+    end: '23:00',
+    venue: 'Café Kosmos',
+    district: 'Maxvorstadt',
+    city: 'München',
+    address: 'Dachauer Str. 7, 80335 München',
+    coordinate: { latitude: 48.1445, longitude: 11.5568 },
+    prices: [{ label: 'Eintritt', amount: 0 }],
+    copyMediaFrom: sourceId,
+  };
+  const tables = (createdBy: string | null) => ({
+    profiles: { data: { id: 'u1', account_type: 'user', first_name: 'Emma', last_name: 'S', username: 'emma', bio: '', city: 'München' }, error: null },
+    organizers: { data: null, error: null },
+    events: { data: { id: newId }, error: null },
+    event_media: {
+      data: [
+        { id: 'm0', url: 'u1/cover-old.jpg', kind: 'image', position: 0 },
+        { id: 'm9', url: 'u1/feed-old.mov', kind: 'video', position: 100 },
+      ],
+      error: null,
+    },
+    event_cards: { data: card({ id: sourceId, created_by: createdBy }), error: null },
+  });
+  const session = { user: { id: 'u1' } };
+
+  it('copies cover and feed files into the own folder and links the copies', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, session, {}, { tables: tables('u1') });
+    await createSupabaseBackend(URL, 'key', client).events.create(input);
+    const copies = calls.filter(([name]) => name === 'copy');
+    expect(copies).toHaveLength(2);
+    const [cover, feed] = copies;
+    expect(cover.slice(0, 3)).toEqual(['copy', 'event-media', 'u1/cover-old.jpg']);
+    expect(cover[3]).toMatch(/^u1\/cover-[0-9a-z]+-[0-9a-z]{6}\.jpg$/);
+    expect(feed[2]).toBe('u1/feed-old.mov');
+    expect(feed[3]).toMatch(/^u1\/feed-[0-9a-z]+-[0-9a-z]{6}\.mov$/);
+    expect(calls.indexOf(feed)).toBeLessThan(calls.findIndex((c) => c[0] === 'from' && c[1] === 'events'));
+    expect(calls).toContainEqual(['insert', { event_id: newId, url: cover[3], position: 0 }]);
+    expect(calls).toContainEqual(['insert', { event_id: newId, url: feed[3], kind: 'video', position: 100 }]);
+    expect(calls.find((c) => c[0] === 'insert' && (c[1] as { title?: string }).title)?.[1]).not.toHaveProperty('copyMediaFrom');
+  });
+
+  it('takes a new cover and no feed when they were changed, and reuses bundled photos', async () => {
+    const bundled = tables('u1');
+    bundled.event_media.data = [{ id: 'm0', url: 'bundled:party', kind: 'image', position: 0 }];
+    const reused = fakeClient({ data: null, error: null }, session, {}, { tables: bundled });
+    await createSupabaseBackend(URL, 'key', reused.client).events.create(input);
+    expect(reused.calls.some(([name]) => name === 'copy')).toBe(false);
+    expect(reused.calls).toContainEqual(['insert', { event_id: newId, url: 'bundled:party', position: 0 }]);
+
+    const changed = fakeClient({ data: null, error: null }, session, {}, { tables: tables('u1') });
+    await createSupabaseBackend(URL, 'key', changed.client).events.create({ ...input, coverUri: 'file:///c.jpg', coverData: 'AQID', feed: null });
+    expect(changed.calls.some(([name]) => name === 'copy')).toBe(false);
+    expect(changed.calls.filter(([name]) => name === 'upload')).toHaveLength(1);
+  });
+
+  it("refuses someone else's event and removes the copies when the event is refused", async () => {
+    const other = fakeClient({ data: null, error: null }, session, {}, { tables: tables('u2') });
+    await expect(createSupabaseBackend(URL, 'key', other.client).events.create(input)).rejects.toMatchObject({ code: 'not_allowed' });
+    expect(other.calls.some(([name]) => name === 'copy' || name === 'upload')).toBe(false);
+
+    const refused = { ...tables('u1'), events: { data: null, error: { code: '42501', message: 'denied' } } };
+    const { client, calls } = fakeClient({ data: null, error: null }, session, {}, { tables: refused });
+    await expect(createSupabaseBackend(URL, 'key', client).events.create(input)).rejects.toBeTruthy();
+    const copied = calls.filter(([name]) => name === 'copy').map((c) => c[3]);
+    expect(calls).toContainEqual(['remove', 'event-media', copied]);
+  });
+
+  it('fails with a German message when a file cannot be copied, leaving nothing behind', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, session, {}, { tables: tables('u1'), copyError: { message: 'Object not found' } });
+    await expect(createSupabaseBackend(URL, 'key', client).events.create(input)).rejects.toMatchObject({
+      code: 'network',
+      message: expect.stringContaining('Bilder des Events'),
+    });
+    expect(calls).not.toContainEqual(['from', 'events']);
   });
 });
 

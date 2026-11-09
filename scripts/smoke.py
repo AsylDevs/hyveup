@@ -275,7 +275,28 @@ async def flow_edit_delete_event(pg, base):
     await pg.wait_for_function("() => !document.querySelector('[aria-label=\"Feed-Datei entfernen\"]')", timeout=8000)
     await click_top(pg, 'div', 'Änderungen speichern')
     await pg.wait_for_function('p => location.pathname === p', arg=event_path, timeout=8000)
-    # Delete asks once more, then the event is gone.
+    # "Als neues Event kopieren": the form comes filled, one week later; the copy gets its own page.
+    await pg.get_by_label('Event bearbeiten').click()
+    await expect_path(pg, '/event-edit/')
+    await click_top(pg, 'div', 'Als neues Event kopieren')
+    await expect_path(pg, '/event-copy/')
+    await expect_text(pg, 'Kopie von „Edited Test Event“')
+    assert await pg.locator('input[placeholder="Titel..."] >> visible=true').input_value() == 'Edited Test Event', 'copy not filled'
+    assert await pg.locator('input[placeholder="Code"] >> visible=true').input_value() == 'EDIT1', 'copy lost the deal'
+    week_later = (datetime.date.today() + datetime.timedelta(days=10)).isoformat()
+    assert await pg.locator('input[aria-label="Datum wählen"] >> visible=true').input_value() == week_later, 'copy not a week later'
+    await shot(pg, 'event-copy')
+    await click_top(pg, 'div', 'Event erstellen')
+    await pg.wait_for_function("p => location.pathname.startsWith('/event/') && location.pathname !== p", arg=event_path, timeout=8000)
+    copy_path = await pg.evaluate('location.pathname')
+    await expect_text(pg, 'Edited Test Event')
+    await expect_text(pg, 'Freigetränk')
+    # Back from the copy goes to the original, not to the form.
+    await pg.go_back()
+    await pg.wait_for_function("() => !location.pathname.startsWith('/event-copy/')", timeout=8000)
+    await pg.goto(base + event_path)
+    await expect_text(pg, 'Edited Test Event', 15000)
+    # Delete asks once more, then the event is gone (the copy stays).
     await pg.get_by_label('Event bearbeiten').click()
     await expect_path(pg, '/event-edit/')
     await click_top(pg, 'div', 'Event löschen')
@@ -284,9 +305,13 @@ async def flow_edit_delete_event(pg, base):
     await expect_path(pg, '/karte')
     await pg.goto(base + event_path)
     await expect_text(pg, 'Event nicht gefunden.', 15000)
-    # Sample events can't be edited.
+    await pg.goto(base + copy_path)
+    await expect_text(pg, 'Edited Test Event', 15000)
+    # Sample events can't be edited or copied.
     await pg.goto(base + '/event-edit/the-party')
     await expect_text(pg, 'Nur wer das Event erstellt hat, kann es bearbeiten.', 15000)
+    await pg.goto(base + '/event-copy/the-party')
+    await expect_text(pg, 'Nur wer das Event erstellt hat, kann es kopieren.', 15000)
 
 
 async def flow_voucher(pg, base):
@@ -902,7 +927,7 @@ async def flow_landing(pg, base):
 FLOWS_ALL = [
     ('onboarding → login', flow_onboarding),
     ('user login, tabs and create event with address search', flow_user_tabs),
-    ('edit and delete an own event', flow_edit_delete_event),
+    ('edit, copy and delete an own event', flow_edit_delete_event),
     ('remembers the login after a restart, logout forgets it', flow_remembers_login),
     ('legal pages from the login screen and by direct link', flow_legal_without_account),
     ('event page and organizer profile', flow_event),

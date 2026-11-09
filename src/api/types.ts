@@ -67,6 +67,12 @@ export type NewEventInput = Omit<HyveEvent, 'id' | 'organizer' | 'likes' | 'imag
   coverData?: string | null;
   /** The "Feed" picture or video: a new one replaces the old, null removes it, missing keeps it. */
   feed?: NewFeedMedia | null;
+  /**
+   * Only for `create`: the id of an own event this one copies ("Als neues Event kopieren"). Its
+   * cover comes along unless `coverData`/`coverUri` is given, its feed item unless `feed` is given
+   * (null: none). Uploaded files are copied, so deleting either event leaves the other intact.
+   */
+  copyMediaFrom?: string;
 };
 
 export type MapBounds = { north: number; south: number; east: number; west: number };
