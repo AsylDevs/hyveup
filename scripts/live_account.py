@@ -377,17 +377,45 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
         await expect_text(pg, f'Live-Check {tag} (geändert)')
         await until(lambda: admin.rows('events', f'id=eq.{event_id}&title=eq.{urllib.parse.quote(f"Live-Check {tag} (geändert)")}&select=id'),
                     'new title not saved')
+        # "Als neues Event kopieren": the copy gets its own copy of the cover file in storage.
         await pg.get_by_label('Event bearbeiten').click()
         await expect_path(pg, '/event-edit/')
-        await expect_text(pg, 'Event löschen', 20000)
-        await click_top(pg, 'div', 'Event löschen')
-        await expect_text(pg, 'Möchtest du dieses Event wirklich löschen?')
-        await pg.wait_for_timeout(400)  # the dialog fades in
-        await click_top(pg, 'div', 'Endgültig löschen')
-        await expect_path(pg, '/karte')
-        await until(lambda: admin.rows('events', f'id=eq.{event_id}&select=id') == [], 'event still there after deleting')
+        await expect_text(pg, 'Als neues Event kopieren', 20000)
+        await click_top(pg, 'div', 'Als neues Event kopieren')
+        await expect_path(pg, '/event-copy/')
+        await pg.locator('input[placeholder="Titel..."] >> visible=true').wait_for(timeout=20000)
+        await click_top(pg, 'div', 'Event erstellen')
+        await pg.wait_for_function("p => location.pathname.startsWith('/event/') && location.pathname !== p",
+                                   arg=f'/event/{event_id}', timeout=30000)
+        copy_id = (await pg.evaluate('location.pathname')).split('/')[-1]
+        state['copy'] = copy_id
+        await until(lambda: len(admin.files('event-media', state['uid'])) == 2, 'cover not copied in storage')
+        copy_media = admin.rows('event_media', f'event_id=eq.{copy_id}&select=url')
+        own_media = admin.rows('event_media', f'event_id=eq.{event_id}&select=url')
+        if not copy_media or {m['url'] for m in copy_media} & {m['url'] for m in own_media}:
+            raise AssertionError(f'copy does not have its own cover: {copy_media} vs {own_media}')
+
+        async def delete(eid):
+            await pg.goto(base + f'/event-edit/{eid}')
+            await expect_text(pg, 'Event löschen', 20000)
+            await click_top(pg, 'div', 'Event löschen')
+            await expect_text(pg, 'Möchtest du dieses Event wirklich löschen?')
+            await pg.wait_for_timeout(400)  # the dialog fades in
+            await click_top(pg, 'div', 'Endgültig löschen')
+            await expect_path(pg, '/karte')
+            await until(lambda: admin.rows('events', f'id=eq.{eid}&select=id') == [], 'event still there after deleting')
+
+        # Deleting the original leaves the copy and its photo.
+        await delete(event_id)
+        await until(lambda: len(admin.files('event-media', state['uid'])) == 1, "original's cover left in storage")
+        await pg.goto(base + f'/event/{copy_id}')
+        await expect_text(pg, f'Live-Check {tag} (geändert)', 20000)
+        await pg.wait_for_function(
+            "() => [...document.querySelectorAll('img')].some(i => i.src.includes('/storage/') && i.naturalWidth > 0)",
+            timeout=20000)
+        await delete(copy_id)
         await until(lambda: admin.files('event-media', state['uid']) == [], 'cover photo left in storage')
-        return 'title changed, event and its photo deleted'
+        return 'title changed, copied with its own photo, both deleted with their photos'
 
     async def profile_picture(pg):
         await pg.goto(base + '/profile-edit')
@@ -554,7 +582,7 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
         ('signed in: like an event', like),
         ('signed in: claim a voucher', voucher),
         ('signed in: Erstelle with a cover photo', create_event),
-        ('signed in: edit and delete the event', edit_delete_event),
+        ('signed in: edit, copy and delete the event', edit_delete_event),
         ('signed in: Profil bearbeiten (text and picture)', profile_picture),
         ('signed in: password reset with the e-mail code', password_reset),
         ('signed in: Konto löschen', delete_account),
