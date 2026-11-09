@@ -3,6 +3,27 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-09 (growth run, Monday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:10 UTC), so this run worked freely; it
+  changed only `marketing/` and `docs/` (no app code).
+- Chose round 3 of the organizer outreach: Phase 1 (12 partners by 20 Dec) started today and
+  supply is the bottleneck; the timeline wants round 3 out by Fri 27 Nov, "in person for bars",
+  and it was the only outreach step not written yet. The Reel re-checks aren't due until Wed.
+- What changed: `marketing/outreach/round-3.md` with the last ten of the 30: seven ready mails
+  (ArtSpace, STROM, Rote Sonne, Neuraum, Harry Klein, Fachschaft Medizin LMU, Fachschaft BGU TUM)
+  and three bar visits (Mister B's, Barschwein, Kilian's) with a 30-second opener, what to bring
+  and a "Danke für gestern" mail; send plan Mon 23 – Fri 27 Nov; sources. Events checked on public
+  listings: Rote Sonne 28.11./4.12./11.12., STROM WesGhost 3.12., Neuraum HBz 28.11., Kilian's
+  karaoke Tue + Sun 21:00. Harry Klein, Barschwein and BGU had nothing checkable from the cloud.
+- Decided myself (overrule if you like): bars by visit, clubs by mail (booking teams decide
+  there); ArtSpace and STROM first as the most likely yeses; Kilian's and Barschwein optional,
+  with replacements listed. Added a roadmap item for a second list of 30 organizers in case fewer
+  than 5 of the first 30 say yes by the end of November.
+- Next growth step: Wed 11 Nov Roundup #2 re-check; Fri 13 Nov post 5 re-check; then the second
+  organizer list.
+- Owner: nothing new (send rounds 1–2 as planned; round 3 from 23 Nov).
+
 ## 2026-11-09 (nightly product run, Monday 01:57)
 
 - Checked first: no blockers. `nightly` merged `main` (the Android Maps key fix, PR #24, and the

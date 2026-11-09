@@ -398,6 +398,15 @@ posted or sent to third parties by the nightly runs.
       for the rest, a send plan Mon 9 – Fri 13 Nov next to round 1's follow-ups. (2026-11-02)
       Next: round 3 (Neuraum, Harry Klein, Rote Sonne, more Fachschaften) once the first answers
       show what works.
+- [x] Round 3 of the outreach, the last 10 of the list (`marketing/outreach/round-3.md`): mails
+      for ArtSpace, STROM, Rote Sonne, Neuraum, Harry Klein and the Fachschaften Medizin LMU and
+      BGU TUM; the three bars (Mister B's, Barschwein, Kilian's) as visits with a 30-second opener
+      and a "thanks for yesterday" mail. Events checked for Rote Sonne (28.11., 4.12., 11.12.),
+      STROM (WesGhost 3.12.), Neuraum (HBz 28.11.), Kilian's karaoke (Tue/Sun); send plan Mon 23 –
+      Fri 27 Nov. (2026-11-09)
+- [ ] A second list of 30 München organizers (HM student council, LMU Fachschaften BWL/Jura,
+      Hochschulsport, more workshop studios and bars in Maxvorstadt/Glockenbach), so Phase 1 can
+      still reach 12 partners if fewer than 5 of the first 30 say yes by the end of November.
 - [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
       answers to the likely questions and objections (user numbers, honest; cost later; "already on
       Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the
