@@ -558,7 +558,12 @@ posted or sent to third parties by the nightly runs.
       `marketing/store/listing.md`, "Testers for the closed test"); collect their Gmail addresses
       privately. Google needs 12 testers opted in for 14 days before the public Play release, so
       starting early saves two weeks later. (2026-10-23)
-- [ ] Google Maps API key for Android release builds.
+- [x] Google Maps API key for Android release builds. (2026-11-08) Key "hyve up Android (Maps)" in
+      the Google Cloud project HiveUp, restricted to the Maps SDK for Android and `com.hyveup.app`
+      (SHA-1 of the Play app signing key and of the EAS upload key); billing account linked, budget
+      alert at 5 USD/month. The key lives in the EAS environment variable
+      `GOOGLE_MAPS_ANDROID_API_KEY` (production + preview, sensitive) and `app.config.js` passes it to
+      the `react-native-maps` config plugin. Build 2 (1.0.0) had no key and would crash on Karte.
 - [ ] Google and Apple sign-in setup (OAuth client IDs).
 - [x] Company details for Impressum and Datenschutz. (2026-10-14) The owner runs hyve up as a
       private person for now, so legal form, register and VAT ID stay empty. Name (Assylbek
