@@ -9,6 +9,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState, Platform, StyleSheet, View } from 'react-native';
 
+import { OfflineBanner } from '@/components/OfflineBanner';
+import { useReminders } from '@/lib/useReminders';
 import { startApp, useApp } from '@/store/app';
 import { colors } from '@/theme';
 
@@ -37,6 +39,9 @@ export default function RootLayout() {
     };
   }, []);
 
+  // Reminders for saved events on iOS and Android (nothing on the web).
+  useReminders(loaded || !!error);
+
   useEffect(() => {
     if (!loaded && !error) return;
     SplashScreen.hideAsync();
@@ -53,6 +58,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="event/[id]" />
       </Stack>
+      <OfflineBanner />
     </>
   );
 

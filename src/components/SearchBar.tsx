@@ -52,7 +52,8 @@ const styles = StyleSheet.create({
     paddingLeft: 24,
     paddingRight: 20,
   },
-  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, height: '100%' },
+  // The radius only shapes the keyboard focus ring on the web; the pill itself is drawn by `bar`.
+  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, height: '100%', borderRadius: 28 },
   text: { fontFamily: fonts.medium, fontSize: 18, color: colors.text, flex: 1 },
   trailing: { paddingLeft: 12, height: '100%', justifyContent: 'center' },
 });

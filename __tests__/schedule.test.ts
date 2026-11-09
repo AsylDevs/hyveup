@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { checkSchedule, endsNextDay, germanDay, hhmmOf, isoDay, suggestEnd, toDate } from '@/lib/schedule';
+import { checkSchedule, endsNextDay, germanDay, hhmmOf, isoDay, nextWeekSameDay, suggestEnd, toDate } from '@/lib/schedule';
 
 // Saturday, 17 October 2026, 15:20 local time.
 const now = new Date(2026, 9, 17, 15, 20);
@@ -24,6 +24,20 @@ describe('suggestEnd and endsNextDay', () => {
     expect(endsNextDay('22:00', '03:00')).toBe(true);
     expect(endsNextDay('18:00', '22:00')).toBe(false);
     expect(endsNextDay(null, '03:00')).toBe(false);
+  });
+});
+
+describe('nextWeekSameDay', () => {
+  it('suggests the same weekday a week later, never a day in the past', () => {
+    // Thursday 22 Oct (future) → Thursday 29 Oct.
+    expect(nextWeekSameDay('2026-10-22', now)).toBe('2026-10-29');
+    // Saturday 10 Oct (a week ago) → today, Saturday 17 Oct.
+    expect(nextWeekSameDay('2026-10-10', now)).toBe('2026-10-17');
+    // Thursday 1 Oct (long past) → the next Thursday, 22 Oct.
+    expect(nextWeekSameDay('2026-10-01', now)).toBe('2026-10-22');
+    // Across the change from summer to winter time and the year's end.
+    expect(nextWeekSameDay('2026-10-24', now)).toBe('2026-10-31');
+    expect(nextWeekSameDay('2026-12-31', now)).toBe('2027-01-07');
   });
 });
 

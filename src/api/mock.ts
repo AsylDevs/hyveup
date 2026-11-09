@@ -379,13 +379,17 @@ export function createMockBackend(): Backend {
         const companyOrganizer = allOrganizers(data).find((o) => o.id === profile.organizerId);
         const organizer: Organizer = companyOrganizer ?? { id: `user:${profile.id}`, name: profile.firstName || 'Hyver' };
         // The mock keeps the photo on the device (its local URI) instead of uploading it.
-        const { coverUri, coverData: _coverData, feed, ...fields } = input;
+        const { coverUri, coverData: _coverData, feed, copyMediaFrom, ...fields } = input;
+        // A copy of an own event takes its cover and feed item unless new ones were picked.
+        const source = copyMediaFrom ? ownEvent(data, profile, copyMediaFrom) : undefined;
+        const copiedFeed = source && feed === undefined ? source.feed : undefined;
         const event: HyveEvent = {
           ...fields,
-          id: `${slug(input.title) || 'event'}-${Date.now().toString(36)}`,
+          // Random part: a copy has the same title and may be saved in the same millisecond.
+          id: `${slug(input.title) || 'event'}-${Date.now().toString(36)}${randomId().slice(0, 3)}`,
           organizer,
-          images: [coverUri ? { uri: coverUri } : eventImages.workshop],
-          ...(feed ? { feed: feedOf(feed) } : {}),
+          images: [coverUri ? { uri: coverUri } : (source?.images[0] ?? eventImages.workshop)],
+          ...(feed ? { feed: feedOf(feed) } : copiedFeed ? { feed: copiedFeed } : {}),
           likes: 0,
           createdBy: profile.id,
         };
@@ -396,7 +400,7 @@ export function createMockBackend(): Backend {
       async update(id, input) {
         const { data, profile } = await requireSession();
         const current = ownEvent(data, profile, id);
-        const { coverUri, coverData: _coverData, feed, ...fields } = input;
+        const { coverUri, coverData: _coverData, feed, copyMediaFrom: _copy, ...fields } = input;
         const { feed: currentFeed, ...rest } = current;
         const nextFeed = feed === undefined ? currentFeed : feed ? feedOf(feed) : undefined;
         const event: HyveEvent = {

@@ -30,9 +30,10 @@ function loadMapLib() {
   return mapLib;
 }
 
-function dotElement(selected: boolean, onClick?: () => void) {
+function dotElement(title: string, selected: boolean, onClick?: () => void) {
   const el = document.createElement('button');
-  el.setAttribute('aria-label', 'Event anzeigen');
+  el.setAttribute('aria-label', `Event anzeigen: ${title}`);
+  el.setAttribute('aria-pressed', String(selected));
   const size = selected ? 26 : 19;
   Object.assign(el.style, {
     width: `${size}px`,
@@ -43,7 +44,8 @@ function dotElement(selected: boolean, onClick?: () => void) {
     boxShadow: selected ? '0 2px 8px rgba(98,12,246,0.45)' : 'none',
     padding: '0',
     cursor: 'pointer',
-    transition: 'all 150ms ease',
+    // Not `all`: the keyboard focus ring should appear at once.
+    transition: 'width 150ms ease, height 150ms ease, border-width 150ms ease',
   });
   if (onClick) {
     el.addEventListener('click', (ev) => {
@@ -156,12 +158,14 @@ export function EventMap({
     const m = map.current;
     const maplibregl = lib.current;
     if (!ready || !m || !maplibregl) return;
+    // Markers are rebuilt below; a keyboard user keeps the focus on the same dot or bubble.
+    const focused = markers.current.find((mk) => mk.getElement() === document.activeElement)?.getElement().getAttribute('aria-label');
     markers.current.forEach((mk) => mk.remove());
     markers.current = clusters.map((c) => {
       const selected = c.items.some((e) => e.id === selectedId);
       const element =
         c.items.length === 1
-          ? dotElement(selected, () => onSelect.current?.(c.items[0].id))
+          ? dotElement(c.items[0].title, selected, () => onSelect.current?.(c.items[0].id))
           : clusterElement(c.items.length, selected, () => {
               const target = zoomIntoCluster(c, m.getZoom());
               if (target) m.flyTo({ center: [target.center.longitude, target.center.latitude], zoom: target.zoom, duration: 450 });
@@ -175,6 +179,9 @@ export function EventMap({
           .setLngLat([userLocation.longitude, userLocation.latitude])
           .addTo(m),
       );
+    }
+    if (focused) {
+      markers.current.find((mk) => mk.getElement().getAttribute('aria-label') === focused)?.getElement().focus({ preventScroll: true });
     }
   }, [ready, clusters, selectedId, userLocation]);
 

@@ -143,6 +143,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
       uploaded files. Only the creator sees the pencil (sample events have none). No migration
       needed: the database already allowed this (now covered by 2 more database tests).
 
+- [x] Copy an own event as a new one (2026-11-09), for the weekly nights bars and clubs run (Phase 1:
+      organizers should post their next weeks in a minute). "Als neues Event kopieren" in Event
+      bearbeiten opens the form filled with the event, dated the same weekday one week later (or the
+      next such day from today), with a muted line "Kopie von „…“: Bilder, Preise und Deal sind
+      übernommen. Prüf Datum und Zeit." Cover, feed item, prices and deal come along unless changed;
+      on Supabase the uploaded files are copied in the account's folder, so deleting one event never
+      breaks the other. No migration. Live check copies its throwaway event too. Decided myself
+      (overrule if you like): the button's place and the one-week default (design check list).
+      Later: "repeat weekly for N weeks" in one go, and the same button on the company Profil cards.
+
 ## 6. Discovery
 
 - [ ] Search and filters run on the server; marker clustering on the map. Steps:
@@ -202,7 +212,7 @@ The app must keep working on mock data until the owner connects a Supabase proje
       (used by `event_cards`, `claim_voucher()` and the new `my_vouchers()`). Same on the mock;
       section 5 of the Nutzungsbedingungen updated. (2026-10-13) Reaches the live database when
       "Nightly work" is merged into `main`.
-- [ ] Empty, loading and error states on every screen. Steps:
+- [x] Empty, loading and error states on every screen (2026-11-07). Steps:
   - [x] Karte (map card and list) and Entdecke (2026-10-27): "Events werden geladen …", an error
         with "Erneut versuchen" (also after 20 s without an answer), "Gerade sind keine Events
         geplant." with "Event erstellen", and "Keine Events für diese Filter." with "Filter
@@ -219,8 +229,12 @@ The app must keep working on mock data until the owner connects a Supabase proje
         deleted. The saves/voucher numbers stay hidden when they fail (a bonus; decided).
   - [x] Reloading the events when the app comes back to the foreground after 5 minutes or after a
         failed load, and when the browser is back online (2026-10-28).
-  - [ ] Offline banner. Needs `expo-network` (native, so a new development build); the error
-        messages with "Erneut versuchen" cover the case until then, so this waits for the next build.
+  - [x] Offline banner (2026-11-07): while the phone or browser has no connection, a dark pill
+        "Keine Internetverbindung" sits under the search bar on every screen (taps go through it);
+        what is loaded stays, and back online the events reload. `expo-network`, so it arrives on
+        phones with the next native build (the reminders need one anyway); live on the web now.
+        Smoke flow switches the browser offline and back. Decided myself: the pill's look (design
+        check list).
 - [x] Simple numbers for organizers on their own profile: how often each event was saved and how
       many vouchers were claimed (the outreach kit promises these). (2026-10-21) The company Profil
       shows "Ihre Events wurden 642× gespeichert und 1 Voucher geholt." above the events and a
@@ -232,14 +246,25 @@ The app must keep working on mock data until the owner connects a Supabase proje
 
 ## 7. Release
 
-- [ ] `eas.json` with development, preview and production profiles; version and build numbers.
+- [x] `eas.json` with development, preview and production profiles; version and build numbers.
       (2026-10-23, PR #12: `preview` and `production` exist, build numbers counted by EAS;
-      a `development` profile is still missing.)
-- [ ] Push notifications (`expo-notifications`) for reminders about liked events.
+      2026-11-07: `development` added, with `expo-dev-client`, internal, Android as APK.)
+- [x] Reminders about saved events (2026-11-07), as local notifications (`expo-notifications`;
+      the phone schedules them, no push server, no token, nothing sent to us). Decided myself
+      (overrule if you like): three hours before the start, never after 21:00 (then 21:00) or
+      before 09:00 (then 19:00 the evening before); "Heute: The Party" / "22:00 Uhr · Club N!,
+      Schwabing"; tapping opens the event. The permission is asked the first time someone saves
+      an event in Entdecke; the reminders follow saves, unsaves, changed times, hiding, blocking
+      and logout; at most 50 (iOS keeps 64). Logic in `src/lib/reminders.ts` (5 unit tests);
+      Datenschutz section 10 says so. Not on the web. Needs the next native build to try; not
+      tested on a phone yet.
+- [ ] Push notifications from the server (an organizer changes or cancels an event, a new event
+      from an organizer you follow): needs push tokens, APNs/FCM keys and a server sender, so
+      after the Apple Developer account.
 - [ ] Error reporting (Sentry).
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
-- [ ] Accessibility pass: labels, contrast, larger font sizes. Steps:
+- [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:
   - [x] Labels, roles and contrast (2026-11-05): every main screen and sheet passes axe-core's
         WCAG 2.1 A/AA check (before: 9 kinds of problems on 13 of 14 screens), and the smoke
         test now runs it on 20 screens and sheets, so new screens can't slip back. Decided myself
@@ -257,7 +282,15 @@ The app must keep working on mock data until the owner connects a Supabase proje
         title, stats running out of the card); all fixed. The web simulates the phones' text size,
         and a new smoke flow checks those screens at 200 % on a small phone. Still worth a look on
         a real phone with the next build.
-  - [ ] Keyboard on the web: the price slider with the arrow keys, visible focus rings.
+  - [x] Keyboard on the web (2026-11-07): one visible focus ring for every control (purple with
+        a white gap, only for keyboard use; date and time fields show it on their box). The
+        price slider's thumbs are reachable with Tab and move with the arrows, Page Up/Down and
+        Home/End (`src/lib/slider.ts`, 3 unit tests). Back button first in the order on the event
+        page and in Erstelle/Bearbeiten; map dots named after their event ("Event anzeigen: The
+        Party") and keeping the focus when picked; Entdecke's deal pill no longer an extra stop.
+        Sheets already trapped the focus and closed with Escape. New smoke flow: log in, filter,
+        slider, Escape, a map dot, the tab bar with the keyboard alone, and a visible focus on
+        every stop of 7 screens.
 - [x] Accept the terms at sign-up: "Mit der Registrierung akzeptierst du unsere Nutzungsbedingungen.
       Wie wir deine Daten verarbeiten, steht in der Datenschutzerklärung." with both links, under
       "Weiter" on the step that creates the account (Anmeldedaten; "Sie" on the company's
@@ -282,8 +315,11 @@ The app must keep working on mock data until the owner connects a Supabase proje
       `20261026010000`, `notified_at` + two service-role functions, 2 database tests; 11 unit
       tests). Reports already in the table are mailed with the first new one. Deployed by
       "Supabase functions" on merge; recipient changeable with the function secret `REPORTS_TO`.
-      Datenschutz section 4 says so. Later: a daily check (GitHub Action) so a report is never
-      only mailed with the next one if the app's call is lost.
+      Datenschutz section 4 says so.
+  - [x] Daily safety net (2026-11-08): if the app's call is lost (no connection, app closed), the
+        report no longer waits for the next one. The daily "Live check" asks `report-notify`, with
+        its throwaway person's session, to send whatever is waiting, and fails if anything stays
+        unsent. It mails only when something waits (each report once). No migration, no new secret.
 - [x] Hidden events and blocks saved with the account, and a list in Profil to undo them.
       (2026-10-25) Table `hidden_content` (migration `20261025010000`, own rows only, at most 1000
       per person, removed with the account; 4 database tests). Hiding or blocking while signed in
@@ -362,6 +398,15 @@ posted or sent to third parties by the nightly runs.
       for the rest, a send plan Mon 9 – Fri 13 Nov next to round 1's follow-ups. (2026-11-02)
       Next: round 3 (Neuraum, Harry Klein, Rote Sonne, more Fachschaften) once the first answers
       show what works.
+- [x] Round 3 of the outreach, the last 10 of the list (`marketing/outreach/round-3.md`): mails
+      for ArtSpace, STROM, Rote Sonne, Neuraum, Harry Klein and the Fachschaften Medizin LMU and
+      BGU TUM; the three bars (Mister B's, Barschwein, Kilian's) as visits with a 30-second opener
+      and a "thanks for yesterday" mail. Events checked for Rote Sonne (28.11., 4.12., 11.12.),
+      STROM (WesGhost 3.12.), Neuraum (HBz 28.11.), Kilian's karaoke (Tue/Sun); send plan Mon 23 –
+      Fri 27 Nov. (2026-11-09)
+- [ ] A second list of 30 München organizers (HM student council, LMU Fachschaften BWL/Jura,
+      Hochschulsport, more workshop studios and bars in Maxvorstadt/Glockenbach), so Phase 1 can
+      still reach 12 partners if fewer than 5 of the first 30 say yes by the end of November.
 - [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
       answers to the likely questions and objections (user numbers, honest; cost later; "already on
       Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the
@@ -441,7 +486,15 @@ posted or sent to third parties by the nightly runs.
         one exists, delete the hold.
   - [ ] Wed 18 Nov (growth run): re-check Roundup #3 (Beast in Black tickets, Jazzrausch and
         Lakecia Benjamin times, Eisbach Treasures), a partner deal on card 1 if one exists, delete
-        the hold. Then Roundup #4 "Erstes Adventswochenende" for Thu 26 Nov.
+        the hold.
+  - [x] Roundup #4 "Erstes Adventswochenende: 5 Ideen" for Thu 26 Nov 18:00: Polyphia (Zenith),
+        Niklas Dee (Backstage Halle), Tollwood (free), Dicht & Ergreifend (Kesselhaus), HBz Club
+        Edition (Neuraum), from the mvp.de listing; 21 s, rendered by `roundup.py`, queued with a
+        hold. (2026-11-08) The detail pages couldn't be opened from the cloud shell, so the cards
+        show genres instead of start times.
+  - [ ] Wed 25 Nov (growth run): re-check Roundup #4 (start times, sold out, prices; Tollwood
+        hours; a Sunday 29 Nov pick if one exists; NIVO at Sugar Shack ab 18 € as the swap), a
+        partner deal on card 1 if one exists, re-render, delete the hold.
   - [ ] Fri 13 Nov (growth run): re-check post 5's facts (Eisbach open, Tollwood dates, free
         entry), re-render if needed, delete the hold.
   - [ ] Mon 23 Nov (growth run): re-check post 9's markets (dates, hours, Tollwood free entry,
@@ -643,3 +696,10 @@ posted or sent to third parties by the nightly runs.
       titles may take two lines, menu rows, buttons and chips grow taller, Datum and Zeit stack in
       Erstelle, and the tab bar, map card, date badges and "Event of the day" grow only to 130 %.
       Is that how the designs should behave, or are there frames for large text?
+      And keyboard focus on the web (2026-11-07): every control shows a 2 px purple ring with a
+      2 px white gap when reached with Tab (not on taps or clicks); text fields keep their purple
+      border. And the offline pill (2026-11-07): a dark pill with a Wi-Fi-off icon and "Keine
+      Internetverbindung" in white Rubik Medium 14, centred under the search bar while there is
+      no connection. And "Als neues Event kopieren" (2026-11-09): an outline button above "Event
+      löschen" in Event bearbeiten; the copy form has a muted line on top. And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
+      Club N!, Schwabing". Fine, or are there frames for these?

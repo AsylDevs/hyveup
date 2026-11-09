@@ -17,6 +17,7 @@ import { formatDate, type HyveEvent } from '@/data/events';
 import { eventsView } from '@/lib/eventsView';
 import { applyFilters } from '@/lib/filters';
 import { likeCount } from '@/lib/saved';
+import { askForReminders } from '@/lib/useReminders';
 import { useApp, useEvents } from '@/store/app';
 import { colors, fonts, radius, shadow } from '@/theme';
 
@@ -83,6 +84,11 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
   const [cardHeight, setCardHeight] = useState(0);
   const toggleLike = useApp((s) => s.toggleLike);
   const open = () => router.push({ pathname: '/event/[id]', params: { id: event.id } });
+  const like = () => {
+    // Saving an event is the moment to ask for reminders (iOS/Android, once).
+    if (!liked) void askForReminders();
+    return toggleLike(event.id);
+  };
 
   const share = async () => {
     try {
@@ -99,7 +105,7 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
       {event.feed?.kind === 'video' ? <FeedVideo uri={event.feed.uri} playing={playing} /> : null}
 
       <View style={[styles.actions, { bottom: bottomInset + Math.max(150, cardHeight + 20) }]}>
-        <Pressable onPress={() => toggleLike(event.id)} accessibilityRole="button" accessibilityLabel="Gefällt mir" style={styles.action}>
+        <Pressable onPress={like} accessibilityRole="button" accessibilityLabel="Gefällt mir" style={styles.action}>
           <Heart size={30} color={colors.white} fill={liked ? colors.white : 'transparent'} strokeWidth={1.6} />
           <Text style={styles.actionText}>{likeCount(event.likes, liked, counted)}</Text>
         </Pressable>
@@ -114,7 +120,8 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
           <Text style={styles.title} numberOfLines={large ? 2 : 1}>
             {event.title}
           </Text>
-          {event.deal ? <DealPill title={event.deal.title} onPress={open} /> : null}
+          {/* Part of the card's button (no own stop for the keyboard). */}
+          {event.deal ? <DealPill title={event.deal.title} /> : null}
         </Row>
         <Row gap={8} style={{ marginTop: 14 }}>
           <OrgAvatar name={event.organizer.name} logo={event.organizer.logo} size={24} />

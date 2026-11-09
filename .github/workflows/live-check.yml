@@ -3,7 +3,8 @@
 # answer, that map, feed, event page and login work in a browser, and (with the secret
 # SUPABASE_ACCESS_TOKEN) that a throwaway account can sign up, like, claim a voucher, create, edit
 # and delete an event with a photo, reset its password and delete itself (scripts/live_account.py;
-# no e-mail is sent, the account and its files are removed at the end). The nightly runs' cloud workspace can't reach supabase.co, so this runs here.
+# the account and its files are removed at the end). The same run sends the owner any report
+# ("Melden") whose e-mail the app's call never triggered, so none waits longer than a day. The nightly runs' cloud workspace can't reach supabase.co, so this runs here.
 # Results are annotations on the run (and the job summary).
 name: Live check
 

@@ -7,7 +7,7 @@ import { Text } from '@/components/Text';
 import { messageOf, type HyveEvent } from '@/api';
 import { EventForm } from '@/components/EventForm';
 import { LoadError } from '@/components/LoadError';
-import { Trash } from '@/components/icons';
+import { Copy, Trash } from '@/components/icons';
 import { BackButton, Button } from '@/components/ui';
 import { fetchEvent, useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
@@ -87,6 +87,12 @@ export default function EventEdit() {
 
   const footer = (
     <View style={styles.danger}>
+      <Button
+        variant="outline"
+        title="Als neues Event kopieren"
+        icon={<Copy size={16} color={colors.text} />}
+        onPress={() => router.push({ pathname: '/event-copy/[id]', params: { id: event.id } })}
+      />
       {confirming ? (
         <>
           <Text style={styles.confirm}>

@@ -94,6 +94,7 @@ export function EventMap({
               key={`${c.key}:${selected}`}
               coordinate={c.coordinate}
               onPress={() => onSelectEvent?.(c.items[0].id)}
+              accessibilityLabel={`Event anzeigen: ${c.items[0].title}`}
               tracksViewChanges={false}
               anchor={{ x: 0.5, y: 0.5 }}>
               <View style={[styles.dot, selected && styles.dotSelected]} />

@@ -79,6 +79,9 @@ function check(result: { error: unknown }) {
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 /** Storage buckets with per-account folders (`<user id>/...`), see the initial migration. */
+/** Media taken over from another event (`copyMedia`). */
+type CopiedMedia = { cover?: string; feed?: { url: string; kind: 'image' | 'video' }; files: string[] };
+
 export const UPLOAD_BUCKETS = ['event-media', 'avatars', 'logos'] as const;
 const PAGE = 1000;
 
@@ -240,10 +243,42 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
   const uploadedPaths = (urls: string[]) => urls.filter(isUploadedPath);
 
   async function mediaOf(eventId: string) {
-    const rows = unwrap(await supabase.from('event_media').select('id, url, position').eq('event_id', eventId)) as
-      | { id: string; url: string; position: number }[]
+    const rows = unwrap(await supabase.from('event_media').select('id, url, kind, position').eq('event_id', eventId)) as
+      | { id: string; url: string; kind?: 'image' | 'video'; position: number }[]
       | null;
     return rows ?? [];
+  }
+
+  /**
+   * The cover and/or feed item of an own event for a copy of it. Uploaded files are copied inside
+   * the account's folder (deleting one event must not break the other); bundled photos and remote
+   * links are reused as they are. `files` lists the new copies, to remove if the copy fails.
+   */
+  async function copyMedia(eventId: string, userId: string, want: { cover: boolean; feed: boolean }): Promise<CopiedMedia> {
+    const result: CopiedMedia = { files: [] };
+    if (!want.cover && !want.feed) return result;
+    const media = await mediaOf(eventId);
+    const copy = async (url: string, to: string) => {
+      if (!isUploadedPath(url)) return url;
+      const { error } = await supabase.storage.from('event-media').copy(url, to);
+      if (error) throw new ApiError('Die Bilder des Events konnten nicht übernommen werden. Bitte prüfe deine Verbindung und versuche es noch einmal.', 'network');
+      result.files.push(to);
+      return to;
+    };
+    try {
+      const cover = want.cover ? media.find((m) => m.position === 0) : undefined;
+      if (cover) result.cover = await copy(cover.url, coverPath(userId));
+      const feed = want.feed ? media.find((m) => m.position === FEED_POSITION) : undefined;
+      if (feed) {
+        const kind = feed.kind ?? 'image';
+        const extension = kind === 'image' ? 'jpg' : /\.mov$/i.test(feed.url) ? 'mov' : 'mp4';
+        result.feed = { url: await copy(feed.url, feedPath(userId, extension)), kind };
+      }
+    } catch (e) {
+      await removeFiles(result.files);
+      throw e;
+    }
+    return result;
   }
 
   /** Removes files from the event-media bucket; a leftover file is not worth failing over. */
@@ -421,12 +456,18 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
       async create(input: NewEventInput) {
         const user = await requireUser();
         const profile = await loadProfile(user);
+        // A copy of an own event: checked before anything is uploaded.
+        const source = input.copyMediaFrom ? await ownEvent(input.copyMediaFrom, user.id) : null;
         // The photo goes up first: if that fails, no event without its photo is left behind.
         const coverFile = input.coverData ? await uploadCover(user.id, input.coverData) : null;
         let feedFile: string | null = null;
+        let copied: CopiedMedia = { files: [] };
         let inserted: { id: string };
         try {
           feedFile = await uploadFeed(user.id, input.feed);
+          if (source) {
+            copied = await copyMedia(source.id, user.id, { cover: !coverFile && !input.coverUri, feed: input.feed === undefined });
+          }
           inserted = unwrap(
             await supabase
               .from('events')
@@ -435,19 +476,21 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
               .single(),
           ) as { id: string };
         } catch (e) {
-          await removeFiles([coverFile, feedFile].filter((f): f is string => !!f));
+          await removeFiles([coverFile, feedFile, ...copied.files].filter((f): f is string => !!f));
           throw e;
         }
         if (input.deal) {
           unwrap(await supabase.from('deals').insert({ event_id: inserted.id, ...input.deal }));
         }
         // Uploaded photos are stored as their path in the bucket; remote images are linked directly.
-        const coverUrl = coverFile ?? (input.coverUri && /^https?:\/\//.test(input.coverUri) ? input.coverUri : null);
+        const coverUrl = coverFile ?? (input.coverUri && /^https?:\/\//.test(input.coverUri) ? input.coverUri : null) ?? copied.cover ?? null;
         if (coverUrl) {
           unwrap(await supabase.from('event_media').insert({ event_id: inserted.id, url: coverUrl, position: 0 }));
         }
         if (feedFile && input.feed) {
           unwrap(await supabase.from('event_media').insert({ event_id: inserted.id, url: feedFile, kind: input.feed.kind, position: FEED_POSITION }));
+        } else if (copied.feed) {
+          unwrap(await supabase.from('event_media').insert({ event_id: inserted.id, url: copied.feed.url, kind: copied.feed.kind, position: FEED_POSITION }));
         }
         const event = await getEvent(inserted.id);
         if (!event) throw new ApiError('Das Event wurde gespeichert, konnte aber nicht geladen werden.', 'unknown');

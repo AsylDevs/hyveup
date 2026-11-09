@@ -15,7 +15,8 @@ the nightly runs can't reach *.supabase.co. Three parts:
 
 3. Only with SUPABASE_ACCESS_TOKEN set: a throwaway account signs up, likes, claims a voucher,
    creates, edits and deletes an event with a photo, sets a profile picture, resets its password
-   and deletes itself (scripts/live_account.py). No e-mail is sent and nothing is left behind.
+   and deletes itself (scripts/live_account.py). Nothing is left behind, and the only e-mail it can
+   cause goes to the owner: reports ("Melden") whose e-mail was never sent are sent now.
 
 Parts 1 and 2 write nothing. Each result is printed and, on GitHub, also written as an annotation
 (readable with the check-runs API, unlike the job log).

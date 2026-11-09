@@ -36,6 +36,8 @@ type Props = {
   onBack: () => void;
   /** Under the button, e.g. "Event löschen" when editing. */
   footer?: ReactNode;
+  /** A muted line above the title field, e.g. what a copy took over. */
+  notice?: string;
 };
 
 /** Saved when the description is left empty. */
@@ -47,7 +49,7 @@ const formatAmount = (amount: number) => String(amount).replace('.', ',');
  * The Create Event form from Figma ("Erstelle"), also used to edit an own event. Keeps the cover
  * and the map position of an edited event unless they are changed.
  */
-export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Props) {
+export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, notice }: Props) {
   const insets = useSafeAreaInsets();
   // Large system text: Datum and Zeit don't fit side by side, so Zeit goes below.
   const large = useLargeText();
@@ -199,18 +201,20 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer }: Pr
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom + 8 }} keyboardShouldPersistTaps="handled">
-        {/* The cover button lies behind the back button, so the two controls are siblings, not nested. */}
+        {/* The cover button lies behind the back button, so the two controls are siblings, not nested.
+            The back button comes first (keyboard and screen-reader order) and is drawn on top. */}
         <View style={styles.header}>
+          <View pointerEvents="box-none" style={styles.headerTop}>
+            <BackButton tone="white" onPress={onBack} />
+          </View>
           <Pressable onPress={pickCover} accessibilityRole="button" accessibilityLabel={shownCover ? 'Titelbild ändern' : 'Titelbild hinzufügen'} style={[StyleSheet.absoluteFill, styles.coverButton, { paddingTop: insets.top + 16 }]}>
             {shownCover ? <Image source={shownCover} accessibilityLabel="" style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
             {!shownCover ? <ImagePlus size={48} color={colors.white} strokeWidth={1.6} style={{ marginTop: 24 }} /> : null}
           </Pressable>
-          <View pointerEvents="box-none" style={styles.headerTop}>
-            <BackButton tone="white" onPress={onBack} />
-          </View>
         </View>
 
         <View style={styles.form}>
+          {notice ? <Text style={styles.notice}>{notice}</Text> : null}
           <TextField variant="filled" placeholder="Titel..." value={title} onChangeText={setTitle} />
           <TextField variant="filled" placeholder="Beschreibung..." value={description} onChangeText={setDescription} multilineHeight={190} />
 
@@ -391,7 +395,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   header: { height: 296, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   coverButton: { alignItems: 'center', justifyContent: 'center' },
-  headerTop: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 40 },
+  headerTop: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 16, paddingTop: 40, zIndex: 1 },
   form: { paddingHorizontal: 24, paddingTop: 28, gap: 16 },
   row: { flexDirection: 'row', gap: 12 },
   stack: { gap: 12 },
@@ -407,6 +411,7 @@ const styles = StyleSheet.create({
   timeBox: { minHeight: 48, borderRadius: 10, backgroundColor: colors.white, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 6 },
   timePart: { minWidth: 44 },
   timeUnit: { fontFamily: fonts.regular, fontSize: 15, color: colors.text },
+  notice: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   hint: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted, marginTop: -8 },
   error: { fontFamily: fonts.regular, fontSize: 13, color: '#D92D20' },
 });

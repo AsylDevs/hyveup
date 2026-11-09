@@ -17,6 +17,12 @@ logo, publishes an event with a deal (numbers on its Profil) and deletes itself.
 
 Left out on purpose: "Melden" (reports are kept after an account is deleted and every new report
 is e-mailed to the owner).
+
+Reports the owner was never told about: the app asks the Edge Function "report-notify" to e-mail
+each new report, but if that call is lost (no connection, app closed) the report waits until the
+next one. So once a day, right after signing up, the person's session asks the function to send
+whatever is waiting; it e-mails the owner only if there is something (each report once), and the
+check confirms that nothing is left unsent.
 """
 import asyncio
 import datetime
@@ -33,6 +39,8 @@ EMAIL_DOMAIN = 'hyveup.de'
 BUCKETS = ('event-media', 'avatars', 'logos')
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 PHOTON = 'https://photon.komoot.io/api/'
+# The public (publishable) key the web build uses; the live check's workflow sets it.
+ANON_KEY = os.environ.get('EXPO_PUBLIC_SUPABASE_ANON_KEY', '')
 
 TOP_JS = """([sel, text]) => {
   const els = [...document.querySelectorAll(sel)].filter(d => text === null || (d.textContent === text && d.children.length === 0));
@@ -263,6 +271,43 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
             raise AssertionError(f'profile has {p}')
         return 'profile made by the sign-up trigger'
 
+    def session_token():
+        """An access token for the throwaway person (password grant with the public key)."""
+        req = urllib.request.Request(
+            url + '/auth/v1/token?grant_type=password',
+            data=json.dumps({'email': email, 'password': password}).encode(), method='POST',
+            headers={'apikey': ANON_KEY, 'Content-Type': 'application/json', 'Accept': 'application/json'})
+        with urllib.request.urlopen(req, timeout=20) as res:
+            return json.load(res)['access_token']
+
+    def call_report_notify(access_token):
+        req = urllib.request.Request(url + '/functions/v1/report-notify', data=b'{}', method='POST', headers={
+            'apikey': ANON_KEY, 'Authorization': f'Bearer {access_token}', 'Content-Type': 'application/json'})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as res:
+                return res.status, json.loads(res.read() or b'null')
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode(errors='replace')[:200]
+
+    async def unsent_reports(pg):
+        query = 'notified_at=is.null&status=eq.open&select=id,created_at&order=created_at'
+        waiting = await asyncio.to_thread(admin.rows, 'reports', query)
+        if not waiting:
+            return 'no report waiting for its e-mail'
+        if not ANON_KEY:
+            raise AssertionError(f'{len(waiting)} report(s) not e-mailed yet, and no public key to ask report-notify')
+        token = await asyncio.to_thread(session_token)
+        status, body = await asyncio.to_thread(call_report_notify, token)
+        if status != 200 or not isinstance(body, dict) or body.get('status') != 'ok':
+            raise AssertionError(f'{len(waiting)} report(s) not e-mailed yet; report-notify answered HTTP {status} {body}')
+        ids = {r['id'] for r in waiting}
+        left = [r for r in await asyncio.to_thread(admin.rows, 'reports', query) if r['id'] in ids]
+        if left or body.get('failed'):
+            raise AssertionError(f'{len(left)} of {len(waiting)} waiting report(s) still not e-mailed '
+                                 f'(report-notify: sent {body.get("sent")}, failed {body.get("failed")})')
+        oldest = min(r['created_at'] for r in waiting)[:16].replace('T', ' ')
+        return f'e-mailed {body.get("sent")} report(s) that were waiting (oldest from {oldest} UTC)'
+
     async def like(pg):
         await pg.goto(base + '/entdecke')
         await pg.locator('[aria-label="Gefällt mir"] >> visible=true').first.wait_for(timeout=20000)
@@ -332,17 +377,45 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
         await expect_text(pg, f'Live-Check {tag} (geändert)')
         await until(lambda: admin.rows('events', f'id=eq.{event_id}&title=eq.{urllib.parse.quote(f"Live-Check {tag} (geändert)")}&select=id'),
                     'new title not saved')
+        # "Als neues Event kopieren": the copy gets its own copy of the cover file in storage.
         await pg.get_by_label('Event bearbeiten').click()
         await expect_path(pg, '/event-edit/')
-        await expect_text(pg, 'Event löschen', 20000)
-        await click_top(pg, 'div', 'Event löschen')
-        await expect_text(pg, 'Möchtest du dieses Event wirklich löschen?')
-        await pg.wait_for_timeout(400)  # the dialog fades in
-        await click_top(pg, 'div', 'Endgültig löschen')
-        await expect_path(pg, '/karte')
-        await until(lambda: admin.rows('events', f'id=eq.{event_id}&select=id') == [], 'event still there after deleting')
+        await expect_text(pg, 'Als neues Event kopieren', 20000)
+        await click_top(pg, 'div', 'Als neues Event kopieren')
+        await expect_path(pg, '/event-copy/')
+        await pg.locator('input[placeholder="Titel..."] >> visible=true').wait_for(timeout=20000)
+        await click_top(pg, 'div', 'Event erstellen')
+        await pg.wait_for_function("p => location.pathname.startsWith('/event/') && location.pathname !== p",
+                                   arg=f'/event/{event_id}', timeout=30000)
+        copy_id = (await pg.evaluate('location.pathname')).split('/')[-1]
+        state['copy'] = copy_id
+        await until(lambda: len(admin.files('event-media', state['uid'])) == 2, 'cover not copied in storage')
+        copy_media = admin.rows('event_media', f'event_id=eq.{copy_id}&select=url')
+        own_media = admin.rows('event_media', f'event_id=eq.{event_id}&select=url')
+        if not copy_media or {m['url'] for m in copy_media} & {m['url'] for m in own_media}:
+            raise AssertionError(f'copy does not have its own cover: {copy_media} vs {own_media}')
+
+        async def delete(eid):
+            await pg.goto(base + f'/event-edit/{eid}')
+            await expect_text(pg, 'Event löschen', 20000)
+            await click_top(pg, 'div', 'Event löschen')
+            await expect_text(pg, 'Möchtest du dieses Event wirklich löschen?')
+            await pg.wait_for_timeout(400)  # the dialog fades in
+            await click_top(pg, 'div', 'Endgültig löschen')
+            await expect_path(pg, '/karte')
+            await until(lambda: admin.rows('events', f'id=eq.{eid}&select=id') == [], 'event still there after deleting')
+
+        # Deleting the original leaves the copy and its photo.
+        await delete(event_id)
+        await until(lambda: len(admin.files('event-media', state['uid'])) == 1, "original's cover left in storage")
+        await pg.goto(base + f'/event/{copy_id}')
+        await expect_text(pg, f'Live-Check {tag} (geändert)', 20000)
+        await pg.wait_for_function(
+            "() => [...document.querySelectorAll('img')].some(i => i.src.includes('/storage/') && i.naturalWidth > 0)",
+            timeout=20000)
+        await delete(copy_id)
         await until(lambda: admin.files('event-media', state['uid']) == [], 'cover photo left in storage')
-        return 'title changed, event and its photo deleted'
+        return 'title changed, copied with its own photo, both deleted with their photos'
 
     async def profile_picture(pg):
         await pg.goto(base + '/profile-edit')
@@ -504,10 +577,12 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
 
     steps = [
         ('signed in: sign-up with the e-mail code', sign_up),
+        # Soft: a failure here is reported but doesn't skip the steps after it.
+        ('signed in: no report left without its e-mail to the owner', unsent_reports, 'soft'),
         ('signed in: like an event', like),
         ('signed in: claim a voucher', voucher),
         ('signed in: Erstelle with a cover photo', create_event),
-        ('signed in: edit and delete the event', edit_delete_event),
+        ('signed in: edit, copy and delete the event', edit_delete_event),
         ('signed in: Profil bearbeiten (text and picture)', profile_picture),
         ('signed in: password reset with the e-mail code', password_reset),
         ('signed in: Konto löschen', delete_account),
@@ -527,17 +602,19 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
         # "Melden" is not walked, but make sure nothing here can e-mail the owner a report.
         await pg.route('**/functions/v1/report-notify**', lambda route: route.abort())
         try:
-            for i, (name, fn) in enumerate(steps):
+            for i, (name, fn, *flags) in enumerate(steps):
                 try:
                     detail = await fn(pg)
                     if errors:
                         raise AssertionError('page error: ' + errors[0])
                     report(True, name, detail)
                 except Exception as e:  # noqa: BLE001
-                    skipped = len(steps) - i - 1
+                    skipped = 0 if 'soft' in flags else len(steps) - i - 1
                     report(False, name, str(e).splitlines()[0][:300] + (f' ({skipped} later steps skipped)' if skipped else ''))
                     os.makedirs(shots_dir, exist_ok=True)
                     await pg.screenshot(path=os.path.join(shots_dir, f'{label}-{i + 1}.png'))
+                    if 'soft' in flags:
+                        continue
                     break
         finally:
             await pg.close()

@@ -125,6 +125,19 @@ export default function EventDetail() {
 
   return (
     <View style={styles.root}>
+      {/* First in the order for keyboard and screen readers; zIndex keeps it on top of the content. */}
+      <View style={[styles.topBar, { top: insets.top + 12 }]} pointerEvents="box-none">
+        <BackButton tone="white" onPress={back} />
+        <Row gap={12}>
+          <IconButton icon={copied ? Check : Link2} tone="white" label={copied ? 'Link kopiert' : 'Link kopieren'} onPress={copyLink} />
+          <IconButton icon={Share2} tone="white" label="Teilen" onPress={share} />
+          {created ? (
+            <IconButton icon={Pencil} tone="white" label="Event bearbeiten" onPress={() => router.push({ pathname: '/event-edit/[id]', params: { id: event.id } })} />
+          ) : own ? null : (
+            <IconButton icon={Flag} tone="white" label="Melden" onPress={() => setReportOpen(true)} />
+          )}
+        </Row>
+      </View>
       <FlatList
         data={[0]}
         keyExtractor={() => 'content'}
@@ -211,18 +224,6 @@ export default function EventDetail() {
         )}
       />
 
-      <View style={[styles.topBar, { top: insets.top + 12 }]} pointerEvents="box-none">
-        <BackButton tone="white" onPress={back} />
-        <Row gap={12}>
-          <IconButton icon={copied ? Check : Link2} tone="white" label={copied ? 'Link kopiert' : 'Link kopieren'} onPress={copyLink} />
-          <IconButton icon={Share2} tone="white" label="Teilen" onPress={share} />
-          {created ? (
-            <IconButton icon={Pencil} tone="white" label="Event bearbeiten" onPress={() => router.push({ pathname: '/event-edit/[id]', params: { id: event.id } })} />
-          ) : own ? null : (
-            <IconButton icon={Flag} tone="white" label="Melden" onPress={() => setReportOpen(true)} />
-          )}
-        </Row>
-      </View>
 
       <ReportSheet
         target={{ kind: 'event', id: event.id, name: event.title, link }}
@@ -354,7 +355,7 @@ const styles = StyleSheet.create({
   claimError: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: '#D92D20', textAlign: 'center', marginTop: 10 },
   h2: { fontFamily: fonts.bold, fontSize: 20, color: colors.text },
   hiddenBox: { marginTop: 48, alignItems: 'center', gap: 16, paddingHorizontal: 16 },
-  topBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
+  topBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', zIndex: 1 },
   dots: { position: 'absolute', bottom: 46, alignSelf: 'center', flexDirection: 'row', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.white },
   dotActive: { width: 24, backgroundColor: colors.primary },

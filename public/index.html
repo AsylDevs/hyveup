@@ -23,6 +23,19 @@
         height: 100%;
         flex: 1;
       }
+      /* Keyboard focus: one ring for every control (white gap, purple ring), visible on white, purple
+         and photos alike. Only for keyboard use (:focus-visible), not for taps and clicks. Text fields
+         show focus with their purple border instead (src/components/ui.tsx). */
+      :focus-visible {
+        outline: 2px solid #620cf6 !important;
+        outline-offset: 2px !important;
+        box-shadow: 0 0 0 2px #ffffff !important;
+      }
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: none !important;
+        box-shadow: none !important;
+      }
       /* Removed by src/app/_layout.tsx once the fonts are ready. */
       #web-splash {
         position: fixed;

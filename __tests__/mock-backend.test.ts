@@ -242,6 +242,23 @@ describe('editing and deleting own events', () => {
     expect(await api.events.get(created.id)).not.toHaveProperty('feed');
   });
 
+  it('copies an own event as a new one with its cover and feed, unless they are replaced', async () => {
+    await api.auth.signIn('mia@example.com', 'secret1');
+    const original = await api.events.create(newEvent({ coverUri: 'file:///cover.jpg', feed: { kind: 'image', uri: 'file:///feed.jpg', data: 'AQID' }, deal }));
+    const copy = await api.events.create(newEvent({ date: addDays(original.date, 7), deal, copyMediaFrom: original.id }));
+    expect(copy.id).not.toBe(original.id);
+    expect(copy).toMatchObject({ date: addDays(original.date, 7), images: [{ uri: 'file:///cover.jpg' }], feed: original.feed, deal, createdBy: 'demo-emma' });
+    expect(copy).not.toHaveProperty('copyMediaFrom');
+    const fresh = await api.events.create(newEvent({ coverUri: 'file:///other.jpg', feed: null, copyMediaFrom: original.id }));
+    expect(fresh.images).toEqual([{ uri: 'file:///other.jpg' }]);
+    expect(fresh).not.toHaveProperty('feed');
+    // Deleting the original leaves the copy.
+    await api.events.remove(original.id);
+    expect((await api.events.get(copy.id))?.images).toEqual([{ uri: 'file:///cover.jpg' }]);
+    // Only own events can be copied.
+    await expectApiError(api.events.create(newEvent({ copyMediaFrom: events[0].id })), 'not_allowed');
+  });
+
   it('removes the deal and its vouchers when the deal is cleared', async () => {
     await api.auth.signIn('mia@example.com', 'secret1');
     const created = await api.events.create(newEvent({ deal }));
