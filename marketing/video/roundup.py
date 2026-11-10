@@ -138,6 +138,28 @@ ROUNDUPS = {
              'Markt unter der Pagode im Park', 'ab 11:30 Uhr', False),
         ],
     },
+    # Format D, post 20 of marketing/content/december.md ("Silvester in München: von 0 € bis
+    # 40 €"). Checked 10 Nov: Tollwood party from 19:00, 38,50 € (erm. 33 €) per in-muenchen.de,
+    # no fireworks on the grounds; viewpoints from mitvergnuegen.com (2025); rules card from the
+    # city's 2025/26 page (2026/27 not out yet). Re-check Wed 23 Dec, re-render if anything changed.
+    '2026-12-28': {
+        'file': 'silvester-2026-12-28',
+        'photo': 'party.jpg',
+        'hook': ['Silvester', 'in München', 'ohne 200 €-Gala', '5 Tipps ab 0 €'],
+        'save': 'Speichern für den 31.',
+        'events': [
+            ('DO 31.12.', 'Tollwood\nSilvesterparty', 'Theresienwiese · U4/U5',
+             'ab 19 Uhr · Live-Musik · Mitternachtswalzer', '38,50 € · erm. 33 €', False),
+            ('UM 0:00', 'Olympiaberg', 'Olympiapark · U3 Olympiazentrum',
+             'Feuerwerk über der ganzen Stadt', '0 €', True),
+            ('UM 0:00', 'Friedensengel', 'Bogenhausen · über der Isar',
+             'Blick über Maximilianstraße & Altstadt', '0 €', True),
+            ('UM 0:00', 'Monopteros', 'Englischer Garten · U3/U6 Universität',
+             'kein Feuerwerk am Chinesischen Turm', '0 €', True),
+            ('GUT ZU WISSEN', 'Feuerwerks-\nverbot', 'Marienplatz · Stachus · Viktualienmarkt',
+             'Böller im Mittleren Ring verboten', '21–2 Uhr', False),
+        ],
+    },
 }
 
 HOOK_LEN, CARD_LEN, END_LEN = 2.6, 3.2, 2.4

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,14 +8,16 @@ import type { HyveEvent } from '@/api';
 import { EventForm } from '@/components/EventForm';
 import { LoadError } from '@/components/LoadError';
 import { BackButton } from '@/components/ui';
-import { nextWeekSameDay } from '@/lib/schedule';
+import { createWeekly, type CreatedByDate } from '@/lib/repeat';
+import { nextWeekSameDay, weeklyDates } from '@/lib/schedule';
 import { fetchEvent, useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
 /**
  * "Als neues Event kopieren" (from "Event bearbeiten"): the Erstelle form filled with an own event,
  * dated one week later, so a weekly night is posted again in a minute. Cover, feed item and deal
- * come along unless they are changed; the original stays as it is.
+ * come along unless they are changed; the original stays as it is. "Wöchentlich wiederholen" creates
+ * up to four of them, one week apart.
  */
 export default function EventCopy() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -25,6 +27,8 @@ export default function EventCopy() {
   // Loaded fresh: the cached copy may lack the voucher code, which only the creator gets.
   const [loaded, setLoaded] = useState<{ id: string; attempt: number; event?: HyveEvent | null; error?: boolean } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // Copies saved by a try that stopped half way (by date), so tapping again creates only the rest.
+  const created = useRef<CreatedByDate>(new Map());
 
   useEffect(() => {
     if (!id) return;
@@ -80,9 +84,15 @@ export default function EventCopy() {
           : `Kopie von „${event.title}“: Bilder, Preise und Deal sind übernommen. Prüf Datum und Zeit.`
       }
       onBack={back}
-      onSubmit={async (input) => {
-        const created = await createEvent({ ...input, copyMediaFrom: event.id });
-        router.replace({ pathname: '/event/[id]', params: { id: created.id } });
+      repeatWeekly
+      onSubmit={async (input, weeks) => {
+        const ids = await createWeekly(
+          weeklyDates(input.date, weeks),
+          created.current,
+          (date) => createEvent({ ...input, date, copyMediaFrom: event.id }),
+          company,
+        );
+        router.replace({ pathname: '/event/[id]', params: { id: ids[0] } });
       }}
     />
   );

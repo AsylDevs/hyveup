@@ -3,6 +3,57 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-10 (growth run, Tuesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:13 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- Chose the December content plan: the first plan ends on Sun 29 Nov and the strategy makes
+  21 Dec – 6 Jan "content only", so without it the account would go quiet exactly when the
+  waitlist should grow before the beta (Mon 11 Jan). The dated re-checks (Roundup #2) are due
+  tomorrow, not tonight.
+- What changed: `marketing/content/december.md` with 10 posts for weeks 5–9, the dates that shape
+  them (checked on muenchen.de and in-muenchen.de), a re-check table and sources. Post 20
+  "Silvester in München: von 0 € bis 40 €" (Tollwood Silvesterparty 38,50 €/erm. 33 €,
+  Olympiaberg, Friedensengel, Monopteros, a card with the fireworks and Böller rules) rendered with
+  `roundup.py` (21 s) and queued for Mon 28 Dec 19:00 with a hold until Wed 23 Dec, because the
+  city hasn't published the 2026/27 rules yet.
+- Decided myself (overrule if you like): no Thursday roundup on 24 Dec (Heiligabend is a stiller
+  Tag from 14:00), a Wednesday 23 Dec roundup for 25–27 Dec instead; no Reel on Silvester itself,
+  only Stories; roundups only until 23 Dec, then useful lists.
+- Checks: social queue tests 18/18; frames looked at.
+- Next growth step: Wed 11 Nov Roundup #2 re-check; Fri 13 Nov post 5 re-check; the second
+  organizer list; Wed 2 Dec Roundup #5.
+- Owner: heads-up, not urgent yet: the Instagram token runs out around 22 Dec; renew it (or set
+  `GH_SECRETS_TOKEN`) by mid-December, or the holiday Reels won't post.
+- Merge: not done. CI and Vercel green on the head (9295e5f), last "Database migrations" run on
+  main (2 Nov) succeeded, no new migrations, nothing waits on the owner; but the session's
+  permission check refused the merge call again, so PR #26 stays open for the owner to merge.
+
+## 2026-11-10 (nightly product run, Tuesday 01:57)
+
+- Checked first: no blockers. The owner merged PR #23 into `main`, so `nightly` started equal to
+  `main` and tonight opens a new "Nightly work". PR #23 had no migrations. Tuesday, so one
+  focused item.
+- Phase 1 (12 organizers by 20 Dec) is the bottleneck, and the most likely first partners are
+  bars and clubs with a weekly night. Yesterday's copy button still meant one form per week, so
+  tonight: "Wöchentlich wiederholen", the next step logged yesterday.
+- What changed: the copy form ("Als neues Event kopieren") has a chip row "Nur einmal / 2 / 3 /
+  4 Wochen" under Datum/Zeit. With more than one, a line lists the dates ("Erstellt 3 Events:
+  20.11., 27.11. und 4.12.") and the button reads "3 Events erstellen". Each week is its own event
+  (own page, saves and vouchers), pictures copied for each; afterwards the first copy opens. If
+  one fails half way, the form says "Erstellt: 1 von 3 Events. … Tipp noch einmal, um die
+  übrigen zu erstellen." and a second tap creates only the missing weeks ("Sie" for companies).
+  No migration, no new native module.
+- Decided myself (overrule if you like): at most four weeks (a month ahead, so nights that get
+  cancelled don't pile up) and the row's place; added to the design check list.
+- Checks: typecheck, lint, 235 unit tests (6 new: weekly dates, German date list, creating with
+  a failure half way and the retry), 75 database tests, 18 social tests, web export, smoke test
+  20/20 (the copy flow now picks "3 Wochen", checks the date line and that three copies a week
+  apart exist); screenshot looked at.
+- Next: the copy button on the company Profil cards; text search once the search field is
+  designed; Sentry/PostHog once the owner has accounts.
+- Owner: nothing new.
+
 ## 2026-11-09 (growth run, Monday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:10 UTC), so this run worked freely; it

@@ -1,6 +1,6 @@
 # Content plan: TikTok and Instagram Reels, first 4 weeks
 
-Status: 19.10.2026 (growth run). For the owner; nothing has been posted. The posts themselves are
+Status: 19.10.2026 (growth run). For the owner; nothing has been posted. Weeks 5–9 (December, holidays, Silvester) continue in `december.md`. The posts themselves are
 German ("du", young and direct); notes for the owner are English.
 
 ## Why now, and what it is for
