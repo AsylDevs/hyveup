@@ -25,6 +25,9 @@ the owner needs to do.
   organizer list; Wed 2 Dec Roundup #5.
 - Owner: heads-up, not urgent yet: the Instagram token runs out around 22 Dec; renew it (or set
   `GH_SECRETS_TOKEN`) by mid-December, or the holiday Reels won't post.
+- Merge: not done. CI and Vercel green on the head (9295e5f), last "Database migrations" run on
+  main (2 Nov) succeeded, no new migrations, nothing waits on the owner; but the session's
+  permission check refused the merge call again, so PR #26 stays open for the owner to merge.
 
 ## 2026-11-10 (nightly product run, Tuesday 01:57)
 
