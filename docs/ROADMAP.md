@@ -151,7 +151,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
       on Supabase the uploaded files are copied in the account's folder, so deleting one event never
       breaks the other. No migration. Live check copies its throwaway event too. Decided myself
       (overrule if you like): the button's place and the one-week default (design check list).
-      Later: "repeat weekly for N weeks" in one go, and the same button on the company Profil cards.
+      Later: the same button on the company Profil cards.
+  - [x] "Wöchentlich wiederholen" (2026-11-10): the copy form offers "Nur einmal / 2 / 3 / 4
+        Wochen"; with more than one, a line lists the dates ("Erstellt 3 Events: 20.11., 27.11. und
+        4.12.") and the button says "3 Events erstellen". Each week becomes its own event (own
+        page, saves and voucher claims), media copied for each. If one fails half way, the form
+        says how many exist and tapping again creates only the rest, never a week twice. Decided
+        myself (overrule if you like): at most four weeks (a month ahead, so a bar doesn't post
+        nights it may cancel), below Datum/Zeit; design check list. No migration.
 
 ## 6. Discovery
 
@@ -701,5 +708,7 @@ posted or sent to third parties by the nightly runs.
       border. And the offline pill (2026-11-07): a dark pill with a Wi-Fi-off icon and "Keine
       Internetverbindung" in white Rubik Medium 14, centred under the search bar while there is
       no connection. And "Als neues Event kopieren" (2026-11-09): an outline button above "Event
-      löschen" in Event bearbeiten; the copy form has a muted line on top. And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
+      löschen" in Event bearbeiten; the copy form has a muted line on top. And "Wöchentlich
+      wiederholen" (2026-11-10): a row of outline chips (Nur einmal, 2–4 Wochen) under Datum/Zeit
+      in the copy form, with a muted line listing the dates. And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
       Club N!, Schwabing". Fine, or are there frames for these?
