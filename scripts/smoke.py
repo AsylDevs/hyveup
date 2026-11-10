@@ -285,11 +285,22 @@ async def flow_edit_delete_event(pg, base):
     assert await pg.locator('input[placeholder="Code"] >> visible=true').input_value() == 'EDIT1', 'copy lost the deal'
     week_later = (datetime.date.today() + datetime.timedelta(days=10)).isoformat()
     assert await pg.locator('input[aria-label="Datum wählen"] >> visible=true').input_value() == week_later, 'copy not a week later'
+    # "Wöchentlich wiederholen": three weeks create three copies, one week apart.
+    await click_top(pg, 'div', '3 Wochen')
+    later = [datetime.date.today() + datetime.timedelta(days=d) for d in (10, 17, 24)]
+    days = [f'{d.day}.{d.month}.' for d in later]
+    await expect_text(pg, f'Erstellt 3 Events: {days[0]}, {days[1]} und {days[2]}')
     await shot(pg, 'event-copy')
-    await click_top(pg, 'div', 'Event erstellen')
+    await click_top(pg, 'div', '3 Events erstellen')
     await pg.wait_for_function("p => location.pathname.startsWith('/event/') && location.pathname !== p", arg=event_path, timeout=8000)
     copy_path = await pg.evaluate('location.pathname')
     await expect_text(pg, 'Edited Test Event')
+    event_date = (datetime.date.today() + datetime.timedelta(days=3)).isoformat()
+    copies = await pg.evaluate(
+        """() => JSON.parse(localStorage.getItem('hyveup-mock-backend')).events
+            .filter(e => e.title === 'Edited Test Event').map(e => e.date).sort()"""
+    )
+    assert copies == [event_date, *[d.isoformat() for d in later]], f'weekly copies: {copies}'
     await expect_text(pg, 'Freigetränk')
     # Back from the copy goes to the original, not to the form.
     await pg.go_back()

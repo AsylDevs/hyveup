@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { checkSchedule, endsNextDay, germanDay, hhmmOf, isoDay, nextWeekSameDay, suggestEnd, toDate } from '@/lib/schedule';
+import { checkSchedule, endsNextDay, germanDay, hhmmOf, isoDay, nextWeekSameDay, shortDays, suggestEnd, toDate, weeklyDates } from '@/lib/schedule';
 
 // Saturday, 17 October 2026, 15:20 local time.
 const now = new Date(2026, 9, 17, 15, 20);
@@ -38,6 +38,23 @@ describe('nextWeekSameDay', () => {
     // Across the change from summer to winter time and the year's end.
     expect(nextWeekSameDay('2026-10-24', now)).toBe('2026-10-31');
     expect(nextWeekSameDay('2026-12-31', now)).toBe('2027-01-07');
+  });
+});
+
+describe('weeklyDates and shortDays', () => {
+  it('lists the weekly dates of a repeated copy, across months and the year end', () => {
+    expect(weeklyDates('2026-11-17', 1)).toEqual(['2026-11-17']);
+    expect(weeklyDates('2026-11-17', 4)).toEqual(['2026-11-17', '2026-11-24', '2026-12-01', '2026-12-08']);
+    expect(weeklyDates('2026-12-24', 3)).toEqual(['2026-12-24', '2026-12-31', '2027-01-07']);
+    // Across the change to summer time (28 Mar 2027).
+    expect(weeklyDates('2027-03-25', 2)).toEqual(['2027-03-25', '2027-04-01']);
+    expect(weeklyDates('2026-11-17', 0)).toEqual(['2026-11-17']);
+  });
+
+  it('writes them the German way', () => {
+    expect(shortDays(['2026-11-17'])).toBe('17.11.');
+    expect(shortDays(['2026-11-17', '2026-11-24'])).toBe('17.11. und 24.11.');
+    expect(shortDays(weeklyDates('2026-11-17', 4))).toBe('17.11., 24.11., 1.12. und 8.12.');
   });
 });
 

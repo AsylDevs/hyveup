@@ -18,7 +18,7 @@ import { parsePrice } from '@/lib/format';
 import { searchPlaces, type Place } from '@/lib/places';
 import { prepareCover } from '@/lib/prepareImage';
 import { checkVideo, MAX_VIDEO_SECONDS, videoType, type VideoMimeType } from '@/lib/upload';
-import { checkSchedule, endsNextDay, isoDay, MAX_YEARS_AHEAD, suggestEnd } from '@/lib/schedule';
+import { checkSchedule, endsNextDay, isoDay, MAX_REPEAT_WEEKS, MAX_YEARS_AHEAD, shortDays, suggestEnd, weeklyDates } from '@/lib/schedule';
 import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
@@ -31,13 +31,18 @@ type Props = {
   /** The event being edited; empty form when missing. */
   initial?: HyveEvent;
   submitLabel: string;
-  /** Saves the event; a thrown error is shown above the button. */
-  onSubmit: (input: NewEventInput) => Promise<void>;
+  /**
+   * Saves the event; a thrown error is shown above the button. `weeks` is how many weekly events
+   * to create (1 unless `repeatWeekly` offers more).
+   */
+  onSubmit: (input: NewEventInput, weeks: number) => Promise<void>;
   onBack: () => void;
   /** Under the button, e.g. "Event löschen" when editing. */
   footer?: ReactNode;
   /** A muted line above the title field, e.g. what a copy took over. */
   notice?: string;
+  /** Offers "Wöchentlich wiederholen" (a copy of a weekly night): 1–4 events, one week apart. */
+  repeatWeekly?: boolean;
 };
 
 /** Saved when the description is left empty. */
@@ -49,7 +54,7 @@ const formatAmount = (amount: number) => String(amount).replace('.', ',');
  * The Create Event form from Figma ("Erstelle"), also used to edit an own event. Keeps the cover
  * and the map position of an edited event unless they are changed.
  */
-export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, notice }: Props) {
+export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, notice, repeatWeekly }: Props) {
   const insets = useSafeAreaInsets();
   // Large system text: Datum and Zeit don't fit side by side, so Zeit goes below.
   const large = useLargeText();
@@ -80,6 +85,8 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
   // The "Feed" item: undefined keeps the edited event's one, null removes it.
   const [feed, setFeed] = useState<PickedFeed | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
+  const [weeks, setWeeks] = useState(1);
+  const formal = profile?.type === 'company';
 
   const now = new Date();
   const today = isoDay(now);
@@ -119,6 +126,10 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
     const problem = checkSchedule({ date, start, end });
     if (problem || !date || !start || !end) {
       setError(problem);
+      return;
+    }
+    if (repeatWeekly && weeklyDates(date, weeks).some((day) => day > lastDay)) {
+      setError('Bitte wähle ein Datum innerhalb der nächsten zwei Jahre.');
       return;
     }
     if (dealTitle.trim() && !dealCode.trim()) {
@@ -187,7 +198,7 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
         const photo = await prepareCover(feed.uri, feed.width, feed.height);
         input.feed = { kind: 'image', uri: photo.uri, data: photo.base64 };
       }
-      await onSubmit(input);
+      await onSubmit(input, repeatWeekly ? weeks : 1);
     } catch (e) {
       setError(messageOf(e));
     } finally {
@@ -251,6 +262,23 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
             </Field>
           </View>
           {endsNextDay(start, end) ? <Text style={styles.hint}>Endet am nächsten Tag um {end} Uhr.</Text> : null}
+
+          {repeatWeekly ? (
+            <Field label="Wöchentlich wiederholen">
+              <View style={styles.wrap}>
+                {Array.from({ length: MAX_REPEAT_WEEKS }, (_, i) => i + 1).map((n) => (
+                  <Chip key={n} tone="outline" label={n === 1 ? 'Nur einmal' : `${n} Wochen`} active={n === weeks} onPress={() => setWeeks(n)} />
+                ))}
+              </View>
+              <Text style={[styles.hint, { marginTop: 6 }]}>
+                {weeks > 1 && date
+                  ? `Erstellt ${weeks} Events: ${shortDays(weeklyDates(date, weeks))}`
+                  : formal
+                    ? 'Für feste Abende: Erstellen Sie die nächsten Wochen in einem Schritt.'
+                    : 'Für feste Abende: Erstell die nächsten Wochen in einem Schritt.'}
+              </Text>
+            </Field>
+          ) : null}
 
           {prices.map((p, i) => (
             <View key={i} style={styles.row}>
@@ -374,7 +402,7 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
               {error}
             </Text>
           ) : null}
-          <Button title={submitLabel} onPress={submit} loading={busy} style={{ marginTop: 20 }} />
+          <Button title={repeatWeekly && weeks > 1 ? `${weeks} Events erstellen` : submitLabel} onPress={submit} loading={busy} style={{ marginTop: 20 }} />
           {footer}
         </View>
       </ScrollView>

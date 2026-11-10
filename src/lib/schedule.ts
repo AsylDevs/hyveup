@@ -57,6 +57,27 @@ export function nextWeekSameDay(day: string, now = new Date()) {
   return isoDay(next);
 }
 
+/** Most weeks a copy can be repeated for in one go ("Wöchentlich wiederholen"). */
+export const MAX_REPEAT_WEEKS = 4;
+
+/** `count` dates one week apart, starting with `first` ("YYYY-MM-DD"). */
+export function weeklyDates(first: string, count: number) {
+  return Array.from({ length: Math.max(1, count) }, (_, i) => {
+    const day = toDate(first);
+    day.setDate(day.getDate() + 7 * i);
+    return isoDay(day);
+  });
+}
+
+/** "17.11., 24.11. und 1.12." for the dates a weekly copy creates. */
+export function shortDays(days: string[]) {
+  const short = days.map((day) => {
+    const [, m, d] = day.split('-').map(Number);
+    return `${d}.${m}.`;
+  });
+  return short.length > 1 ? `${short.slice(0, -1).join(', ')} und ${short[short.length - 1]}` : short.join('');
+}
+
 /** How far ahead an event may be planned. */
 export const MAX_YEARS_AHEAD = 2;
 
