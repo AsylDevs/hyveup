@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-10 (growth run, Tuesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:13 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- Chose the December content plan: the first plan ends on Sun 29 Nov and the strategy makes
+  21 Dec – 6 Jan "content only", so without it the account would go quiet exactly when the
+  waitlist should grow before the beta (Mon 11 Jan). The dated re-checks (Roundup #2) are due
+  tomorrow, not tonight.
+- What changed: `marketing/content/december.md` with 10 posts for weeks 5–9, the dates that shape
+  them (checked on muenchen.de and in-muenchen.de), a re-check table and sources. Post 20
+  "Silvester in München: von 0 € bis 40 €" (Tollwood Silvesterparty 38,50 €/erm. 33 €,
+  Olympiaberg, Friedensengel, Monopteros, a card with the fireworks and Böller rules) rendered with
+  `roundup.py` (21 s) and queued for Mon 28 Dec 19:00 with a hold until Wed 23 Dec, because the
+  city hasn't published the 2026/27 rules yet.
+- Decided myself (overrule if you like): no Thursday roundup on 24 Dec (Heiligabend is a stiller
+  Tag from 14:00), a Wednesday 23 Dec roundup for 25–27 Dec instead; no Reel on Silvester itself,
+  only Stories; roundups only until 23 Dec, then useful lists.
+- Checks: social queue tests 18/18; frames looked at.
+- Next growth step: Wed 11 Nov Roundup #2 re-check; Fri 13 Nov post 5 re-check; the second
+  organizer list; Wed 2 Dec Roundup #5.
+- Owner: heads-up, not urgent yet: the Instagram token runs out around 22 Dec; renew it (or set
+  `GH_SECRETS_TOKEN`) by mid-December, or the holiday Reels won't post.
+
 ## 2026-11-10 (nightly product run, Tuesday 01:57)
 
 - Checked first: no blockers. The owner merged PR #23 into `main`, so `nightly` started equal to

@@ -517,6 +517,18 @@ posted or sent to third parties by the nightly runs.
       as PowerPoint or PDF), sources copied to `marketing/pitch/deck/`, notes in
       `marketing/pitch/README.md`. Placeholders for traction, team backgrounds and the amount.
       Next: fill them (owner) and update traction monthly.
+- [ ] Content plan part 2, December and the holidays (`marketing/content/december.md`), weeks 5–9
+      (30 Nov – 3 Jan) up to the quiet beta:
+  - [x] The plan (2026-11-10): 10 posts (Roundups #5–#8, "Winter unter 10 €", "Über die
+        Feiertage in München", Silvester, two founder posts), dates that shape it (Heiligabend a
+        stiller Tag from 14:00, so the holiday roundup moves to Wed 23 Dec; Silvester/Neujahr not
+        silent; Tollwood until 23 Dec; Eiszauber until 10 Jan), a re-check table for the growth
+        runs, and the Instagram token running out around 22 Dec. Post 20 "Silvester in München:
+        von 0 € bis 40 €" rendered and queued for Mon 28 Dec 19:00 with a hold.
+  - [ ] Wed 23 Dec (growth run): re-check post 20 (the city's 2026/27 fireworks rules, Tollwood
+        party price), re-render if needed, delete the hold.
+  - [ ] The dated picks and renders in the plan's re-check table (Wed 2 Dec Roundup #5, Fri 4 Dec
+        post 13, Wed 9 Dec, Wed 16 Dec, Fri 18 Dec, Tue 22 Dec).
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
         (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup
