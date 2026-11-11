@@ -78,6 +78,8 @@ function CompanyProfile({ profile }: { profile: Profile }) {
       onRetry={error ? retry : undefined}
       onBack={() => router.navigate('/karte')}
       onEdit={() => router.push('/profile-edit')}
+      onCopy={(e) => router.push({ pathname: '/event-copy/[id]', params: { id: e.id } })}
+      canCopy={(e) => e.createdBy === profile.id}
       empty={{ text: 'Sie haben noch keine Events erstellt.', action: 'Event erstellen', onAction: () => router.navigate('/erstelle') }}
       footer={<ProfileMenu style={{ marginTop: 40 }} />}
       bottomSpace={TAB_BAR_SPACE + 24}

@@ -3,6 +3,48 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-11 (growth run, Wednesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:08 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- Chose the Roundup #2 re-check: it is dated for tonight, and the Reel is due Thu 12 Nov 18:00,
+  so without it the week's main post can't go out. Nothing else in Growth is due before Friday.
+- What changed: all five events checked on public listings (muenchenticket.de, in-muenchen.de,
+  olympiapark.de, muenchen.de, mvp.de, Songkick, epd): nothing cancelled or moved. Papa Roach
+  (Fr 19:00) shows "Wenige Tickets", so card 1 now says "nur noch wenige Tickets" instead of
+  "ab 68 €" (the price wasn't shown any more, and scarcity is a better hook); the Bücherschau card
+  says "über 10.000 Bücher" (in-muenchen.de says 20.000, epd 10.000). Re-rendered with
+  `roundup.py` (19 s), frames looked at, hold removed; social tests 18/18.
+- Decided myself (overrule if you like): kept Fatoumata Diawara on Sun 15 Nov (Volkstrauertag):
+  the promoter still sells it on 11 Nov, Bavaria allows concerts that keep the day's serious
+  character, and the caption says "Angaben ohne Gewähr". No partner deal exists yet, so no badge.
+- Next growth step: Fri 13 Nov post 5 re-check; the second organizer list; Wed 18 Nov Roundup #3.
+- Owner: the Reel posts only if "Nightly work" is merged into `main` before Thu 12 Nov ~18:00.
+- Merge: not done. CI and Vercel green on the head (f0e7f8a), last "Database migrations" run on
+  main (2 Nov) succeeded, no new migrations, nothing waits on the owner; but the session's
+  permission check refused the merge call again, so PR #27 stays open for the owner to merge.
+
+## 2026-11-11 (nightly product run, Wednesday 01:57)
+
+- Checked first: no blockers. The owner merged PR #26 into `main`, so `nightly` started equal to
+  `main`; tonight opens a new "Nightly work". PR #26 had no migrations. Wednesday, so one focused
+  item.
+- Phase 1 (12 organizers by 20 Dec) is still the bottleneck. The weekly copy was three screens
+  deep (Profil → event → Bearbeiten → Kopieren), and the company Profil is where an organizer
+  lands; so tonight: the copy button on the Profil cards, the next step logged on 10 Nov.
+- What changed: each own event on the company Profil has a small round copy button (bottom
+  right of the card) that opens "Als neues Event kopieren" directly, with "Wöchentlich
+  wiederholen". Only on events the account created (not sample events); a separate button next
+  to the card, so screen readers and the keyboard reach both. No migration, no native module.
+- Decided myself (overrule if you like): the button's look and place; added to the design check
+  list.
+- Checks: typecheck, lint, 235 unit tests, 75 database tests, 18 social tests, web export, smoke
+  test 20/20 (company sign-up now creates an event, copies it from Profil, sees two cards, and
+  runs axe on that Profil); screenshot looked at.
+- Next: text search once the search field is designed; Sentry/PostHog once the owner has
+  accounts; numbers per week for organizers.
+- Owner: nothing new.
+
 ## 2026-11-10 (growth run, Tuesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:13 UTC), so this run worked freely; it

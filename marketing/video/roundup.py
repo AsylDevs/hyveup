@@ -47,11 +47,11 @@ ROUNDUPS = {
         'hook': ['Noch nichts vor?', 'Diese 5 Events', 'lohnen sich', '(Nr. 3 ist gratis)'],
         'events': [
             ('FR 13.11.', 'Papa Roach', 'Olympiahalle · Olympiapark',
-             '19 Uhr · mit Landmvrks & Sleep Theory', 'ab 68 €', False),
+             '19 Uhr · mit Landmvrks & Sleep Theory', 'nur noch wenige Tickets', False),
             ('SA 14.11.', '90s Super Show', 'Olympiahalle · Olympiapark',
              'ab 17 Uhr · Vengaboys, Loona, Oli.P', 'Tickets online', False),
             ('FR – SO', 'Münchner\nBücherschau', 'Haus der Kunst · Westflügel',
-             'täglich 8–22 Uhr · 10.000 Bücher', 'Eintritt frei', True),
+             'täglich 8–22 Uhr · über 10.000 Bücher', 'Eintritt frei', True),
             ('SA 14.11.', 'Hi! Spencer live', 'Backstage Halle',
              '20 Uhr · Indie-Punk · "Immernie"-Tour', 'ab 39 €', False),
             ('SO 15.11.', 'Fatoumata\nDiawara', 'Muffathalle · Haidhausen',

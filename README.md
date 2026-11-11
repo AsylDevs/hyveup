@@ -40,7 +40,7 @@ Build: `expo export -p web`, output `dist/`.
 | **Entdecke**: full-screen vertical feed | `src/app/(tabs)/entdecke.tsx` | Discover |
 | **Erstelle**: create event form with address search (form in `src/components/EventForm.tsx`, search in `src/lib/places.ts`) | `src/app/(tabs)/erstelle.tsx` | Create Event |
 | Edit or delete an own event (pencil on the event page) | `src/app/event-edit/[id].tsx` | Create Event (same form) |
-| Copy an own event as a new one, a week later ("Als neues Event kopieren" in Bearbeiten) | `src/app/event-copy/[id].tsx` | Create Event (same form) |
+| Copy an own event as a new one, a week later ("Als neues Event kopieren" in Bearbeiten, or the copy button on the company Profil cards) | `src/app/event-copy/[id].tsx` | Create Event (same form) |
 | **Profil**: user profile, or the organizer profile for company accounts (with saves and claimed vouchers per event) | `src/app/(tabs)/profil.tsx` | Profil, Club N! |
 | Event detail + deal voucher, "Melden" (report, hide), pencil on own events | `src/app/event/[id].tsx` | Event |
 | Organizer profile with its events, "Melden" (report, block) | `src/app/organizer/[id].tsx` | Club N! |

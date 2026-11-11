@@ -73,6 +73,9 @@ type Props = {
   onRetry?: () => void;
   /** Own profile: saves and vouchers per event id, shown on the cards and summed up above them. */
   stats?: Record<string, CardStats>;
+  /** Own profile: copy an event as a new one; shown on the cards `canCopy` allows (the creator's). */
+  onCopy?: (event: HyveEvent) => void;
+  canCopy?: (event: HyveEvent) => boolean;
 };
 
 /** Totals over the listed events (the ones with numbers). */
@@ -91,7 +94,7 @@ export function sumStats(events: HyveEvent[], stats: Record<string, CardStats>) 
 }
 
 /** Organizer ("Club N!") profile: logo, name with verified check, contact lines and the organizer's events. */
-export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, footer, empty, bottomSpace = 32, stats, loading, onRetry }: Props) {
+export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, footer, empty, bottomSpace = 32, stats, loading, onRetry, onCopy, canCopy }: Props) {
   const totals = stats ? sumStats(events, stats) : null;
   const open = (id: string) => router.push({ pathname: '/event/[id]', params: { id } });
   return (
@@ -139,7 +142,13 @@ export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, 
             </Text>
           ) : null}
           {events.map((e) => (
-            <OrganizerEventCard key={e.id} event={e} onPress={() => open(e.id)} stats={stats?.[e.id]} />
+            <OrganizerEventCard
+              key={e.id}
+              event={e}
+              onPress={() => open(e.id)}
+              stats={stats?.[e.id]}
+              onCopy={onCopy && (canCopy?.(e) ?? true) ? () => onCopy(e) : undefined}
+            />
           ))}
           {onRetry ? (
             <LoadError title="Ihre Events konnten nicht geladen werden." text="Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal." onRetry={onRetry} style={styles.empty} />
