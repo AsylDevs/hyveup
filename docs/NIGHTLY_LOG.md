@@ -3,6 +3,27 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-11 (nightly product run, Wednesday 01:57)
+
+- Checked first: no blockers. The owner merged PR #26 into `main`, so `nightly` started equal to
+  `main`; tonight opens a new "Nightly work". PR #26 had no migrations. Wednesday, so one focused
+  item.
+- Phase 1 (12 organizers by 20 Dec) is still the bottleneck. The weekly copy was three screens
+  deep (Profil → event → Bearbeiten → Kopieren), and the company Profil is where an organizer
+  lands; so tonight: the copy button on the Profil cards, the next step logged on 10 Nov.
+- What changed: each own event on the company Profil has a small round copy button (bottom
+  right of the card) that opens "Als neues Event kopieren" directly, with "Wöchentlich
+  wiederholen". Only on events the account created (not sample events); a separate button next
+  to the card, so screen readers and the keyboard reach both. No migration, no native module.
+- Decided myself (overrule if you like): the button's look and place; added to the design check
+  list.
+- Checks: typecheck, lint, 235 unit tests, 75 database tests, 18 social tests, web export, smoke
+  test 20/20 (company sign-up now creates an event, copies it from Profil, sees two cards, and
+  runs axe on that Profil); screenshot looked at.
+- Next: text search once the search field is designed; Sentry/PostHog once the owner has
+  accounts; numbers per week for organizers.
+- Owner: nothing new.
+
 ## 2026-11-10 (growth run, Tuesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:13 UTC), so this run worked freely; it
