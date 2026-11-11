@@ -20,6 +20,9 @@ the owner needs to do.
   character, and the caption says "Angaben ohne Gewähr". No partner deal exists yet, so no badge.
 - Next growth step: Fri 13 Nov post 5 re-check; the second organizer list; Wed 18 Nov Roundup #3.
 - Owner: the Reel posts only if "Nightly work" is merged into `main` before Thu 12 Nov ~18:00.
+- Merge: not done. CI and Vercel green on the head (f0e7f8a), last "Database migrations" run on
+  main (2 Nov) succeeded, no new migrations, nothing waits on the owner; but the session's
+  permission check refused the merge call again, so PR #27 stays open for the owner to merge.
 
 ## 2026-11-11 (nightly product run, Wednesday 01:57)
 
