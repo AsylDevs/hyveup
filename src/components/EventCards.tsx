@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'rea
 
 import { maxFontScale, Text, useLargeText } from '@/components/Text';
 import { categoryIcons } from '@/components/categoryIcons';
-import { Calendar, Clock, Heart, MapPin, PartyPopper, Ticket } from '@/components/icons';
+import { Calendar, Clock, Copy, Heart, MapPin, PartyPopper, Ticket } from '@/components/icons';
 import { Chip, DrinkIcon, Row } from '@/components/ui';
 import { badgeDate, categoryLabel, formatDate, priceFrom, type CategoryId, type HyveEvent } from '@/data/events';
 import { colors, fonts, radius, shadow } from '@/theme';
@@ -96,13 +96,24 @@ function StatsLine({ event, stats }: { event: HyveEvent; stats: CardStats }) {
   );
 }
 
-export function OrganizerEventCard({ event, onPress, stats }: { event: HyveEvent; onPress: () => void; stats?: CardStats }) {
+export function OrganizerEventCard({
+  event,
+  onPress,
+  stats,
+  onCopy,
+}: {
+  event: HyveEvent;
+  onPress: () => void;
+  stats?: CardStats;
+  /** Own events: a copy button in the card's bottom-right corner ("Als neues Event kopieren"). */
+  onCopy?: () => void;
+}) {
   const large = useLargeText();
-  return (
+  const card = (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.orgCard, pressed && { opacity: 0.85 }]}>
       <Image source={event.images[0]} accessibilityLabel="" style={styles.orgCardImage} contentFit="cover" />
-      <View style={styles.orgCardBody}>
-        <Text style={[styles.orgCardTitle, { paddingRight: 30 }]} numberOfLines={large ? 2 : 1} maxFontSizeMultiplier={maxFontScale.heading}>
+      <View style={[styles.orgCardBody, onCopy && { paddingRight: 34 }]}>
+        <Text style={[styles.orgCardTitle, { paddingRight: onCopy ? 0 : 30 }]} numberOfLines={large ? 2 : 1} maxFontSizeMultiplier={maxFontScale.heading}>
           {event.title}
         </Text>
         <DateTime event={event} size={12} />
@@ -111,6 +122,21 @@ export function OrganizerEventCard({ event, onPress, stats }: { event: HyveEvent
       </View>
       <CategoryBadge category={event.category} size={28} style={styles.cornerBadge} />
     </Pressable>
+  );
+  if (!onCopy) return card;
+  // A sibling of the card, not inside it: a button within a button is unreachable for screen readers.
+  return (
+    <View>
+      {card}
+      <Pressable
+        onPress={onCopy}
+        accessibilityRole="button"
+        accessibilityLabel={`„${event.title}“ als neues Event kopieren`}
+        hitSlop={6}
+        style={({ pressed }) => [styles.copyButton, pressed && { opacity: 0.7 }]}>
+        <Copy size={15} color={colors.primary} strokeWidth={2} />
+      </Pressable>
+    </View>
   );
 }
 
@@ -209,6 +235,19 @@ const styles = StyleSheet.create({
   statItem: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' },
   stat: { fontFamily: fonts.medium, fontSize: 12, color: colors.primary, flexShrink: 1 },
   cornerBadge: { position: 'absolute', top: 10, right: 10 },
+  copyButton: {
+    position: 'absolute',
+    right: 10,
+    bottom: 10,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   orgCard: {
     backgroundColor: '#F4F4F4',
     borderRadius: radius.md,

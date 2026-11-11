@@ -529,6 +529,28 @@ async def flow_company_signup(pg, base):
     await expect_path(pg, '/karte')
     await pg.get_by_role('tab', name='Profil').click()
     await expect_text(pg, 'Kulturkeller')
+    # Its own event gets a copy button on the Profil card (the weekly night in two taps).
+    await pg.get_by_role('tab', name='Erstelle').click()
+    await fill(pg, 'Titel...', 'Kellerjazz')
+    await fill_schedule(pg, '20:00')
+    await fill_address(pg, 'Leopoldstraße 50')
+    await click_top(pg, 'div', 'Event erstellen')
+    await expect_path(pg, '/event/')
+    await pg.goto(base + '/profil')
+    await expect_text(pg, 'Kellerjazz', 15000)
+    await axe_check(pg, 'company Profil with own event')
+    await shot(pg, 'company-profile-copy')
+    await click_top(pg, '[aria-label="„Kellerjazz“ als neues Event kopieren"]')
+    await expect_path(pg, '/event-copy/')
+    await expect_text(pg, 'Kopie von „Kellerjazz“')
+    await expect_text(pg, 'Prüfen Sie Datum und Zeit.')
+    await click_top(pg, 'div', 'Event erstellen')
+    await expect_path(pg, '/event/')
+    await pg.go_back()
+    await expect_path(pg, '/profil')
+    await pg.wait_for_function(
+        "() => document.querySelectorAll('[aria-label=\"„Kellerjazz“ als neues Event kopieren\"]').length >= 2", timeout=8000
+    )
 
 
 async def flow_password_reset(pg, base):
