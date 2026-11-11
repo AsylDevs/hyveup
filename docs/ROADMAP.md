@@ -495,9 +495,13 @@ posted or sent to third parties by the nightly runs.
         Eisbach Treasures (Haus der Kunst), Lakecia Benjamin (Bergson); Sunday 22 Nov is
         Totensonntag (stiller Tag), so no parties that day; 21 s, rendered by `roundup.py`, queued
         with a hold. (2026-11-06)
-  - [ ] Wed 11 Nov (growth run): re-check Roundup #2 (is Papa Roach sold out? Sun 15 Nov is
+  - [x] Wed 11 Nov (growth run): re-check Roundup #2 (is Papa Roach sold out? Sun 15 Nov is
         Volkstrauertag: is the Fatoumata Diawara concert still on?), a partner deal on card 1 if
-        one exists, delete the hold.
+        one exists, delete the hold. (2026-11-11) All five still on. Papa Roach not sold out but
+        "Wenige Tickets" (muenchenticket.de), so card 1 says "nur noch wenige Tickets" instead of
+        the price; Bücherschau card "über 10.000 Bücher" (sources say 10.000 and 20.000); Fatoumata
+        Diawara still sold on mvp.de/Eventim on 11 Nov, so kept. No partner deal yet. Re-rendered,
+        hold removed. Posts only if "Nightly work" is merged into `main` before Thu 12 Nov ~18:00.
   - [ ] Wed 18 Nov (growth run): re-check Roundup #3 (Beast in Black tickets, Jazzrausch and
         Lakecia Benjamin times, Eisbach Treasures), a partner deal on card 1 if one exists, delete
         the hold.

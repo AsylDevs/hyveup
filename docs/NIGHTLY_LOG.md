@@ -3,6 +3,24 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-11 (growth run, Wednesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:08 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- Chose the Roundup #2 re-check: it is dated for tonight, and the Reel is due Thu 12 Nov 18:00,
+  so without it the week's main post can't go out. Nothing else in Growth is due before Friday.
+- What changed: all five events checked on public listings (muenchenticket.de, in-muenchen.de,
+  olympiapark.de, muenchen.de, mvp.de, Songkick, epd): nothing cancelled or moved. Papa Roach
+  (Fr 19:00) shows "Wenige Tickets", so card 1 now says "nur noch wenige Tickets" instead of
+  "ab 68 €" (the price wasn't shown any more, and scarcity is a better hook); the Bücherschau card
+  says "über 10.000 Bücher" (in-muenchen.de says 20.000, epd 10.000). Re-rendered with
+  `roundup.py` (19 s), frames looked at, hold removed; social tests 18/18.
+- Decided myself (overrule if you like): kept Fatoumata Diawara on Sun 15 Nov (Volkstrauertag):
+  the promoter still sells it on 11 Nov, Bavaria allows concerts that keep the day's serious
+  character, and the caption says "Angaben ohne Gewähr". No partner deal exists yet, so no badge.
+- Next growth step: Fri 13 Nov post 5 re-check; the second organizer list; Wed 18 Nov Roundup #3.
+- Owner: the Reel posts only if "Nightly work" is merged into `main` before Thu 12 Nov ~18:00.
+
 ## 2026-11-11 (nightly product run, Wednesday 01:57)
 
 - Checked first: no blockers. The owner merged PR #26 into `main`, so `nightly` started equal to
