@@ -25,6 +25,10 @@ the owner needs to do.
 - Next growth step: Wed 18 Nov Roundup #3 re-check; an English club template for list 2; Mon
   23 Nov post 9 re-check.
 - Owner: nothing new. Post 5 goes out tonight only if "Nightly work" is in `main` before ~19:00.
+- Merge: done (PR #28, 03:38 UTC). CI and Vercel green on the head (32dbf18), the last migrations
+  run on main had succeeded, the new migration only replaces a function (75/75 database tests).
+  After the merge, "Database migrations" on main and the Vercel production deployment succeeded.
+  The Supabase connector here only sees another project, so `list_migrations` wasn't checked.
 
 ## 2026-11-15 (nightly product run, Sunday 01:57)
 
