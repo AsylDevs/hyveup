@@ -797,9 +797,17 @@ describe('reports on Supabase', () => {
   });
 
   it('loads the numbers of own events through my_event_stats()', async () => {
-    const { client, calls } = fakeClient({ data: [{ event_id: 'e1', saves: 12, vouchers: 3 }], error: null }, { user: { id: 'u1' } });
+    const rows = [
+      { event_id: 'e1', saves: 12, vouchers: 3, saves_week: 4, vouchers_week: 1 },
+      // A database from before the week columns.
+      { event_id: 'e2', saves: 5, vouchers: 0 },
+    ];
+    const { client, calls } = fakeClient({ data: rows, error: null }, { user: { id: 'u1' } });
     const api = createSupabaseBackend(URL, 'key', client);
-    expect(await api.events.stats()).toEqual([{ eventId: 'e1', saves: 12, vouchers: 3 }]);
+    expect(await api.events.stats()).toEqual([
+      { eventId: 'e1', saves: 12, vouchers: 3, savesWeek: 4, vouchersWeek: 1 },
+      { eventId: 'e2', saves: 5, vouchers: 0, savesWeek: 0, vouchersWeek: 0 },
+    ]);
     expect(calls).toContainEqual(['rpc', 'my_event_stats', undefined]);
   });
 

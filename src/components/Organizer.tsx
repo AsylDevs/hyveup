@@ -82,15 +82,25 @@ type Props = {
 export function sumStats(events: HyveEvent[], stats: Record<string, CardStats>) {
   let saves = 0;
   let vouchers = 0;
+  let savesWeek = 0;
+  let vouchersWeek = 0;
   let withDeal = false;
   for (const e of events) {
     const s = stats[e.id];
     if (!s) continue;
     saves += s.saves;
     vouchers += s.vouchers;
+    savesWeek += s.savesWeek ?? 0;
+    vouchersWeek += s.vouchersWeek ?? 0;
     withDeal ||= !!e.deal;
   }
-  return { saves, vouchers, withDeal };
+  return { saves, vouchers, savesWeek, vouchersWeek, withDeal };
+}
+
+/** The lines above an own profile's events: the totals, then the last 7 days ("Sie" for companies). */
+export function statsText({ saves, vouchers, savesWeek, vouchersWeek, withDeal }: ReturnType<typeof sumStats>) {
+  const deal = (n: number) => (withDeal ? ` und ${n} Voucher geholt` : '');
+  return [`Ihre Events wurden ${saves}× gespeichert${deal(vouchers)}.`, `Letzte 7 Tage: ${savesWeek}× gespeichert${deal(vouchersWeek)}.`];
 }
 
 /** Organizer ("Club N!") profile: logo, name with verified check, contact lines and the organizer's events. */
@@ -136,10 +146,7 @@ export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, 
         <View style={styles.events}>
           <Text style={styles.section}>Events</Text>
           {totals && events.length > 0 ? (
-            <Text style={styles.totals}>
-              Ihre Events wurden {totals.saves}× gespeichert
-              {totals.withDeal ? ` und ${totals.vouchers} Voucher geholt` : ''}.
-            </Text>
+            <Text style={styles.totals}>{statsText(totals).join('\n')}</Text>
           ) : null}
           {events.map((e) => (
             <OrganizerEventCard

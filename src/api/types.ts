@@ -84,7 +84,8 @@ export type EventQuery = {
 };
 
 /** Numbers for an own event: how often it was saved (liked) and how many vouchers were claimed. */
-export type EventStats = { eventId: string; saves: number; vouchers: number };
+/** Saves and claimed vouchers of an own event, in total and in the last 7 days. */
+export type EventStats = { eventId: string; saves: number; vouchers: number; savesWeek: number; vouchersWeek: number };
 
 export type DealClaim = { eventId: string; code: string; claimedAt: string };
 

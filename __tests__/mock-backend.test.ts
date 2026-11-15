@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { createMockBackend } from '@/api/mock';
@@ -304,8 +304,8 @@ describe('numbers for organizers', () => {
     await api.auth.signIn('info@club-n.de', 'secret1');
     const own = await api.events.create(newEvent());
     const stats = await api.events.stats();
-    expect(stats).toContainEqual({ eventId: 'the-party', saves: party.likes + 1, vouchers: 1 });
-    expect(stats).toContainEqual({ eventId: own.id, saves: 0, vouchers: 0 });
+    expect(stats).toContainEqual({ eventId: 'the-party', saves: party.likes + 1, vouchers: 1, savesWeek: 1, vouchersWeek: 1 });
+    expect(stats).toContainEqual({ eventId: own.id, saves: 0, vouchers: 0, savesWeek: 0, vouchersWeek: 0 });
     const clubEvents = events.filter((e) => e.organizer.id === party.organizer.id).length;
     expect(stats).toHaveLength(clubEvents + 1);
   });
@@ -315,7 +315,33 @@ describe('numbers for organizers', () => {
     await api.auth.signIn('mia@example.com', 'secret1');
     const own = await api.events.create(newEvent());
     await api.likes.set(own.id, true);
-    expect(await api.events.stats()).toEqual([{ eventId: own.id, saves: 1, vouchers: 0 }]);
+    expect(await api.events.stats()).toEqual([{ eventId: own.id, saves: 1, vouchers: 0, savesWeek: 1, vouchersWeek: 0 }]);
+  });
+
+  it('counts only the saves and claims of the last 7 days in the week numbers', async () => {
+    const realNow = Date.now();
+    await api.auth.signIn('info@club-n.de', 'secret1');
+    const own = await api.events.create(newEvent({ deal: { ...events.find((e) => e.deal)!.deal!, code: 'JAZZ' } }));
+    // Mia saved and claimed 8 days ago (saving again today keeps that time); the club saves today.
+    const spy = jest.spyOn(Date, 'now').mockReturnValue(realNow - 8 * 24 * 3600 * 1000);
+    const RealDate = Date;
+    global.Date = class extends RealDate {
+      constructor(...args: unknown[]) {
+        super(...((args.length ? args : [RealDate.now()]) as []));
+      }
+    } as DateConstructor;
+    try {
+      await api.auth.signIn('mia@example.com', 'secret1');
+      await api.likes.set(own.id, true);
+      await api.deals.claim(own.id);
+    } finally {
+      global.Date = RealDate;
+      spy.mockRestore();
+    }
+    await api.likes.set(own.id, true);
+    await api.auth.signIn('info@club-n.de', 'secret1');
+    await api.likes.set(own.id, true);
+    expect((await api.events.stats()).find((s) => s.eventId === own.id)).toEqual({ eventId: own.id, saves: 2, vouchers: 1, savesWeek: 1, vouchersWeek: 0 });
   });
 });
 
