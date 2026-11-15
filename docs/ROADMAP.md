@@ -434,7 +434,7 @@ posted or sent to third parties by the nightly runs.
       Medium Rare, Alter Simpl/Sing Circle …), 7 comedy/culture/community spaces (Vereinsheim,
       Köşk, Glockenbachwerkstatt, Campus Runners …), 6 workshops (Bake This Improv, Montuno salsa,
       three pottery studios …), 9 student groups (StuVe HM, Fachschaft Jura, ESN MESA, tu film,
-      TUMChor, ZHS …); 17 with an event checked on a public page, round 4 plan Mon 30 Nov – Fri
+      TUMChor, ZHS …); 14 with an event checked on a public page, round 4 plan Mon 30 Nov – Fri
       4 Dec with a first line each. Next: an English club template for the English-speaking
       organizers (Bake This, Medium Rare, Montuno, ESN MESA).
 - [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German

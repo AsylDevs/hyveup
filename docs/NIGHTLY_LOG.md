@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-15 (growth run, Sunday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:04 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- First the time-critical item: post 5 ("Studi in München und pleite?") is due tonight, Sun 15 Nov
+  19:00, and still had its hold because the Fri 13 Nov run left no commits. Re-checked on
+  muenchen.de and in-muenchen.de: Tollwood 24 Nov – 23 Dec with free entry to the grounds,
+  NS-Dokumentationszentrum free, 1-euro Sundays (Pinakotheken, Brandhorst, Glyptothek) all
+  confirmed. The Eisbach wave's status this autumn could not be confirmed (it vanished after last
+  October's cleaning; the newest source is the May 2026 reopening), so card 1 is now "Englischer
+  Garten + Eisbach · Mit Glück siehst du Surfer" and the caption says the same. Re-rendered
+  (25 s), frames looked at, hold removed; social tests 18/18.
+- Then the main deliverable, Phase 1's bottleneck (12 partners by 20 Dec): the second list of
+  30 organizers, `marketing/outreach/organizers-2.md`. 8 bars with quiz/karaoke/open mic, 7
+  comedy/culture/community spaces, 6 workshops, 9 student groups; 14 with a current event read on
+  a public page; a round-4 plan Mon 30 Nov – Fri 4 Dec with a first line for each of the ten.
+- Decided myself (overrule if you like): softened the Eisbach card instead of dropping post 5;
+  list 2 starts on 30 Nov (after the checkpoint), student groups the same week asking about
+  January and summer-semester events; English first lines for the English-speaking groups.
+- Next growth step: Wed 18 Nov Roundup #3 re-check; an English club template for list 2; Mon
+  23 Nov post 9 re-check.
+- Owner: nothing new. Post 5 goes out tonight only if "Nightly work" is in `main` before ~19:00.
+
 ## 2026-11-15 (nightly product run, Sunday 01:57)
 
 - Checked first: no blockers. The owner merged PR #27 into `main`, so `nightly` started equal to
