@@ -255,8 +255,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
       purple line per card ("412× gespeichert", "1 Voucher geholt" when the event has a deal).
       Database function `my_event_stats()` (migration `20261021010000`, 2 database tests): counts
       only, for events the caller created or published under their organizer. Live once "Nightly
-      work" is merged. Next: the same numbers for private people's events, and per week.
+      work" is merged. Next: the same numbers for private people's events.
       Until partners have accounts, the owner can still send them by hand.
+  - [x] Per week (2026-11-15): under the totals the company Profil says "Letzte 7 Tage:
+        3× gespeichert und 1 Voucher geholt." (the voucher part only with a deal), so an organizer
+        sees what the last week brought, the question a weekly-night partner asks. Migration
+        `20261115010000_event_stats_week` adds `saves_week` / `vouchers_week` to
+        `my_event_stats()` (real saves and claims of the last 7 days; the sample events' start
+        counts only show in the totals); an app on a database without the columns shows 0. Mock
+        likes now carry a time. Decided myself (overrule if you like): a rolling 7 days, the
+        totals line only (not on each card), and the line also shows 0 (design check list).
+        Live with the next merge. Next: per card, once there is a design for it.
 
 ## 7. Release
 
@@ -735,5 +744,6 @@ posted or sent to third parties by the nightly runs.
       wiederholen" (2026-11-10): a row of outline chips (Nur einmal, 2–4 Wochen) under Datum/Zeit
       in the copy form, with a muted line listing the dates. And the copy button on the company
       Profil cards (2026-11-11): a 28 pt white circle with a purple ring and copy icon, bottom
-      right of each own event card, under the category badge. And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
+      right of each own event card, under the category badge. And the week line on the company
+      Profil (2026-11-15): "Letzte 7 Tage: …" as a second muted line under the totals. And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
       Club N!, Schwabing". Fine, or are there frames for these?
