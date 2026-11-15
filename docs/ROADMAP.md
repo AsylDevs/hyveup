@@ -522,8 +522,12 @@ posted or sent to third parties by the nightly runs.
   - [ ] Wed 25 Nov (growth run): re-check Roundup #4 (start times, sold out, prices; Tollwood
         hours; a Sunday 29 Nov pick if one exists; NIVO at Sugar Shack ab 18 € as the swap), a
         partner deal on card 1 if one exists, re-render, delete the hold.
-  - [ ] Fri 13 Nov (growth run): re-check post 5's facts (Eisbach open, Tollwood dates, free
-        entry), re-render if needed, delete the hold.
+  - [x] Fri 13 Nov (growth run): re-check post 5's facts (Eisbach open, Tollwood dates, free
+        entry), re-render if needed, delete the hold. (2026-11-15, done on the posting day because
+        the 13 Nov run left no commits) Tollwood, NS-Doku and the 1-euro Sundays confirmed on
+        muenchen.de; the Eisbach wave's autumn status couldn't be confirmed (it vanished after
+        last year's October cleaning), so card 1 is now "Englischer Garten + Eisbach · Mit Glück
+        siehst du Surfer". Re-rendered, hold removed; posts tonight only if merged before ~19:00.
   - [ ] Mon 23 Nov (growth run): re-check post 9's markets (dates, hours, Tollwood free entry,
         Chinesischer Turm days), re-render if needed, delete the hold.
 - [x] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
