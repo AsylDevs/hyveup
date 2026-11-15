@@ -427,9 +427,16 @@ posted or sent to third parties by the nightly runs.
       and a "thanks for yesterday" mail. Events checked for Rote Sonne (28.11., 4.12., 11.12.),
       STROM (WesGhost 3.12.), Neuraum (HBz 28.11.), Kilian's karaoke (Tue/Sun); send plan Mon 23 –
       Fri 27 Nov. (2026-11-09)
-- [ ] A second list of 30 München organizers (HM student council, LMU Fachschaften BWL/Jura,
+- [x] A second list of 30 München organizers (HM student council, LMU Fachschaften BWL/Jura,
       Hochschulsport, more workshop studios and bars in Maxvorstadt/Glockenbach), so Phase 1 can
       still reach 12 partners if fewer than 5 of the first 30 say yes by the end of November.
+      (2026-11-15) `marketing/outreach/organizers-2.md`: 8 bars (Shamrock, Substanz, Buena Vista/
+      Medium Rare, Alter Simpl/Sing Circle …), 7 comedy/culture/community spaces (Vereinsheim,
+      Köşk, Glockenbachwerkstatt, Campus Runners …), 6 workshops (Bake This Improv, Montuno salsa,
+      three pottery studios …), 9 student groups (StuVe HM, Fachschaft Jura, ESN MESA, tu film,
+      TUMChor, ZHS …); 17 with an event checked on a public page, round 4 plan Mon 30 Nov – Fri
+      4 Dec with a first line each. Next: an English club template for the English-speaking
+      organizers (Bake This, Medium Rare, Montuno, ESN MESA).
 - [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
       answers to the likely questions and objections (user numbers, honest; cost later; "already on
       Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the
