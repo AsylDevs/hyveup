@@ -550,8 +550,18 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
 
       async stats() {
         if (!(await currentUser())) return [];
-        const rows = unwrap(await supabase.rpc('my_event_stats')) as { event_id: string; saves: number; vouchers: number }[] | null;
-        return (rows ?? []).map((r): EventStats => ({ eventId: r.event_id, saves: Number(r.saves), vouchers: Number(r.vouchers) }));
+        type Row = { event_id: string; saves: number; vouchers: number; saves_week?: number; vouchers_week?: number };
+        const rows = unwrap(await supabase.rpc('my_event_stats')) as Row[] | null;
+        // A database from before the week columns (migration 20261115010000) counts as 0 this week.
+        return (rows ?? []).map(
+          (r): EventStats => ({
+            eventId: r.event_id,
+            saves: Number(r.saves),
+            vouchers: Number(r.vouchers),
+            savesWeek: Number(r.saves_week ?? 0),
+            vouchersWeek: Number(r.vouchers_week ?? 0),
+          }),
+        );
       },
     },
 

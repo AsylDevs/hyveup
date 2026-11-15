@@ -582,6 +582,8 @@ async def flow_company_demo(pg, base):
     # Numbers for organizers: saves and vouchers per event and in total.
     await expect_text(pg, 'Ihre Events wurden')
     await expect_text(pg, '1 Voucher geholt')
+    # ... and what the last 7 days brought (Emma's claim just now).
+    await expect_text(pg, 'Letzte 7 Tage:')
     await shot(pg, 'company-profile')
 
 

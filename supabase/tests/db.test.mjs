@@ -551,6 +551,13 @@ describe('event stats', () => {
     assert.equal((await stats(jonas))[quiz], undefined);
     await as(emma, 'delete from public.likes where event_id = $1', [quiz]);
     assert.deepEqual((await stats(club))[quiz], [1, 1]);
+    // The last 7 days: Jonas saved it just now, Emma's claim is from 8 days ago.
+    const week = async () => (await rows(club, 'select * from public.my_event_stats() where event_id = $1', [quiz]))[0];
+    assert.deepEqual([(await week()).saves_week, (await week()).vouchers_week], [1, 1]);
+    await db.query(`update public.voucher_claims set claimed_at = now() - interval '8 days' where event_id = $1`, [quiz]);
+    await db.query(`update public.likes set created_at = now() - interval '6 days' where event_id = $1`, [quiz]);
+    assert.deepEqual([(await week()).saves_week, (await week()).vouchers_week], [1, 0]);
+    assert.deepEqual((await stats(club))[quiz], [1, 1]);
     // Keep the map query counts below as they were.
     assert.equal(await affected(club, 'delete from public.events where id = $1', [quiz]), 1);
   });

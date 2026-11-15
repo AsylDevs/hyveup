@@ -36,6 +36,8 @@ type MockData = {
   organizers: Organizer[];
   /** Liked event ids per account id. */
   likes: Record<string, string[]>;
+  /** When each like was made, by "<account id> <event id>" (for the organizers' numbers of the last 7 days). */
+  likedAt: Record<string, string>;
   /** Voucher claims per account id. */
   claims: Record<string, DealClaim[]>;
   /** Reports sent from the app (kept so the demo behaves like the database). */
@@ -46,7 +48,11 @@ type MockData = {
   logos: Record<string, string | null>;
 };
 
-const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, claims: {}, reports: [], hidden: {}, logos: {} });
+const WEEK_MS = 7 * 24 * 3600 * 1000;
+/** A time stamp from the last 7 days (an unknown one, e.g. a like saved before stamps existed, is not). */
+const withinWeek = (iso: string | undefined) => !!iso && Date.now() - Date.parse(iso) < WEEK_MS;
+
+const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, likedAt: {}, claims: {}, reports: [], hidden: {}, logos: {} });
 
 /** The demo accounts' pictures that ship with the app. */
 const DEMO_PHOTOS: Record<string, string> = { 'demo-emma': 'bundled:avatar-emma', 'demo-n-club': 'bundled:club-n' };
@@ -434,12 +440,19 @@ export function createMockBackend(): Backend {
         const hosts = new Set([`user:${profile.id}`, ...(profile.organizerId ? [profile.organizerId] : [])]);
         return allEvents(data)
           .filter((e) => e.createdBy === profile.id || hosts.has(e.organizer.id))
-          .map((e) => ({
-            eventId: e.id,
-            // The sample count plus everyone who saved it on this device.
-            saves: e.likes + Object.values(data.likes).filter((ids) => ids.includes(e.id)).length,
-            vouchers: Object.values(data.claims).filter((list) => list.some((c) => c.eventId === e.id)).length,
-          }));
+          .map((e) => {
+            const savers = Object.entries(data.likes).filter(([, ids]) => ids.includes(e.id));
+            const claims = Object.values(data.claims).flatMap((list) => list.filter((c) => c.eventId === e.id));
+            return {
+              eventId: e.id,
+              // The sample count plus everyone who saved it on this device.
+              saves: e.likes + savers.length,
+              vouchers: claims.length,
+              // The last 7 days count real saves and claims only (like the database).
+              savesWeek: savers.filter(([account]) => withinWeek(data.likedAt[`${account} ${e.id}`])).length,
+              vouchersWeek: claims.filter((c) => withinWeek(c.claimedAt)).length,
+            };
+          });
       },
     },
 
@@ -467,9 +480,13 @@ export function createMockBackend(): Backend {
       async set(eventId, liked) {
         const { data, profile } = await requireSession();
         const current = new Set(data.likes[profile.id] ?? []);
+        const wasLiked = current.has(eventId);
         if (liked) current.add(eventId);
         else current.delete(eventId);
-        await save({ ...data, likes: { ...data.likes, [profile.id]: [...current] } });
+        const key = `${profile.id} ${eventId}`;
+        const { [key]: _when, ...likedAt } = data.likedAt;
+        if (liked) likedAt[key] = (wasLiked && data.likedAt[key]) || new Date().toISOString();
+        await save({ ...data, likes: { ...data.likes, [profile.id]: [...current] }, likedAt });
       },
     },
 

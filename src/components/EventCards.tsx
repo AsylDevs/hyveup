@@ -75,7 +75,7 @@ export function MapEventCard({ event, onPress, width }: { event: HyveEvent; onPr
 
 /** Light-grey event row on an organizer's profile ("Events"). */
 /** Numbers shown on an own event's card (company profile). */
-export type CardStats = { saves: number; vouchers: number };
+export type CardStats = { saves: number; vouchers: number; savesWeek?: number; vouchersWeek?: number };
 
 /** "12× gespeichert · 3 Voucher": on own events only, the voucher count only when there is a deal. */
 function StatsLine({ event, stats }: { event: HyveEvent; stats: CardStats }) {

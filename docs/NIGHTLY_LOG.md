@@ -3,6 +3,52 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-15 (growth run, Sunday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:04 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- First the time-critical item: post 5 ("Studi in München und pleite?") is due tonight, Sun 15 Nov
+  19:00, and still had its hold because the Fri 13 Nov run left no commits. Re-checked on
+  muenchen.de and in-muenchen.de: Tollwood 24 Nov – 23 Dec with free entry to the grounds,
+  NS-Dokumentationszentrum free, 1-euro Sundays (Pinakotheken, Brandhorst, Glyptothek) all
+  confirmed. The Eisbach wave's status this autumn could not be confirmed (it vanished after last
+  October's cleaning; the newest source is the May 2026 reopening), so card 1 is now "Englischer
+  Garten + Eisbach · Mit Glück siehst du Surfer" and the caption says the same. Re-rendered
+  (25 s), frames looked at, hold removed; social tests 18/18.
+- Then the main deliverable, Phase 1's bottleneck (12 partners by 20 Dec): the second list of
+  30 organizers, `marketing/outreach/organizers-2.md`. 8 bars with quiz/karaoke/open mic, 7
+  comedy/culture/community spaces, 6 workshops, 9 student groups; 14 with a current event read on
+  a public page; a round-4 plan Mon 30 Nov – Fri 4 Dec with a first line for each of the ten.
+- Decided myself (overrule if you like): softened the Eisbach card instead of dropping post 5;
+  list 2 starts on 30 Nov (after the checkpoint), student groups the same week asking about
+  January and summer-semester events; English first lines for the English-speaking groups.
+- Next growth step: Wed 18 Nov Roundup #3 re-check; an English club template for list 2; Mon
+  23 Nov post 9 re-check.
+- Owner: nothing new. Post 5 goes out tonight only if "Nightly work" is in `main` before ~19:00.
+
+## 2026-11-15 (nightly product run, Sunday 01:57)
+
+- Checked first: no blockers. The owner merged PR #27 into `main`, so `nightly` started equal to
+  `main`; tonight opens a new "Nightly work". No log entries from 12–14 Nov (those runs left no
+  commits). Sunday, so one focused item.
+- Phase 1 (12 organizers by 20 Dec) is still the bottleneck, and the outreach promises partners
+  simple numbers. A weekly night wants to know what the last week brought, not only an all-time
+  total, so tonight: numbers per week, logged as next on 21 Oct.
+- What changed: the company Profil now says under the totals "Letzte 7 Tage: 0× gespeichert und
+  1 Voucher geholt." (voucher part only when an event has a deal). Database: migration
+  `20261115010000_event_stats_week` (`my_event_stats()` also counts saves and claims of the last
+  7 days; still counts only, never who). An app talking to a database without it shows 0, so the
+  order of merge and migration doesn't matter. Mock likes now remember when they were made.
+- Decided myself (overrule if you like): a rolling 7 days instead of a calendar week, only in the
+  totals line (not on each card), and the line also shows when it is 0; design check list.
+- Checks: typecheck, lint, 236 unit tests (1 new: only the last 7 days count, re-saving keeps
+  the first time), 75 database tests (week counts with likes 6 days and a claim 8 days old),
+  18 social tests, web export, smoke test 20/20 (Club N! sees "Letzte 7 Tage:" after Emma's
+  claim); screenshot looked at.
+- Next: the same per card once designed; text search once the search field is designed;
+  Sentry/PostHog once the owner has accounts.
+- Owner: nothing new. The migration applies itself when "Nightly work" is merged.
+
 ## 2026-11-11 (growth run, Wednesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:08 UTC), so this run worked freely; it

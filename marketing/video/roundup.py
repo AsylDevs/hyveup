@@ -98,15 +98,16 @@ ROUNDUPS = {
         ],
     },
     # Format D ("München-Hacks für Studis"), post 5 of the content plan. Same cards; its own
-    # file name and save line. Facts checked 3 Nov on muenchen.de; re-check the Friday before.
+    # file name and save line. Facts checked 3 Nov on muenchen.de, re-checked 15 Nov (Eisbach card
+    # softened: the wave's autumn 2026 status could not be confirmed).
     '2026-11-15': {
         'file': 'studi-gratis-2026-11-15',
         'photo': 'party.jpg',
         'hook': ['Studi in München', 'und pleite?', 'Diese 5 Sachen', 'kosten (fast) nix'],
         'save': 'Speichern fürs Monatsende',
         'events': [
-            ('JEDEN TAG', 'Eisbach-Surfer\ngucken', 'Englischer Garten · Haus der Kunst',
-             'Tram 16 / Bus 100 · Nationalmuseum', '0 €', True),
+            ('JEDEN TAG', 'Englischer Garten\n+ Eisbach', 'Monopteros · Haus der Kunst',
+             'Mit Glück siehst du Surfer · U3/U6 Universität', '0 €', True),
             ('JEDEN ABEND', 'Sonnenuntergang\nOlympiaberg', 'Olympiapark · U3 Olympiazentrum',
              'Mitte Nov. gegen 16:35 · Blick auf die Stadt', '0 €', True),
             ('DI – SO', 'NS-Dokumentations-\nzentrum', 'Max-Mannheimer-Platz · U2 Königsplatz',
