@@ -447,6 +447,13 @@ posted or sent to third parties by the nightly runs.
       TUMChor, ZHS …); 14 with an event checked on a public page, round 4 plan Mon 30 Nov – Fri
       4 Dec with a first line each. Next: an English club template for the English-speaking
       organizers (Bake This, Medium Rare, Montuno, ESN MESA).
+- [x] Round 4 of the outreach, list 2's first ten plus four student groups, written out in full
+      (`marketing/outreach/round-4.md`), and English templates (venue mail, follow-up, Meetup/
+      Instagram message) as sections 6–8 of `emails.md`. (2026-11-16) Four mails in English (The
+      Shamrock, whose site is English; Bake This, Medium Rare, ESN MESA), Montuno in German with an
+      English line; DMs for Campus Runners and Köşk ("du"); student groups asked about January
+      (beta) and April (launch). Bake This 8 Dec re-confirmed on yesticket. Send plan Mon 30 Nov –
+      Fri 4 Dec. Next: round 5 (rest of list 2) in the week of 7 Dec if fewer than 8 yes by 4 Dec.
 - [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
       answers to the likely questions and objections (user numbers, honest; cost later; "already on
       Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the

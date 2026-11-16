@@ -17,6 +17,7 @@ organizers can read the offer and put themselves on the waitlist.
 | `onboarding.md` (+ `partner-numbers.sql`) | After a "Ja": reply, what to collect, consent for photos, account setup, deal ideas, welcome mail, note for door staff, the Monday numbers mail and the query that fills it | From the first yes |
 | `organizers.md` | 30 München organizers (clubs, bars, student groups, workshop studios) with priority, public website, one current event where it could be checked, a deal idea and a status column | Who to contact first, in which order |
 | `organizers-2.md` | List 2: 30 more organizers (bars with quiz/karaoke/open mic, comedy and culture spaces, workshops, student groups), ten with a dated December hook, a send plan for 30 Nov – 4 Dec and a personal first line for each | The backup if fewer than 5 of list 1 say yes by 30 Nov (from 30.11.2026) |
+| `round-4.md` | Round 4: list 2's first ten written out in full (four in English: Shamrock, Bake This, Medium Rare, ESN MESA) plus four student groups asking about January and the summer semester; send plan 30 Nov – 4 Dec | Copy, check one line, send (from 30.11.2026) |
 
 ## The offer (Phase 1, Nov 2026 – Jan 2027)
 
