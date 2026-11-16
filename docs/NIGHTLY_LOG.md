@@ -22,6 +22,9 @@ the owner needs to do.
   and Köşk; send round 4 even if 5 partners are in by 30 Nov.
 - Next growth step: Wed 18 Nov Roundup #3 re-check; Mon 23 Nov post 9 re-check.
 - Owner: nothing new. Round 4 is for 30 Nov; this week is round 2 and round-1 follow-ups.
+- Merge: done (PR #29, ~03:27 UTC). CI and Vercel green on the head (7e356cd), the last
+  migrations run on main had succeeded, no new migrations. After the merge Vercel production
+  succeeded; "Database migrations" didn't run (nothing to apply).
 
 ## 2026-11-16 (nightly product run, Monday 01:57)
 
