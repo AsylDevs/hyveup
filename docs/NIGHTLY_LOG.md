@@ -3,6 +3,26 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-16 (growth run, Monday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:04 UTC), so this run worked freely; it
+  changed only `marketing/` and `docs/` (no app code).
+- Chose: round 4 of the outreach, written out in full. Phase 1's bottleneck is still partners
+  (12 by 20 Dec, checkpoint 5 by 30 Nov), list 2 had only first lines, and yesterday's log named an
+  English template as the next step. Nothing in Growth is due before Wed 18 Nov (Roundup #3).
+- What changed: `marketing/outreach/round-4.md` with ten ready mails/DMs (Shamrock, Substanz,
+  Vereinsheim, Bake This, Medium Rare, Sing Circle, Campus Runners, Glockenbachwerkstatt, Köşk,
+  Montuno) and four for student groups (StuVe HM, Fachschaft Jura, ESN MESA, tu film) asking about
+  January and the summer semester; each with channel, "Vorher prüfen" and a deal idea; send plan
+  Mon 30 Nov – Fri 4 Dec. `emails.md` got English versions of the venue mail, follow-up and
+  Meetup/Instagram message (sections 6–8). Bake This 8 Dec re-confirmed on yesticket; the
+  Shamrock's site and blog are in English.
+- Decided myself (overrule if you like): the Shamrock gets an English mail (its whole site is
+  English); Montuno German with an English closing line; DMs instead of mails for Campus Runners
+  and Köşk; send round 4 even if 5 partners are in by 30 Nov.
+- Next growth step: Wed 18 Nov Roundup #3 re-check; Mon 23 Nov post 9 re-check.
+- Owner: nothing new. Round 4 is for 30 Nov; this week is round 2 and round-1 follow-ups.
+
 ## 2026-11-16 (nightly product run, Monday 01:57)
 
 - Checked first: no blockers. PR #28 was merged, so `nightly` started equal to `main`; all
