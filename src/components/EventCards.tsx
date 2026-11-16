@@ -7,6 +7,7 @@ import { categoryIcons } from '@/components/categoryIcons';
 import { Calendar, Clock, Copy, Heart, MapPin, PartyPopper, Ticket } from '@/components/icons';
 import { Chip, DrinkIcon, Row } from '@/components/ui';
 import { badgeDate, categoryLabel, formatDate, priceFrom, type CategoryId, type HyveEvent } from '@/data/events';
+import type { CardStats } from '@/lib/stats';
 import { colors, fonts, radius, shadow } from '@/theme';
 
 /** Purple circle with the category icon, top-right on map and organizer event cards. */
@@ -75,7 +76,7 @@ export function MapEventCard({ event, onPress, width }: { event: HyveEvent; onPr
 
 /** Light-grey event row on an organizer's profile ("Events"). */
 /** Numbers shown on an own event's card (company profile). */
-export type CardStats = { saves: number; vouchers: number; savesWeek?: number; vouchersWeek?: number };
+export type { CardStats };
 
 /** "12× gespeichert · 3 Voucher": on own events only, the voucher count only when there is a deal. */
 function StatsLine({ event, stats }: { event: HyveEvent; stats: CardStats }) {

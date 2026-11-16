@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-16 (nightly product run, Monday 01:57)
+
+- Checked first: no blockers. PR #28 was merged, so `nightly` started equal to `main`; all
+  workflows on `main` green (CI, migrations, live check, Instagram). Monday, so one focused item.
+- Chose: "Meine Events" for private people, logged as next on 21 Oct ("the same numbers for
+  private people's events"). Anyone can post an event as a person (a WG party, a student group
+  without a company account; list 2 has nine student groups), but until now there was no way back
+  to your own events except finding them on the map, and no numbers or copy button for them.
+- What changed: Profil (people) has "Meine Events" under "Gespeichert & Voucher". It opens the
+  person's own organizer page with the company Profil's numbers in "du" ("Deine Events wurden
+  4× gespeichert …", "Letzte 7 Tage: …"), the numbers on each card and the copy button for next
+  week; before the first event: "Du hast noch keine Events erstellt." with "Event erstellen".
+  No migration (`my_event_stats()` already counts a person's own events). The stats helpers moved
+  to `src/lib/stats.ts` so they can be unit-tested.
+- Decided myself (overrule if you like): the row's place and name, and reusing the organizer page
+  instead of a new screen (design check list).
+- Checks: typecheck, lint, 238 unit tests (2 new: "Sie" for companies, "du" for people), 75
+  database tests, social tests, web export, smoke test 20/20 (new steps: the empty state leads to
+  Erstelle; after the weekly copies Emma's page shows "Deine Events wurden", the copy buttons, no
+  "Melden", axe clean); screenshot looked at.
+- Next: text search once the search field is designed; Sentry/PostHog once the owner has accounts.
+- Owner: nothing new.
+
 ## 2026-11-15 (growth run, Sunday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:04 UTC), so this run worked freely; it

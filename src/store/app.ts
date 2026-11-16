@@ -463,11 +463,11 @@ export function useOrganizer(id: string | undefined) {
  * event list changes; undefined while loading, empty when it can't be loaded (the numbers are a
  * bonus, so a failure only hides them).
  */
-export function useEventStats(): Record<string, EventStats> | undefined {
+export function useEventStats(enabled = true): Record<string, EventStats> | undefined {
   const events = useApp((s) => s.events);
   const profileId = useApp((s) => s.profile?.id);
   const [result, setResult] = useState<{ key: string; stats: Record<string, EventStats> } | null>(null);
-  const key = profileId ?? '';
+  const key = enabled ? profileId ?? '' : '';
 
   useEffect(() => {
     if (!key) return;

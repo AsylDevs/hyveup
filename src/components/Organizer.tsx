@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
 import { OrganizerEventCard, type CardStats } from '@/components/EventCards';
+import { statsText, sumStats } from '@/lib/stats';
 import { CircleCheck, Flag, Pencil } from '@/components/icons';
 import { LoadError } from '@/components/LoadError';
 import { BackButton, Button } from '@/components/ui';
@@ -76,35 +77,12 @@ type Props = {
   /** Own profile: copy an event as a new one; shown on the cards `canCopy` allows (the creator's). */
   onCopy?: (event: HyveEvent) => void;
   canCopy?: (event: HyveEvent) => boolean;
+  /** A person's own events: "du" instead of the companies' "Sie" in the numbers and messages. */
+  you?: boolean;
 };
 
-/** Totals over the listed events (the ones with numbers). */
-export function sumStats(events: HyveEvent[], stats: Record<string, CardStats>) {
-  let saves = 0;
-  let vouchers = 0;
-  let savesWeek = 0;
-  let vouchersWeek = 0;
-  let withDeal = false;
-  for (const e of events) {
-    const s = stats[e.id];
-    if (!s) continue;
-    saves += s.saves;
-    vouchers += s.vouchers;
-    savesWeek += s.savesWeek ?? 0;
-    vouchersWeek += s.vouchersWeek ?? 0;
-    withDeal ||= !!e.deal;
-  }
-  return { saves, vouchers, savesWeek, vouchersWeek, withDeal };
-}
-
-/** The lines above an own profile's events: the totals, then the last 7 days ("Sie" for companies). */
-export function statsText({ saves, vouchers, savesWeek, vouchersWeek, withDeal }: ReturnType<typeof sumStats>) {
-  const deal = (n: number) => (withDeal ? ` und ${n} Voucher geholt` : '');
-  return [`Ihre Events wurden ${saves}× gespeichert${deal(vouchers)}.`, `Letzte 7 Tage: ${savesWeek}× gespeichert${deal(vouchersWeek)}.`];
-}
-
 /** Organizer ("Club N!") profile: logo, name with verified check, contact lines and the organizer's events. */
-export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, footer, empty, bottomSpace = 32, stats, loading, onRetry, onCopy, canCopy }: Props) {
+export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, footer, empty, bottomSpace = 32, stats, loading, onRetry, onCopy, canCopy, you }: Props) {
   const totals = stats ? sumStats(events, stats) : null;
   const open = (id: string) => router.push({ pathname: '/event/[id]', params: { id } });
   return (
@@ -146,7 +124,7 @@ export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, 
         <View style={styles.events}>
           <Text style={styles.section}>Events</Text>
           {totals && events.length > 0 ? (
-            <Text style={styles.totals}>{statsText(totals).join('\n')}</Text>
+            <Text style={styles.totals}>{statsText(totals, you).join('\n')}</Text>
           ) : null}
           {events.map((e) => (
             <OrganizerEventCard
@@ -158,7 +136,12 @@ export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, 
             />
           ))}
           {onRetry ? (
-            <LoadError title="Ihre Events konnten nicht geladen werden." text="Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal." onRetry={onRetry} style={styles.empty} />
+            <LoadError
+              title={you ? 'Deine Events konnten nicht geladen werden.' : 'Ihre Events konnten nicht geladen werden.'}
+              text={you ? 'Prüfe deine Internetverbindung und versuche es noch einmal.' : 'Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal.'}
+              onRetry={onRetry}
+              style={styles.empty}
+            />
           ) : loading ? (
             <ActivityIndicator color={colors.primary} style={{ marginTop: 12 }} />
           ) : events.length === 0 && empty ? (

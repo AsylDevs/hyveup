@@ -43,7 +43,7 @@ Build: `expo export -p web`, output `dist/`.
 | Copy an own event as a new one, a week later ("Als neues Event kopieren" in Bearbeiten, or the copy button on the company Profil cards) | `src/app/event-copy/[id].tsx` | Create Event (same form) |
 | **Profil**: user profile, or the organizer profile for company accounts (with saves and claimed vouchers per event) | `src/app/(tabs)/profil.tsx` | Profil, Club N! |
 | Event detail + deal voucher, "Melden" (report, hide), pencil on own events | `src/app/event/[id].tsx` | Event |
-| Organizer profile with its events, "Melden" (report, block) | `src/app/organizer/[id].tsx` | Club N! |
+| Organizer profile with its events, "Melden" (report, block); a person's own events with their numbers and the copy button (Profil → Meine Events) | `src/app/organizer/[id].tsx` | Club N! (the person's version needs a design check) |
 | Edit profile / company contact details | `src/app/profile-edit.tsx` | Persönliche Daten (with profile picture), Kontaktdaten (with logo) |
 | Delete account (type LÖSCHEN to confirm) | `src/app/account-delete.tsx` | none (built from the form screens; needs a design check) |
 | Hidden events and blocked organizers, to undo (Profil → Ausgeblendet & blockiert) | `src/app/hidden.tsx` | none (built from the Profil list style; needs a design check) |

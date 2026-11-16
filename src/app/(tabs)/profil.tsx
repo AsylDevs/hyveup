@@ -49,7 +49,7 @@ function UserProfile({ profile }: { profile: Profile | null }) {
           </View>
         </View>
 
-        <ProfileMenu style={{ marginTop: 72 }} saved />
+        <ProfileMenu style={{ marginTop: 72 }} saved mine={profile ? `user:${profile.id}` : undefined} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -87,14 +87,16 @@ function CompanyProfile({ profile }: { profile: Profile }) {
   );
 }
 
-/** Gespeichert & Voucher (people only), Datenschutz, Impressum, Nutzungsbedingungen, Ausgeblendet & blockiert, Konto löschen, Logout and the "Let's hyve up!" footer. */
-function ProfileMenu({ style, saved }: { style?: StyleProp<ViewStyle>; saved?: boolean }) {
+/** Gespeichert & Voucher and Meine Events (people only), Datenschutz, Impressum, Nutzungsbedingungen, Ausgeblendet & blockiert, Konto löschen, Logout and the "Let's hyve up!" footer. */
+function ProfileMenu({ style, saved, mine }: { style?: StyleProp<ViewStyle>; saved?: boolean; mine?: string }) {
   const logout = useApp((s) => s.logout);
   const large = useLargeText();
   return (
     <>
       <View style={[styles.list, large && styles.wide, style]}>
         {saved ? <Item label="Gespeichert & Voucher" onPress={() => router.push('/saved')} /> : null}
+        {/* A person's own events (their organizer page) with the numbers and the copy button. */}
+        {mine ? <Item label="Meine Events" onPress={() => router.push({ pathname: '/organizer/[id]', params: { id: mine } })} /> : null}
         <Item label="Datenschutz" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'datenschutz' } })} />
         <Item label="Impressum" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'impressum' } })} />
         <Item

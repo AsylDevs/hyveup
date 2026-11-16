@@ -302,6 +302,17 @@ async def flow_edit_delete_event(pg, base):
     )
     assert copies == [event_date, *[d.isoformat() for d in later]], f'weekly copies: {copies}'
     await expect_text(pg, 'Freigetränk')
+    # Profil → "Meine Events": a person's own events with their numbers and the copy button.
+    await pg.goto(base + '/profil')
+    await click_text(pg, 'Meine Events')
+    await expect_path(pg, '/organizer/user')
+    await expect_text(pg, 'Deine Events wurden', 15000)
+    await pg.locator('[aria-label="„Edited Test Event“ als neues Event kopieren"] >> visible=true').first.wait_for(timeout=8000)
+    assert await pg.get_by_label('Veranstalter melden').count() == 0, 'own page shows Melden'
+    await axe_check(pg, 'Meine Events')
+    await shot(pg, 'my-events')
+    await pg.goto(base + copy_path)
+    await expect_text(pg, 'Edited Test Event', 15000)
     # Back from the copy goes to the original, not to the form.
     await pg.go_back()
     await pg.wait_for_function("() => !location.pathname.startsWith('/event-copy/')", timeout=8000)
@@ -359,6 +370,12 @@ async def flow_voucher(pg, base):
     await expect_text(pg, 'drink up')
     await expect_text(pg, 'Gespeicherte Events')
     await shot(pg, 'saved')
+    # "Meine Events" before the first own event: an empty state that leads to Erstelle.
+    await pg.goto(base + '/profil')
+    await click_text(pg, 'Meine Events')
+    await expect_text(pg, 'Du hast noch keine Events erstellt.', 15000)
+    await click_top(pg, 'div', 'Event erstellen')
+    await expect_path(pg, '/erstelle')
 
 
 async def flow_remembers_login(pg, base):
