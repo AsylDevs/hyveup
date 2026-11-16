@@ -143,3 +143,63 @@ Hey [Name]! Ich bin Assylbek von hyve up, einer neuen App für München: Karte m
 los ist, plus Deals wie Freigetränk. Wir würden [Event] gern kostenlos listen und einstellen,
 ihr müsst nichts tun (für die ersten 30 Partner bis mindestens Ende 2027). Infos:
 hyveup.de/willkommen. Darf ich euch eine kurze Info schicken?
+
+---
+
+## 6. English: venue, show or class (for organizers who work in English)
+
+For Bake This Improv, Medium Rare Comedy, Montuno Club, ESN MESA and similar groups whose events,
+pages and audience are in English. Same offer as the German templates. The one-pager and the
+landing page are German, so the mail says so and offers a call instead. (Added 2026-11-16.)
+
+**Subject:** Your [show / class] on the hyve up map, free as a founding partner
+
+Hi [first name / [Group] team],
+
+I'm Assylbek, founder of hyve up: an app from München that shows young people (18–30) on one map
+what's on tonight, and pairs each event with a small deal, like a free drink.
+
+[Personal sentence, e.g.: "Your open mic on 15 December is exactly what our users look for on a
+Tuesday night."]
+
+Here's the idea:
+
+- Your [shows / classes] appear on the map for free, with photos. For our first 30 founding
+  partners it stays free until at least the end of 2027.
+- You choose the deal, if any (e.g. 2-for-1 for students, or a free first class).
+- Guests only see the code after tapping "Voucher sichern" in the app, so you can count exactly how
+  many came through hyve up.
+- We add your dates ourselves from your Meetup or Instagram page. Nothing to do on your side.
+
+The app is in German, but plenty of our users are international students, and English events are
+welcome. The attached one-pager is in German; I'm happy to walk you through it in English in a
+10-minute call this week or next. More: https://hyveup.de/willkommen#veranstalter
+
+Best,
+Assylbek Bugybay
+Founder, hyve up
+asylbekbug@gmail.com · +49 1521 0689361
+https://hyveup.de
+
+---
+
+## 7. English: follow-up (after 5–7 days without a reply, only once)
+
+**Subject:** Re: [original subject]
+
+Hi [first name],
+
+just a quick follow-up on my mail from last week. If it's not a good time, no problem at all, I
+won't write again. If you'd like to try it, a short "yes" is enough and we'll add your next event.
+
+Best,
+Assylbek
+
+---
+
+## 8. English: Instagram or Meetup message (when there is no e-mail address)
+
+Hi [name]! I'm Assylbek from hyve up, a new app for München: one map with everything that's on
+tonight, plus deals like a free drink. We'd love to list [event] for free and add it ourselves,
+nothing to do on your side (free for the first 30 partners until at least end of 2027). Info:
+hyveup.de/willkommen. Can I send you a short overview?

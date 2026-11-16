@@ -255,7 +255,7 @@ The app must keep working on mock data until the owner connects a Supabase proje
       purple line per card ("412× gespeichert", "1 Voucher geholt" when the event has a deal).
       Database function `my_event_stats()` (migration `20261021010000`, 2 database tests): counts
       only, for events the caller created or published under their organizer. Live once "Nightly
-      work" is merged. Next: the same numbers for private people's events.
+      work" is merged. Private people's events: see below (2026-11-16).
       Until partners have accounts, the owner can still send them by hand.
   - [x] Per week (2026-11-15): under the totals the company Profil says "Letzte 7 Tage:
         3× gespeichert und 1 Voucher geholt." (the voucher part only with a deal), so an organizer
@@ -266,6 +266,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
         likes now carry a time. Decided myself (overrule if you like): a rolling 7 days, the
         totals line only (not on each card), and the line also shows 0 (design check list).
         Live with the next merge. Next: per card, once there is a design for it.
+  - [x] Private people's events (2026-11-16): a person who posts an event (a WG party, a student
+        group without a company account) had no way back to their events except the map. Profil
+        now has "Meine Events" under "Gespeichert & Voucher": their own organizer page with the
+        same numbers as a company ("Deine Events wurden 4× gespeichert …", "Letzte 7 Tage: …"),
+        the numbers on each card and the copy button for the next week; before the first event it
+        says "Du hast noch keine Events erstellt." with "Event erstellen". `my_event_stats()`
+        already counted a person's own events, so no migration; works on the mock and Supabase
+        (a person without events has no organizer row, so the page builds one from the profile).
+        Decided myself (overrule if you like): the menu entry's place and name, and reusing the
+        organizer page instead of a new screen (design check list).
 
 ## 7. Release
 
@@ -437,6 +447,13 @@ posted or sent to third parties by the nightly runs.
       TUMChor, ZHS …); 14 with an event checked on a public page, round 4 plan Mon 30 Nov – Fri
       4 Dec with a first line each. Next: an English club template for the English-speaking
       organizers (Bake This, Medium Rare, Montuno, ESN MESA).
+- [x] Round 4 of the outreach, list 2's first ten plus four student groups, written out in full
+      (`marketing/outreach/round-4.md`), and English templates (venue mail, follow-up, Meetup/
+      Instagram message) as sections 6–8 of `emails.md`. (2026-11-16) Four mails in English (The
+      Shamrock, whose site is English; Bake This, Medium Rare, ESN MESA), Montuno in German with an
+      English line; DMs for Campus Runners and Köşk ("du"); student groups asked about January
+      (beta) and April (launch). Bake This 8 Dec re-confirmed on yesticket. Send plan Mon 30 Nov –
+      Fri 4 Dec. Next: round 5 (rest of list 2) in the week of 7 Dec if fewer than 8 yes by 4 Dec.
 - [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
       answers to the likely questions and objections (user numbers, honest; cost later; "already on
       Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the
@@ -756,5 +773,5 @@ posted or sent to third parties by the nightly runs.
       in the copy form, with a muted line listing the dates. And the copy button on the company
       Profil cards (2026-11-11): a 28 pt white circle with a purple ring and copy icon, bottom
       right of each own event card, under the category badge. And the week line on the company
-      Profil (2026-11-15): "Letzte 7 Tage: …" as a second muted line under the totals. And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
+      Profil (2026-11-15): "Letzte 7 Tage: …" as a second muted line under the totals. And "Meine Events" for people (2026-11-16): a Profil row under "Gespeichert & Voucher" that opens the person's own organizer page (initials disc, name, "Events" with the numbers and copy buttons; empty: grey box "Du hast noch keine Events erstellt." with "Event erstellen"). And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
       Club N!, Schwabing". Fine, or are there frames for these?

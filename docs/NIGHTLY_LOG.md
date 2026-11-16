@@ -3,6 +3,49 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-16 (growth run, Monday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:04 UTC), so this run worked freely; it
+  changed only `marketing/` and `docs/` (no app code).
+- Chose: round 4 of the outreach, written out in full. Phase 1's bottleneck is still partners
+  (12 by 20 Dec, checkpoint 5 by 30 Nov), list 2 had only first lines, and yesterday's log named an
+  English template as the next step. Nothing in Growth is due before Wed 18 Nov (Roundup #3).
+- What changed: `marketing/outreach/round-4.md` with ten ready mails/DMs (Shamrock, Substanz,
+  Vereinsheim, Bake This, Medium Rare, Sing Circle, Campus Runners, Glockenbachwerkstatt, Köşk,
+  Montuno) and four for student groups (StuVe HM, Fachschaft Jura, ESN MESA, tu film) asking about
+  January and the summer semester; each with channel, "Vorher prüfen" and a deal idea; send plan
+  Mon 30 Nov – Fri 4 Dec. `emails.md` got English versions of the venue mail, follow-up and
+  Meetup/Instagram message (sections 6–8). Bake This 8 Dec re-confirmed on yesticket; the
+  Shamrock's site and blog are in English.
+- Decided myself (overrule if you like): the Shamrock gets an English mail (its whole site is
+  English); Montuno German with an English closing line; DMs instead of mails for Campus Runners
+  and Köşk; send round 4 even if 5 partners are in by 30 Nov.
+- Next growth step: Wed 18 Nov Roundup #3 re-check; Mon 23 Nov post 9 re-check.
+- Owner: nothing new. Round 4 is for 30 Nov; this week is round 2 and round-1 follow-ups.
+
+## 2026-11-16 (nightly product run, Monday 01:57)
+
+- Checked first: no blockers. PR #28 was merged, so `nightly` started equal to `main`; all
+  workflows on `main` green (CI, migrations, live check, Instagram). Monday, so one focused item.
+- Chose: "Meine Events" for private people, logged as next on 21 Oct ("the same numbers for
+  private people's events"). Anyone can post an event as a person (a WG party, a student group
+  without a company account; list 2 has nine student groups), but until now there was no way back
+  to your own events except finding them on the map, and no numbers or copy button for them.
+- What changed: Profil (people) has "Meine Events" under "Gespeichert & Voucher". It opens the
+  person's own organizer page with the company Profil's numbers in "du" ("Deine Events wurden
+  4× gespeichert …", "Letzte 7 Tage: …"), the numbers on each card and the copy button for next
+  week; before the first event: "Du hast noch keine Events erstellt." with "Event erstellen".
+  No migration (`my_event_stats()` already counts a person's own events). The stats helpers moved
+  to `src/lib/stats.ts` so they can be unit-tested.
+- Decided myself (overrule if you like): the row's place and name, and reusing the organizer page
+  instead of a new screen (design check list).
+- Checks: typecheck, lint, 238 unit tests (2 new: "Sie" for companies, "du" for people), 75
+  database tests, social tests, web export, smoke test 20/20 (new steps: the empty state leads to
+  Erstelle; after the weekly copies Emma's page shows "Deine Events wurden", the copy buttons, no
+  "Melden", axe clean); screenshot looked at.
+- Next: text search once the search field is designed; Sentry/PostHog once the owner has accounts.
+- Owner: nothing new.
+
 ## 2026-11-15 (growth run, Sunday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:04 UTC), so this run worked freely; it
@@ -25,6 +68,10 @@ the owner needs to do.
 - Next growth step: Wed 18 Nov Roundup #3 re-check; an English club template for list 2; Mon
   23 Nov post 9 re-check.
 - Owner: nothing new. Post 5 goes out tonight only if "Nightly work" is in `main` before ~19:00.
+- Merge: done (PR #28, 03:38 UTC). CI and Vercel green on the head (32dbf18), the last migrations
+  run on main had succeeded, the new migration only replaces a function (75/75 database tests).
+  After the merge, "Database migrations" on main and the Vercel production deployment succeeded.
+  The Supabase connector here only sees another project, so `list_migrations` wasn't checked.
 
 ## 2026-11-15 (nightly product run, Sunday 01:57)
 

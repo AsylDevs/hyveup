@@ -4,23 +4,35 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
+import type { Organizer } from '@/api';
+import { photoSource } from '@/api/photo';
 import { LoadError } from '@/components/LoadError';
 import { OrganizerProfile } from '@/components/Organizer';
 import { ReportSheet } from '@/components/ReportSheet';
 import { EyeOff } from '@/components/icons';
 import { BackButton, Button } from '@/components/ui';
-import { useApp, useOrganizer } from '@/store/app';
+import { useApp, useEventStats, useOrganizer } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
-/** Public organizer profile, opened from the organizer box on an event. */
+/**
+ * Public organizer profile, opened from the organizer box on an event. A person's own page
+ * (`user:<id>`, Profil → "Meine Events") also shows their numbers and the copy button, like a
+ * company's Profil, and an empty state before their first event.
+ */
 export default function OrganizerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { organizer, events, error, retry } = useOrganizer(id);
+  const { organizer: loaded, events, error, retry } = useOrganizer(id);
   const [reportOpen, setReportOpen] = useState(false);
   const blocked = useApp((s) => !!id && !!s.blocked[id]);
   const setBlocked = useApp((s) => s.setBlocked);
-  const own = useApp((s) => !!s.profile && (s.profile.organizerId === id || `user:${s.profile.id}` === id));
+  const profile = useApp((s) => s.profile);
+  const own = !!profile && (profile.organizerId === id || `user:${profile.id}` === id);
+  const person = own && `user:${profile.id}` === id;
+  const stats = useEventStats(own);
+  // A person without events yet has no organizer entry in the backend: their own name stands in.
+  const organizer: Organizer | null | undefined =
+    loaded === null && person ? { id, name: profile.firstName || 'Hyver', logo: photoSource(profile.photo) } : loaded;
   const back = () => (router.canGoBack() ? router.back() : router.replace('/karte'));
 
   if (error) {
@@ -71,6 +83,11 @@ export default function OrganizerScreen() {
         events={events}
         onBack={back}
         onReport={own ? undefined : () => setReportOpen(true)}
+        stats={own ? stats : undefined}
+        onCopy={own ? (e) => router.push({ pathname: '/event-copy/[id]', params: { id: e.id } }) : undefined}
+        canCopy={(e) => e.createdBy === profile?.id}
+        you={person}
+        empty={person ? { text: 'Du hast noch keine Events erstellt.', action: 'Event erstellen', onAction: () => router.navigate('/erstelle') } : undefined}
         bottomSpace={insets.bottom + 32}
       />
       <ReportSheet
