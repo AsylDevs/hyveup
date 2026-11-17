@@ -3,6 +3,26 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-17 (growth run, Tuesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:06 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- Chose: post 13 "Winter in München mit nur 10 €?" for Sun 6 Dec, rendered and queued now with a
+  hold instead of on Fri 4 Dec. The outreach kit is complete through round 4, nothing in Growth is
+  due before Wed 18 Nov (Roundup #3 re-check), and week 5 had no ready Reel; doing it early leaves
+  the 4 Dec run only a re-check.
+- What changed: the Reel (21 s, `public/social/winter-unter-10-2026-12-06.mp4` + cover), its queue
+  file with caption and hold, the entry in `roundup.py`, `december.md` and the roadmap. Facts
+  checked today on muenchen.de: Eiszauber 13.11.–10.1., 10:30–13 Uhr 8 €; Adventsmusik vom
+  Rathausbalkon So–Do ab 17:15; Krampuslauf Sun 13 Dec 15–17 Uhr, free. Tollwood free entry from
+  the 15 Nov check. Frames looked at (the "→" arrow isn't in Rubik, so "bis" instead).
+- Decided myself (overrule if you like): swapped the plan's "Christkindlmarkt bummeln" and
+  "Sonntagsmuseum 1 €" for Adventsmusik and Krampuslauf (post 5 already used the museums, post 9
+  the markets); hook ends "alle 5 für 8 €".
+- Checks: social tests 18/18.
+- Next growth step: Wed 18 Nov Roundup #3 re-check; Mon 23 Nov post 9 re-check.
+- Owner: nothing new.
+
 ## 2026-11-17 (nightly product run, Tuesday 01:57)
 
 - Checked first: no blockers. PR #29 was merged, so `nightly` started equal to `main`. Tuesday,

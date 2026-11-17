@@ -53,6 +53,12 @@ keep the account safe" in `plan.md`), same posting route (Reels queued in
   Mittelaltermarkt).
 - Caption: `Speichern für's Monatsende 😅 Was fehlt? 👇 #münchen #münchenimwinter #studentenmünchen
   #münchengratis #eiszauber`
+- **Rendered and queued on 17 Nov** (`public/social/winter-unter-10-2026-12-06.mp4`, queue file
+  `2026-12-06-winter-unter-10.json`, held until the Fri 4 Dec re-check). Hook "Winter in München mit
+  nur 10 €? Bitte schön: alle 5 für 8 €". Cards: Eiszauber 10:30–13 Uhr 8 €, Tollwood (free),
+  Adventsmusik vom Rathausbalkon (So–Do ab 17:15, free), Krampuslauf Sun 13 Dec 15 Uhr (free),
+  Schlosspark Nymphenburg (free; "Rodeln am Olympiaberg" if there is snow). The Christkindlmarkt and
+  1-euro-museum cards were swapped because post 5 already used the museums.
 
 ### Week 6 (7.–13.12.): Christmas-party season
 
@@ -130,7 +136,7 @@ Silvester itself (Thu 31 Dec) and New Year's Day get Stories only (a poll "Wo fe
 | Run | What |
 |---|---|
 | Wed 2 Dec | Pick and render Roundup #5 |
-| Fri 4 Dec | Render post 13 (Eiszauber prices, Sonntagsmuseum, snow or not) |
+| Fri 4 Dec | Re-check post 13 (rendered 17 Nov: Eiszauber price, Adventsmusik, Krampuslauf, snow or not), re-render if needed, delete the hold |
 | Wed 9 Dec | Pick and render Roundup #6 |
 | Wed 16 Dec | Pick and render Roundup #7 |
 | Fri 18 Dec | Render post 18 (which clubs run a 25 Dec night) |

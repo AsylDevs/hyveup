@@ -583,8 +583,14 @@ posted or sent to third parties by the nightly runs.
         von 0 € bis 40 €" rendered and queued for Mon 28 Dec 19:00 with a hold.
   - [ ] Wed 23 Dec (growth run): re-check post 20 (the city's 2026/27 fireworks rules, Tollwood
         party price), re-render if needed, delete the hold.
-  - [ ] The dated picks and renders in the plan's re-check table (Wed 2 Dec Roundup #5, Fri 4 Dec
-        post 13, Wed 9 Dec, Wed 16 Dec, Fri 18 Dec, Tue 22 Dec).
+  - [x] Post 13 "Winter in München mit nur 10 €?" for Sun 6 Dec 19:00 (format D): Eiszauber
+        morning slot 8 €, Tollwood, Adventsmusik vom Rathausbalkon, Krampuslauf Sun 13 Dec,
+        Schlosspark Nymphenburg; checked on muenchen.de, 21 s, rendered by `roundup.py`, queued with
+        a hold. (2026-11-17) Week 5 now has a ready Reel next to Roundup #5.
+  - [ ] Fri 4 Dec (growth run): re-check post 13 (Eiszauber price, Adventsmusik, Krampuslauf,
+        snow: "Rodeln am Olympiaberg" as card 5), re-render if needed, delete the hold.
+  - [ ] The dated picks and renders in the plan's re-check table (Wed 2 Dec Roundup #5, Wed 9 Dec,
+        Wed 16 Dec, Fri 18 Dec, Tue 22 Dec).
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
         (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup
