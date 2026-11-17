@@ -161,6 +161,28 @@ ROUNDUPS = {
              'Böller im Mittleren Ring verboten', '21–2 Uhr', False),
         ],
     },
+    # Format D, post 13 of marketing/content/december.md ("Winter in München unter 10 €"). Checked
+    # 17 Nov on muenchen.de: Eiszauber 13.11.–10.1., slot 10:30–13 Uhr 8 € (rental extra);
+    # Christkindlmarkt page: Adventsmusik from the Rathausbalkon Sun–Thu from 17:15; Krampuslauf
+    # Sun 13.12. 15–17 Uhr, free; Tollwood free entry (checked 15 Nov). Re-check Fri 4 Dec.
+    '2026-12-06': {
+        'file': 'winter-unter-10-2026-12-06',
+        'photo': 'party.jpg',
+        'hook': ['Winter in München', 'mit nur 10 €?', 'Bitte schön:', 'alle 5 für 8 €'],
+        'save': 'Speichern fürs Monatsende',
+        'events': [
+            ('TÄGLICH', 'Eiszauber\nam Stachus', 'Karlsplatz · bis 10. Januar',
+             '10:30–13 Uhr · Schlittschuhe extra', '8 €', False),
+            ('BIS 23.12.', 'Tollwood\nWinterfestival', 'Theresienwiese · U4/U5',
+             'Markt der Ideen · Kultur meist gratis', 'Eintritt frei', True),
+            ('SO – DO', 'Adventsmusik\nvom Rathaus', 'Marienplatz · Rathausbalkon',
+             'ab 17:15 Uhr · eine halbe Stunde', '0 €', True),
+            ('SO 13.12.', 'Krampuslauf', 'Frauenplatz bis Altes Rathaus',
+             '15 Uhr · über 300 Krampusse & Perchten', '0 €', True),
+            ('TÄGLICH', 'Schlosspark\nNymphenburg', 'Tram 17 · Schloss Nymphenburg',
+             'Winterspaziergang am Kanal · 6–18 Uhr', '0 €', True),
+        ],
+    },
 }
 
 HOOK_LEN, CARD_LEN, END_LEN = 2.6, 3.2, 2.4

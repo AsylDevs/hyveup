@@ -3,6 +3,48 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-17 (growth run, Tuesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:06 UTC), so this run worked freely; it
+  changed only `marketing/`, `public/social/` and `docs/` (no app code).
+- Chose: post 13 "Winter in München mit nur 10 €?" for Sun 6 Dec, rendered and queued now with a
+  hold instead of on Fri 4 Dec. The outreach kit is complete through round 4, nothing in Growth is
+  due before Wed 18 Nov (Roundup #3 re-check), and week 5 had no ready Reel; doing it early leaves
+  the 4 Dec run only a re-check.
+- What changed: the Reel (21 s, `public/social/winter-unter-10-2026-12-06.mp4` + cover), its queue
+  file with caption and hold, the entry in `roundup.py`, `december.md` and the roadmap. Facts
+  checked today on muenchen.de: Eiszauber 13.11.–10.1., 10:30–13 Uhr 8 €; Adventsmusik vom
+  Rathausbalkon So–Do ab 17:15; Krampuslauf Sun 13 Dec 15–17 Uhr, free. Tollwood free entry from
+  the 15 Nov check. Frames looked at (the "→" arrow isn't in Rubik, so "bis" instead).
+- Decided myself (overrule if you like): swapped the plan's "Christkindlmarkt bummeln" and
+  "Sonntagsmuseum 1 €" for Adventsmusik and Krampuslauf (post 5 already used the museums, post 9
+  the markets); hook ends "alle 5 für 8 €".
+- Checks: social tests 18/18.
+- Next growth step: Wed 18 Nov Roundup #3 re-check; Mon 23 Nov post 9 re-check.
+- Owner: nothing new.
+
+## 2026-11-17 (nightly product run, Tuesday 01:57)
+
+- Checked first: no blockers. PR #29 was merged, so `nightly` started equal to `main`. Tuesday,
+  so one focused item.
+- Chose: the Google/Apple login buttons. The strategy's 14 Dec deadline says they "work or are
+  hidden", and on the real backend they only answered "Die Anmeldung mit Google kommt bald". The
+  Play closed test and later Apple's review run on the real backend, and a button that does
+  nothing is a classic rejection (Apple 2.1); real sign-in needs the owner's OAuth client IDs.
+  The product backlog is otherwise down to items waiting on a design or the owner's accounts.
+- What changed: on Supabase the login screen shows Google/Apple only for providers listed in the
+  build setting `EXPO_PUBLIC_AUTH_PROVIDERS` (none today), and on iOS Google only together with
+  Apple (guideline 4.8). The demo on hyveup.de (mock) keeps both, as in Figma. The daily live check
+  now fails if the live login shows them. `docs/SUPABASE_SETUP.md` says how to switch them on.
+- Decided myself (overrule if you like): hide instead of a "kommt bald" message; e-mail login is
+  enough for the beta.
+- Checks: typecheck, lint, 242 unit tests (4 new), 75 database tests, 18 social tests, web
+  export, smoke test 20/20; plus two extra web builds against a Supabase URL: without the setting
+  no buttons (screenshot looked at, "Neu hier? Registrieren!" moves up), with `google,apple` both.
+- Next: real Google/Apple sign-in once the owner has OAuth client IDs (Apple after the developer
+  account); text search once the search field is designed; Sentry/PostHog once there are accounts.
+- Owner: nothing new.
+
 ## 2026-11-16 (growth run, Monday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:04 UTC), so this run worked freely; it
@@ -22,6 +64,9 @@ the owner needs to do.
   and Köşk; send round 4 even if 5 partners are in by 30 Nov.
 - Next growth step: Wed 18 Nov Roundup #3 re-check; Mon 23 Nov post 9 re-check.
 - Owner: nothing new. Round 4 is for 30 Nov; this week is round 2 and round-1 follow-ups.
+- Merge: done (PR #29, ~03:27 UTC). CI and Vercel green on the head (7e356cd), the last
+  migrations run on main had succeeded, no new migrations. After the merge Vercel production
+  succeeded; "Database migrations" didn't run (nothing to apply).
 
 ## 2026-11-16 (nightly product run, Monday 01:57)
 

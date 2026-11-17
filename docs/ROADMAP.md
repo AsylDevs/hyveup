@@ -291,6 +291,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
       and logout; at most 50 (iOS keeps 64). Logic in `src/lib/reminders.ts` (5 unit tests);
       Datenschutz section 10 says so. Not on the web. Needs the next native build to try; not
       tested on a phone yet.
+- [x] No unfinished Google/Apple buttons on the real backend (2026-11-17; the 14 Dec deadline says
+      "work or are hidden"). On Supabase they only said "Die Anmeldung mit Google kommt bald", which
+      Play testers would meet and Apple's review rejects (guideline 2.1, incomplete features). Now
+      the login screen shows them only when `EXPO_PUBLIC_AUTH_PROVIDERS` lists them (e.g.
+      `google,apple`, set at build time once the OAuth setup works), and on iOS Google only together
+      with Sign in with Apple (guideline 4.8). The mock (hyveup.de demo, smoke test) keeps both, as in
+      Figma. `src/lib/socialLogin.ts`, 4 unit tests; the live check fails if the live login shows
+      them. Next, once the owner has the OAuth client IDs ("Needs the owner"): the real sign-in.
 - [ ] Push notifications from the server (an organizer changes or cancels an event, a new event
       from an organizer you follow): needs push tokens, APNs/FCM keys and a server sender, so
       after the Apple Developer account.
@@ -575,8 +583,14 @@ posted or sent to third parties by the nightly runs.
         von 0 € bis 40 €" rendered and queued for Mon 28 Dec 19:00 with a hold.
   - [ ] Wed 23 Dec (growth run): re-check post 20 (the city's 2026/27 fireworks rules, Tollwood
         party price), re-render if needed, delete the hold.
-  - [ ] The dated picks and renders in the plan's re-check table (Wed 2 Dec Roundup #5, Fri 4 Dec
-        post 13, Wed 9 Dec, Wed 16 Dec, Fri 18 Dec, Tue 22 Dec).
+  - [x] Post 13 "Winter in München mit nur 10 €?" for Sun 6 Dec 19:00 (format D): Eiszauber
+        morning slot 8 €, Tollwood, Adventsmusik vom Rathausbalkon, Krampuslauf Sun 13 Dec,
+        Schlosspark Nymphenburg; checked on muenchen.de, 21 s, rendered by `roundup.py`, queued with
+        a hold. (2026-11-17) Week 5 now has a ready Reel next to Roundup #5.
+  - [ ] Fri 4 Dec (growth run): re-check post 13 (Eiszauber price, Adventsmusik, Krampuslauf,
+        snow: "Rodeln am Olympiaberg" as card 5), re-render if needed, delete the hold.
+  - [ ] The dated picks and renders in the plan's re-check table (Wed 2 Dec Roundup #5, Wed 9 Dec,
+        Wed 16 Dec, Fri 18 Dec, Tue 22 Dec).
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
         (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup
@@ -650,7 +664,9 @@ posted or sent to third parties by the nightly runs.
       alert at 5 USD/month. The key lives in the EAS environment variable
       `GOOGLE_MAPS_ANDROID_API_KEY` (production + preview, sensitive) and `app.config.js` passes it to
       the `react-native-maps` config plugin. Build 2 (1.0.0) had no key and would crash on Karte.
-- [ ] Google and Apple sign-in setup (OAuth client IDs).
+- [ ] Google and Apple sign-in setup (OAuth client IDs). Not urgent: since 2026-11-17 the buttons
+      are hidden on the real backend until this exists, so e-mail login is enough for the beta.
+      Apple's needs the Apple Developer account first.
 - [x] Company details for Impressum and Datenschutz. (2026-10-14) The owner runs hyve up as a
       private person for now, so legal form, register and VAT ID stay empty. Name (Assylbek
       Bugybay), address (Apianstraße 7, 85774 Unterföhring) and e-mail (asylbekbug@gmail.com) were

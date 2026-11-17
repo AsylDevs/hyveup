@@ -6,13 +6,17 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
-import { messageOf } from '@/api';
+import { api, messageOf } from '@/api';
 import { AppleIcon, GoogleIcon } from '@/components/BrandIcons';
 import { LegalLinks } from '@/components/LegalLinks';
 import { Button, TextField } from '@/components/ui';
 import { eventImages } from '@/data/events';
+import { socialProviders } from '@/lib/socialLogin';
 import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
+
+// Fixed per build: which backend, which providers are switched on, which platform.
+const providers = socialProviders(api.kind, process.env.EXPO_PUBLIC_AUTH_PROVIDERS, Platform.OS);
 
 export default function Login() {
   const insets = useSafeAreaInsets();
@@ -90,10 +94,16 @@ export default function Login() {
 
           <Button title="Login" onPress={submit} loading={busy} style={{ marginTop: 24 }} />
 
-          <View style={{ gap: 16, marginTop: 36 }}>
-            <Button variant="outline" title="Mit Google fortfahren" icon={<GoogleIcon size={16} />} onPress={() => social('google')} />
-            <Button variant="outline" title="Mit Apple fortfahren" icon={<AppleIcon size={18} />} onPress={() => social('apple')} />
-          </View>
+          {providers.length > 0 ? (
+            <View style={{ gap: 16, marginTop: 36 }}>
+              {providers.includes('google') ? (
+                <Button variant="outline" title="Mit Google fortfahren" icon={<GoogleIcon size={16} />} onPress={() => social('google')} />
+              ) : null}
+              {providers.includes('apple') ? (
+                <Button variant="outline" title="Mit Apple fortfahren" icon={<AppleIcon size={18} />} onPress={() => social('apple')} />
+              ) : null}
+            </View>
+          ) : null}
 
           <Text style={styles.register}>
             Neu hier?{' '}
