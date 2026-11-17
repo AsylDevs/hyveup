@@ -22,6 +22,9 @@ the owner needs to do.
 - Checks: social tests 18/18.
 - Next growth step: Wed 18 Nov Roundup #3 re-check; Mon 23 Nov post 9 re-check.
 - Owner: nothing new.
+- Merge: done (PR #30, ~03:40 UTC), with the product run's login change. CI and Vercel green on
+  the head (0a87bd3), the last migrations run on main had succeeded, no new migrations. After the
+  merge Vercel production succeeded; "Database migrations" didn't run (nothing to apply).
 
 ## 2026-11-17 (nightly product run, Tuesday 01:57)
 
