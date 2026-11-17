@@ -291,6 +291,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
       and logout; at most 50 (iOS keeps 64). Logic in `src/lib/reminders.ts` (5 unit tests);
       Datenschutz section 10 says so. Not on the web. Needs the next native build to try; not
       tested on a phone yet.
+- [x] No unfinished Google/Apple buttons on the real backend (2026-11-17; the 14 Dec deadline says
+      "work or are hidden"). On Supabase they only said "Die Anmeldung mit Google kommt bald", which
+      Play testers would meet and Apple's review rejects (guideline 2.1, incomplete features). Now
+      the login screen shows them only when `EXPO_PUBLIC_AUTH_PROVIDERS` lists them (e.g.
+      `google,apple`, set at build time once the OAuth setup works), and on iOS Google only together
+      with Sign in with Apple (guideline 4.8). The mock (hyveup.de demo, smoke test) keeps both, as in
+      Figma. `src/lib/socialLogin.ts`, 4 unit tests; the live check fails if the live login shows
+      them. Next, once the owner has the OAuth client IDs ("Needs the owner"): the real sign-in.
 - [ ] Push notifications from the server (an organizer changes or cancels an event, a new event
       from an organizer you follow): needs push tokens, APNs/FCM keys and a server sender, so
       after the Apple Developer account.
@@ -650,7 +658,9 @@ posted or sent to third parties by the nightly runs.
       alert at 5 USD/month. The key lives in the EAS environment variable
       `GOOGLE_MAPS_ANDROID_API_KEY` (production + preview, sensitive) and `app.config.js` passes it to
       the `react-native-maps` config plugin. Build 2 (1.0.0) had no key and would crash on Karte.
-- [ ] Google and Apple sign-in setup (OAuth client IDs).
+- [ ] Google and Apple sign-in setup (OAuth client IDs). Not urgent: since 2026-11-17 the buttons
+      are hidden on the real backend until this exists, so e-mail login is enough for the beta.
+      Apple's needs the Apple Developer account first.
 - [x] Company details for Impressum and Datenschutz. (2026-10-14) The owner runs hyve up as a
       private person for now, so legal form, register and VAT ID stay empty. Name (Assylbek
       Bugybay), address (Apianstraße 7, 85774 Unterföhring) and e-mail (asylbekbug@gmail.com) were

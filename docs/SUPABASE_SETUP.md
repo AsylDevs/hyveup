@@ -40,5 +40,7 @@ through Brevo.
    `EXPO_PUBLIC_SUPABASE_ANON_KEY` (values in `scripts/vercel-build.sh`) for Production in the Vercel
    project settings, or ask a session to do it.
 
-Not on Supabase yet (they show a message or the default photo instead): Google/Apple sign-in and photo
-uploads from the device. See `docs/ROADMAP.md`.
+Not on Supabase yet: Google/Apple sign-in. On Supabase the login screen hides both buttons until
+`EXPO_PUBLIC_AUTH_PROVIDERS` (e.g. `google,apple`) is set at build time (Vercel/EAS); on iOS Google
+only shows together with Apple (`src/lib/socialLogin.ts`). The mock keeps both (demo logins). Set
+the variable only once the providers really work. See `docs/ROADMAP.md`.

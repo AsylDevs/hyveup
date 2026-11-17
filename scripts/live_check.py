@@ -264,6 +264,11 @@ async def app_checks():
         await pg.locator('input[placeholder="Passwort"] >> visible=true').fill('kein-echtes-passwort-1')
         await visible(pg, 'Login').click()
         await visible(pg, 'E-Mail oder Passwort ist falsch.').wait_for(timeout=20000)
+        # Google/Apple stay hidden until EXPO_PUBLIC_AUTH_PROVIDERS switches them on (src/lib/socialLogin.ts).
+        if not os.environ.get('EXPO_PUBLIC_AUTH_PROVIDERS', '').strip():
+            text = await pg.evaluate('document.body.innerText')
+            if 'Mit Google fortfahren' in text or 'Mit Apple fortfahren' in text:
+                raise AssertionError('login shows Google/Apple buttons that are not switched on')
 
     async with async_playwright() as p:
         browser = await p.chromium.launch()
@@ -271,7 +276,7 @@ async def app_checks():
             ('app: event page and organizer profile load from Supabase', event_page),
             ('app: Karte shows the events', map_tab),
             ('app: Entdecke shows the feed', feed_tab),
-            ('app: wrong password gets the German error message', wrong_password),
+            ('app: wrong password gets the German error message, no unfinished Google/Apple buttons', wrong_password),
         ]:
             pg = await browser.new_page(viewport={'width': 414, 'height': 896})
             await flow(name, pg, steps)
