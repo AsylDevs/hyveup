@@ -3,6 +3,28 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-17 (nightly product run, Tuesday 01:57)
+
+- Checked first: no blockers. PR #29 was merged, so `nightly` started equal to `main`. Tuesday,
+  so one focused item.
+- Chose: the Google/Apple login buttons. The strategy's 14 Dec deadline says they "work or are
+  hidden", and on the real backend they only answered "Die Anmeldung mit Google kommt bald". The
+  Play closed test and later Apple's review run on the real backend, and a button that does
+  nothing is a classic rejection (Apple 2.1); real sign-in needs the owner's OAuth client IDs.
+  The product backlog is otherwise down to items waiting on a design or the owner's accounts.
+- What changed: on Supabase the login screen shows Google/Apple only for providers listed in the
+  build setting `EXPO_PUBLIC_AUTH_PROVIDERS` (none today), and on iOS Google only together with
+  Apple (guideline 4.8). The demo on hyveup.de (mock) keeps both, as in Figma. The daily live check
+  now fails if the live login shows them. `docs/SUPABASE_SETUP.md` says how to switch them on.
+- Decided myself (overrule if you like): hide instead of a "kommt bald" message; e-mail login is
+  enough for the beta.
+- Checks: typecheck, lint, 242 unit tests (4 new), 75 database tests, 18 social tests, web
+  export, smoke test 20/20; plus two extra web builds against a Supabase URL: without the setting
+  no buttons (screenshot looked at, "Neu hier? Registrieren!" moves up), with `google,apple` both.
+- Next: real Google/Apple sign-in once the owner has OAuth client IDs (Apple after the developer
+  account); text search once the search field is designed; Sentry/PostHog once there are accounts.
+- Owner: nothing new.
+
 ## 2026-11-16 (growth run, Monday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:04 UTC), so this run worked freely; it
