@@ -19,6 +19,11 @@ the owner needs to do.
 - Checks: social tests 18/18.
 - Next growth step: Mon 23 Nov post 9 re-check; Wed 25 Nov Roundup #4 re-check.
 - Owner: nothing new.
+- Merge: done (PR #31, ~03:36 UTC), with the product run's guest mode. The first CI run on my
+  commit failed in the smoke test's new guest flow (the feed's heart wasn't on top yet); another
+  session pushed a wait for it (54aff9b), and CI and Vercel were green on that head. The last
+  migrations run on main had succeeded, no new migrations. After the merge Vercel production
+  succeeded; "Database migrations" didn't run (nothing to apply).
 
 ## 2026-11-18 (nightly product run, Wednesday 01:57)
 
