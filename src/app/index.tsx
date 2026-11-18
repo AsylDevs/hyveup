@@ -16,8 +16,8 @@ export default function Splash() {
     const ready = Promise.race([startApp().catch(() => {}), wait(4000)]);
     Promise.all([wait(1400), ready]).then(() => {
       if (!active) return;
-      const { profile, hasOnboarded } = useApp.getState();
-      router.replace(profile ? '/karte' : hasOnboarded ? '/login' : '/onboarding');
+      const { profile, guest, hasOnboarded } = useApp.getState();
+      router.replace(profile || guest ? '/karte' : hasOnboarded ? '/login' : '/onboarding');
     });
     return () => {
       active = false;

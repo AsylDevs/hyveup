@@ -3,6 +3,50 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-18 (growth run, Wednesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:12 UTC), so this run worked freely; it
+  changed only `marketing/` and `docs/` (no app code).
+- Chose: the dated Roundup #3 re-check. The Reel posts Thu 19 Nov ~18:00, so it has to be
+  cleared and merged tonight or the week's roundup is lost.
+- What changed: all five events checked on the official pages today and unchanged: Christkindlmarkt
+  opens Fr 20 Nov, Christbaum 17 Uhr, 138 stalls, closed Sun 22 Nov (muenchen.de); Beast in Black
+  with Sonata Arctica Fr 20 Nov 19:00 Zenith, no sold-out or cancelled note (in-muenchen.de;
+  Stereoboard blocked the check); Jazzrausch "Euphoria" Sa 21 Nov 19:00 Barbastelle
+  (in-muenchen.de); Eisbach Treasures until 7 Feb, Wed–Mon 10–20 Uhr (hausderkunst.de); Lakecia
+  Benjamin Sun 22 Nov 18:30 Elektra Tonquartier (bergson.com). No partner deal exists yet, so the
+  video stays as rendered; the hold is removed and the note records the check.
+- Checks: social tests 18/18.
+- Next growth step: Mon 23 Nov post 9 re-check; Wed 25 Nov Roundup #4 re-check.
+- Owner: nothing new.
+
+## 2026-11-18 (nightly product run, Wednesday 01:57)
+
+- Checked first: no blockers. PR #30 was merged, so `nightly` started equal to `main`. Wednesday,
+  so one focused item.
+- Chose: looking around without an account. The app opened on the login screen and showed nothing
+  before signing up. That is a store risk on the path to 7 Jan (Apple guideline 5.1.1(v): don't
+  ask for an account before showing content that doesn't need one; Play testers meet the same
+  wall) and a conversion leak for Phase 1/2, where people arrive from Instagram Reels and partner
+  posts and should see tonight's events first. The rest of the product backlog waits on a design
+  or the owner's accounts.
+- What changed: "Ohne Konto umsehen" on the login screen opens the map; the choice survives a
+  restart. Guests see map, list, feed, event and organizer pages. The heart in Entdecke and
+  "Voucher sichern" open the login with a reason line and return to the same place after logging
+  in ("Zurück ohne Anmeldung" goes back without). Erstelle and Profil show a short prompt with
+  "Anmelden"/"Registrieren" (Profil with the legal links); signed out, Profil used to show the
+  demo "Emma". Login, sign-up and logout end the guest mode. Works the same on mock and Supabase;
+  no migration, no new native build needed.
+- Decided myself (overrule if you like): the wording and place of the link, saving needs an
+  account (no device-only saves that vanish), and the prompts' look (design check list).
+- Checks: typecheck, lint, 245 unit tests (3 new), 75 database tests, 18 social tests, web export,
+  smoke test 21/21 (new flow: guest → map → prompts → restart keeps the map → heart asks to log in
+  → back → login returns to the feed → logout shows the login again; the voucher flow now logs in
+  from the sheet and lands back on the event; axe on both prompts); screenshots looked at.
+- Next: keep a guest's saves and move them into the account at sign-up; text search once the
+  search field is designed; Sentry/PostHog once the owner has accounts.
+- Owner: nothing new.
+
 ## 2026-11-17 (growth run, Tuesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:06 UTC), so this run worked freely; it
@@ -22,6 +66,9 @@ the owner needs to do.
 - Checks: social tests 18/18.
 - Next growth step: Wed 18 Nov Roundup #3 re-check; Mon 23 Nov post 9 re-check.
 - Owner: nothing new.
+- Merge: done (PR #30, ~03:40 UTC), with the product run's login change. CI and Vercel green on
+  the head (0a87bd3), the last migrations run on main had succeeded, no new migrations. After the
+  merge Vercel production succeeded; "Database migrations" didn't run (nothing to apply).
 
 ## 2026-11-17 (nightly product run, Tuesday 01:57)
 

@@ -6,6 +6,7 @@ import { maxFontScale, Text, useLargeText } from '@/components/Text';
 import type { Organizer } from '@/api';
 import { photoSource } from '@/api/photo';
 import { OrgAvatar, OrganizerProfile } from '@/components/Organizer';
+import { SignInPrompt } from '@/components/SignInPrompt';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { ChevronRight, MapPin, Pencil, Power } from '@/components/icons';
 import { BackButton, HyveLogo } from '@/components/ui';
@@ -16,6 +17,8 @@ import { colors, fonts } from '@/theme';
 export default function ProfilScreen() {
   const profile = useApp((s) => s.profile);
   if (profile?.type === 'company') return <CompanyProfile profile={profile} />;
+  // Looking around without an account: say what an account is for.
+  if (!profile) return <SignInPrompt tab="profile" />;
   return <UserProfile profile={profile} />;
 }
 

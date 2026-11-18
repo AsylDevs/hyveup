@@ -11,6 +11,7 @@ import { FeedVideo } from '@/components/FeedVideo';
 import { OrgAvatar } from '@/components/Organizer';
 import { SearchBar } from '@/components/SearchBar';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
+import { askToSignIn } from '@/components/SignInPrompt';
 import { Heart, Share } from '@/components/icons';
 import { Row } from '@/components/ui';
 import { formatDate, type HyveEvent } from '@/data/events';
@@ -85,6 +86,8 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
   const toggleLike = useApp((s) => s.toggleLike);
   const open = () => router.push({ pathname: '/event/[id]', params: { id: event.id } });
   const like = () => {
+    // Saving needs an account (saves, counts and reminders belong to it).
+    if (!useApp.getState().profile) return askToSignIn('save');
     // Saving an event is the moment to ask for reminders (iOS/Android, once).
     if (!liked) void askForReminders();
     return toggleLike(event.id);
