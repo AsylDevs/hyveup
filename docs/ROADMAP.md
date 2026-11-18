@@ -558,9 +558,12 @@ posted or sent to third parties by the nightly runs.
         the price; Bücherschau card "über 10.000 Bücher" (sources say 10.000 and 20.000); Fatoumata
         Diawara still sold on mvp.de/Eventim on 11 Nov, so kept. No partner deal yet. Re-rendered,
         hold removed. Posts only if "Nightly work" is merged into `main` before Thu 12 Nov ~18:00.
-  - [ ] Wed 18 Nov (growth run): re-check Roundup #3 (Beast in Black tickets, Jazzrausch and
+  - [x] Wed 18 Nov (growth run): re-check Roundup #3 (Beast in Black tickets, Jazzrausch and
         Lakecia Benjamin times, Eisbach Treasures), a partner deal on card 1 if one exists, delete
-        the hold.
+        the hold. (2026-11-18) All five unchanged (muenchen.de, in-muenchen.de, hausderkunst.de,
+        bergson.com): Christbaum Fr 17 Uhr, Beast in Black Fr 19:00 with no sold-out note,
+        Jazzrausch Sa 19:00, Eisbach Treasures until 7.2., Lakecia Benjamin So 18:30. No partner
+        deal yet, so no re-render; hold removed. Posts Thu 19 Nov ~18:00 once merged into `main`.
   - [x] Roundup #4 "Erstes Adventswochenende: 5 Ideen" for Thu 26 Nov 18:00: Polyphia (Zenith),
         Niklas Dee (Backstage Halle), Tollwood (free), Dicht & Ergreifend (Kesselhaus), HBz Club
         Edition (Neuraum), from the mvp.de listing; 21 s, rendered by `roundup.py`, queued with a

@@ -3,6 +3,23 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-18 (growth run, Wednesday 04:17)
+
+- The 01:57 run had finished (log entry, last commit 01:12 UTC), so this run worked freely; it
+  changed only `marketing/` and `docs/` (no app code).
+- Chose: the dated Roundup #3 re-check. The Reel posts Thu 19 Nov ~18:00, so it has to be
+  cleared and merged tonight or the week's roundup is lost.
+- What changed: all five events checked on the official pages today and unchanged: Christkindlmarkt
+  opens Fr 20 Nov, Christbaum 17 Uhr, 138 stalls, closed Sun 22 Nov (muenchen.de); Beast in Black
+  with Sonata Arctica Fr 20 Nov 19:00 Zenith, no sold-out or cancelled note (in-muenchen.de;
+  Stereoboard blocked the check); Jazzrausch "Euphoria" Sa 21 Nov 19:00 Barbastelle
+  (in-muenchen.de); Eisbach Treasures until 7 Feb, Wed–Mon 10–20 Uhr (hausderkunst.de); Lakecia
+  Benjamin Sun 22 Nov 18:30 Elektra Tonquartier (bergson.com). No partner deal exists yet, so the
+  video stays as rendered; the hold is removed and the note records the check.
+- Checks: social tests 18/18.
+- Next growth step: Mon 23 Nov post 9 re-check; Wed 25 Nov Roundup #4 re-check.
+- Owner: nothing new.
+
 ## 2026-11-18 (nightly product run, Wednesday 01:57)
 
 - Checked first: no blockers. PR #30 was merged, so `nightly` started equal to `main`. Wednesday,
