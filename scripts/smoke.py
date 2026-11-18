@@ -182,13 +182,15 @@ async def flow_guest(pg, base):
     await expect_path(pg, '/karte', 15000)
     # Saving in the feed asks to log in, and the login leads back to the feed.
     await pg.get_by_role('tab', name='Entdecke').click()
-    await pg.locator('[aria-label="Gefällt mir"] >> visible=true').first.wait_for(timeout=15000)
+    await pg.wait_for_function(TOP_JS, arg=['[aria-label="Gefällt mir"]', None], timeout=15000)
     await click_top(pg, '[aria-label="Gefällt mir"]')
     await expect_path(pg, '/login')
     await expect_text(pg, 'Melde dich an, um Events zu speichern und an sie erinnert zu werden.')
     await shot(pg, 'guest-login')
     await click_text(pg, 'Zurück ohne Anmeldung')
     await expect_path(pg, '/entdecke')
+    # Wait until the login screen has gone and the feed's heart is on top again.
+    await pg.wait_for_function(TOP_JS, arg=['[aria-label="Gefällt mir"]', None], timeout=8000)
     await click_top(pg, '[aria-label="Gefällt mir"]')
     await expect_path(pg, '/login')
     await fill(pg, 'E-Mail', 'emma@hyve.de')
