@@ -164,6 +164,17 @@ describe('login and logout', () => {
     expect(app().filters.categories).toEqual(['party']);
   });
 
+  it('remembers looking around without an account until someone logs in or out', async () => {
+    app().browseAsGuest();
+    expect(app()).toMatchObject({ guest: true, hasOnboarded: true, profile: null });
+    expect(await saved()).toMatchObject({ state: { guest: true } });
+    await app().login('mia@example.com', 'secret1');
+    expect(app().guest).toBe(false);
+    app().browseAsGuest();
+    await app().logout();
+    expect(app().guest).toBe(false);
+  });
+
   it('loads likes and vouchers of the person who logs in', async () => {
     await app().login('mia@example.com', 'secret1');
     await app().toggleLike('the-party');

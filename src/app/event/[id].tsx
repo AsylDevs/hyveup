@@ -24,6 +24,7 @@ import { LoadError } from '@/components/LoadError';
 import { MiniMap } from '@/components/MiniMap';
 import { OrgAvatar, VerifiedBadge } from '@/components/Organizer';
 import { ReportSheet } from '@/components/ReportSheet';
+import { askToSignIn } from '@/components/SignInPrompt';
 import { Calendar, Check, Clock, Copy, EyeOff, Flag, Link2, Lock, MapPin, Pencil, Share2, type LucideIcon } from '@/components/icons';
 import { BackButton, Button, DrinkIcon, IconButton, Row } from '@/components/ui';
 import { formatDate, getOrganizer, type HyveEvent } from '@/data/events';
@@ -292,6 +293,12 @@ function DealSheet({ event, visible, onClose }: { event: HyveEvent; visible: boo
   const [error, setError] = useState<string | null>(null);
 
   const claim = async () => {
+    // Vouchers belong to an account: log in first, then come back here.
+    if (!useApp.getState().profile) {
+      onClose();
+      askToSignIn('voucher');
+      return;
+    }
     setError(null);
     setBusy(true);
     try {

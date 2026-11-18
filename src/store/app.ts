@@ -26,6 +26,11 @@ export const EVENTS_STALE_MS = 5 * 60_000;
 
 type AppState = {
   hasOnboarded: boolean;
+  /**
+   * Looking around without an account ("Ohne Konto umsehen" on the login screen): the app opens on
+   * the map instead of the login screen. Saving, vouchers, creating and Profil ask to log in.
+   */
+  guest: boolean;
   profile: Profile | null;
   draft: Draft;
   filters: Filters;
@@ -65,6 +70,8 @@ type AppState = {
    */
   refreshEvents: () => Promise<void>;
   finishOnboarding: () => void;
+  /** "Ohne Konto umsehen": remember the choice so the next start opens the map. */
+  browseAsGuest: () => void;
   updateDraft: (patch: Draft) => void;
   login: (email: string, password: string) => Promise<void>;
   loginWithProvider: (provider: 'google' | 'apple') => Promise<void>;
@@ -94,7 +101,7 @@ type AppState = {
 };
 
 /** The parts of the state that survive an app restart (AsyncStorage; localStorage on the web). */
-type Persisted = Pick<AppState, 'hasOnboarded' | 'profile' | 'filters' | 'liked' | 'claims' | 'hidden' | 'blocked' | 'hiddenOwner'>;
+type Persisted = Pick<AppState, 'hasOnboarded' | 'guest' | 'profile' | 'filters' | 'liked' | 'claims' | 'hidden' | 'blocked' | 'hiddenOwner'>;
 
 export const useApp = create<AppState>()(
   persist(
@@ -158,6 +165,7 @@ export const useApp = create<AppState>()(
 
       return {
         hasOnboarded: false,
+        guest: false,
         profile: null,
         draft: {},
         filters: defaultFilters,
@@ -209,17 +217,18 @@ export const useApp = create<AppState>()(
         },
 
         finishOnboarding: () => set({ hasOnboarded: true }),
+        browseAsGuest: () => set({ hasOnboarded: true, guest: true }),
         updateDraft: (patch) => set({ draft: { ...get().draft, ...patch } }),
 
         login: async (email, password) => {
           const profile = await api.auth.signIn(email, password);
-          set({ profile, hasOnboarded: true });
+          set({ profile, hasOnboarded: true, guest: false });
           await loadPersonal().catch(() => {});
         },
 
         loginWithProvider: async (provider) => {
           const profile = await api.auth.signInWithProvider(provider);
-          set({ profile, hasOnboarded: true });
+          set({ profile, hasOnboarded: true, guest: false });
           await loadPersonal().catch(() => {});
         },
 
@@ -235,7 +244,7 @@ export const useApp = create<AppState>()(
 
         verifySignUp: async (code) => {
           const profile = await api.auth.verifySignUp(get().draft.email ?? '', code);
-          set({ profile, hasOnboarded: true, liked: {}, likesCounted: {}, claims: {} });
+          set({ profile, hasOnboarded: true, guest: false, liked: {}, likesCounted: {}, claims: {} });
           // A new account: take along what was hidden on this device.
           await loadHidden().catch(() => {});
         },
@@ -257,12 +266,12 @@ export const useApp = create<AppState>()(
         // and filters stay.
         logout: async () => {
           await api.auth.signOut().catch(() => {});
-          set({ profile: null, draft: {}, liked: {}, likesCounted: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
+          set({ profile: null, guest: false, draft: {}, liked: {}, likesCounted: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
         },
 
         deleteAccount: async () => {
           await api.auth.deleteAccount();
-          set({ profile: null, draft: {}, liked: {}, likesCounted: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
+          set({ profile: null, guest: false, draft: {}, liked: {}, likesCounted: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
           // The account's own events are gone too.
           void get().loadEvents();
         },
@@ -320,8 +329,9 @@ export const useApp = create<AppState>()(
       name: 'hyveup-app',
       version: 3,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ hasOnboarded, profile, filters, liked, claims, hidden, blocked, hiddenOwner }): Persisted => ({
+      partialize: ({ hasOnboarded, guest, profile, filters, liked, claims, hidden, blocked, hiddenOwner }): Persisted => ({
         hasOnboarded,
+        guest,
         profile,
         filters,
         liked,
@@ -339,7 +349,7 @@ export const useApp = create<AppState>()(
       },
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<Persisted>;
-        return { ...current, ...saved, filters: { ...defaultFilters, ...saved.filters }, claims: saved.claims ?? {}, hidden: saved.hidden ?? {}, blocked: saved.blocked ?? {}, hiddenOwner: saved.hiddenOwner ?? null };
+        return { ...current, ...saved, guest: saved.guest ?? false, filters: { ...defaultFilters, ...saved.filters }, claims: saved.claims ?? {}, hidden: saved.hidden ?? {}, blocked: saved.blocked ?? {}, hiddenOwner: saved.hiddenOwner ?? null };
       },
     },
   ),

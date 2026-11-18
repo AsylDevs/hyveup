@@ -299,6 +299,21 @@ The app must keep working on mock data until the owner connects a Supabase proje
       with Sign in with Apple (guideline 4.8). The mock (hyveup.de demo, smoke test) keeps both, as in
       Figma. `src/lib/socialLogin.ts`, 4 unit tests; the live check fails if the live login shows
       them. Next, once the owner has the OAuth client IDs ("Needs the owner"): the real sign-in.
+- [x] Look around without an account (2026-11-18). Until now the app opened on the login screen
+      and nothing could be seen without signing up; Apple rejects apps that ask for an account
+      before showing content that doesn't need one (guideline 5.1.1(v)), and first-time visitors
+      from Instagram or a partner's post bounce at a sign-up wall. The login screen now has
+      "Ohne Konto umsehen" under "Neu hier? Registrieren!": map, list, feed, event and organizer
+      pages, filters and "Melden" (by e-mail) work as a guest, and the next start opens the map.
+      Saving in the feed and "Voucher sichern" open the login with a line saying why ("Melde dich
+      an, um dir den Voucher zu sichern.") and return to the same place after logging in ("Zurück
+      ohne Anmeldung" goes back without); Erstelle and Profil show a short prompt with "Anmelden"
+      and "Registrieren" (Profil with the legal links). Login, sign-up and logout end the guest
+      mode. Signed out, Profil used to show the demo "Emma". `src/lib/guest.ts` (2 unit tests),
+      1 store test, smoke flow "looking around without an account" and axe on both prompts.
+      Decided myself (overrule if you like): the link's wording and place, saving needs an
+      account (instead of saving on the device and moving it at login), the prompts' look
+      (design check list). Later: keep a guest's saves and move them into the account at sign-up.
 - [ ] Push notifications from the server (an organizer changes or cancels an event, a new event
       from an organizer you follow): needs push tokens, APNs/FCM keys and a server sender, so
       after the Apple Developer account.
@@ -789,5 +804,5 @@ posted or sent to third parties by the nightly runs.
       in the copy form, with a muted line listing the dates. And the copy button on the company
       Profil cards (2026-11-11): a 28 pt white circle with a purple ring and copy icon, bottom
       right of each own event card, under the category badge. And the week line on the company
-      Profil (2026-11-15): "Letzte 7 Tage: …" as a second muted line under the totals. And "Meine Events" for people (2026-11-16): a Profil row under "Gespeichert & Voucher" that opens the person's own organizer page (initials disc, name, "Events" with the numbers and copy buttons; empty: grey box "Du hast noch keine Events erstellt." with "Event erstellen"). And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
+      Profil (2026-11-15): "Letzte 7 Tage: …" as a second muted line under the totals. And "Meine Events" for people (2026-11-16): a Profil row under "Gespeichert & Voucher" that opens the person's own organizer page (initials disc, name, "Events" with the numbers and copy buttons; empty: grey box "Du hast noch keine Events erstellt." with "Event erstellen"). And "Ohne Konto umsehen" (2026-11-18): a muted underlined link under "Neu hier? Registrieren!" on the login screen ("Zurück ohne Anmeldung" when the login was opened by a guest's tap, with a reason line instead of the usual subtitle); a guest's Erstelle and Profil show a centred title ("Erstelle dein Event", "Dein Profil"), a muted line, a purple "Anmelden" and an outline "Registrieren" (Profil with the legal links at the bottom). And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
       Club N!, Schwabing". Fine, or are there frames for these?

@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import { AppleIcon, GoogleIcon } from '@/components/BrandIcons';
 import { LegalLinks } from '@/components/LegalLinks';
 import { Button, TextField } from '@/components/ui';
 import { eventImages } from '@/data/events';
+import { signInSubtitle } from '@/lib/guest';
 import { socialProviders } from '@/lib/socialLogin';
 import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
@@ -22,6 +23,10 @@ export default function Login() {
   const insets = useSafeAreaInsets();
   const login = useApp((s) => s.login);
   const loginWithProvider = useApp((s) => s.loginWithProvider);
+  const browseAsGuest = useApp((s) => s.browseAsGuest);
+  // Opened from something a guest tapped (save, voucher, Erstelle, Profil): say why, and go back there afterwards.
+  const { reason, back } = useLocalSearchParams<{ reason?: string; back?: string }>();
+  const returnBack = back === '1' && router.canGoBack();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +38,8 @@ export default function Login() {
     setBusy(true);
     try {
       await action();
-      router.replace('/karte');
+      if (returnBack) router.back();
+      else router.replace('/karte');
     } catch (e) {
       setError(messageOf(e));
     } finally {
@@ -61,7 +67,7 @@ export default function Login() {
 
         <View style={styles.body}>
           <Text style={styles.title}>Welcome Hyvers!</Text>
-          <Text style={styles.subtitle}>Melde dich an und entdecke spannende Events direkt in deiner Nähe!</Text>
+          <Text style={styles.subtitle}>{signInSubtitle(reason)}</Text>
 
           <View style={{ gap: 16, marginTop: 28 }}>
             <TextField
@@ -111,6 +117,17 @@ export default function Login() {
               Registrieren!
             </Text>
           </Text>
+          {/* Events can be seen without an account (Apple guideline 5.1.1); saving and vouchers ask to log in. */}
+          <Text
+            style={styles.guest}
+            accessibilityRole="button"
+            onPress={() => {
+              if (returnBack) return router.back();
+              browseAsGuest();
+              router.replace('/karte');
+            }}>
+            {returnBack ? 'Zurück ohne Anmeldung' : 'Ohne Konto umsehen'}
+          </Text>
           <LegalLinks />
         </View>
       </ScrollView>
@@ -135,4 +152,5 @@ const styles = StyleSheet.create({
   error: { marginTop: 8, fontFamily: fonts.regular, fontSize: 12, color: '#D92D20' },
   register: { textAlign: 'center', marginTop: 40, fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted },
   registerLink: { fontFamily: fonts.semibold, color: colors.primary },
+  guest: { alignSelf: 'center', marginTop: 16, padding: 4, fontFamily: fonts.medium, fontSize: 12, color: colors.textMuted, textDecorationLine: 'underline' },
 });

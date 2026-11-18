@@ -163,6 +163,47 @@ async def flow_legal_without_account(pg, base):
     await pg.wait_for_function("p => !location.pathname.startsWith(p)", arg='/info', timeout=8000)
 
 
+async def flow_guest(pg, base):
+    await pg.goto(base + '/login')
+    await expect_text(pg, 'Welcome Hyvers!', 15000)
+    await click_text(pg, 'Ohne Konto umsehen')
+    await expect_path(pg, '/karte')
+    await expect_text(pg, 'The Party')
+    # Erstelle and Profil say what an account is for.
+    await pg.get_by_role('tab', name='Erstelle').click()
+    await expect_text(pg, 'Erstelle dein Event')
+    await pg.get_by_role('tab', name='Profil').click()
+    await expect_text(pg, 'Dein Profil')
+    assert await pg.get_by_text('Emma').count() == 0, 'a guest sees the demo profile'
+    await expect_text(pg, 'Impressum')
+    await shot(pg, 'guest-profile')
+    # The choice survives a restart: the splash opens the map, not the login.
+    await pg.goto(base + '/')
+    await expect_path(pg, '/karte', 15000)
+    # Saving in the feed asks to log in, and the login leads back to the feed.
+    await pg.get_by_role('tab', name='Entdecke').click()
+    await pg.locator('[aria-label="Gefällt mir"] >> visible=true').first.wait_for(timeout=15000)
+    await click_top(pg, '[aria-label="Gefällt mir"]')
+    await expect_path(pg, '/login')
+    await expect_text(pg, 'Melde dich an, um Events zu speichern und an sie erinnert zu werden.')
+    await shot(pg, 'guest-login')
+    await click_text(pg, 'Zurück ohne Anmeldung')
+    await expect_path(pg, '/entdecke')
+    await click_top(pg, '[aria-label="Gefällt mir"]')
+    await expect_path(pg, '/login')
+    await fill(pg, 'E-Mail', 'emma@hyve.de')
+    await fill(pg, 'Passwort', 'secret123')
+    await click_text(pg, 'Login')
+    await expect_path(pg, '/entdecke')
+    await pg.get_by_role('tab', name='Profil').click()
+    await expect_text(pg, 'Gespeichert & Voucher')
+    # Logout ends the guest mode too: the next start shows the login.
+    await click_text(pg, 'Logout')
+    await expect_path(pg, '/login')
+    await pg.goto(base + '/')
+    await expect_path(pg, '/login', 15000)
+
+
 async def flow_user_tabs(pg, base):
     await login(pg, base, 'emma@hyve.de')
     await shot(pg, 'map')
@@ -344,11 +385,14 @@ async def flow_voucher(pg, base):
     assert await pg.get_by_text('drink up').count() == 0, 'voucher code visible before claiming'
     await click_text(pg, hint)
     await expect_text(pg, 'Code nach dem Sichern')
+    # Signed out, "Voucher sichern" opens the login with the reason and comes back afterwards.
     await click_text(pg, 'Voucher sichern')
-    await expect_text(pg, 'Bitte melde dich zuerst an.')
-    await login(pg, base, 'emma@hyve.de')
-    await pg.goto(base + '/event/the-party')
-    await expect_text(pg, hint, 15000)
+    await expect_path(pg, '/login')
+    await expect_text(pg, 'Melde dich an, um dir den Voucher zu sichern.')
+    await fill(pg, 'E-Mail', 'emma@hyve.de')
+    await fill(pg, 'Passwort', 'secret123')
+    await click_text(pg, 'Login')
+    await expect_path(pg, '/event/the-party')
     await click_text(pg, hint)
     await click_text(pg, 'Voucher sichern')
     await expect_text(pg, 'Voucher gesichert ✓')
@@ -627,6 +671,11 @@ async def flow_accessibility(pg, base):
         await pg.goto(base + path)
         await pg.wait_for_load_state('networkidle')
         await axe_check(pg, path)
+    # A guest: the tabs that ask to log in.
+    for path in ['/profil', '/erstelle']:
+        await pg.goto(base + path)
+        await expect_text(pg, 'Registrieren', 15000)
+        await axe_check(pg, 'guest ' + path)
     # A person: the tabs, the list, the filter sheet, an event with its voucher sheet, Profil's screens.
     await login(pg, base, 'emma@hyve.de')
     await axe_check(pg, '/karte')
@@ -978,6 +1027,7 @@ async def flow_landing(pg, base):
 
 FLOWS_ALL = [
     ('onboarding → login', flow_onboarding),
+    ('looking around without an account: map, prompts, login and back', flow_guest),
     ('user login, tabs and create event with address search', flow_user_tabs),
     ('edit, copy and delete an own event', flow_edit_delete_event),
     ('remembers the login after a restart, logout forgets it', flow_remembers_login),

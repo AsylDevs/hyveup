@@ -3,6 +3,33 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-18 (nightly product run, Wednesday 01:57)
+
+- Checked first: no blockers. PR #30 was merged, so `nightly` started equal to `main`. Wednesday,
+  so one focused item.
+- Chose: looking around without an account. The app opened on the login screen and showed nothing
+  before signing up. That is a store risk on the path to 7 Jan (Apple guideline 5.1.1(v): don't
+  ask for an account before showing content that doesn't need one; Play testers meet the same
+  wall) and a conversion leak for Phase 1/2, where people arrive from Instagram Reels and partner
+  posts and should see tonight's events first. The rest of the product backlog waits on a design
+  or the owner's accounts.
+- What changed: "Ohne Konto umsehen" on the login screen opens the map; the choice survives a
+  restart. Guests see map, list, feed, event and organizer pages. The heart in Entdecke and
+  "Voucher sichern" open the login with a reason line and return to the same place after logging
+  in ("Zurück ohne Anmeldung" goes back without). Erstelle and Profil show a short prompt with
+  "Anmelden"/"Registrieren" (Profil with the legal links); signed out, Profil used to show the
+  demo "Emma". Login, sign-up and logout end the guest mode. Works the same on mock and Supabase;
+  no migration, no new native build needed.
+- Decided myself (overrule if you like): the wording and place of the link, saving needs an
+  account (no device-only saves that vanish), and the prompts' look (design check list).
+- Checks: typecheck, lint, 245 unit tests (3 new), 75 database tests, 18 social tests, web export,
+  smoke test 21/21 (new flow: guest → map → prompts → restart keeps the map → heart asks to log in
+  → back → login returns to the feed → logout shows the login again; the voucher flow now logs in
+  from the sheet and lands back on the event; axe on both prompts); screenshots looked at.
+- Next: keep a guest's saves and move them into the account at sign-up; text search once the
+  search field is designed; Sentry/PostHog once the owner has accounts.
+- Owner: nothing new.
+
 ## 2026-11-17 (growth run, Tuesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:06 UTC), so this run worked freely; it
