@@ -1,0 +1,35 @@
+# Outreach sent log
+
+One row per mail sent from asylbekbug@gmail.com (owner approval 2026-11-18, see the growth run's
+prompt). Before each run's sending: search Gmail only for replies from these addresses. Any reply
+(also an auto-reply) stops all further automatic mail to that organizer; the owner answers replies
+personally. Exactly one follow-up per organizer, 7+ days after the first mail. From 2026-12-02 no
+mail from asylbekbug@gmail.com at all (waiting for the hyveup.de mailbox).
+
+Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `declined` (never contact again).
+
+| Date | Organizer | Address | Round | Type | Gmail thread id | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-18 | Feierwerk | kultur@feierwerk.de | 1 | first | 1a1f095373ae45d8 | follow-up sent |
+| 2026-11-18 | Import/Export | office@import-export.cc | 1 | first | 1a1f0954961496be | follow-up sent |
+| 2026-11-18 | Milla | info@milla-club.de | 1 | first | 1a1f09559d6367ca | follow-up sent |
+| 2026-11-18 | Bahnwärter Thiel | info@bahnwaerterthiel.de | 1 | first | 1a1f0956d18f983b | follow-up sent |
+| 2026-11-18 | Lost Weekend | lostweekendteam@gmail.com | 1 | first | 1a1f095812da890c | replied: auto-reply 19.11. ("we answer only if interested"), stop |
+| 2026-11-18 | dipinto di blu | kontakt@dipintodiblu.de | 1 | first | 1a1f09592a3e3bfe | declined 19.11. ("kein Interesse"), never contact again |
+| 2026-11-18 | LIA Galerie | info@art-li.com | 1 | first | 1a1f095a0fc08d73 | follow-up sent |
+| 2026-11-18 | Alte Utting | info@alte-utting.de | 2 | first | 1a1f092a52ba5a69 | follow-up sent |
+| 2026-11-18 | Silberfabrik | kontakt@silberfabrik.com | 2 | first | 1a1f092b8bd32ef2 | sent (follow-up due) |
+| 2026-11-18 | Entkorkte Kunst | team@support.drinkandpaint.de | 2 | first | 1a1f092dc9e0ff13 | sent (follow-up due) |
+| 2026-11-18 | Jazzbar Vogler | info@jazzbar-vogler.com | 2 | first | 1a1f092f1528f08b | replied: auto-reply 18.11. (newsletter, one-man show), stop |
+| 2026-11-18 | Kongressbar | info@kongressbar.de | 2 | first | 1a1f09301ed7cea5 | sent (follow-up due) |
+| 2026-11-18 | Palais | info@palaisclub.de | 2 | first | 1a1f093149dd1c7d | sent (follow-up due) |
+| 2026-11-18 | Backstage | kontakt@backstage.eu | 2 | first | 1a1f09328e15aab4 | sent (follow-up due) |
+| 2026-11-26 | Feierwerk | kultur@feierwerk.de | 1 | follow-up | 1a1f095373ae45d8 | sent |
+| 2026-11-26 | Import/Export | office@import-export.cc | 1 | follow-up | 1a1f0954961496be | sent |
+| 2026-11-26 | Milla | info@milla-club.de | 1 | follow-up | 1a1f09559d6367ca | sent |
+| 2026-11-26 | Bahnwärter Thiel | info@bahnwaerterthiel.de | 1 | follow-up | 1a1f0956d18f983b | sent |
+| 2026-11-26 | LIA Galerie | info@art-li.com | 1 | follow-up | 1a1f095a0fc08d73 | sent |
+| 2026-11-26 | Alte Utting | info@alte-utting.de | 2 | follow-up | 1a1f092a52ba5a69 | sent |
+
+Note (2026-11-26): the first mails' links show up in Gmail's plain text as google.com/url
+redirects (they were drafted in Gmail's web editor). The runs' own mails write links plainly.
