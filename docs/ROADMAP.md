@@ -569,17 +569,24 @@ posted or sent to third parties by the nightly runs.
         Edition (Neuraum), from the mvp.de listing; 21 s, rendered by `roundup.py`, queued with a
         hold. (2026-11-08) The detail pages couldn't be opened from the cloud shell, so the cards
         show genres instead of start times.
-  - [ ] Wed 25 Nov (growth run): re-check Roundup #4 (start times, sold out, prices; Tollwood
+  - [x] Wed 25 Nov (growth run): re-check Roundup #4 (start times, sold out, prices; Tollwood
         hours; a Sunday 29 Nov pick if one exists; NIVO at Sugar Shack ab 18 € as the swap), a
         partner deal on card 1 if one exists, re-render, delete the hold.
+        (2026-11-26, a day late: no runs 19–25 Nov) Polyphia is cancelled ("[abgesagt]", mvp.de)
+        → NIVO, Sugar Shack, Fr 20 Uhr, 18 €; HBz at Neuraum sold out (Songkick) → Adventsmusik
+        vom Rathausbalkon So 29.11. 17:15, free (muenchen.de). Niklas Dee and Dicht & Ergreifend
+        still on sale, 20 Uhr added to the cards. No partner deal yet. Re-rendered, hold removed;
+        posts on the first workflow run after the merge (up to 48 h late is allowed).
   - [x] Fri 13 Nov (growth run): re-check post 5's facts (Eisbach open, Tollwood dates, free
         entry), re-render if needed, delete the hold. (2026-11-15, done on the posting day because
         the 13 Nov run left no commits) Tollwood, NS-Doku and the 1-euro Sundays confirmed on
         muenchen.de; the Eisbach wave's autumn status couldn't be confirmed (it vanished after
         last year's October cleaning), so card 1 is now "Englischer Garten + Eisbach · Mit Glück
         siehst du Surfer". Re-rendered, hold removed; posts tonight only if merged before ~19:00.
-  - [ ] Mon 23 Nov (growth run): re-check post 9's markets (dates, hours, Tollwood free entry,
+  - [x] Mon 23 Nov (growth run): re-check post 9's markets (dates, hours, Tollwood free entry,
         Chinesischer Turm days), re-render if needed, delete the hold.
+        (2026-11-26, missed on 23 Nov; the Tue 24 Nov slot is past the 48 h limit) All five
+        unchanged on muenchen.de; moved to Sat 28 Nov 12:00, no re-render, hold removed.
 - [x] First promo video: 15–30 s vertical (1080×1920) from app screens and event photos, rendered in
       the cloud workspace, plus two variants of the hook. (2026-10-20) 21 s, three hooks
       (`marketing/video/out/promo-A|B|C.mp4` + covers), storyboard, caption and posting checklist in
@@ -620,6 +627,10 @@ posted or sent to third parties by the nightly runs.
         landing page and in the outreach kit, plus the Datenschutz section.
 
 ## Needs the owner
+
+- [ ] **Set up the hyveup.de mailbox by Wed 2 Dec** (calendar 18:00, with Claude). From 2 Dec the
+      growth run sends no outreach from asylbekbug@gmail.com, not even follow-ups, until its prompt
+      names a hyveup.de sender. Log of every mail: `marketing/outreach/sent-log.md`. (2026-11-26)
 
 - [ ] **Switch hyveup.de to real accounts** (found 2026-10-31). Every flow now passes on the live
       project (live check 30/30), so Production can leave the sample data. Before real people sign

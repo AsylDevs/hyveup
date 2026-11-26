@@ -3,6 +3,32 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-26 (growth run, Thursday, manual run 17:30)
+
+- Started by hand by the owner, at the same time as the product run, which had pushed nothing yet,
+  so this run changed only `marketing/`, `public/social/` and `docs/` (no app code). No scheduled
+  run left commits between 19 and 25 Nov, so two dated re-checks were overdue.
+- Chose: the organizer outreach first (approved 18 Nov, the bottleneck of Phase 1, sender cutoff
+  1 Dec), then the two held Reels that would otherwise be lost.
+- Outreach: `marketing/outreach/sent-log.md` created and seeded with the 14 first mails (all sent
+  18 Nov, 22:35, thread ids from Gmail). Replies: dipinto di blu declined (19 Nov, never contact
+  again); Lost Weekend and Jazzbar Vogler sent auto-replies, which also stop further mail. Sent 6
+  follow-ups (Vorlage 4, in the same thread): Feierwerk, Import/Export, Milla, Bahnwärter Thiel,
+  LIA Galerie, Alte Utting. Still due (limit of 6 per run): Silberfabrik, Entkorkte Kunst,
+  Kongressbar, Palais, Backstage; no new first contacts tonight.
+- Roundup #4 (Thu 26 Nov): Polyphia at the Zenith is cancelled, HBz at Neuraum sold out; swapped
+  for NIVO (Sugar Shack, 18 €) and Adventsmusik vom Rathausbalkon (So 17:15, free); start times
+  added; re-rendered, frames looked at, hold removed. Its 18:00 slot has passed, so it goes out
+  on the first posting run after the merge (the workflow allows 48 h).
+- Post 9 (Christmas markets, was Tue 24 Nov, now past the 48 h limit): all five markets
+  unchanged on muenchen.de; moved to Sat 28 Nov 12:00, hold removed.
+- Decided myself (overrule if you like): auto-replies count as replies (rule says any reply);
+  hook now "5 Ideen (2x gratis)".
+- Checks: social tests 18/18.
+- Next growth step: the 5 remaining follow-ups and the first round-3 mails (by 1 Dec); Wed 2 Dec
+  Roundup #5 picks; Fri 4 Dec post 13 re-check.
+- Owner: set up the hyveup.de mailbox by Wed 2 Dec; answer dipinto di blu's no if you like.
+
 ## 2026-11-18 (growth run, Wednesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:12 UTC), so this run worked freely; it
