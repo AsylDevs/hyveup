@@ -346,7 +346,18 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         const result = await supabase.auth.verifyOtp({ email: normalizeEmail(email), token: code.trim(), type: 'email' });
         if (result.error) throw toApiError(result.error).code === 'network' ? toApiError(result.error) : new ApiError(INVALID_CODE, 'invalid_code');
         if (!result.data.user) throw new ApiError(INVALID_CODE, 'invalid_code');
-        return loadProfile(result.data.user);
+        const profile = await loadProfile(result.data.user);
+        // A new company waits for verification: tell the owner by e-mail (Edge Function
+        // "report-notify", which also mails new companies). Not awaited; the daily live check
+        // sends what a lost call left waiting.
+        if (profile.type === 'company') {
+          try {
+            void supabase.functions.invoke('report-notify', { body: {} }).catch(() => undefined);
+          } catch {
+            // Never let the e-mail stop the sign-up.
+          }
+        }
+        return profile;
       },
 
       async requestPasswordReset(email) {

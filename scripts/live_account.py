@@ -357,11 +357,33 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
         except urllib.error.HTTPError as e:
             return e.code, e.read().decode(errors='replace')[:200]
 
+    def waiting_companies():
+        """Pending companies the owner wasn't told about (None while the migration isn't live)."""
+        try:
+            told = {r['organizer_id'] for r in admin.rows('company_notifications', 'select=organizer_id')}
+        except AssertionError:
+            return None
+        pending = admin.rows('organizers', 'owner_id=not.is.null&verification_status=eq.pending&select=id,name')
+        return [o for o in pending if o['id'] not in told and not o['name'].startswith('Live-Check Firma')]
+
+    async def unsent_companies():
+        """Asks report-notify to mail waiting companies too; '' when there was nothing to do."""
+        waiting = await asyncio.to_thread(waiting_companies)
+        if not waiting:
+            return ''
+        token = await asyncio.to_thread(session_token)
+        status, body = await asyncio.to_thread(call_report_notify, token)
+        left = [o for o in (await asyncio.to_thread(waiting_companies) or []) if o['id'] in {w['id'] for w in waiting}]
+        if status != 200 or left:
+            raise AssertionError(f'{len(left)} of {len(waiting)} new company account(s) not e-mailed to the owner '
+                                 f'(report-notify: HTTP {status} {body})')
+        return f'; e-mailed {len(waiting)} new company account(s) that were waiting'
+
     async def unsent_reports(pg):
         query = 'notified_at=is.null&status=eq.open&select=id,created_at&order=created_at'
         waiting = await asyncio.to_thread(admin.rows, 'reports', query)
         if not waiting:
-            return 'no report waiting for its e-mail'
+            return 'no report waiting for its e-mail' + await unsent_companies()
         if not ANON_KEY:
             raise AssertionError(f'{len(waiting)} report(s) not e-mailed yet, and no public key to ask report-notify')
         token = await asyncio.to_thread(session_token)
@@ -374,7 +396,7 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
             raise AssertionError(f'{len(left)} of {len(waiting)} waiting report(s) still not e-mailed '
                                  f'(report-notify: sent {body.get("sent")}, failed {body.get("failed")})')
         oldest = min(r['created_at'] for r in waiting)[:16].replace('T', ' ')
-        return f'e-mailed {body.get("sent")} report(s) that were waiting (oldest from {oldest} UTC)'
+        return f'e-mailed {body.get("sent")} report(s) that were waiting (oldest from {oldest} UTC)' + await unsent_companies()
 
     async def like(pg):
         await pg.goto(base + '/entdecke')
@@ -646,7 +668,7 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
     steps = [
         ('signed in: sign-up with the e-mail code', sign_up),
         # Soft: a failure here is reported but doesn't skip the steps after it.
-        ('signed in: no report left without its e-mail to the owner', unsent_reports, 'soft'),
+        ('signed in: no report or new company left without its e-mail to the owner', unsent_reports, 'soft'),
         ('signed in: like an event', like),
         ('signed in: claim a voucher', voucher),
         ('signed in: Erstelle with a cover photo', create_event),

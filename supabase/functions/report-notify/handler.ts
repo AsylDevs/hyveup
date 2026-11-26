@@ -1,6 +1,9 @@
 // The report-notify Edge Function's logic, free of Deno and network code so Jest can test it
 // (__tests__/report-notify-function.test.ts). index.ts wires it to Supabase and the e-mail sender.
 //
+// Two kinds of e-mails to the owner: new reports ("Melden") and new company accounts waiting for
+// verification (migration 20261126210000). Both are claimed in the database, so each goes out once.
+//
 // The app POSTs here (with the signed-in person's JWT) right after "Melden". The function sends the
 // owner one e-mail per report that nobody was told about yet, whoever calls it, so calling it twice
 // or with a stranger's token sends nothing new. Reports whose e-mail fails are given back to the
@@ -20,11 +23,25 @@ export type PendingReport = {
   created_at: string;
 };
 
+/** A company that signed up and waits for verification (claim_company_notifications()). */
+export type PendingCompany = {
+  organizer_id: string;
+  name: string;
+  phone: string | null;
+  address: string | null;
+  email: string | null;
+  contact_name: string | null;
+  created_at: string;
+};
+
 export type Deps = {
   /** claim_report_notifications(): marks up to `limit` new reports as mailed and returns them. */
   claim: (limit: number) => Promise<PendingReport[]>;
   /** release_report_notifications(): gives back reports whose e-mail could not be sent. */
   release: (ids: string[]) => Promise<void>;
+  /** claim_company_notifications(); missing: no company e-mails (an older database). */
+  claimCompanies?: (limit: number) => Promise<PendingCompany[]>;
+  releaseCompanies?: (ids: string[]) => Promise<void>;
   sendMail: (mail: Mail) => Promise<void>;
   /** Who gets the e-mails (the owner). */
   to: string[];
@@ -108,7 +125,43 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
       deps.log?.('report-notify: release failed', error);
     }
   }
-  return json(200, { status: 'ok', sent: reports.length - failed.length, failed: failed.length }, origin, deps);
+  const companies = await notifyCompanies(deps);
+  return json(
+    200,
+    { status: 'ok', sent: reports.length - failed.length, failed: failed.length, companies: companies.sent, companiesFailed: companies.failed },
+    origin,
+    deps,
+  );
+}
+
+/** Mails the owner each new company waiting for verification. Never throws. */
+async function notifyCompanies(deps: Deps): Promise<{ sent: number; failed: number }> {
+  if (!deps.claimCompanies) return { sent: 0, failed: 0 };
+  let companies: PendingCompany[];
+  try {
+    companies = await deps.claimCompanies(BATCH);
+  } catch (error) {
+    // An older database without the function, or a hiccup: the next call tries again.
+    deps.log?.('report-notify: claim companies failed', error);
+    return { sent: 0, failed: 0 };
+  }
+  const failed: string[] = [];
+  for (const company of companies) {
+    try {
+      await deps.sendMail(companyMail(company, deps));
+    } catch (error) {
+      deps.log?.(`report-notify: e-mail for company ${company.organizer_id} failed`, error);
+      failed.push(company.organizer_id);
+    }
+  }
+  if (failed.length > 0) {
+    try {
+      await deps.releaseCompanies?.(failed);
+    } catch (error) {
+      deps.log?.('report-notify: release companies failed', error);
+    }
+  }
+  return { sent: companies.length - failed.length, failed: failed.length };
 }
 
 const escapeHtml = (s: string) =>
@@ -221,4 +274,72 @@ ${
 </div></body></html>`;
 
   return { to: deps.to, subject, html, text, replyTo: report.reporter_email ?? undefined };
+}
+
+/** "Neues Unternehmenskonto": who signed up, how to check and verify them, a welcome reply. */
+export function companyMail(company: PendingCompany, deps: Pick<Deps, 'to' | 'appUrl' | 'dashboardUrl'>): Mail {
+  const link = `${deps.appUrl}/organizer/${encodeURIComponent(company.organizer_id)}`;
+  const when = berlinTime(company.created_at);
+  const subject = `[hyve up] Neues Unternehmenskonto: ${company.name} (wartet auf Verifizierung)`;
+  const rows: [string, string][] = [
+    ['Unternehmen', company.name],
+    ['Ansprechperson', company.contact_name ?? '(nicht angegeben)'],
+    ['E-Mail', company.email ?? '(keine)'],
+    ['Telefon', company.phone ?? '(keine)'],
+    ['Adresse', company.address ?? '(keine)'],
+    ['Registriert am', `${when} Uhr`],
+    ['Veranstalter-ID', company.organizer_id],
+  ];
+  const hello = company.contact_name ? `Hallo ${company.contact_name.split(' ')[0]},` : 'Hallo,';
+  const welcome = {
+    subject: 'Willkommen bei hyve up',
+    body: `${hello}\n\nvielen Dank für Ihre Registrierung bei hyve up! Wir prüfen Ihre Angaben und schalten den lila Haken für ${company.name} in der Regel innerhalb eines Tages frei. Ihre Events können Sie schon jetzt unter „Erstelle“ veröffentlichen.\n\nGibt es einen Deal, den Sie unseren Gästen anbieten möchten (z. B. ein Freigetränk)? Antworten Sie einfach auf diese E-Mail.\n\nViele Grüße\nIhr hyve up Team`,
+  };
+  const steps = [
+    '1. Angaben prüfen: Impressum der Website oder Google-Eintrag, stimmen Name und Adresse?',
+    '2. Im Supabase-Dashboard (Tabelle organizers, diese Veranstalter-ID) "verification_status" auf verified setzen.',
+    '3. Willkommen schreiben (Vorlage unten) und nach Events und einem Deal fragen (marketing/outreach/onboarding.md).',
+  ];
+  const text = [
+    'Ein neues Unternehmen hat sich bei hyve up registriert und wartet auf die Verifizierung.',
+    '',
+    ...rows.map(([k, v]) => `${k}: ${v}`),
+    '',
+    `Profil ansehen: ${link}`,
+    `Dashboard: ${deps.dashboardUrl}`,
+    '',
+    'So geht es weiter:',
+    ...steps,
+    '',
+    '--- Vorlage: Willkommen ---',
+    `Betreff: ${welcome.subject}`,
+    welcome.body,
+  ].join('\n');
+
+  const button = (href: string, label: string, primary = false) =>
+    `<a href="${escapeHtml(href)}" style="display:inline-block;margin:0 8px 8px 0;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:700;${
+      primary ? 'background:#620CF6;color:#fff' : 'background:#F1EBFE;color:#620CF6'
+    }">${escapeHtml(label)}</a>`;
+
+  const html = `<!doctype html>
+<html lang="de"><body style="margin:0;padding:24px;background:#f5f5f7;font-family:Rubik,Helvetica,Arial,sans-serif;color:#1d1d1f">
+<div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;padding:28px">
+<p style="margin:0 0 4px;font-size:13px;color:#620CF6;font-weight:700">NEUES UNTERNEHMENSKONTO</p>
+<h1 style="margin:0 0 8px;font-size:22px">${escapeHtml(company.name)}</h1>
+<p style="margin:0 0 20px;color:#6e6e73">Wartet auf die Verifizierung (lila Haken).</p>
+<table style="width:100%;border-collapse:collapse;margin:0 0 20px;font-size:15px">
+${rows
+  .map(
+    ([k, v]) =>
+      `<tr><td style="padding:6px 12px 6px 0;color:#6e6e73;vertical-align:top;white-space:nowrap">${escapeHtml(k)}</td><td style="padding:6px 0;white-space:pre-wrap">${escapeHtml(v)}</td></tr>`,
+  )
+  .join('\n')}
+</table>
+<p style="margin:0 0 20px">${button(link, 'Profil ansehen', true)}${button(deps.dashboardUrl, 'Im Dashboard verifizieren')}${
+    company.email ? button(mailto(company.email, welcome.subject, welcome.body), 'Willkommen schreiben') : ''
+  }</p>
+<ol style="margin:0;padding-left:20px;font-size:14px;color:#1d1d1f">${steps.map((step) => `<li style="margin:0 0 6px">${escapeHtml(step.replace(/^\d\. /, ''))}</li>`).join('')}</ol>
+</div></body></html>`;
+
+  return { to: deps.to, subject, html, text, replyTo: company.email ?? undefined };
 }

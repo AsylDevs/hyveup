@@ -45,6 +45,13 @@ the owner needs to do.
 - Item 7, "Feedback senden" in Profil: a prefilled e-mail to the Impressum address with the app
   version, for closed-test testers; the footer shows the real build. Checks: typecheck, lint, 270
   unit tests (2 new), web export, smoke 21/21 (mail link checked).
+- Item 8, new companies reach the owner: the live numbers showed 2 companies waiting for
+  verification and nothing tells the owner about a sign-up. After a company's sign-up the app asks
+  `report-notify` (the reports mailer) to also mail "Neues Unternehmenskonto" with the contact
+  data, the verification steps and a ready welcome reply; each company once, never the live
+  check's throwaway ones; the daily live check sends what's waiting. New migration
+  `20261126210000_company_notifications`. Checks: typecheck, lint, 274 unit tests (4 new), 83
+  database tests (2 new), 18 social tests, web export, smoke 21/21.
 
 ## 2026-11-26 (nightly product run, Thursday; second firing 18:10)
 

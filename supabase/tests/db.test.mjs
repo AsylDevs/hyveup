@@ -1073,6 +1073,51 @@ describe('hidden content', () => {
   });
 });
 
+describe('company notifications', () => {
+  const asService = (sql, params = []) =>
+    db.transaction(async (tx) => {
+      await tx.exec('set local role service_role');
+      return (await tx.query(sql, params)).rows;
+    });
+  const claim = (limit = 100) => asService('select * from public.claim_company_notifications($1)', [limit]);
+  const company = (email, org) =>
+    signUp(email, { account_type: 'company', org_name: org, first_name: 'Kim', last_name: 'Bar', phone: '089 1', address: 'Weg 1, München' });
+
+  it('is only for the Edge Function (service role), and the table is closed', async () => {
+    const can = async (role, fn) =>
+      (await db.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, fn])).rows[0].ok;
+    for (const fn of ['claim_company_notifications(integer)', 'release_company_notifications(uuid[])']) {
+      assert.equal(await can('anon', `public.${fn}`), false, fn);
+      assert.equal(await can('authenticated', `public.${fn}`), false, fn);
+      assert.equal(await can('service_role', `public.${fn}`), true, fn);
+    }
+    await fails(as(null, 'select * from public.company_notifications'), PERMISSION_DENIED);
+    await fails(as(jonas, 'select * from public.company_notifications'), PERMISSION_DENIED);
+  });
+
+  it('hands out each pending company once, never the live check\'s throwaway ones', async () => {
+    await claim(); // companies from the tests above
+    await company('live-check-abc123-firma@hyveup.de', 'Live-Check Firma abc123');
+    const kim = await company('kim@bar-test.de', 'Bar Test');
+    const [mail, ...rest] = await claim();
+    assert.equal(rest.length, 0);
+    assert.equal(mail.name, 'Bar Test');
+    assert.equal(mail.phone, '089 1');
+    assert.equal(mail.email, 'kim@bar-test.de');
+    assert.deepEqual(await claim(), []);
+
+    // A failed e-mail gives the company back; verified companies are not mailed.
+    await asService('select public.release_company_notifications($1)', [[mail.organizer_id]]);
+    assert.equal((await claim(1)).length, 1);
+    await asService('select public.release_company_notifications($1)', [[mail.organizer_id]]);
+    await db.query(`update public.organizers set verification_status = 'verified' where owner_id = $1`, [kim]);
+    assert.deepEqual(await claim(), []);
+    // People's accounts have no organizer and are never mailed.
+    await signUp('lou-notify@example.com', { first_name: 'Lou', last_name: 'N', username: 'lou_n' });
+    assert.deepEqual(await claim(), []);
+  });
+});
+
 describe('event website', () => {
   const CHECK_VIOLATION = '23514';
   let mia;

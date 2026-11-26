@@ -453,6 +453,19 @@ The app must keep working on mock data until the owner connects a Supabase proje
         report no longer waits for the next one. The daily "Live check" asks `report-notify`, with
         its throwaway person's session, to send whatever is waiting, and fails if anything stays
         unsent. It mails only when something waits (each report once). No migration, no new secret.
+- [x] New company accounts reach the owner (2026-11-26). A company that signs up waits as
+      "pending" until the owner verifies it, but nothing told the owner (the live numbers show 2
+      companies waiting). Now, after a company's sign-up, the app asks `report-notify` to mail
+      what's new; the function also sends "[hyve up] Neues Unternehmenskonto: <Name> (wartet auf
+      Verifizierung)" with name, contact person, e-mail, phone, address, the three steps to verify
+      (Supabase → organizers → verification_status) and a "Willkommen schreiben" button with a
+      ready German welcome ("Sie", asks for events and a deal); Antworten goes to the company.
+      Each company once (migration `20261126210000_company_notifications`, closed table and
+      service-role functions, 2 database tests); failed mails are given back; the live check's
+      throwaway companies are never mailed. The daily live check sends what a lost call left
+      waiting. Companies already waiting (the 2 today) are mailed on the first call after the
+      merge. 3 function tests, 1 Supabase test; Datenschutz section 4 says so. Live once
+      "Nightly work" is merged (migration and function deploy on `main`).
 - [x] Hidden events and blocks saved with the account, and a list in Profil to undo them.
       (2026-10-25) Table `hidden_content` (migration `20261025010000`, own rows only, at most 1000
       per person, removed with the account; 4 database tests). Hiding or blocking while signed in

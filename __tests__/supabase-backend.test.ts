@@ -772,6 +772,28 @@ describe('profile picture and logo on Supabase', () => {
   });
 });
 
+describe('company sign-up on Supabase', () => {
+  const verifying = (type: 'user' | 'company') => {
+    const row = { id: 'u1', account_type: type, first_name: 'Kim', last_name: '', username: null, bio: '', city: 'München' };
+    const organizer = { id: 'o1', owner_id: 'u1', name: 'Bar Test', phone: null, email: null, address: null, logo_url: null, verification_status: 'pending' };
+    const fake = fakeClient({ data: null, error: null }, null, {}, { tables: { profiles: { data: row, error: null }, organizers: { data: organizer, error: null } } });
+    (fake.client.auth as unknown as { verifyOtp: () => Promise<unknown> }).verifyOtp = async () => ({
+      data: { user: { id: 'u1', email: 'kim@bar-test.de' } },
+      error: null,
+    });
+    return fake;
+  };
+
+  it('asks report-notify to tell the owner about a new company, not about people', async () => {
+    const company = verifying('company');
+    await createSupabaseBackend(URL, 'key', company.client).auth.verifySignUp('kim@bar-test.de', '123456');
+    expect(company.calls.filter((c) => c[0] === 'invoke')).toEqual([['invoke', 'report-notify', { body: {} }]]);
+    const person = verifying('user');
+    await createSupabaseBackend(URL, 'key', person.client).auth.verifySignUp('kim@bar-test.de', '123456');
+    expect(person.calls.filter((c) => c[0] === 'invoke')).toEqual([]);
+  });
+});
+
 describe('reports on Supabase', () => {
   it('sends a report through report_content()', async () => {
     const { client, calls } = fakeClient({ data: null, error: null }, { user: { id: 'u1' } });
