@@ -30,6 +30,7 @@ the owner needs to do.
   label them as examples); keep a guest's saves at sign-up; Sentry/PostHog once there are accounts.
 - Owner: nothing new. Optional: compare Supabase's contracting entity in the signed DPA with the
   Datenschutz (Supabase Inc., Singapur).
+
 ## 2026-11-26 (growth run, Thursday, manual run 17:30)
 
 - Started by hand by the owner, at the same time as the product run, which had pushed nothing yet,
@@ -55,6 +56,10 @@ the owner needs to do.
 - Next growth step: the 5 remaining follow-ups and the first round-3 mails (by 1 Dec); Wed 2 Dec
   Roundup #5 picks; Fri 4 Dec post 13 re-check.
 - Owner: set up the hyveup.de mailbox by Wed 2 Dec; answer dipinto di blu's no if you like.
+- Merge: done (PR #32, ~17:47 Berlin) after the product run had logged. CI and Vercel green on
+  the head (c8267a0), last migrations run on main succeeded, no new migrations. This ships the
+  owner's 18 Nov switch to real accounts on hyveup.de and the legal-page fixes. Vercel production
+  succeeded; "Database migrations" didn't run (nothing to apply). Report e-mail sent.
 
 
 ## 2026-11-18 (growth run, Wednesday 04:17)
