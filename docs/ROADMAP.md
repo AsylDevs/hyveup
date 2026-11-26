@@ -371,9 +371,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
       Supabase test. Datenschutz section 5 says so. The mock keeps the last 20 in memory. Live with
       the next merge (until then the call fails silently). Read them in the Supabase SQL editor:
       `select created_at, message, route, platform, app_version, fatal from client_errors order by created_at desc limit 50;`
-  - [ ] After the merge: add `report_client_error` to `FUNCTIONS` in `scripts/live_check.py`, and
-        let the signed-in part of the live check print the last 24 hours' error count and top
-        messages as a notice, so the nightly runs see new bugs without the owner.
+  - [x] The live check prints the numbers (2026-11-26): before its throwaway accounts exist, the
+        signed-in part writes a notice "Live numbers" (people, new people in 7 days, companies,
+        companies waiting for verification, real upcoming events, saves and vouchers in 7 days,
+        confirmed waitlist, app errors in 24 hours with the top 3 messages). Counts only, never
+        fails the check; "?" while a table isn't live. Read it with
+        `gh api repos/AsylDevs/hyveup/check-runs/<live job id>/annotations`. The nightly report
+        can quote it under Progress.
+  - [ ] After the merge: add `report_client_error` to `FUNCTIONS` in `scripts/live_check.py`.
   - [ ] Later, with the store builds: Sentry (or the same reporter) for native crashes, which a
         JS handler can't catch.
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the

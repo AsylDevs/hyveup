@@ -23,9 +23,16 @@ each new report, but if that call is lost (no connection, app closed) the report
 next one. So once a day, right after signing up, the person's session asks the function to send
 whatever is waiting; it e-mails the owner only if there is something (each report once), and the
 check confirms that nothing is left unsent.
+
+Numbers: before the throwaway accounts are made, the week's numbers are printed (and on GitHub
+written as the notice "Live numbers"): people and companies, new people, companies waiting for
+verification, real upcoming events, saves and vouchers of the last 7 days, confirmed waitlist
+entries, app errors of the last 24 hours with the most frequent messages (`client_errors`). Counts
+only, read-only; they never fail the check.
 """
 import asyncio
 import datetime
+from collections import Counter
 import json
 import os
 import secrets
@@ -100,6 +107,17 @@ class Admin:
         if s != 200:
             raise AssertionError(f'{table}: HTTP {s} {str(b)[:200]}')
         return b
+
+    def count(self, table, query=''):
+        """Number of rows matching a PostgREST filter, or None when the table can't be read."""
+        req = urllib.request.Request(
+            f'{self.url}/rest/v1/{table}?select=*&limit=1' + (f'&{query}' if query else ''), method='HEAD',
+            headers={'apikey': self.key, 'Authorization': f'Bearer {self.key}', 'Prefer': 'count=exact'})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as res:
+                return int((res.headers.get('Content-Range') or '*/0').split('/')[-1])
+        except (urllib.error.HTTPError, urllib.error.URLError, ValueError):
+            return None
 
     def generate_link(self, body):
         s, b = self.call('POST', '/auth/v1/admin/generate_link', body)
@@ -189,6 +207,50 @@ async def until(fn, what, timeout=10):
 
 # ---------- The flows ----------
 
+def numbers(admin, now=None):
+    """The week's numbers on the live project, as (label, value) pairs (None: couldn't be read)."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    week = (now - datetime.timedelta(days=7)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    day = (now - datetime.timedelta(days=1)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    today = now.strftime('%Y-%m-%d')
+    c = admin.count
+    return [
+        ('people', c('profiles', 'account_type=eq.user')),
+        ('new people (7 days)', c('profiles', f'account_type=eq.user&created_at=gte.{week}')),
+        ('companies', c('profiles', 'account_type=eq.company')),
+        ('companies waiting for verification', c('organizers', 'owner_id=not.is.null&verification_status=eq.pending')),
+        ('real upcoming events', c('events', f'created_by=not.is.null&starts_on=gte.{today}')),
+        ('saves (7 days)', c('likes', f'created_at=gte.{week}')),
+        ('vouchers claimed (7 days)', c('voucher_claims', f'claimed_at=gte.{week}')),
+        ('waitlist confirmed', c('waitlist', 'confirmed_at=not.is.null')),
+        ('app errors (24 hours)', c('client_errors', f'created_at=gte.{day}')),
+    ]
+
+
+def top_errors(admin, now=None, limit=3):
+    """The most frequent app error messages of the last 24 hours (client_errors), newest data first."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    day = (now - datetime.timedelta(days=1)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    try:
+        rows = admin.rows('client_errors', f'created_at=gte.{day}&select=message,route&order=created_at.desc&limit=200')
+    except AssertionError:
+        return []
+    counts = Counter(f"{r['message'][:120]} ({r.get('route') or '?'})" for r in rows)
+    return counts.most_common(limit)
+
+
+def print_numbers(admin):
+    """Prints the numbers, on GitHub also as a notice the nightly runs read with the annotations."""
+    pairs = numbers(admin)
+    text = '; '.join(f"{label}: {'?' if value is None else value}" for label, value in pairs)
+    errors = top_errors(admin)
+    if errors:
+        text += ' | top errors: ' + '; '.join(f'{n}× {msg}' for msg, n in errors)
+    print(f'numbers: {text}', flush=True)
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        print(f'::notice title=Live numbers::{text}'[:4000], flush=True)
+
+
 async def run(browser, base, url, token, party_id, report, shots_dir='live-shots'):
     """Walks the signed-in flows with a throwaway account; `report(ok, name, detail)` gets each step."""
     try:
@@ -201,6 +263,12 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
     swept = await asyncio.to_thread(admin.sweep)
     if swept:
         print(f'removed {swept} throwaway account(s) left by earlier runs', flush=True)
+
+    # Before the throwaway accounts exist, so they don't count. Read-only; never fails the check.
+    try:
+        print_numbers(admin)
+    except Exception as e:  # noqa: BLE001
+        print(f'numbers skipped: {type(e).__name__}: {e}'[:300], flush=True)
 
     tag = secrets.token_hex(4)
     email = f'{EMAIL_PREFIX}{tag}@{EMAIL_DOMAIN}'
