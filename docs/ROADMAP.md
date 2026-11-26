@@ -44,7 +44,7 @@ The app must keep working on mock data until the owner connects a Supabase proje
       password reset with 6-digit codes, profile editing, likes, vouchers, creating events. Unit tests
       with a fake client; not yet run against a live project. Setup steps: `docs/SUPABASE_SETUP.md`.
       (2026-10-11)
-- [ ] First run against the live project: walk every flow on the nightly preview and fix what differs
+- [x] First run against the live project (2026-11-26: Production switched by the owner on 18 Nov; daily live check green): walk every flow on the nightly preview and fix what differs
       from the mock (the cloud shell can't reach supabase.co; checked so far with SQL as a signed-in
       user: event list, map area, own profile from the sign-up trigger, voucher claim, likes count).
       Then switch Production over (waits on the owner's Supabase DPA, see "Needs the owner").
@@ -621,7 +621,13 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
-- [ ] **Switch hyveup.de to real accounts** (found 2026-10-31). Every flow now passes on the live
+- [x] **Switch hyveup.de to real accounts** (done by the owner 2026-11-18, commit fc7addb "DPAs
+      signed": `scripts/vercel-build.sh` now builds production with the live project too). Follow-up
+      2026-11-26: the "[Prüfen: …]" placeholders are out of Impressum and Datenschutz (Vercel and
+      Supabase DPAs, log retention 1 hour / 1 day, OpenFreeMap's operator Hyperknot Software Kft.,
+      komoot's new address in Schönefeld, reports kept six months; decided myself), a unit test
+      keeps new placeholders off those two pages, and the outreach replies no longer promise the
+      demo logins. Was: Every flow now passes on the live
       project (live check 30/30), so Production can leave the sample data. Before real people sign
       up there: sign Supabase's DPA (Dashboard → Organization → Legal Documents, ~2 min) and accept
       Vercel's (`marketing/legal/README.md`, section 2). Then reply "switch": the next run removes

@@ -27,18 +27,23 @@ All in the `company` block at the top of `src/content/legal.ts`, so both pages s
 
 ## 2. Check (owner or lawyer)
 
-- [ ] **Vercel:** accept the DPA in the Vercel account; check the address and the log retention period.
-- [ ] **Supabase:** sign the DPA (Dashboard → Organization → Legal Documents); check the contracting
-      entity and address; region Frankfurt.
+- [x] **Vercel:** DPA accepted (owner, 18.11.2026, commit "DPAs signed"). Log retention in the
+      Datenschutz: runtime logs 1 hour on Hobby (vercel.com/docs/observability/limits-and-pricing).
+      (26.11.2026)
+- [x] **Supabase:** DPA signed (owner, 18.11.2026); region Frankfurt. Logs kept 1 day on the Free
+      plan (supabase.com/docs/guides/observability/logs). Contracting entity left as Supabase Inc.,
+      Singapore; compare with the signed DPA when you have it open. (26.11.2026)
 - [x] **E-mail sender** (section 6): Brevo, entered as Sendinblue SAS, 9-17 rue Salneuve, 75017 Paris
       (the contracting entity in Brevo's terms; Brevo GmbH in Berlin signs for users incorporated in
       Germany, so switch after founding). Brevo's DPA is Appendix 3 of its terms, so it applies
       without a separate signature. (13.10.2026)
-- [ ] **OpenFreeMap** (section 8): operator and seat; alternatively self-host the tiles later.
-- [ ] **Photon address search** (Datenschutz section 9, added 2026-10-23): komoot GmbH, Potsdam; check the address and whether a DPA or a note is enough. Photon is a free public service with a fair-use limit; if it gets too slow or blocks us, switch to a self-hosted Photon or a paid geocoder (only `src/lib/places.ts` changes).
+- [x] **OpenFreeMap** (section 9): Hyperknot Software Kft., Hungary (openfreemap.org/privacy: no IP
+      addresses in access logs, error logs deleted after 7 days). (26.11.2026)
+- [x] **Photon address search** (Datenschutz section 9, added 2026-10-23): komoot GmbH, Kienberger Allee 4, 12529 Schönefeld (komoot.com/imprint, 26.11.2026; komoot left Potsdam). A lawyer may still say whether a note is enough or a DPA is needed. Photon is a free public service with a fair-use limit; if it gets too slow or blocks us, switch to a self-hosted Photon or a paid geocoder (only `src/lib/places.ts` changes).
 - [ ] **Minimum age 16** (section 12): fine for 18–30 target group; the sign-up already asks for the birthday.
-- [ ] **Reports ("Melden", Datenschutz section 4, Nutzungsbedingungen section 7, added 18.10.2026):**
-      how long reports are kept after the decision (placeholder "[sechs Monate]"); the reporter's
+- [x] **Reports ("Melden", Datenschutz section 4, Nutzungsbedingungen section 7, added 18.10.2026):**
+      how long reports are kept after the decision (decided 26.11.2026: six months, the same as
+      the DSA objection period in the Nutzungsbedingungen); the reporter's
       name and e-mail come from the account, which Art. 16 DSA asks for.
 - [x] **Account deletion** (section 11): in the app under Profil → „Konto löschen“ (12.10.2026).
 

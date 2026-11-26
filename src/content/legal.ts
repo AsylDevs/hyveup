@@ -1,8 +1,9 @@
 /**
  * Impressum, Datenschutzerklärung and Nutzungsbedingungen shown on `/info/[page]`.
  *
- * DRAFT (growth run 2026-10-11): written for the app as it is built today. Everything in
- * [eckigen Klammern] is a placeholder or a point to check. When a new service is added (analytics,
+ * Written for the app as it is built today (first draft 2026-10-11; Impressum and Datenschutz
+ * without placeholders since 2026-11-26, when hyveup.de runs on real accounts). The tests fail on
+ * a new [eckige Klammer] placeholder in those two pages. When a new service is added (analytics,
  * error reporting, push, Google/Apple sign-in), add its section here first. Have a lawyer check the
  * final text before the public launch (checklist: `marketing/legal/README.md`).
  */
@@ -45,7 +46,7 @@ const address = `${displayName}\n${company.street}\n${company.city}\nDeutschland
 
 const impressum: LegalPage = {
   title: 'Impressum',
-  updated: 'Entwurf, Stand Oktober 2026',
+  updated: 'Stand: Oktober 2026',
   sections: [
     {
       heading: 'Angaben gemäß § 5 DDG',
@@ -78,7 +79,7 @@ const impressum: LegalPage = {
 
 const datenschutz: LegalPage = {
   title: 'Datenschutz',
-  updated: 'Entwurf, Stand November 2026',
+  updated: 'Stand: 26. November 2026',
   sections: [
     {
       paragraphs: [
@@ -93,7 +94,7 @@ const datenschutz: LegalPage = {
       heading: '2. Website und Hosting',
       paragraphs: [
         'Die Web-Version von hyve up wird bei Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA, gehostet. Beim Aufruf verarbeitet Vercel technisch notwendige Daten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser und Betriebssystem (Server-Logfiles), um die Seite auszuliefern und vor Angriffen zu schützen.',
-        'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (unser berechtigtes Interesse an einer sicheren und stabilen Bereitstellung). Vercel ist unter dem EU-US Data Privacy Framework zertifiziert; zusätzlich haben wir einen Auftragsverarbeitungsvertrag mit Standardvertragsklauseln abgeschlossen. [Prüfen: AVV/DPA von Vercel akzeptiert?]',
+        'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (unser berechtigtes Interesse an einer sicheren und stabilen Bereitstellung). Vercel ist unter dem EU-US Data Privacy Framework zertifiziert; zusätzlich haben wir mit Vercel einen Auftragsverarbeitungsvertrag (Art. 28 DSGVO) mit den Standardvertragsklauseln der EU-Kommission abgeschlossen.',
         'Schriftarten (Rubik) und Bilder werden von unserem eigenen Server ausgeliefert. Es werden keine Google Fonts von Google-Servern geladen.',
       ],
     },
@@ -113,14 +114,14 @@ const datenschutz: LegalPage = {
         'Wenn du ein Event likest oder einen Deal sicherst, speichern wir das mit deinem Konto, damit du es wiederfindest und jeder Deal pro Person nur einmal genutzt wird. Veranstalter sehen nur zusammengefasste Zahlen (zum Beispiel wie oft ein Event gespeichert oder ein Deal gesichert wurde), nicht wer das war.',
         'Veranstalter, die Events einstellen, veröffentlichen die Angaben zum Event, zum Veranstalter und die hochgeladenen Bilder. Diese Inhalte sind für alle Nutzer sichtbar.',
         'Unternehmenskonten prüfen wir vor der Verifizierung anhand der angegebenen Daten. Rechtsgrundlage ist jeweils Art. 6 Abs. 1 lit. b DSGVO.',
-        'Wenn du ein Event oder einen Veranstalter über „Melden“ meldest, speichern wir die Meldung (was du meldest, den Grund, deine Beschreibung und den Zeitpunkt) mit deinem Konto, damit wir sie prüfen und dir per E-Mail antworten können. Damit wir schnell reagieren, schickt uns die App jede neue Meldung zusammen mit deinem Namen und deiner E-Mail-Adresse per E-Mail an unser eigenes Postfach (über Brevo, Abschnitt 6). Der Veranstalter erfährt nicht, wer gemeldet hat. Rechtsgrundlage ist Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit Art. 16 des Digital Services Act und Art. 6 Abs. 1 lit. f DSGVO (eine sichere Plattform). Meldungen löschen wir [sechs Monate] nach unserer Entscheidung; löschst du vorher dein Konto, bleibt die Meldung ohne Verbindung zu dir bis dahin erhalten.',
+        'Wenn du ein Event oder einen Veranstalter über „Melden“ meldest, speichern wir die Meldung (was du meldest, den Grund, deine Beschreibung und den Zeitpunkt) mit deinem Konto, damit wir sie prüfen und dir per E-Mail antworten können. Damit wir schnell reagieren, schickt uns die App jede neue Meldung zusammen mit deinem Namen und deiner E-Mail-Adresse per E-Mail an unser eigenes Postfach (über Brevo, Abschnitt 6). Der Veranstalter erfährt nicht, wer gemeldet hat. Rechtsgrundlage ist Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit Art. 16 des Digital Services Act und Art. 6 Abs. 1 lit. f DSGVO (eine sichere Plattform). Meldungen löschen wir sechs Monate nach unserer Entscheidung; löschst du vorher dein Konto, bleibt die Meldung ohne Verbindung zu dir bis dahin erhalten.',
         'Events, die du ausblendest, und Veranstalter, die du blockierst, speichern wir mit deinem Konto, damit sie dir auch auf anderen Geräten nicht mehr angezeigt werden. Niemand außer dir sieht diese Liste, auch der Veranstalter nicht. Du kannst sie unter Profil → „Ausgeblendet & blockiert“ jederzeit aufheben. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.',
       ],
     },
     {
       heading: '5. Supabase (Datenbank und Anmeldung)',
       paragraphs: [
-        'Konten, Events, Likes, Deals und hochgeladene Bilder speichern wir bei Supabase Inc., 970 Toa Payoh North #07-04, Singapur 318992, in einem Rechenzentrum in Frankfurt am Main (EU). Supabase verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO). Für mögliche Zugriffe aus Drittländern gelten die Standardvertragsklauseln der EU-Kommission. [Prüfen: Supabase-DPA abgeschlossen?]',
+        'Konten, Events, Likes, Deals und hochgeladene Bilder speichern wir bei Supabase Inc., 970 Toa Payoh North #07-04, Singapur 318992, in einem Rechenzentrum in Frankfurt am Main (EU). Supabase verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO). Dafür haben wir mit Supabase einen Auftragsverarbeitungsvertrag abgeschlossen; für mögliche Zugriffe aus Drittländern gelten die Standardvertragsklauseln der EU-Kommission.',
       ],
     },
     {
@@ -147,9 +148,9 @@ const datenschutz: LegalPage = {
     {
       heading: '9. Karte und Adresssuche',
       paragraphs: [
-        'In der Web-Version laden wir die Kartenausschnitte von OpenFreeMap (betrieben von Zsolt Ero, [Sitz prüfen]). Dabei wird technisch bedingt deine IP-Adresse an den Kartenserver übertragen. Die Kartendaten stammen von OpenStreetMap (© OpenStreetMap-Mitwirkende).',
+        'In der Web-Version laden wir die Kartenausschnitte von OpenFreeMap (betrieben von der Hyperknot Software Kft., Ungarn). Dabei wird technisch bedingt deine IP-Adresse an den Kartenserver übertragen; nach eigenen Angaben speichert OpenFreeMap sie nicht in seinen Zugriffsprotokollen und löscht Fehlerprotokolle nach 7 Tagen. Die Kartendaten stammen von OpenStreetMap (© OpenStreetMap-Mitwirkende).',
         'In der iOS-App wird die Karte mit Apple Maps (Apple Inc.), in der Android-App mit Google Maps (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland) angezeigt. Dabei erhalten Apple bzw. Google deine IP-Adresse und den angezeigten Kartenausschnitt.',
-        'Wenn du beim Erstellen eines Events eine Adresse eingibst, schicken wir den eingegebenen Text an die Adresssuche Photon der komoot GmbH, Potsdam [Anschrift prüfen], damit wir dir passende Orte mit Koordinaten vorschlagen können. Dabei wird technisch bedingt deine IP-Adresse übertragen; dein Name oder dein Konto werden nicht mitgeschickt. Auch diese Ortsdaten stammen von OpenStreetMap.',
+        'Wenn du beim Erstellen eines Events eine Adresse eingibst, schicken wir den eingegebenen Text an die Adresssuche Photon der komoot GmbH, Kienberger Allee 4, 12529 Schönefeld, damit wir dir passende Orte mit Koordinaten vorschlagen können. Dabei wird technisch bedingt deine IP-Adresse übertragen; dein Name oder dein Konto werden nicht mitgeschickt. Auch diese Ortsdaten stammen von OpenStreetMap.',
         'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (unser berechtigtes Interesse, Events auf einer Karte zu zeigen, was der Kern der App ist, und ihren Ort dafür richtig zu bestimmen).',
       ],
     },
@@ -170,7 +171,7 @@ const datenschutz: LegalPage = {
     {
       heading: '12. Speicherdauer und Löschung',
       paragraphs: [
-        'Wir speichern deine Daten, solange dein Konto besteht. Du kannst dein Konto jederzeit selbst löschen (in der App unter Profil → „Konto löschen“) oder uns per E-Mail darum bitten. Dann löschen wir dein Profil, deine Likes, gesicherten Deals, ausgeblendeten Events und Blockierungen, deine eigenen Events mit ihren Bildern und bei Unternehmenskonten das Veranstalterprofil, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen. Server-Logfiles werden nach [30] Tagen gelöscht. [Prüfen: Log-Aufbewahrung bei Vercel und Supabase.]',
+        'Wir speichern deine Daten, solange dein Konto besteht. Du kannst dein Konto jederzeit selbst löschen (in der App unter Profil → „Konto löschen“) oder uns per E-Mail darum bitten. Dann löschen wir dein Profil, deine Likes, gesicherten Deals, ausgeblendeten Events und Blockierungen, deine eigenen Events mit ihren Bildern und bei Unternehmenskonten das Veranstalterprofil, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen. Server-Logfiles speichern wir nicht selbst; bei unseren Dienstleistern werden sie nach kurzer Zeit automatisch gelöscht (bei Vercel nach einer Stunde, bei Supabase nach einem Tag).',
       ],
     },
     {

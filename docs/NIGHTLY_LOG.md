@@ -3,6 +3,34 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-26 (nightly product run, Thursday; fired 17:31)
+
+- Checked first: no runs had logged since 18 Nov. Meanwhile the owner switched hyveup.de to the
+  live database (fc7addb, 18 Nov, "DPAs signed"), so real people can sign up there. The daily live
+  check is green (25 and 26 Nov; the 24 Nov failure was one profile-picture and logo upload that
+  didn't land, passed again the next day). Thursday, so one focused item.
+- Chose: the legal pages on the now-live site. Datenschutz still showed five "[Prüfen: …]"
+  placeholders to real visitors (the 20 Nov deadline: "placeholders gone from Datenschutz"), and
+  the outreach replies told organizers to log in with any e-mail or `info@club-n.de`, which no
+  longer works; round 3 is due Fri 27 Nov.
+- What changed: Datenschutz names the Vercel and Supabase DPAs as concluded, the log retention
+  (Vercel 1 hour on Hobby, Supabase 1 day on Free, from their docs today), OpenFreeMap's operator
+  (Hyperknot Software Kft., Hungary; no IPs in access logs, error logs 7 days, from
+  openfreemap.org/privacy) and komoot's current address (Kienberger Allee 4, 12529 Schönefeld,
+  komoot.com/imprint); "Stand: 26. November 2026". Impressum loses "Entwurf". A unit test fails on
+  any new [placeholder] or "Entwurf" on those two pages. Outreach reply E and the round-3 bar
+  visits now say: "Ohne Konto umsehen", the events are still samples, register as a company to
+  show the numbers. Legal checklist and roadmap ticked; README says the demo logins are mock-only.
+- Decided myself (overrule if you like): reports are kept six months after the decision (same as
+  the objection period in the terms); the Nutzungsbedingungen keep "Entwurf" until a lawyer has
+  read them.
+- Checks: typecheck, lint, 246 unit tests (1 new), 75 database tests, 18 social tests, web export,
+  smoke test 21/21.
+- Next: the sample events on the live site (hide them once the first partners' events are in, or
+  label them as examples); keep a guest's saves at sign-up; Sentry/PostHog once there are accounts.
+- Owner: nothing new. Optional: compare Supabase's contracting entity in the signed DPA with the
+  Datenschutz (Supabase Inc., Singapur).
+
 ## 2026-11-18 (growth run, Wednesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:12 UTC), so this run worked freely; it
