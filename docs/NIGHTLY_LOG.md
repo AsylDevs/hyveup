@@ -3,6 +3,17 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-26 (nightly product run, Thursday; second firing 18:10)
+
+- Fired again 40 minutes after the 17:31 product run, which had already done Thursday's item
+  (legal pages) and was merged (PR #32). `nightly` was one log commit ahead of `main`, no PR open.
+- Chose: no second item. Thursday is sized to one item, and an extra hour at 18:10 would spend
+  the owner's daytime 5-hour window and weekly limit. Opened the "Nightly work" PR again so the
+  next runs have it; the regular 01:57 run on Friday picks up the next item (sample events on the
+  live site).
+- Checks: docs only, no code changed.
+- Owner: nothing new.
+
 ## 2026-11-26 (nightly product run, Thursday; fired 17:31)
 
 - Checked first: no runs had logged since 18 Nov. Meanwhile the owner switched hyveup.de to the
