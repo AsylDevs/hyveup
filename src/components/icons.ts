@@ -32,6 +32,7 @@ export { default as HandHeart } from 'lucide-react-native/icons/hand-heart';
 export { default as Heart } from 'lucide-react-native/icons/heart';
 export { default as HeartPulse } from 'lucide-react-native/icons/heart-pulse';
 export { default as ImagePlus } from 'lucide-react-native/icons/image-plus';
+export { default as Info } from 'lucide-react-native/icons/info';
 export { default as Link2 } from 'lucide-react-native/icons/link-2';
 export { default as Lock } from 'lucide-react-native/icons/lock';
 export { default as MapPin } from 'lucide-react-native/icons/map-pin';

@@ -5,7 +5,7 @@ import { FlatList, Pressable, Share as RNShare, StyleSheet, View, type ViewToken
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, useLargeText } from '@/components/Text';
-import { DealPill } from '@/components/EventCards';
+import { DealPill, SampleTag } from '@/components/EventCards';
 import { EventsState } from '@/components/EventsState';
 import { FeedVideo } from '@/components/FeedVideo';
 import { OrgAvatar } from '@/components/Organizer';
@@ -106,6 +106,8 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
       {/* The "Feed" picture or video when the organizer added one, else the cover (also the video's backdrop). */}
       <Image source={event.feed?.kind === 'image' ? event.feed.source : event.images[0]} accessibilityLabel="" style={StyleSheet.absoluteFill} contentFit="cover" />
       {event.feed?.kind === 'video' ? <FeedVideo uri={event.feed.uri} playing={playing} /> : null}
+      {/* Above the card, on the photo: sample events are labelled as examples. */}
+      <SampleTag event={event} style={{ left: 24, bottom: bottomInset + cardHeight + 22 }} />
 
       <View style={[styles.actions, { bottom: bottomInset + Math.max(150, cardHeight + 20) }]}>
         <Pressable onPress={like} accessibilityRole="button" accessibilityLabel="Gefällt mir" style={styles.action}>

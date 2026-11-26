@@ -3,6 +3,19 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-26 (product run, manual, 26 Nov evening)
+
+- Started by hand by the owner at ~18:10 ("advance it more"), with the note to treat it like a
+  Saturday run: several roadmap items in a row, stop new items at 23:30, done by 00:30, report
+  e-mail at the end. The earlier firing note below (no second item) is superseded by this run.
+- Item 1, sample events on the live site: labelled, not hidden (no partner events yet; an empty
+  map would look dead to testers and pitched organizers). "Beispiel" pill on every sample event's
+  photo (map card, lists, feed, organizer pages), a note on the event page ("Dieses findet nicht
+  statt") and in the voucher sheet ("An der Tür gilt dieser Code nicht"). Claiming still works so
+  people can try it. Rule: no creator = sample, the same as the database's hourly mover. Checks:
+  typecheck, lint, 249 unit tests (3 new), 75 database tests, 18 social tests, web export, smoke
+  21/21 (new assertions on the note); screenshots looked at.
+
 ## 2026-11-26 (nightly product run, Thursday; second firing 18:10)
 
 - Fired again 40 minutes after the 17:31 product run, which had already done Thursday's item

@@ -207,6 +207,22 @@ The app must keep working on mock data until the owner connects a Supabase proje
         function returns no past events.
         When the samples are no longer needed: remove them and unschedule the job
         (`select cron.unschedule('move-sample-events')`).
+- [x] Sample events labelled as examples on the live site (2026-11-26). Since 18 Nov real people
+      sign up on hyveup.de, and the nine demo events (real addresses like Leopoldstraße 50 or the
+      Olympiapark, vouchers like "Freigetränk") looked like real nights out. Decided myself
+      (overrule if you like): label them instead of hiding them, because there are no partner
+      events yet and an empty map would look dead to the closed-test users and to organizers we
+      pitch. Every event without a creator (`created_by is null`: the seed, same rule as
+      `move_sample_events`) gets a dark "Beispiel" pill on its photo (map card, Heute, Popular,
+      Event of the day, organizer lists, the feed) and a soft-purple note on its page: "Beispiel-
+      Event. So sieht ein Event auf hyve up aus. Dieses findet nicht statt: Die ersten Münchner
+      Veranstalter sind bald dabei." The voucher sheet adds "Beispiel-Deal: … An der Tür gilt
+      dieser Code nicht." Claiming still works, so people can try the flow (and the live check
+      keeps claiming one). `src/lib/sample.ts` (3 unit tests); smoke test checks the note on a
+      sample event and its absence on a posted one. No migration. Design check list: the pill and
+      the note. Next, once about 10 partner events are live: delete the samples
+      (`delete from events where created_by is null`, then `select cron.unschedule('move-sample-events')`)
+      and adjust the live check, which uses the sample "The Party".
 - [x] Likes saved per user, and a place to find them again (2026-10-29). Likes were already saved
       with the account (`likes` table / mock), but nobody could see what they had saved, and a
       claimed voucher's code was only on the event page. New screen Profil → "Gespeichert &

@@ -25,9 +25,10 @@ import { MiniMap } from '@/components/MiniMap';
 import { OrgAvatar, VerifiedBadge } from '@/components/Organizer';
 import { ReportSheet } from '@/components/ReportSheet';
 import { askToSignIn } from '@/components/SignInPrompt';
-import { Calendar, Check, Clock, Copy, EyeOff, Flag, Link2, Lock, MapPin, Pencil, Share2, type LucideIcon } from '@/components/icons';
+import { Calendar, Check, Clock, Copy, EyeOff, Flag, Info, Link2, Lock, MapPin, Pencil, Share2, type LucideIcon } from '@/components/icons';
 import { BackButton, Button, DrinkIcon, IconButton, Row } from '@/components/ui';
 import { formatDate, getOrganizer, type HyveEvent } from '@/data/events';
+import { isSample, sampleTexts } from '@/lib/sample';
 import { useApp, useEvent } from '@/store/app';
 import { colors, fonts, radius } from '@/theme';
 
@@ -175,6 +176,16 @@ export default function EventDetail() {
                 <Fact icon={MapPin} text={event.city} />
                 <Fact icon={Clock} text={`${event.start} - ${event.end} Uhr`} strong />
               </View>
+
+              {isSample(event) ? (
+                <View style={styles.sample} accessible accessibilityLabel={`${sampleTexts.title}. ${sampleTexts.body}`}>
+                  <Info size={18} color={colors.primary} strokeWidth={2} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.sampleTitle}>{sampleTexts.title}</Text>
+                    <Text style={styles.sampleBody}>{sampleTexts.body}</Text>
+                  </View>
+                </View>
+              ) : null}
 
               <Pressable
                 accessibilityRole="button"
@@ -337,6 +348,7 @@ function DealSheet({ event, visible, onClose }: { event: HyveEvent; visible: boo
           </View>
         )}
         <Text style={[styles.muted, { fontSize: 12, textAlign: 'center' }]}>{deal.terms}</Text>
+        {isSample(event) ? <Text style={styles.sampleDeal}>{sampleTexts.deal}</Text> : null}
 
         <Button
           title={claimed ? 'Voucher gesichert ✓' : 'Voucher sichern'}
@@ -359,6 +371,17 @@ function DealSheet({ event, visible, onClose }: { event: HyveEvent; visible: boo
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.white },
   missing: { flex: 1, paddingHorizontal: 16, gap: 24, backgroundColor: colors.white },
+  sample: {
+    marginTop: 18,
+    flexDirection: 'row',
+    gap: 10,
+    padding: 14,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+  },
+  sampleTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
+  sampleBody: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.text },
+  sampleDeal: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: colors.primary, textAlign: 'center', marginTop: 8 },
   claimError: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: '#D92D20', textAlign: 'center', marginTop: 10 },
   h2: { fontFamily: fonts.bold, fontSize: 20, color: colors.text },
   hiddenBox: { marginTop: 48, alignItems: 'center', gap: 16, paddingHorizontal: 16 },

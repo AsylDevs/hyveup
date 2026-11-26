@@ -7,6 +7,7 @@ import { categoryIcons } from '@/components/categoryIcons';
 import { Calendar, Clock, Copy, Heart, MapPin, PartyPopper, Ticket } from '@/components/icons';
 import { Chip, DrinkIcon, Row } from '@/components/ui';
 import { badgeDate, categoryLabel, formatDate, priceFrom, type CategoryId, type HyveEvent } from '@/data/events';
+import { isSample, SAMPLE_LABEL } from '@/lib/sample';
 import type { CardStats } from '@/lib/stats';
 import { colors, fonts, radius, shadow } from '@/theme';
 
@@ -21,6 +22,21 @@ export function CategoryBadge({ category, size = 30, style }: { category: Catego
         style,
       ]}>
       <Icon size={Math.round(size * 0.52)} color={colors.white} strokeWidth={1.8} />
+    </View>
+  );
+}
+
+/**
+ * Small dark "Beispiel" pill on the photo of a sample event (see `isSample`), so nobody takes the
+ * demo events for real ones. Renders nothing for real events.
+ */
+export function SampleTag({ event, style }: { event: Pick<HyveEvent, 'createdBy'>; style?: StyleProp<ViewStyle> }) {
+  if (!isSample(event)) return null;
+  return (
+    <View style={[styles.sampleTag, style]} accessibilityLabel="Beispiel-Event">
+      <Text style={styles.sampleTagText} maxFontSizeMultiplier={maxFontScale.tight}>
+        {SAMPLE_LABEL}
+      </Text>
     </View>
   );
 }
@@ -62,6 +78,7 @@ export function MapEventCard({ event, onPress, width }: { event: HyveEvent; onPr
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={[styles.mapCard, shadow(1), { width }]}>
       <Image source={event.images[0]} accessibilityLabel="" style={styles.mapCardImage} contentFit="cover" />
+      <SampleTag event={event} style={{ top: 8, left: 8 }} />
       <View style={styles.mapCardBody}>
         <Text style={[styles.mapCardTitle, { paddingRight: 28 }]} numberOfLines={1} maxFontSizeMultiplier={maxFontScale.tight}>
           {event.title}
@@ -113,6 +130,7 @@ export function OrganizerEventCard({
   const card = (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.orgCard, pressed && { opacity: 0.85 }]}>
       <Image source={event.images[0]} accessibilityLabel="" style={styles.orgCardImage} contentFit="cover" />
+      <SampleTag event={event} style={{ top: 16, left: 16 }} />
       <View style={[styles.orgCardBody, onCopy && { paddingRight: 34 }]}>
         <Text style={[styles.orgCardTitle, { paddingRight: onCopy ? 0 : 30 }]} numberOfLines={large ? 2 : 1} maxFontSizeMultiplier={maxFontScale.heading}>
           {event.title}
@@ -149,6 +167,7 @@ export function TodayTile({ event, onPress, style }: { event: HyveEvent; onPress
     <Pressable onPress={onPress} accessibilityRole="button" style={[styles.tile, style]}>
       <View>
         <Image source={event.images[0]} accessibilityLabel="" style={styles.tileImage} contentFit="cover" />
+        <SampleTag event={event} style={{ top: 8, left: 8 }} />
         <View style={styles.badge}>
           <Text style={styles.badgeDay} maxFontSizeMultiplier={maxFontScale.tight}>{b.day}</Text>
           <Text style={styles.badgeMonth} maxFontSizeMultiplier={maxFontScale.tight}>{b.month}</Text>
@@ -176,6 +195,7 @@ export function PopularRow({ event, onPress }: { event: HyveEvent; onPress: () =
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={styles.row}>
       <Image source={event.images[0]} accessibilityLabel="" style={styles.rowImage} contentFit="cover" />
+      <SampleTag event={event} style={{ top: 16, left: 16 }} />
       <View style={{ flex: 1, gap: 8 }}>
         <DateTime event={event} size={12} />
         <Text style={styles.rowTitle} numberOfLines={large ? 2 : 1}>
@@ -199,6 +219,7 @@ export function EventOfTheDay({ event, onPress }: { event: HyveEvent; onPress: (
         end={{ x: 1, y: 0.5 }}
         style={StyleSheet.absoluteFill}
       />
+      <SampleTag event={event} style={{ top: 10, right: 10 }} />
       <View style={styles.eotdLead}>
         <PartyPopper size={30} color={colors.white} strokeWidth={1.6} />
         <Text style={styles.eotdKicker} maxFontSizeMultiplier={max}>Event of{'\n'}the day</Text>
@@ -232,6 +253,14 @@ export function DealPill({ title, onPress }: { title: string; onPress?: () => vo
 
 const styles = StyleSheet.create({
   meta: { fontFamily: fonts.regular, color: colors.text, flexShrink: 1 },
+  sampleTag: {
+    position: 'absolute',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(12, 12, 12, 0.78)',
+  },
+  sampleTagText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.white, letterSpacing: 0.2 },
   wrap: { flexWrap: 'wrap', rowGap: 2 },
   statItem: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' },
   stat: { fontFamily: fonts.medium, fontSize: 12, color: colors.primary, flexShrink: 1 },

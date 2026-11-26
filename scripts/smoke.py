@@ -282,6 +282,8 @@ async def flow_edit_delete_event(pg, base):
     event_path = await pg.evaluate('location.pathname')
     # Own events show the pencil instead of "Melden".
     assert await pg.get_by_label('Melden').count() == 0, 'own event shows Melden'
+    # A posted event is real: no "Beispiel" note (sample events have one, see flow_voucher).
+    assert await pg.get_by_text('Beispiel-Event', exact=True).count() == 0, 'own event labelled as sample'
     await pg.get_by_label('Event bearbeiten').click()
     await expect_path(pg, '/event-edit/')
     await expect_text(pg, 'Änderungen speichern')
@@ -385,8 +387,11 @@ async def flow_voucher(pg, base):
     await expect_text(pg, hint, 15000)
     # The code is only shown after "Voucher sichern".
     assert await pg.get_by_text('drink up').count() == 0, 'voucher code visible before claiming'
+    # Sample events say they are examples, on the page and in the voucher sheet.
+    await expect_text(pg, 'Beispiel-Event')
     await click_text(pg, hint)
     await expect_text(pg, 'Code nach dem Sichern')
+    await expect_text(pg, 'An der Tür gilt dieser Code nicht.')
     # Signed out, "Voucher sichern" opens the login with the reason and comes back afterwards.
     await click_text(pg, 'Voucher sichern')
     await expect_path(pg, '/login')
