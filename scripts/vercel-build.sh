@@ -9,11 +9,10 @@
 # service-role key here.
 set -e
 
-if [ "$VERCEL_GIT_COMMIT_REF" != "main" ]; then
+# Production and previews both use the live project (owner switch 2026-11-18, DPAs signed).
   : "${EXPO_PUBLIC_SUPABASE_URL:=https://cgdslqefwhxfoqtcrktp.supabase.co}"
   : "${EXPO_PUBLIC_SUPABASE_ANON_KEY:=sb_publishable_AiY_nsJ1HhNORSghCeOlKg_ZkQWzUWh}"
   export EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_ANON_KEY
-fi
 
 if [ -n "$EXPO_PUBLIC_SUPABASE_URL" ]; then
   echo "Backend: Supabase ($EXPO_PUBLIC_SUPABASE_URL)"

@@ -3,6 +3,60 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-26 (nightly product run, Thursday; fired 17:31)
+
+- Checked first: no runs had logged since 18 Nov. Meanwhile the owner switched hyveup.de to the
+  live database (fc7addb, 18 Nov, "DPAs signed"), so real people can sign up there. The daily live
+  check is green (25 and 26 Nov; the 24 Nov failure was one profile-picture and logo upload that
+  didn't land, passed again the next day). Thursday, so one focused item.
+- Chose: the legal pages on the now-live site. Datenschutz still showed five "[Prüfen: …]"
+  placeholders to real visitors (the 20 Nov deadline: "placeholders gone from Datenschutz"), and
+  the outreach replies told organizers to log in with any e-mail or `info@club-n.de`, which no
+  longer works; round 3 is due Fri 27 Nov.
+- What changed: Datenschutz names the Vercel and Supabase DPAs as concluded, the log retention
+  (Vercel 1 hour on Hobby, Supabase 1 day on Free, from their docs today), OpenFreeMap's operator
+  (Hyperknot Software Kft., Hungary; no IPs in access logs, error logs 7 days, from
+  openfreemap.org/privacy) and komoot's current address (Kienberger Allee 4, 12529 Schönefeld,
+  komoot.com/imprint); "Stand: 26. November 2026". Impressum loses "Entwurf". A unit test fails on
+  any new [placeholder] or "Entwurf" on those two pages. Outreach reply E and the round-3 bar
+  visits now say: "Ohne Konto umsehen", the events are still samples, register as a company to
+  show the numbers. Legal checklist and roadmap ticked; README says the demo logins are mock-only.
+- Decided myself (overrule if you like): reports are kept six months after the decision (same as
+  the objection period in the terms); the Nutzungsbedingungen keep "Entwurf" until a lawyer has
+  read them.
+- Checks: typecheck, lint, 246 unit tests (1 new), 75 database tests, 18 social tests, web export,
+  smoke test 21/21.
+- Next: the sample events on the live site (hide them once the first partners' events are in, or
+  label them as examples); keep a guest's saves at sign-up; Sentry/PostHog once there are accounts.
+- Owner: nothing new. Optional: compare Supabase's contracting entity in the signed DPA with the
+  Datenschutz (Supabase Inc., Singapur).
+## 2026-11-26 (growth run, Thursday, manual run 17:30)
+
+- Started by hand by the owner, at the same time as the product run, which had pushed nothing yet,
+  so this run changed only `marketing/`, `public/social/` and `docs/` (no app code). No scheduled
+  run left commits between 19 and 25 Nov, so two dated re-checks were overdue.
+- Chose: the organizer outreach first (approved 18 Nov, the bottleneck of Phase 1, sender cutoff
+  1 Dec), then the two held Reels that would otherwise be lost.
+- Outreach: `marketing/outreach/sent-log.md` created and seeded with the 14 first mails (all sent
+  18 Nov, 22:35, thread ids from Gmail). Replies: dipinto di blu declined (19 Nov, never contact
+  again); Lost Weekend and Jazzbar Vogler sent auto-replies, which also stop further mail. Sent 6
+  follow-ups (Vorlage 4, in the same thread): Feierwerk, Import/Export, Milla, Bahnwärter Thiel,
+  LIA Galerie, Alte Utting. Still due (limit of 6 per run): Silberfabrik, Entkorkte Kunst,
+  Kongressbar, Palais, Backstage; no new first contacts tonight.
+- Roundup #4 (Thu 26 Nov): Polyphia at the Zenith is cancelled, HBz at Neuraum sold out; swapped
+  for NIVO (Sugar Shack, 18 €) and Adventsmusik vom Rathausbalkon (So 17:15, free); start times
+  added; re-rendered, frames looked at, hold removed. Its 18:00 slot has passed, so it goes out
+  on the first posting run after the merge (the workflow allows 48 h).
+- Post 9 (Christmas markets, was Tue 24 Nov, now past the 48 h limit): all five markets
+  unchanged on muenchen.de; moved to Sat 28 Nov 12:00, hold removed.
+- Decided myself (overrule if you like): auto-replies count as replies (rule says any reply);
+  hook now "5 Ideen (2x gratis)".
+- Checks: social tests 18/18.
+- Next growth step: the 5 remaining follow-ups and the first round-3 mails (by 1 Dec); Wed 2 Dec
+  Roundup #5 picks; Fri 4 Dec post 13 re-check.
+- Owner: set up the hyveup.de mailbox by Wed 2 Dec; answer dipinto di blu's no if you like.
+
+
 ## 2026-11-18 (growth run, Wednesday 04:17)
 
 - The 01:57 run had finished (log entry, last commit 01:12 UTC), so this run worked freely; it
@@ -19,6 +73,11 @@ the owner needs to do.
 - Checks: social tests 18/18.
 - Next growth step: Mon 23 Nov post 9 re-check; Wed 25 Nov Roundup #4 re-check.
 - Owner: nothing new.
+- Merge: done (PR #31, ~03:36 UTC), with the product run's guest mode. The first CI run on my
+  commit failed in the smoke test's new guest flow (the feed's heart wasn't on top yet); another
+  session pushed a wait for it (54aff9b), and CI and Vercel were green on that head. The last
+  migrations run on main had succeeded, no new migrations. After the merge Vercel production
+  succeeded; "Database migrations" didn't run (nothing to apply).
 
 ## 2026-11-18 (nightly product run, Wednesday 01:57)
 

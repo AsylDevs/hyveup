@@ -83,18 +83,18 @@ ROUNDUPS = {
     # Re-check Wed 25 Nov: start times, sold out, and a Sunday pick if one turns up.
     '2026-11-26': {
         'photo': 'party.jpg',
-        'hook': ['Erstes', 'Advents-', 'wochenende:', '5 Ideen (Nr. 3 gratis)'],
+        'hook': ['Erstes', 'Advents-', 'wochenende:', '5 Ideen (2x gratis)'],
         'events': [
-            ('FR 27.11.', 'Polyphia', 'Zenith · Lilienthalallee 29',
-             'Instrumental-Rock · Welttournee', 'ab 55 €', False),
+            ('FR 27.11.', 'NIVO', 'Sugar Shack · Werksviertel',
+             'Pop · "Fade Away"-Tour · 20 Uhr', '18 €', False),
             ('FR 27.11.', 'Niklas Dee', 'Backstage Halle',
-             'Electro · "Keiner kennt mich"-Tour', 'ab 30 €', False),
+             'Electro · "Keiner kennt mich"-Tour · 20 Uhr', 'ab 30 €', False),
             ('FR – SO', 'Tollwood\nWinterfestival', 'Theresienwiese · U4/U5',
              'erstes Wochenende · Kultur meist gratis', 'Eintritt frei', True),
             ('FR + SA', 'Dicht &\nErgreifend', 'Kesselhaus · Lilienthalallee 29',
-             'Bairischer Rap · Zweiländerdreieck-Tour', 'ab 59 €', False),
-            ('SA 28.11.', 'HBz Club Edition', 'Neuraum · Arnulfstraße 17',
-             'Hardtekk & Party · "Erinner mich"-Tour', 'ab 35 €', False),
+             'Bairischer Rap · 20 Uhr', 'ab 59 €', False),
+            ('SO 29.11.', 'Adventsmusik', 'Rathausbalkon · Marienplatz',
+             'erster Advent · live vom Balkon', 'ab 17:15 · 0 €', True),
         ],
     },
     # Format D ("München-Hacks für Studis"), post 5 of the content plan. Same cards; its own

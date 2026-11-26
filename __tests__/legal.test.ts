@@ -14,6 +14,14 @@ describe('legal pages', () => {
     }
   });
 
+  it('has no open placeholders on the live Impressum and Datenschutz pages', () => {
+    // hyveup.de runs on real accounts since 2026-11-18, so "[Prüfen: …]" must not reach visitors.
+    for (const id of ['impressum', 'datenschutz'] as const) {
+      expect(text(id)).not.toMatch(/\[[^\]]*\]/);
+      expect(legalPages[id].updated).not.toContain('Entwurf');
+    }
+  });
+
   it('names the provider in § 5 DDG and the supervisory authority', () => {
     expect(text('impressum')).toContain('§ 5 DDG');
     expect(text('datenschutz')).toContain('Bayerische Landesamt für Datenschutzaufsicht');

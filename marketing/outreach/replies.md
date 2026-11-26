@@ -82,14 +82,17 @@ Oft ein höfliches "vielleicht". Kurz halten, nicht noch eine lange Mail.
 
 ## E. "Kann ich die App mal sehen?"
 
-hyveup.de zeigt im Moment eine **Demo mit Beispiel-Events** (jede E-Mail-Adresse loggt ein). Das
-so sagen, damit niemand die Beispiele für echte Partner hält.
+hyveup.de läuft seit 18.11.2026 mit **echten Konten** (eine Anmeldung braucht eine echte E-Mail
+und den Code daraus). Die Beispiel-Events (The Party, Club N! usw.) sind aber noch zu sehen; das so
+sagen, damit niemand die Beispiele für echte Partner hält. Die alte Demo-Adresse info@club-n.de
+funktioniert dort nicht mehr.
 
-> Gern, im Browser unter https://hyveup.de. Das ist im Moment noch eine Demo mit Beispiel-Events:
-> Sie können sich mit einer beliebigen E-Mail-Adresse einloggen und alles ausprobieren, Karte,
-> Event-Seiten, "Voucher sichern". Wie es für Veranstalter aussieht, sehen Sie mit der Adresse
-> info@club-n.de (ein Beispiel-Club): dort sind das Event-Formular und die Zahlen auf dem Profil.
-> Ihre echten Events kommen ins richtige System, sobald Sie Ja sagen.
+> Gern, im Browser unter https://hyveup.de. Mit „Ohne Konto umsehen" sehen Sie sofort Karte,
+> Event-Seiten und Deals; die Events dort sind im Moment noch Beispiele. Wenn Sie es als
+> Veranstalter ausprobieren möchten: „Registrieren" → Unternehmen. Dann können Sie gleich ein
+> Event mit Deal anlegen und sehen auf Ihrem Profil, wie oft es gespeichert und wie oft ein
+> Voucher geholt wurde. Ihr Konto prüfen wir kurz, danach bekommt es den Haken als verifizierter
+> Veranstalter.
 
 Beim Besuch oder Telefonat: lieber selbst auf dem eigenen Handy zeigen (Karte → Event → "Voucher
 sichern" → Code; dann Profil von Club N! mit den Zahlen).

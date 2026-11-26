@@ -311,8 +311,10 @@ https://hyveup.de
 
 ## Die drei Bars: persönlich vorbeigehen
 
-Dabei: zwei gedruckte `one-pager.pdf`, das Handy mit der Demo auf hyveup.de (Karte → Event →
-"Voucher sichern"; mit `info@club-n.de` einloggen, um das Profil mit den Zahlen zu zeigen), ein
+Dabei: zwei gedruckte `one-pager.pdf`, das Handy mit hyveup.de (Karte → Event →
+"Voucher sichern"; die Events sind noch Beispiele, und seit 18.11. gibt es dort echte Konten, also
+`info@club-n.de` geht nicht mehr: vorher ein eigenes Unternehmenskonto mit einem Test-Event
+anlegen, um das Profil mit den Zahlen zu zeigen, und es danach löschen), ein
 Zettel für den Steckbrief (`onboarding.md`). Nach der Person fragen, die über Events oder Social
 Media entscheidet; ist sie nicht da, One-Pager dalassen, Namen notieren und am nächsten Tag die
 kurze Mail unten schicken.

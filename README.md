@@ -49,7 +49,8 @@ Build: `expo export -p web`, output `dist/`.
 | Hidden events and blocked organizers, to undo (Profil → Ausgeblendet & blockiert) | `src/app/hidden.tsx` | none (built from the Profil list style; needs a design check) |
 | Saved events and claimed vouchers with their codes (Profil → Gespeichert & Voucher) | `src/app/saved.tsx` | none (built from the deal box and organizer event cards; needs a design check) |
 
-**Demo logins** (any password with 4+ characters): any e-mail opens the user profile "Emma";
+**Demo logins** (mock backend only: local builds, CI and the smoke test without the Supabase
+settings; hyveup.de runs on real accounts since 2026-11-18; any password with 4+ characters): any e-mail opens the user profile "Emma";
 `info@club-n.de` opens the company account of the organizer **Club N!** with its events.
 
 Supporting code:
