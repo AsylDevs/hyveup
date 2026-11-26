@@ -154,6 +154,12 @@ The app must keep working on mock data until the owner connects a Supabase proje
       smoke: a wrong link is refused, the right one shows on the page and in the edit form.
       Decided myself (overrule if you like): the section's place (after Preis) and look, a plain
       underlined link (design check list).
+- [x] Link previews (2026-11-26, step 1 of 2): a shared hyveup.de link showed no picture or text in
+      WhatsApp, Instagram or iMessage. `public/index.html` now has Open Graph and Twitter tags
+      ("hyve up · Was geht heute in München?", one line, `public/og-image.jpg` 1200×630 cut from
+      the Play feature graphic), the same card for every page. Step 2, later: a card per event
+      (title, date, photo) through a small Vercel function on `/event/:id`; needs a check on the
+      preview with the Vercel login, so not done at night.
 - [x] Copy an own event as a new one (2026-11-09), for the weekly nights bars and clubs run (Phase 1:
       organizers should post their next weeks in a minute). "Als neues Event kopieren" in Event
       bearbeiten opens the form filled with the event, dated the same weekday one week later (or the

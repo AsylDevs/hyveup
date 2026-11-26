@@ -31,6 +31,17 @@ the owner needs to do.
   their ticket link. Now checked, saved, kept in edit and copy, and shown as a link on the event
   page; only http(s) (app and new database check, migration `20261126200000`). Checks: typecheck,
   lint, 268 unit tests (7 new), 81 database tests (2 new), web export, smoke 21/21.
+- Item 5, numbers without a dashboard: the daily live check now writes a notice "Live numbers"
+  (people, new people, companies, waiting verifications, real upcoming events, saves and vouchers
+  of the week, confirmed waitlist, app errors with the top messages), read before its own
+  throwaway accounts exist. Counts only, never fails the check. First run (live check 33/33 on
+  25f81a3, with tonight's sample labels, guest saves and error reporter on the nightly build):
+  6 people (1 new this week), 2 companies both waiting for verification, 0 real upcoming events,
+  0 saves and 0 vouchers in 7 days, 2 confirmed waitlist entries; app errors "?" until the
+  migration is merged.
+- Item 6, link previews: shared hyveup.de links get a picture and a line (Open Graph tags and a
+  1200×630 card from the feature graphic). Checks: web export (tags in dist/index.html, Expo's own
+  description not doubled), smoke 21/21.
 
 ## 2026-11-26 (nightly product run, Thursday; second firing 18:10)
 
