@@ -146,6 +146,25 @@ export const useApp = create<AppState>()(
         if (get().profile?.id === owner) set({ hidden, blocked, hiddenOwner: owner });
       };
 
+      /**
+       * Events saved while signed out (a guest's hearts in Entdecke, kept on the device). Read
+       * them before the profile is set; `keepGuestSaves` moves them into the account.
+       */
+      const guestSaves = () => (get().profile ? [] : Object.keys(get().liked).filter((id) => get().liked[id]));
+
+      /**
+       * Saves a guest's events with the account they just logged into or created (saving one the
+       * account already has is fine); a save that fails is dropped, so the heart shows the truth.
+       * The counts on screen stay as loaded until the next reload, which includes these saves.
+       */
+      const keepGuestSaves = async (ids: string[]) => {
+        const owner = get().profile?.id;
+        if (!owner || !ids.length) return;
+        const saved = await Promise.all(ids.map((id) => api.likes.set(id, true).then(() => id, () => null)));
+        if (get().profile?.id !== owner) return;
+        set({ liked: { ...get().liked, ...toSet(saved.filter((id): id is string => !!id)) } });
+      };
+
       /** Changes one entry of `hidden` or `blocked` right away and saves it with the account. */
       const toggleHidden = async (key: 'hidden' | 'blocked', id: string, on: boolean) => {
         const update = (value: boolean) => {
@@ -222,14 +241,18 @@ export const useApp = create<AppState>()(
 
         login: async (email, password) => {
           const profile = await api.auth.signIn(email, password);
+          const saves = guestSaves();
           set({ profile, hasOnboarded: true, guest: false });
           await loadPersonal().catch(() => {});
+          await keepGuestSaves(saves);
         },
 
         loginWithProvider: async (provider) => {
           const profile = await api.auth.signInWithProvider(provider);
+          const saves = guestSaves();
           set({ profile, hasOnboarded: true, guest: false });
           await loadPersonal().catch(() => {});
+          await keepGuestSaves(saves);
         },
 
         signUp: async (email, password) => {
@@ -244,9 +267,10 @@ export const useApp = create<AppState>()(
 
         verifySignUp: async (code) => {
           const profile = await api.auth.verifySignUp(get().draft.email ?? '', code);
+          const saves = guestSaves();
           set({ profile, hasOnboarded: true, guest: false, liked: {}, likesCounted: {}, claims: {} });
-          // A new account: take along what was hidden on this device.
-          await loadHidden().catch(() => {});
+          // A new account: take along what was saved and hidden on this device.
+          await Promise.all([loadHidden().catch(() => {}), keepGuestSaves(saves)]);
         },
 
         finishRegistration: () => set({ draft: {} }),

@@ -180,25 +180,30 @@ async def flow_guest(pg, base):
     # The choice survives a restart: the splash opens the map, not the login.
     await pg.goto(base + '/')
     await expect_path(pg, '/karte', 15000)
-    # Saving in the feed asks to log in, and the login leads back to the feed.
+    # Saving in the feed works without an account: the save stays on the device ...
     await pg.get_by_role('tab', name='Entdecke').click()
     await pg.wait_for_function(TOP_JS, arg=['[aria-label="Gefällt mir"]', None], timeout=15000)
     await click_top(pg, '[aria-label="Gefällt mir"]')
+    await pg.wait_for_timeout(300)
+    assert '/entdecke' in await pg.evaluate('location.pathname'), 'a guest\'s save opened the login'
+    # ... Profil counts it and says how to keep it ...
+    await pg.get_by_role('tab', name='Profil').click()
+    await expect_text(pg, 'Du hast 1 Event gemerkt.')
+    await shot(pg, 'guest-profile-saves')
+    # ... and logging in moves it into the account ("Gespeichert & Voucher").
+    await click_top(pg, 'div', 'Anmelden')
     await expect_path(pg, '/login')
-    await expect_text(pg, 'Melde dich an, um Events zu speichern und an sie erinnert zu werden.')
+    await expect_text(pg, 'Melde dich an, um Events zu speichern, Voucher zu sichern und eigene Events zu erstellen.')
     await shot(pg, 'guest-login')
-    await click_text(pg, 'Zurück ohne Anmeldung')
-    await expect_path(pg, '/entdecke')
-    # Wait until the login screen has gone and the feed's heart is on top again.
-    await pg.wait_for_function(TOP_JS, arg=['[aria-label="Gefällt mir"]', None], timeout=8000)
-    await click_top(pg, '[aria-label="Gefällt mir"]')
-    await expect_path(pg, '/login')
     await fill(pg, 'E-Mail', 'emma@hyve.de')
     await fill(pg, 'Passwort', 'secret123')
     await click_text(pg, 'Login')
-    await expect_path(pg, '/entdecke')
-    await pg.get_by_role('tab', name='Profil').click()
-    await expect_text(pg, 'Gespeichert & Voucher')
+    await expect_path(pg, '/profil')
+    await click_text(pg, 'Gespeichert & Voucher')
+    await expect_path(pg, '/saved')
+    await expect_text(pg, 'Gespeicherte Events')
+    await pg.goto(base + '/profil')
+    await expect_text(pg, 'Gespeichert & Voucher', 15000)
     # Logout ends the guest mode too: the next start shows the login.
     await click_text(pg, 'Logout')
     await expect_path(pg, '/login')
@@ -396,6 +401,12 @@ async def flow_voucher(pg, base):
     await click_text(pg, 'Voucher sichern')
     await expect_path(pg, '/login')
     await expect_text(pg, 'Melde dich an, um dir den Voucher zu sichern.')
+    # "Zurück ohne Anmeldung" goes back to the event; asking again opens the login again.
+    await click_text(pg, 'Zurück ohne Anmeldung')
+    await expect_path(pg, '/event/the-party')
+    await click_text(pg, hint)
+    await click_text(pg, 'Voucher sichern')
+    await expect_path(pg, '/login')
     await fill(pg, 'E-Mail', 'emma@hyve.de')
     await fill(pg, 'Passwort', 'secret123')
     await click_text(pg, 'Login')

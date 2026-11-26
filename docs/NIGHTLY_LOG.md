@@ -15,6 +15,11 @@ the owner needs to do.
   people can try it. Rule: no creator = sample, the same as the database's hourly mover. Checks:
   typecheck, lint, 249 unit tests (3 new), 75 database tests, 18 social tests, web export, smoke
   21/21 (new assertions on the note); screenshots looked at.
+- Item 2, a guest's saves: the heart in Entdecke works without an account; saves stay on the
+  device and move into the account at login or sign-up. Guest Profil counts them ("Du hast 1
+  Event gemerkt …"). Reminders still need the account. Datenschutz section 10 updated. The live
+  check now also looks for the "Beispiel-Event" note. Checks: typecheck, lint, 253 unit tests (4
+  new), web export, smoke 21/21 (guest flow rewritten); database and social tests unchanged.
 
 ## 2026-11-26 (nightly product run, Thursday; second firing 18:10)
 

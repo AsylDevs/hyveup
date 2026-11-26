@@ -175,6 +175,33 @@ describe('login and logout', () => {
     expect(app().guest).toBe(false);
   });
 
+  it('keeps what a guest saved and moves it into the account at login', async () => {
+    app().browseAsGuest();
+    await app().toggleLike('the-concert');
+    expect(app().liked).toEqual({ 'the-concert': true });
+    expect((await saved()).state.liked).toEqual({ 'the-concert': true });
+    await app().login('mia@example.com', 'secret1');
+    expect(app().liked['the-concert']).toBe(true);
+    // Saved with the account, not only on the device.
+    await app().logout();
+    expect(app().liked).toEqual({});
+    await app().login('mia@example.com', 'secret1');
+    expect(app().liked['the-concert']).toBe(true);
+  });
+
+  it('moves a guest\'s saves into a new account at sign-up', async () => {
+    app().browseAsGuest();
+    await app().toggleLike('the-workshop');
+    await app().toggleLike('the-party');
+    await app().toggleLike('the-party');
+    app().updateDraft({ type: 'user', firstName: 'Lea' });
+    await app().signUp('lea@example.com', 'supersecret');
+    await app().verifySignUp('123456');
+    expect(app().liked).toEqual({ 'the-workshop': true });
+    const { api } = require('@/api');
+    expect(await api.likes.list()).toEqual(['the-workshop']);
+  });
+
   it('loads likes and vouchers of the person who logs in', async () => {
     await app().login('mia@example.com', 'secret1');
     await app().toggleLike('the-party');

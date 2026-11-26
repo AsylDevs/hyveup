@@ -240,6 +240,8 @@ async def app_checks():
         await visible(pg, 'Informationen').wait_for(timeout=20000)
         await visible(pg, 'The Party').wait_for(timeout=5000)
         await visible(pg, 'Freigetränk').wait_for(timeout=5000)
+        # Sample events (no creator) say they are examples (src/lib/sample.ts).
+        await visible(pg, 'Beispiel-Event').wait_for(timeout=5000)
         await pg.get_by_label('Veranstalter Club N!').click()
         await pg.wait_for_function('p => location.pathname.startsWith(p)', arg='/organizer/', timeout=10000)
         await visible(pg, 'Events').wait_for(timeout=10000)

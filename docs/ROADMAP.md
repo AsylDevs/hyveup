@@ -330,6 +330,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
       Decided myself (overrule if you like): the link's wording and place, saving needs an
       account (instead of saving on the device and moving it at login), the prompts' look
       (design check list). Later: keep a guest's saves and move them into the account at sign-up.
+  - [x] Keep a guest's saves (2026-11-26). The heart in Entdecke now works without an account:
+        the save stays on the device (survives a restart) and moves into the account at login or
+        sign-up (`keepGuestSaves` in the store; saving one the account already has is fine, a
+        failed one is dropped). The guest Profil says "Du hast 2 Events gemerkt. Melde dich an
+        oder registriere dich, damit sie in deinem Konto bleiben." Reminders still need the
+        account (no permission prompt for guests). This replaces the 18 Nov decision "saving needs
+        an account": a first visitor from a Reel can now collect events before signing up, and
+        the sign-up keeps them. Datenschutz section 10 says so. 2 store tests, 2 unit tests; the
+        smoke guest flow saves, sees the count, logs in and finds the event in "Gespeichert &
+        Voucher"; "Zurück ohne Anmeldung" is now tested in the voucher flow. No migration.
 - [ ] Push notifications from the server (an organizer changes or cancels an event, a new event
       from an organizer you follow): needs push tokens, APNs/FCM keys and a server sender, so
       after the Apple Developer account.
