@@ -33,7 +33,7 @@ Build: `expo export -p web`, output `dist/`.
 | --- | --- | --- |
 | Splash ("bee ready") | `src/app/index.tsx` | Splash |
 | Onboarding (2 slides) | `src/app/onboarding.tsx` | Login › "Los geht's" |
-| Login, Google/Apple buttons, "Ohne Konto umsehen" (guests see map, feed and event pages; saving, vouchers, Erstelle and Profil ask to log in and come back) | `src/app/login.tsx`, `src/components/SignInPrompt.tsx` | Login › "Welcome Hyvers!" (the guest link and the Erstelle/Profil prompts need a design check) |
+| Login, Google/Apple buttons, "Ohne Konto umsehen" (guests see map, feed and event pages; saves stay on the device and move into the account at login; vouchers, Erstelle and Profil ask to log in and come back) | `src/app/login.tsx`, `src/components/SignInPrompt.tsx` | Login › "Welcome Hyvers!" (the guest link and the Erstelle/Profil prompts need a design check) |
 | Registration (User & Unternehmen) | `src/app/register/[step].tsx` | Profil anlegen → … → Willkommen; Kontaktdaten → Zugangsdaten → Vielen Dank |
 | Password reset | `src/app/password/[step].tsx` | Passwort vergessen? / Code eingeben / Neues Passwort erstellen |
 | **Karte**: map with pins (overlapping ones merge into a bubble with the count), card carousel (with category badge), filter sheet, list view | `src/app/(tabs)/karte.tsx` | Map, Map List |
@@ -41,7 +41,7 @@ Build: `expo export -p web`, output `dist/`.
 | **Erstelle**: create event form with address search (form in `src/components/EventForm.tsx`, search in `src/lib/places.ts`) | `src/app/(tabs)/erstelle.tsx` | Create Event |
 | Edit or delete an own event (pencil on the event page) | `src/app/event-edit/[id].tsx` | Create Event (same form) |
 | Copy an own event as a new one, a week later ("Als neues Event kopieren" in Bearbeiten, or the copy button on the company Profil cards) | `src/app/event-copy/[id].tsx` | Create Event (same form) |
-| **Profil**: user profile, or the organizer profile for company accounts (with saves and claimed vouchers per event) | `src/app/(tabs)/profil.tsx` | Profil, Club N! |
+| **Profil**: user profile (with "Feedback senden"), or the organizer profile for company accounts (with saves and claimed vouchers per event) | `src/app/(tabs)/profil.tsx` | Profil, Club N! |
 | Event detail + deal voucher, "Melden" (report, hide), pencil on own events | `src/app/event/[id].tsx` | Event |
 | Organizer profile with its events, "Melden" (report, block); a person's own events with their numbers and the copy button (Profil → Meine Events) | `src/app/organizer/[id].tsx` | Club N! (the person's version needs a design check) |
 | Edit profile / company contact details | `src/app/profile-edit.tsx` | Persönliche Daten (with profile picture), Kontaktdaten (with logo) |

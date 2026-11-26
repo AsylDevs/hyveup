@@ -921,3 +921,11 @@ posted or sent to third parties by the nightly runs.
       right of each own event card, under the category badge. And the week line on the company
       Profil (2026-11-15): "Letzte 7 Tage: …" as a second muted line under the totals. And "Meine Events" for people (2026-11-16): a Profil row under "Gespeichert & Voucher" that opens the person's own organizer page (initials disc, name, "Events" with the numbers and copy buttons; empty: grey box "Du hast noch keine Events erstellt." with "Event erstellen"). And "Ohne Konto umsehen" (2026-11-18): a muted underlined link under "Neu hier? Registrieren!" on the login screen ("Zurück ohne Anmeldung" when the login was opened by a guest's tap, with a reason line instead of the usual subtitle); a guest's Erstelle and Profil show a centred title ("Erstelle dein Event", "Dein Profil"), a muted line, a purple "Anmelden" and an outline "Registrieren" (Profil with the legal links at the bottom). And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
       Club N!, Schwabing". Fine, or are there frames for these?
+      Added 2026-11-26 (evening product run): the "Beispiel" pill (dark, 78 % opacity, white
+      Rubik SemiBold 11, top left of each sample event's photo; in the feed above the white card)
+      and the soft-purple "Beispiel-Event" note with an info icon under the facts on the event page;
+      the purple "Du hast 1 Event gemerkt …" line on a guest's Profil; the crash screen ("Hier ist
+      etwas schiefgelaufen." with "Erneut versuchen", the load-error style); the event page's
+      "Website" section (an external-link icon and the host name, purple, underlined, after
+      Preis); "Feedback senden" in the Profil list after "Meine Events"; the footer's "Version
+      1.0.0+abc1234"; the link-preview card (`public/og-image.jpg`, from the feature graphic).
