@@ -343,7 +343,28 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [ ] Push notifications from the server (an organizer changes or cancels an event, a new event
       from an organizer you follow): needs push tokens, APNs/FCM keys and a server sender, so
       after the Apple Developer account.
-- [ ] Error reporting (Sentry).
+- [x] Error reporting (2026-11-26), without Sentry. Decided myself (overrule if you like): our
+      own small reporter into Supabase instead of Sentry, because it works today without an
+      account for the owner, a new contract or a new processor in the Datenschutz, and the free
+      Sentry plan would add a US company for a handful of beta users. A screen that crashes now
+      shows "Hier ist etwas schiefgelaufen. … Erneut versuchen" (root `ErrorBoundary`, load-error
+      style, design check list) instead of a blank page, and is reported; uncaught script errors
+      and rejected promises (web) and the global JS handler (iOS/Android) are reported too. Each
+      report: message and stack, the path without query, platform, version "1.0.0+<commit>-<env>"
+      (`EXPO_PUBLIC_BUILD` from `scripts/vercel-build.sh`), crashed or not, signed in or not.
+      Never who: e-mails, long numbers, tokens and `user:` ids are scrubbed in the app; no user id
+      or IP in the table. Network errors and browser-extension noise are skipped; each error once,
+      at most 10 per app start. Migration `20261126190000_client_errors` (table closed to everyone
+      but the service role; `report_client_error()` for anon and signed-in; at most 200 a day and
+      20 per message, kept 14 days; 4 database tests). `src/lib/errorReport.ts` (7 unit tests), 1
+      Supabase test. Datenschutz section 5 says so. The mock keeps the last 20 in memory. Live with
+      the next merge (until then the call fails silently). Read them in the Supabase SQL editor:
+      `select created_at, message, route, platform, app_version, fatal from client_errors order by created_at desc limit 50;`
+  - [ ] After the merge: add `report_client_error` to `FUNCTIONS` in `scripts/live_check.py`, and
+        let the signed-in part of the live check print the last 24 hours' error count and top
+        messages as a notice, so the nightly runs see new bugs without the owner.
+  - [ ] Later, with the store builds: Sentry (or the same reporter) for native crashes, which a
+        JS handler can't catch.
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:

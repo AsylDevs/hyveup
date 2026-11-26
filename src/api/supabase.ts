@@ -675,5 +675,23 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         }
       },
     },
+
+    errors: {
+      async report(error) {
+        try {
+          // Anonymous: the database stores whether someone is signed in, never who.
+          await supabase.rpc('report_client_error', {
+            p_message: error.message,
+            p_stack: error.stack ?? null,
+            p_route: error.route ?? null,
+            p_platform: error.platform,
+            p_app_version: error.appVersion ?? null,
+            p_fatal: error.fatal,
+          });
+        } catch {
+          // Best effort (offline, or the migration is not live yet).
+        }
+      },
+    },
   };
 }

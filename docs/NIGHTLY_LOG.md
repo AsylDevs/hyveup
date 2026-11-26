@@ -20,6 +20,12 @@ the owner needs to do.
   Event gemerkt …"). Reminders still need the account. Datenschutz section 10 updated. The live
   check now also looks for the "Beispiel-Event" note. Checks: typecheck, lint, 253 unit tests (4
   new), web export, smoke 21/21 (guest flow rewritten); database and social tests unchanged.
+- Item 3, error reports: own reporter into Supabase instead of Sentry (no owner account, no new
+  processor). Crashed screens show a German "Hier ist etwas schiefgelaufen" with "Erneut
+  versuchen" and are reported with uncaught errors; anonymous and scrubbed (no user id, no IP,
+  e-mails/codes/tokens removed), capped at 200 a day, kept 14 days. New migration
+  `20261126190000_client_errors`; Datenschutz section 5 updated. Checks: typecheck, lint, 261 unit
+  tests (8 new), 79 database tests (4 new), 18 social tests, web export, smoke 21/21.
 
 ## 2026-11-26 (nightly product run, Thursday; second firing 18:10)
 

@@ -3,13 +3,15 @@ import { Rubik_500Medium } from '@expo-google-fonts/rubik/500Medium';
 import { Rubik_600SemiBold } from '@expo-google-fonts/rubik/600SemiBold';
 import { Rubik_700Bold } from '@expo-google-fonts/rubik/700Bold';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState, Platform, StyleSheet, View } from 'react-native';
 
+import { LoadError } from '@/components/LoadError';
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { reportError, useErrorReporting } from '@/lib/useErrorReporting';
 import { useReminders } from '@/lib/useReminders';
 import { startApp, useApp } from '@/store/app';
 import { colors } from '@/theme';
@@ -41,6 +43,8 @@ export default function RootLayout() {
 
   // Reminders for saved events on iOS and Android (nothing on the web).
   useReminders(loaded || !!error);
+  // Uncaught errors go to the backend as anonymous reports (src/lib/errorReport.ts).
+  useErrorReporting();
 
   useEffect(() => {
     if (!loaded && !error) return;
@@ -73,6 +77,27 @@ export default function RootLayout() {
   return stack;
 }
 
+/**
+ * A screen that crashed while rendering: reported (anonymously) and replaced by a short message
+ * with "Erneut versuchen", instead of a blank page. Built from the app's load-error style.
+ */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    reportError(error, true);
+    // A crash before the fonts loaded would stay hidden behind the purple web splash.
+    if (Platform.OS === 'web') hideWebSplash();
+  }, [error]);
+  return (
+    <View style={styles.crash}>
+      <LoadError
+        title="Hier ist etwas schiefgelaufen."
+        text="Wir haben den Fehler notiert und kümmern uns darum. Versuch es noch einmal."
+        onRetry={() => void retry()}
+      />
+    </View>
+  );
+}
+
 /** Fades out the purple splash from public/index.html that covers the page while the bundle loads. */
 function hideWebSplash() {
   const splash = typeof document === 'undefined' ? null : document.getElementById('web-splash');
@@ -82,6 +107,7 @@ function hideWebSplash() {
 }
 
 const styles = StyleSheet.create({
+  crash: { flex: 1, justifyContent: 'center', backgroundColor: colors.white },
   webOuter: { flex: 1, backgroundColor: '#EDEAF5', alignItems: 'center' },
   webInner: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: colors.white, overflow: 'hidden' },
 });

@@ -20,4 +20,10 @@ else
   echo "Backend: on-device sample data"
 fi
 
+# Error reports say which build they come from: "1.0.0+<commit>" (src/lib/useErrorReporting.ts).
+if [ -n "$VERCEL_GIT_COMMIT_SHA" ]; then
+  EXPO_PUBLIC_BUILD="$(printf '%s' "$VERCEL_GIT_COMMIT_SHA" | cut -c1-7)${VERCEL_ENV:+-$VERCEL_ENV}"
+  export EXPO_PUBLIC_BUILD
+fi
+
 exec npx expo export -p web --clear

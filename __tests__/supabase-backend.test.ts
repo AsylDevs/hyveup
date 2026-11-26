@@ -693,7 +693,21 @@ describe('lazy Supabase backend', () => {
     const api = lazyBackend('supabase', async () => createSupabaseBackend(URL, 'key', client));
     await api.reports.send({ target: 'event', id: 'e1', reason: 'scam' });
     expect(calls).toContainEqual(['rpc', 'report_content', expect.objectContaining({ p_target_id: 'e1' })]);
-    expect(Object.keys(api).sort()).toEqual(['auth', 'deals', 'events', 'hidden', 'kind', 'likes', 'organizers', 'reports']);
+    expect(Object.keys(api).sort()).toEqual(['auth', 'deals', 'errors', 'events', 'hidden', 'kind', 'likes', 'organizers', 'reports']);
+  });
+
+  it('sends error reports anonymously and never throws', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, { user: null });
+    const api = lazyBackend('supabase', async () => createSupabaseBackend(URL, 'key', client));
+    await api.errors.report({ message: 'boom', route: '/karte', platform: 'web', appVersion: '1.0.0', fatal: true });
+    expect(calls).toContainEqual([
+      'rpc',
+      'report_client_error',
+      { p_message: 'boom', p_stack: null, p_route: '/karte', p_platform: 'web', p_app_version: '1.0.0', p_fatal: true },
+    ]);
+    const broken = { ...client, rpc: () => Promise.reject(new Error('offline')) } as unknown as typeof client;
+    const offline = createSupabaseBackend(URL, 'key', broken);
+    await expect(offline.errors.report({ message: 'x', platform: 'ios', fatal: false })).resolves.toBeUndefined();
   });
 });
 

@@ -122,6 +122,7 @@ const datenschutz: LegalPage = {
       heading: '5. Supabase (Datenbank und Anmeldung)',
       paragraphs: [
         'Konten, Events, Likes, Deals und hochgeladene Bilder speichern wir bei Supabase Inc., 970 Toa Payoh North #07-04, Singapur 318992, in einem Rechenzentrum in Frankfurt am Main (EU). Supabase verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO). Dafür haben wir mit Supabase einen Auftragsverarbeitungsvertrag abgeschlossen; für mögliche Zugriffe aus Drittländern gelten die Standardvertragsklauseln der EU-Kommission.',
+        'Fehlerberichte: Stürzt ein Bildschirm der App ab oder tritt ein unerwarteter Programmfehler auf, sendet die App einen kurzen Bericht an dieselbe Datenbank: die Fehlermeldung und die Stelle im Programmcode, die aufgerufene Seite der App (ohne Suchparameter), Plattform (Web, iOS oder Android), App-Version und ob jemand angemeldet war. E-Mail-Adressen, längere Zahlen und Zugangsschlüssel entfernt die App vorher. Wir speichern dabei weder dein Konto noch deine IP-Adresse oder eine Gerätekennung und können einen Bericht keiner Person zuordnen. Wir nutzen die Berichte nur, um Fehler zu finden und zu beheben, und löschen sie nach 14 Tagen. Rechtsgrundlage ist unser berechtigtes Interesse an einer funktionierenden App (Art. 6 Abs. 1 lit. f DSGVO).',
       ],
     },
     {

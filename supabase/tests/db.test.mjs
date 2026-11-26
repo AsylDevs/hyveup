@@ -1072,3 +1072,77 @@ describe('hidden content', () => {
     assert.equal((await db.query('select count(*)::int as n from public.hidden_content where user_id = $1', [ben])).rows[0].n, 0);
   });
 });
+
+describe('client error reports', () => {
+  const FN = 'public.report_client_error(text, text, text, text, text, boolean)';
+  const send = (user, message, extra = {}) =>
+    as(user, 'select public.report_client_error($1, $2, $3, $4, $5, $6)', [
+      message,
+      extra.stack ?? null,
+      extra.route ?? null,
+      extra.platform ?? 'web',
+      extra.version ?? null,
+      extra.fatal ?? false,
+    ]);
+  const all = async () => (await db.query('select * from public.client_errors order by id')).rows;
+  let lea;
+  before(async () => {
+    lea = await signUp('lea-errors@example.com', { first_name: 'Lea', last_name: 'E', username: 'lea_e' });
+  });
+
+  it('takes reports from visitors and signed-in people, without saying who', async () => {
+    await send(null, 'TypeError: x is undefined', { stack: 'at Karte', route: '/karte', version: '1.0.0+abc1234' });
+    await send(lea, 'Render failed', { route: '/event/1', platform: 'ios', fatal: true });
+    const saved = await all();
+    assert.equal(saved.length, 2);
+    assert.deepEqual(
+      saved.map(({ message, route, platform, app_version, fatal, signed_in }) => ({ message, route, platform, app_version, fatal, signed_in })),
+      [
+        { message: 'TypeError: x is undefined', route: '/karte', platform: 'web', app_version: '1.0.0+abc1234', fatal: false, signed_in: false },
+        { message: 'Render failed', route: '/event/1', platform: 'ios', app_version: null, fatal: true, signed_in: true },
+      ],
+    );
+    const { rows: columns } = await db.query(
+      `select column_name from information_schema.columns where table_schema = 'public' and table_name = 'client_errors'`,
+    );
+    assert.equal(columns.some((c) => /user|email|ip/.test(c.column_name)), false);
+  });
+
+  it('is closed to everyone but the service role', async () => {
+    await fails(as(null, 'select * from public.client_errors'), PERMISSION_DENIED);
+    await fails(as(lea, 'select * from public.client_errors'), PERMISSION_DENIED);
+    await fails(as(lea, `insert into public.client_errors (message, platform) values ('x', 'web')`), PERMISSION_DENIED);
+    await fails(as(lea, 'delete from public.client_errors'), PERMISSION_DENIED);
+    const can = async (role) => (await db.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, FN])).rows[0].ok;
+    assert.equal(await can('anon'), true);
+    assert.equal(await can('authenticated'), true);
+  });
+
+  it('cuts long texts, ignores empty messages and unknown platforms', async () => {
+    await db.query('delete from public.client_errors');
+    await send(null, '   ');
+    await send(null, 'x'.repeat(900), { stack: 's'.repeat(9000), route: '/'.repeat(300), platform: 'windows', version: 'v'.repeat(80) });
+    const [row, ...rest] = await all();
+    assert.equal(rest.length, 0);
+    assert.equal(row.message.length, 500);
+    assert.equal(row.stack.length, 4000);
+    assert.equal(row.route.length, 200);
+    assert.equal(row.app_version.length, 40);
+    assert.equal(row.platform, 'web');
+  });
+
+  it('drops floods silently and forgets reports after 14 days', async () => {
+    await db.query('delete from public.client_errors');
+    for (let i = 0; i < 25; i++) await send(null, 'Same error');
+    assert.equal((await all()).length, 20);
+    await db.query(
+      `insert into public.client_errors (message, platform) select 'filler ' || i, 'web' from generate_series(1, 180) i`,
+    );
+    await send(null, 'One more');
+    await send(null, 'And another');
+    assert.equal((await all()).length, 200);
+    await db.query(`update public.client_errors set created_at = now() - interval '15 days'`);
+    await send(lea, 'Fresh');
+    assert.deepEqual((await all()).map((r) => r.message), ['Fresh']);
+  });
+});
