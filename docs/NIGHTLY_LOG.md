@@ -55,6 +55,20 @@ the owner needs to do.
 - Item 9, real events first: posted events come before the samples in Entdecke and the list
   (Heute, Demnächst). Checks: typecheck, lint, 275 unit tests (1 new), web export, smoke 21/21 (new
   event is the feed's first page). Live check on the item-8 commit: 33/33.
+- Stopped at 19:05 after 9 items, well before 23:30, on purpose: the regular 01:57 and 04:17 runs
+  and Friday's 20:40 sprint share the same weekly limit (resets Sat 12:00), so the rest stays for them.
+  Also updated the design check list and the README.
+- Decided myself (overrule if you like): label the samples instead of hiding them; a guest's
+  saves stay on the device and move into the account; our own error reporter instead of Sentry;
+  the website section's place; "Feedback senden" in Profil; company e-mails through the existing
+  report-notify function.
+- Merge needs: three migrations (`20261126190000_client_errors`, `20261126200000_event_website_check`,
+  `20261126210000_company_notifications`) and the report-notify deploy; both run on
+  `main` by the existing workflows. On the first call after the merge the owner gets one e-mail
+  per company already waiting (2 today).
+- Next: after the merge add `report_client_error` and `claim_company_notifications` to the live check's FUNCTIONS; per-event link
+  previews (Vercel function, needs a check on the preview); PostHog once the owner wants analytics.
+- Owner: nothing blocking. After the merge, verify the 2 waiting companies (the e-mails say how).
 
 ## 2026-11-26 (nightly product run, Thursday; second firing 18:10)
 

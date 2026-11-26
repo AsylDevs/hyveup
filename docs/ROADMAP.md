@@ -397,7 +397,7 @@ The app must keep working on mock data until the owner connects a Supabase proje
         fails the check; "?" while a table isn't live. Read it with
         `gh api repos/AsylDevs/hyveup/check-runs/<live job id>/annotations`. The nightly report
         can quote it under Progress.
-  - [ ] After the merge: add `report_client_error` to `FUNCTIONS` in `scripts/live_check.py`.
+  - [ ] After the merge: add `report_client_error` and `claim_company_notifications` to `FUNCTIONS` in `scripts/live_check.py`.
   - [ ] Later, with the store builds: Sentry (or the same reporter) for native crashes, which a
         JS handler can't catch.
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
