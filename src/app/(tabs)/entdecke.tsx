@@ -17,6 +17,7 @@ import { formatDate, type HyveEvent } from '@/data/events';
 import { eventsView } from '@/lib/eventsView';
 import { applyFilters } from '@/lib/filters';
 import { likeCount } from '@/lib/saved';
+import { realFirst } from '@/lib/sample';
 import { askForReminders } from '@/lib/useReminders';
 import { useApp, useEvents } from '@/store/app';
 import { colors, fonts, radius, shadow } from '@/theme';
@@ -34,8 +35,9 @@ export default function EntdeckeScreen() {
   // When nothing matches the filters the feed shows all events, so only loading, error and "no events" remain.
   const view = eventsView(status, events.length, events.length);
   const feed = useMemo(() => {
+    // Real events before the samples (src/lib/sample.ts).
     const list = applyFilters(events, filters);
-    return list.length ? list : events;
+    return realFirst(list.length ? list : events);
   }, [events, filters]);
   // Feed videos play only on the visible page while this tab is shown (tabs stay mounted).
   const focused = useIsFocused();

@@ -52,6 +52,9 @@ the owner needs to do.
   check's throwaway ones; the daily live check sends what's waiting. New migration
   `20261126210000_company_notifications`. Checks: typecheck, lint, 274 unit tests (4 new), 83
   database tests (2 new), 18 social tests, web export, smoke 21/21.
+- Item 9, real events first: posted events come before the samples in Entdecke and the list
+  (Heute, Demnächst). Checks: typecheck, lint, 275 unit tests (1 new), web export, smoke 21/21 (new
+  event is the feed's first page). Live check on the item-8 commit: 33/33.
 
 ## 2026-11-26 (nightly product run, Thursday; second firing 18:10)
 

@@ -18,3 +18,11 @@ export const sampleTexts = {
   body: 'So sieht ein Event auf hyve up aus. Dieses findet nicht statt: Die ersten Münchner Veranstalter sind bald dabei.',
   deal: 'Beispiel-Deal: Probier aus, wie Voucher funktionieren. An der Tür gilt dieser Code nicht.',
 } as const;
+
+/**
+ * Real events before the samples, otherwise in the given order (stable): once the first partners
+ * post, their nights come first in Entdecke and the list instead of hiding between the examples.
+ */
+export function realFirst<T extends Pick<HyveEvent, 'createdBy'>>(events: T[]): T[] {
+  return [...events.filter((e) => !isSample(e)), ...events.filter(isSample)];
+}

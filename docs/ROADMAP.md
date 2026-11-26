@@ -248,6 +248,11 @@ The app must keep working on mock data until the owner connects a Supabase proje
       the note. Next, once about 10 partner events are live: delete the samples
       (`delete from events where created_by is null`, then `select cron.unschedule('move-sample-events')`)
       and adjust the live check, which uses the sample "The Party".
+  - [x] Real events first (2026-11-26): Entdecke's feed and the list's "Heute" and "Demnächst"
+        show posted events before the samples (each in date order; `realFirst`, 1 unit test), so
+        the first partners' nights don't hide between the examples. The map, "Popular" and
+        "Event of the day" are unchanged (by place / editorial flags). Smoke: a new event is the
+        feed's first page.
 - [x] Likes saved per user, and a place to find them again (2026-10-29). Likes were already saved
       with the account (`likes` table / mock), but nobody could see what they had saved, and a
       claimed voucher's code was only on the event page. New screen Profil → "Gespeichert &

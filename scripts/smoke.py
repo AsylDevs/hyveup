@@ -278,6 +278,13 @@ async def flow_user_tabs(pg, base):
     # The backend keeps it: a reload (deep link to the event) still finds it.
     await pg.reload()
     await expect_text(pg, 'Smoke Test Event', 15000)
+    # Posted events come before the samples: it is the feed's first page.
+    await pg.goto(base + '/entdecke')
+    await pg.wait_for_function(
+        """() => [...document.querySelectorAll('div')].some(d => d.textContent === 'Smoke Test Event' && d.children.length === 0
+            && (r => r.width > 0 && r.top >= 0 && r.bottom <= innerHeight)(d.getBoundingClientRect()))""",
+        timeout=15000,
+    )
 
 
 async def flow_edit_delete_event(pg, base):

@@ -24,6 +24,7 @@ import { Muted, SectionTitle } from '@/components/ui';
 import { MUNICH } from '@/data/events';
 import { eventsView } from '@/lib/eventsView';
 import { applyFilters } from '@/lib/filters';
+import { realFirst } from '@/lib/sample';
 import { isoDay } from '@/lib/schedule';
 import { useApp, useEvents } from '@/store/app';
 import { DESIGN_WIDTH, colors, radius, shadow } from '@/theme';
@@ -73,7 +74,9 @@ export default function KarteScreen() {
 
   if (mode === 'list') {
     const todayIso = isoDay(new Date());
-    const today = visible.filter((e) => e.date === todayIso);
+    // Real events before the samples (src/lib/sample.ts), each in date order.
+    const today = realFirst(visible.filter((e) => e.date === todayIso));
+    const upcoming = realFirst(visible.filter((e) => e.date > todayIso));
     const popular = visible.filter((e) => e.popular);
     const highlight = visible.find((e) => e.eventOfTheDay) ?? visible[0];
     return (
@@ -87,7 +90,7 @@ export default function KarteScreen() {
             <>
               <SectionTitle title="Heute" />
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
-                {(today.length ? today : visible).map((e) => (
+                {(today.length ? today : realFirst(visible)).map((e) => (
                   <TodayTile key={e.id} event={e} onPress={() => open(e.id)} />
                 ))}
               </ScrollView>
@@ -108,11 +111,9 @@ export default function KarteScreen() {
 
               <SectionTitle title="Demnächst" />
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
-                {visible
-                  .filter((e) => e.date > todayIso)
-                  .map((e) => (
-                    <TodayTile key={e.id} event={e} onPress={() => open(e.id)} />
-                  ))}
+                {upcoming.map((e) => (
+                  <TodayTile key={e.id} event={e} onPress={() => open(e.id)} />
+                ))}
               </ScrollView>
             </>
           )}
