@@ -230,6 +230,13 @@ async def flow_user_tabs(pg, base):
     await shot(pg, 'feed')
     await pg.get_by_role('tab', name='Profil').click()
     await expect_text(pg, 'Datenschutz')
+    # "Feedback senden" opens a prefilled e-mail (caught here instead of leaving the page).
+    await expect_text(pg, 'Feedback senden')
+    await pg.evaluate("window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; }")
+    await click_top(pg, 'div', 'Feedback senden')
+    await pg.wait_for_timeout(300)
+    opened = await pg.evaluate('window.__opened.concat([location.href])')
+    assert any(u.startswith('mailto:') and 'Feedback' in u for u in opened), f'feedback mail not opened: {opened}'
     await shot(pg, 'profile')
     await click_text(pg, 'Nutzungsbedingungen')
     await expect_path(pg, '/info/nutzungsbedingungen')

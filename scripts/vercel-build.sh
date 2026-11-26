@@ -22,7 +22,9 @@ fi
 
 # Error reports say which build they come from: "1.0.0+<commit>" (src/lib/useErrorReporting.ts).
 if [ -n "$VERCEL_GIT_COMMIT_SHA" ]; then
-  EXPO_PUBLIC_BUILD="$(printf '%s' "$VERCEL_GIT_COMMIT_SHA" | cut -c1-7)${VERCEL_ENV:+-$VERCEL_ENV}"
+  EXPO_PUBLIC_BUILD="$(printf '%s' "$VERCEL_GIT_COMMIT_SHA" | cut -c1-7)"
+  # Previews say so ("1.0.0+abc1234-preview"); production shows the plain build.
+  if [ -n "$VERCEL_ENV" ] && [ "$VERCEL_ENV" != production ]; then EXPO_PUBLIC_BUILD="$EXPO_PUBLIC_BUILD-$VERCEL_ENV"; fi
   export EXPO_PUBLIC_BUILD
 fi
 

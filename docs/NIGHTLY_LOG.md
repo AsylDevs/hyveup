@@ -42,6 +42,9 @@ the owner needs to do.
 - Item 6, link previews: shared hyveup.de links get a picture and a line (Open Graph tags and a
   1200×630 card from the feature graphic). Checks: web export (tags in dist/index.html, Expo's own
   description not doubled), smoke 21/21.
+- Item 7, "Feedback senden" in Profil: a prefilled e-mail to the Impressum address with the app
+  version, for closed-test testers; the footer shows the real build. Checks: typecheck, lint, 270
+  unit tests (2 new), web export, smoke 21/21 (mail link checked).
 
 ## 2026-11-26 (nightly product run, Thursday; second firing 18:10)
 

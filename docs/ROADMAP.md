@@ -154,6 +154,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
       smoke: a wrong link is refused, the right one shows on the page and in the edit form.
       Decided myself (overrule if you like): the section's place (after Preis) and look, a plain
       underlined link (design check list).
+- [x] "Feedback senden" in Profil (2026-11-26), for the Play closed-test testers and the first
+      users (Phase 2 wants 10 feedback calls): opens an e-mail to the address in the Impressum,
+      subject "Feedback zur hyve up App", "Was ist dir aufgefallen? Was fehlt dir?" ("Sie" for
+      companies) and the app version and platform at the bottom. The footer's "Version 1.0" now
+      shows the real build ("1.0.0+abc1234", previews "-preview"). `src/lib/feedback.ts` (2 unit
+      tests); smoke checks the mail opens. When the hyveup.de mailbox exists, change `company.email`
+      in `src/content/legal.ts` (Impressum and feedback follow). Decided myself: the entry's place
+      (after Meine Events; design check list).
 - [x] Link previews (2026-11-26, step 1 of 2): a shared hyveup.de link showed no picture or text in
       WhatsApp, Instagram or iMessage. `public/index.html` now has Open Graph and Twitter tags
       ("hyve up · Was geht heute in München?", one line, `public/og-image.jpg` 1200×630 cut from
