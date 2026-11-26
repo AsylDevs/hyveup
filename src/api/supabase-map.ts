@@ -29,6 +29,7 @@ export type EventCardRow = {
   longitude: number;
   prices: { label: string; amount: number }[] | null;
   min_price?: number | string;
+  website?: string | null;
   is_popular: boolean;
   is_event_of_the_day: boolean;
   likes_count: number;
@@ -153,6 +154,7 @@ export function eventFromCard(row: EventCardRow, supabaseUrl: string): HyveEvent
     coordinate: { latitude: Number(row.latitude), longitude: Number(row.longitude) },
     prices: (row.prices ?? []).map((p) => ({ label: p.label, amount: Number(p.amount) })),
     deal: orUndefined(row.deal),
+    ...(row.website ? { website: row.website } : {}),
     organizer: organizerFromCard(row, supabaseUrl),
     images: images.length ? images : [eventImages.workshop],
     ...(feed ? { feed } : {}),

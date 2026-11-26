@@ -1073,6 +1073,27 @@ describe('hidden content', () => {
   });
 });
 
+describe('event website', () => {
+  const CHECK_VIOLATION = '23514';
+  let mia;
+  before(async () => {
+    mia = await signUp('mia-website@example.com', { first_name: 'Mia', last_name: 'W', username: 'mia_w' });
+  });
+
+  it('stores http(s) links and shows them on the card', async () => {
+    const id = await createEvent(mia, { website: 'https://tickets.example.de/spieleabend' });
+    assert.equal((await cardOf(null, id)).website, 'https://tickets.example.de/spieleabend');
+    assert.equal(await affected(mia, 'update public.events set website = null where id = $1', [id]), 1);
+    assert.equal((await cardOf(null, id)).website, null);
+  });
+
+  it('refuses links that are not http(s)', async () => {
+    for (const website of ['javascript:alert(1)', 'data:text/html,x', 'tickets.de', 'https://x.de/a b']) {
+      await fails(createEvent(mia, { website }), CHECK_VIOLATION);
+    }
+  });
+});
+
 describe('client error reports', () => {
   const FN = 'public.report_client_error(text, text, text, text, text, boolean)';
   const send = (user, message, extra = {}) =>

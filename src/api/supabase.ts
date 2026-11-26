@@ -236,6 +236,7 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
       latitude: input.coordinate.latitude,
       longitude: input.coordinate.longitude,
       prices: input.prices,
+      website: input.website || null,
     };
   }
 

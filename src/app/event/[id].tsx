@@ -25,10 +25,11 @@ import { MiniMap } from '@/components/MiniMap';
 import { OrgAvatar, VerifiedBadge } from '@/components/Organizer';
 import { ReportSheet } from '@/components/ReportSheet';
 import { askToSignIn } from '@/components/SignInPrompt';
-import { Calendar, Check, Clock, Copy, EyeOff, Flag, Info, Link2, Lock, MapPin, Pencil, Share2, type LucideIcon } from '@/components/icons';
+import { Calendar, Check, Clock, Copy, ExternalLink, EyeOff, Flag, Info, Link2, Lock, MapPin, Pencil, Share2, type LucideIcon } from '@/components/icons';
 import { BackButton, Button, DrinkIcon, IconButton, Row } from '@/components/ui';
 import { formatDate, getOrganizer, type HyveEvent } from '@/data/events';
 import { isSample, sampleTexts } from '@/lib/sample';
+import { isOpenableWebsite, websiteLabel } from '@/lib/website';
 import { useApp, useEvent } from '@/store/app';
 import { colors, fonts, radius } from '@/theme';
 
@@ -216,6 +217,21 @@ export default function EventDetail() {
                 ))}
               </Section>
 
+              {isOpenableWebsite(event.website) ? (
+                <Section label="Website">
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel={`Website öffnen: ${websiteLabel(event.website)}`}
+                    onPress={() => Linking.openURL(event.website!).catch(() => {})}
+                    style={({ pressed }) => [styles.website, pressed && { opacity: 0.8 }]}>
+                    <ExternalLink size={18} color={colors.primary} strokeWidth={2} />
+                    <Text style={styles.websiteText} numberOfLines={1}>
+                      {websiteLabel(event.website)}
+                    </Text>
+                  </Pressable>
+                </Section>
+              ) : null}
+
               {event.deal ? (
                 <Section label="Deal">
                   <DealCard event={event} onPress={() => setDealOpen(true)} />
@@ -371,6 +387,8 @@ function DealSheet({ event, visible, onClose }: { event: HyveEvent; visible: boo
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.white },
   missing: { flex: 1, paddingHorizontal: 16, gap: 24, backgroundColor: colors.white },
+  website: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', paddingVertical: 4 },
+  websiteText: { fontFamily: fonts.medium, fontSize: 15, color: colors.primary, textDecorationLine: 'underline', flexShrink: 1 },
   sample: {
     marginTop: 18,
     flexDirection: 'row',

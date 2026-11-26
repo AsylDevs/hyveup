@@ -108,6 +108,11 @@ describe('mapping Supabase rows', () => {
     expect(hhmm('09:30:00')).toBe('09:30');
   });
 
+  it('reads the event website, and leaves it out when empty', () => {
+    expect(eventFromCard(card({ website: 'https://tickets.example.de/x' }), URL).website).toBe('https://tickets.example.de/x');
+    expect(eventFromCard(card({ website: null }), URL)).not.toHaveProperty('website');
+  });
+
   it('builds the profile, with the organizer for companies', () => {
     const row = { id: 'u1', account_type: 'company' as const, first_name: 'Club N!', last_name: '', username: null, bio: '', city: 'München' };
     const org = { id: 'o1', name: 'Club N!', phone: '0731', email: 'info@club-n.de', address: null, logo_url: null, verification_status: 'pending' as const };
@@ -460,7 +465,9 @@ describe('copying an own event on Supabase', () => {
     expect(calls.indexOf(feed)).toBeLessThan(calls.findIndex((c) => c[0] === 'from' && c[1] === 'events'));
     expect(calls).toContainEqual(['insert', { event_id: newId, url: cover[3], position: 0 }]);
     expect(calls).toContainEqual(['insert', { event_id: newId, url: feed[3], kind: 'video', position: 100 }]);
-    expect(calls.find((c) => c[0] === 'insert' && (c[1] as { title?: string }).title)?.[1]).not.toHaveProperty('copyMediaFrom');
+    const row = calls.find((c) => c[0] === 'insert' && (c[1] as { title?: string }).title)?.[1];
+    expect(row).not.toHaveProperty('copyMediaFrom');
+    expect(row).toHaveProperty('website', null);
   });
 
   it('takes a new cover and no feed when they were changed, and reuses bundled photos', async () => {

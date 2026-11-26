@@ -143,6 +143,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
       uploaded files. Only the creator sees the pencil (sample events have none). No migration
       needed: the database already allowed this (now covered by 2 more database tests).
 
+- [x] The event's "Website" is saved and shown (2026-11-26). Erstelle always had the field (Figma),
+      but the app dropped what was typed, while the partner onboarding asks organizers for
+      their ticket link. Now it is checked ("club-n.de/tickets" becomes https://…, anything that
+      isn't an http(s) link gets "Bitte gib einen gültigen Link an …"), saved (`events.website`
+      existed), filled in again in Bearbeiten and copies, and shown on the event page as a
+      "Website" section with the host name ("eventim.de") that opens the link. Only http(s) links
+      are opened; migration `20261126200000_event_website_check` refuses anything else in the
+      database too (2 database tests). `src/lib/website.ts` (6 unit tests), 2 Supabase tests;
+      smoke: a wrong link is refused, the right one shows on the page and in the edit form.
+      Decided myself (overrule if you like): the section's place (after Preis) and look, a plain
+      underlined link (design check list).
 - [x] Copy an own event as a new one (2026-11-09), for the weekly nights bars and clubs run (Phase 1:
       organizers should post their next weeks in a minute). "Als neues Event kopieren" in Event
       bearbeiten opens the form filled with the event, dated the same weekday one week later (or the

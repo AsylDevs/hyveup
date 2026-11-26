@@ -26,6 +26,11 @@ the owner needs to do.
   e-mails/codes/tokens removed), capped at 200 a day, kept 14 days. New migration
   `20261126190000_client_errors`; Datenschutz section 5 updated. Checks: typecheck, lint, 261 unit
   tests (8 new), 79 database tests (4 new), 18 social tests, web export, smoke 21/21.
+- Item 4, the event's website: found while choosing the next item. Erstelle's "Website" field
+  (in the Figma form) threw the typed link away, but the partner onboarding asks organizers for
+  their ticket link. Now checked, saved, kept in edit and copy, and shown as a link on the event
+  page; only http(s) (app and new database check, migration `20261126200000`). Checks: typecheck,
+  lint, 268 unit tests (7 new), 81 database tests (2 new), web export, smoke 21/21.
 
 ## 2026-11-26 (nightly product run, Thursday; second firing 18:10)
 

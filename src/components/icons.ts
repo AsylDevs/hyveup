@@ -23,6 +23,7 @@ export { default as CirclePlus } from 'lucide-react-native/icons/circle-plus';
 export { default as Clock } from 'lucide-react-native/icons/clock';
 export { default as Copy } from 'lucide-react-native/icons/copy';
 export { default as Drama } from 'lucide-react-native/icons/drama';
+export { default as ExternalLink } from 'lucide-react-native/icons/external-link';
 export { default as Eye } from 'lucide-react-native/icons/eye';
 export { default as EyeOff } from 'lucide-react-native/icons/eye-off';
 export { default as Flag } from 'lucide-react-native/icons/flag';

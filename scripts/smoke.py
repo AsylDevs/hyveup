@@ -282,9 +282,16 @@ async def flow_edit_delete_event(pg, base):
     await fill_address(pg, 'Leopoldstraße 50')
     await fill(pg, 'Titel', 'Freigetränk')
     await fill(pg, 'Code', 'EDIT1')
+    # "Website": a link without https:// is completed; not a link is refused.
+    await fill(pg, 'Link', 'keine adresse')
+    await click_top(pg, 'div', 'Event erstellen')
+    await expect_text(pg, 'Bitte gib einen gültigen Link an')
+    await fill(pg, 'Link', 'tickets.example.de/edit-test')
     await click_top(pg, 'div', 'Event erstellen')
     await expect_path(pg, '/event/')
     event_path = await pg.evaluate('location.pathname')
+    await expect_text(pg, 'tickets.example.de')
+    assert await pg.get_by_label('Website öffnen: tickets.example.de').count() > 0, 'website link missing'
     # Own events show the pencil instead of "Melden".
     assert await pg.get_by_label('Melden').count() == 0, 'own event shows Melden'
     # A posted event is real: no "Beispiel" note (sample events have one, see flow_voucher).
@@ -294,6 +301,7 @@ async def flow_edit_delete_event(pg, base):
     await expect_text(pg, 'Änderungen speichern')
     title = pg.locator('input[placeholder="Titel..."] >> visible=true')
     assert await title.input_value() == 'Edit Test Event', 'edit form not filled'
+    assert await pg.locator('input[placeholder="Link"] >> visible=true').input_value() == 'https://tickets.example.de/edit-test', 'website not filled'
     assert await pg.locator('input[placeholder="Code"] >> visible=true').input_value() == 'EDIT1', 'deal code not filled'
     await title.fill('Edited Test Event')
     # Feed: a video (the promo clip) replaces the cover in Entdecke.

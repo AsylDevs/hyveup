@@ -19,6 +19,7 @@ import { searchPlaces, type Place } from '@/lib/places';
 import { prepareCover } from '@/lib/prepareImage';
 import { checkVideo, MAX_VIDEO_SECONDS, videoType, type VideoMimeType } from '@/lib/upload';
 import { checkSchedule, endsNextDay, isoDay, MAX_REPEAT_WEEKS, MAX_YEARS_AHEAD, shortDays, suggestEnd, weeklyDates } from '@/lib/schedule';
+import { normalizeWebsite } from '@/lib/website';
 import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
@@ -76,7 +77,7 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
     initial ? { title: initial.venue, address: initial.address, district: initial.district, coordinate: initial.coordinate } : null,
   );
   const [category, setCategory] = useState<CategoryId>(initial?.category ?? 'bildung');
-  const [website, setWebsite] = useState('');
+  const [website, setWebsite] = useState(initial?.website ?? '');
   const [dealType, setDealType] = useState<DealType>(initial?.deal?.type ?? 'drink');
   const [dealTitle, setDealTitle] = useState(initial?.deal?.title ?? '');
   const [dealText, setDealText] = useState(initial?.deal?.description ?? '');
@@ -136,6 +137,11 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
       setError('Bitte gib einen Code für den Deal an.');
       return;
     }
+    const link = normalizeWebsite(website);
+    if ('error' in link) {
+      setError(link.error);
+      return;
+    }
     if (!address.trim()) {
       setError('Bitte gib eine Adresse an.');
       return;
@@ -161,6 +167,7 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
       deal: dealTitle.trim()
         ? { type: dealType, title: dealTitle.trim(), description: dealText.trim(), code: dealCode.trim(), terms: dealTerms.trim() }
         : undefined,
+      website: link.url ?? undefined,
     };
     if (!input.prices.length) input.prices = [{ label: 'Eintritt', amount: 0 }];
     setBusy(true);
@@ -349,7 +356,16 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
           </Field>
 
           <Field label="Website">
-            <TextField variant="filled" placeholder="Link" value={website} onChangeText={setWebsite} autoCapitalize="none" keyboardType="url" />
+            <TextField
+              variant="filled"
+              placeholder="Link"
+              accessibilityLabel="Website oder Ticket-Link"
+              value={website}
+              onChangeText={setWebsite}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="url"
+            />
           </Field>
 
           <Field label="Deal">
