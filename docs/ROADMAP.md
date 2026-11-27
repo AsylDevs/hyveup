@@ -127,7 +127,11 @@ The app must keep working on mock data until the owner connects a Supabase proje
         10 MB (checked before upload). Stored in `event_media` at position 100; migration
         `20261022010000_feed_media` adds the position to `event_cards` (1 database test). Needs a new
         development build for iOS/Android (`expo-video`, `expo-file-system`). Live once "Nightly
-        work" is merged. Later: a sound on/off button in the feed, a poster frame for videos.
+        work" is merged. Later: a poster frame for videos.
+  - [x] Sound on/off in the feed (2026-11-27): on pages with a video a white speaker icon sits
+        under share ("Ton einschalten" / "Ton ausschalten"). Muted by default, like Reels; once
+        on, the next videos play with sound until the app is closed (not saved). Web and
+        iOS/Android (iOS/Android with the next build); the smoke test toggles it on the web.
 - [x] Address search that returns coordinates for the map. (2026-10-23) Typing in "Adresse" (Erstelle
       and "Event bearbeiten") suggests places in and around München from Photon (komoot, OpenStreetMap
       data, no key); picking one fills venue name, address and Stadtteil and moves the mini map to it.

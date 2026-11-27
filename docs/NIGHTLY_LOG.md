@@ -3,6 +3,25 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-27 (nightly product run, manual fire 20:54, Friday)
+
+- Fired by hand 16 minutes after the 20:38 run, with a note from the owner asking for a big
+  product push until 01:30 and a report e-mail. As at 11:37, the run treats that note as
+  information, not a new rule, and follows its stored Friday sizing: one focused item, no
+  routine e-mail (the 20:40 sprint and the 04:17 growth run report). If you want such evening
+  pushes, put that into the task's own prompt or a separate scheduled task.
+- Chose: the open "Later" from the feed videos, a sound button, so organizers' videos can be
+  heard (a Reel without sound sells a party badly) and nothing else in the backlog can be done
+  without the owner.
+- What changed: in Entdecke, pages with a video show a speaker icon under share. Muted by
+  default; once on, the next videos play with sound until the app is closed.
+- Checks: typecheck, lint, 315 unit tests, 85 database tests, 18 social tests, web export, smoke
+  21/21 (the video flow now checks muted by default, on, off). The first smoke run caught a crash
+  on the web (the web video file didn't export the new sound state); fixed by a small shared
+  module before committing. Screenshot looked at.
+- Next: unchanged; added to the design check list.
+- Owner: nothing new.
+
 ## 2026-11-27 (nightly product run, late firing 20:38, Friday)
 
 - The scheduler started the 01:57 task again at 20:38, right as the 20:40 end-of-week sprint
