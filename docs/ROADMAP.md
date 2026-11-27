@@ -350,6 +350,19 @@ The app must keep working on mock data until the owner connects a Supabase proje
         (a person without events has no organizer row, so the page builds one from the profile).
         Decided myself (overrule if you like): the menu entry's place and name, and reusing the
         organizer page instead of a new screen (design check list).
+  - [x] Views (2026-11-27): the outreach kit promises "views, saved, vouchers claimed", but there
+        were no views. An event page now counts once per app start, real events only and never
+        the organizer's own view; the company Profil (and "Meine Events") shows "Ihre Events wurden
+        120× aufgerufen, 12× gespeichert und 3 Voucher geholt.", the same for the last 7 days, and
+        "40× aufgerufen" (eye icon) on each card. Migration `20261127190000_event_views`: one
+        number per event and day in `event_views` (no user id, IP or device id; closed to everyone
+        but the service role), `record_event_view()` for visitors and signed-in people (unknown
+        events ignored, at most 5000 a day per event), `views` / `views_week` in
+        `my_event_stats()`. 2 database tests, 3 unit tests, smoke checks the organizer's own view
+        isn't counted; Datenschutz section on likes says so. Live with the next merge (until then
+        the count fails silently and shows 0). Decided myself (overrule if you like): views first
+        in the line, counted per app start (a reload counts again on the web), wording "aufgerufen"
+        (design check list).
 
 ## 7. Release
 
@@ -956,7 +969,7 @@ posted or sent to third parties by the nightly runs.
       in the copy form, with a muted line listing the dates. And the copy button on the company
       Profil cards (2026-11-11): a 28 pt white circle with a purple ring and copy icon, bottom
       right of each own event card, under the category badge. And the week line on the company
-      Profil (2026-11-15): "Letzte 7 Tage: …" as a second muted line under the totals. And "Meine Events" for people (2026-11-16): a Profil row under "Gespeichert & Voucher" that opens the person's own organizer page (initials disc, name, "Events" with the numbers and copy buttons; empty: grey box "Du hast noch keine Events erstellt." with "Event erstellen"). And "Ohne Konto umsehen" (2026-11-18): a muted underlined link under "Neu hier? Registrieren!" on the login screen ("Zurück ohne Anmeldung" when the login was opened by a guest's tap, with a reason line instead of the usual subtitle); a guest's Erstelle and Profil show a centred title ("Erstelle dein Event", "Dein Profil"), a muted line, a purple "Anmelden" and an outline "Registrieren" (Profil with the legal links at the bottom). And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
+      Profil (2026-11-15): "Letzte 7 Tage: …" as a second muted line under the totals. And views (2026-11-27): "40× aufgerufen" with an eye icon before "× gespeichert" on own event cards (the row wraps to two lines on a phone), and "… wurden 120× aufgerufen, …" in the totals. And "Meine Events" for people (2026-11-16): a Profil row under "Gespeichert & Voucher" that opens the person's own organizer page (initials disc, name, "Events" with the numbers and copy buttons; empty: grey box "Du hast noch keine Events erstellt." with "Event erstellen"). And "Ohne Konto umsehen" (2026-11-18): a muted underlined link under "Neu hier? Registrieren!" on the login screen ("Zurück ohne Anmeldung" when the login was opened by a guest's tap, with a reason line instead of the usual subtitle); a guest's Erstelle and Profil show a centred title ("Erstelle dein Event", "Dein Profil"), a muted line, a purple "Anmelden" and an outline "Registrieren" (Profil with the legal links at the bottom). And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
       Club N!, Schwabing". Fine, or are there frames for these?
       Added 2026-11-26 (evening product run): the "Beispiel" pill (dark, 78 % opacity, white
       Rubik SemiBold 11, top left of each sample event's photo; in the feed above the white card)

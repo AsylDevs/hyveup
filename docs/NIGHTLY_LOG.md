@@ -3,6 +3,26 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-27 (nightly product run, late firing 19:30, Friday)
+
+- The scheduler started the 01:57 task at 19:30, about an hour before the 20:40 end-of-week
+  sprint, after several runs today. So one small item, pushed by 20:00, no e-mail (nothing urgent;
+  the sprint reports tonight).
+- Every open product item waits for the owner (search design, PostHog, Apple account, native crash
+  reports), so the pick was the current bottleneck, organizers: the outreach kit promises them
+  "views, saved, vouchers claimed", and views didn't exist.
+- What changed: opening an event page counts a view (real events, once per app start, never the
+  organizer's own). Organizers see "× aufgerufen" on each own event card and in the totals and
+  the last-7-days line on their Profil. Stored as one number per event and day, without who;
+  Datenschutz says so. Migration `20261127190000_event_views`; the live check calls the new
+  function with an unknown event (counts nothing).
+- Checks: typecheck, lint, 309 unit tests (4 new), 85 database tests (2 new), 18 social tests, web
+  export, smoke 21/21 (now checks a new company's own view shows "0× aufgerufen"); screenshot of
+  the company Profil looked at.
+- Next: after the merge, check with the Supabase connector that the migration arrived; the
+  sprint picks tonight's big item.
+- Owner: nothing new.
+
 ## 2026-11-27 (daytime product run, manual, 11:37, Friday)
 
 - Started by a manual fire with a note from the owner asking for as many items as possible until
