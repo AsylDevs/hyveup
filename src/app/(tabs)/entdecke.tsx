@@ -18,6 +18,7 @@ import { eventsView } from '@/lib/eventsView';
 import { applyFilters } from '@/lib/filters';
 import { likeCount } from '@/lib/saved';
 import { realFirst } from '@/lib/sample';
+import { eventShareText } from '@/lib/share';
 import { askForReminders } from '@/lib/useReminders';
 import { useApp, useEvents } from '@/store/app';
 import { colors, fonts, radius, shadow } from '@/theme';
@@ -96,7 +97,7 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
 
   const share = async () => {
     try {
-      await RNShare.share({ message: `${event.title} – ${formatDate(event.date)}, ${event.start} Uhr @ ${event.venue}` });
+      await RNShare.share({ message: eventShareText(event) });
     } catch {
       // Sharing is not available in every browser; ignore.
     }

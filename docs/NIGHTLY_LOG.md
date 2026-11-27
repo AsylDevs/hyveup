@@ -3,6 +3,18 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+
+## 2026-11-27 (product run, manual, 01:20, Friday)
+
+- Started by the owner ("make one more run"), 35 minutes before the regular 01:57 run on the
+  same branch, so one small item, finished and pushed before it starts.
+- Chose: sharing from Entdecke. The feed's "Teilen" sent only a line of text without a link, so
+  a friend receiving it had no way into the app; since tonight shared event links open a preview
+  card with the event's photo and title. Both share buttons (feed and event page) now send the
+  same text with the event's link (`src/lib/share.ts`, 2 unit tests).
+- Checks: typecheck, lint, 296 unit tests (2 new), 83 database tests, 18 social tests, web export,
+  smoke 21/21.
+- Owner: nothing new.
 ## 2026-11-27 (product run, manual, 27 Nov 00:55)
 
 - Started by hand by the owner (~00:55, "run the app one"): next roadmap item(s), no new item

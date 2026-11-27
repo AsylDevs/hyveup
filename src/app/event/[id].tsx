@@ -29,6 +29,7 @@ import { Calendar, Check, Clock, Copy, ExternalLink, EyeOff, Flag, Info, Link2, 
 import { BackButton, Button, DrinkIcon, IconButton, Row } from '@/components/ui';
 import { formatDate, getOrganizer, type HyveEvent } from '@/data/events';
 import { isSample, sampleTexts } from '@/lib/sample';
+import { eventLink, eventShareText } from '@/lib/share';
 import { isOpenableWebsite, websiteLabel } from '@/lib/website';
 import { useApp, useEvent } from '@/store/app';
 import { colors, fonts, radius } from '@/theme';
@@ -80,7 +81,7 @@ export default function EventDetail() {
   }
 
   const organizer = getOrganizer(event.organizer.id) ?? event.organizer;
-  const link = `https://hyveup.de/event/${event.id}`;
+  const link = eventLink(event);
 
   // Hidden after "Melden" (or the organizer is blocked): say so instead of showing the content.
   if (hidden && !reportOpen) {
@@ -103,7 +104,7 @@ export default function EventDetail() {
 
   const share = async () => {
     try {
-      await Share.share({ message: `${event.title} – ${formatDate(event.date)}, ${event.start} Uhr @ ${event.venue}\n${link}` });
+      await Share.share({ message: eventShareText(event) });
     } catch {
       // Not supported in every browser.
     }
