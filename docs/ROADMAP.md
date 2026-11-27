@@ -166,8 +166,20 @@ The app must keep working on mock data until the owner connects a Supabase proje
       WhatsApp, Instagram or iMessage. `public/index.html` now has Open Graph and Twitter tags
       ("hyve up · Was geht heute in München?", one line, `public/og-image.jpg` 1200×630 cut from
       the Play feature graphic), the same card for every page. Step 2, later: a card per event
-      (title, date, photo) through a small Vercel function on `/event/:id`; needs a check on the
-      preview with the Vercel login, so not done at night.
+      (title, date, photo) through a small Vercel function on `/event/:id`.
+  - [x] Step 2, a card per event (2026-11-27): a shared `hyveup.de/event/<id>` link now shows the
+        event's own title ("The Party · hyve up"), "Sa, 28. Nov. · 22:00 Uhr · Club N!, Schwabing
+        · Deal: Freigetränk · tagline" and its first photo (sample events start with
+        "Beispiel-Event"). Only preview bots (WhatsApp, iMessage, Telegram, Instagram/Facebook,
+        Slack, Discord, LinkedIn, Teams …, matched by user agent in `vercel.json`) go to the Vercel
+        function `api/event-preview.js`; people get the app exactly as before (`?web=1` always
+        skips it), so a failure can at worst bring back the generic card. Reads `event_cards`
+        with the public key (3 s timeout, cached 10 minutes at Vercel's edge, `noindex`); the
+        app's four photos are copied to `/og/` at build time. 19 unit tests (texts, escaping,
+        fallbacks, which user agents count as bots); the daily live check runs the same code
+        against the live database. Live with the next merge; until then the preview link needs
+        the Vercel login, which bots don't have. Owner check after the merge: paste an event link
+        into a WhatsApp chat with yourself.
 - [x] Copy an own event as a new one (2026-11-09), for the weekly nights bars and clubs run (Phase 1:
       organizers should post their next weeks in a minute). "Als neues Event kopieren" in Event
       bearbeiten opens the form filled with the event, dated the same weekday one week later (or the

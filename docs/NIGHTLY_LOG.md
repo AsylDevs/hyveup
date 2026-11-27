@@ -3,6 +3,30 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-27 (nightly product run, Friday 01:57; started 00:55)
+
+- Friday, so one focused item. The evening run (26 Nov) left nothing half done; its "Next" list
+  had per-event link previews, the only item there that doesn't wait for a merge or the owner.
+- Chose: link previews per event. Organizers (round 3 is due today) and testers share event links
+  in WhatsApp and Instagram; until now every link showed the same generic hyve up card. Now a
+  shared `hyveup.de/event/<id>` shows the event's own title, "Sa, 28. Nov. · 22:00 Uhr · venue ·
+  Deal: … · tagline" and its first photo; sample events start with "Beispiel-Event".
+- How: preview bots (matched by user agent in `vercel.json`) go to a small Vercel function
+  (`api/event-preview.js`) that reads the event from `event_cards` with the public key; people
+  get the app exactly as before (`?web=1` always skips it), so a failure can at worst bring back
+  the generic card. Cached 10 minutes, `noindex`. The app's four photos go to `/og/` at build time.
+- Checks: typecheck, lint, 294 unit tests (19 new), 83 database tests, 18 social tests, web
+  export, smoke 21/21. Vercel built the nightly preview (success); on it, through the Vercel
+  connector: the function answered for "The Party" from the live database with the right title,
+  text and photo, a normal `/event/…` request still gets the app, `/og/party.jpg` is served. The
+  daily live check now runs the same code against the live database too.
+- Decided myself (overrule if you like): only previews go through the function (not every page
+  view), sample events say "Beispiel-Event" in the preview too.
+- Next: after the merge add `report_client_error` and `claim_company_notifications` to the live
+  check's FUNCTIONS; PostHog once the owner wants analytics.
+- Owner: nothing blocking. After the merge, paste an event link into a WhatsApp chat with yourself
+  to see the new card.
+
 ## 2026-11-26 (product run, manual, 26 Nov evening)
 
 - Started by hand by the owner at ~18:10 ("advance it more"), with the note to treat it like a
