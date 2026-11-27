@@ -337,6 +337,13 @@ async def flow_edit_delete_event(pg, base):
         "() => [...document.querySelectorAll('video')].some(v => /^blob:/.test(v.currentSrc || v.src))", timeout=8000
     )
     await shot(pg, 'feed-video')
+    # Muted by default; the sound button under share turns it on and off again.
+    blob_muted = "() => [...document.querySelectorAll('video')].filter(v => /^blob:/.test(v.currentSrc || v.src))"
+    assert await pg.evaluate(blob_muted + ".every(v => v.muted)"), 'the feed video plays with sound by default'
+    await click_top(pg, '[aria-label="Ton einschalten"]')
+    await pg.wait_for_function(blob_muted + ".some(v => !v.muted)", timeout=5000)
+    await click_top(pg, '[aria-label="Ton ausschalten"]')
+    await pg.wait_for_function(blob_muted + ".every(v => v.muted)", timeout=5000)
     await click_top(pg, 'div', 'Edited Test Event')
     await pg.wait_for_function('p => location.pathname === p', arg=event_path, timeout=8000)
     # The edit form remembers it, and the cross removes it again.
