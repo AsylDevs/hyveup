@@ -59,8 +59,16 @@ FUNCTIONS = {
     'delete_my_account': {},
     'waitlist_request': {'p_email': 'x', 'p_role': 'x', 'p_organization': 'x', 'p_consent_version': 'x'},
     'claim_report_notifications': {},
+    'release_report_notifications': {'p_ids': []},
+    'claim_company_notifications': {},
+    'release_company_notifications': {'p_ids': []},
+    'waitlist_confirm': {'p_token': '00000000-0000-0000-0000-000000000000'},
+    'waitlist_unsubscribe': {'p_token': '00000000-0000-0000-0000-000000000000'},
     'move_sample_events': {},
+    # Open to visitors, but an empty message is dropped before anything is saved.
+    'report_client_error': {'p_message': ''},
 }
+# __tests__/live-check.test.ts fails when a migration adds a callable function that is missing here.
 
 results = []
 

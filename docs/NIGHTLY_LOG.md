@@ -3,6 +3,20 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-27 (nightly product run, late firing 11:23, Friday)
+
+- The scheduler started this run at 11:23 instead of 01:57; tonight's product work was already done
+  and merged, and the 20:40 sprint shares the weekly limit, so one small item and stop.
+- Chose: the open follow-up from the merge. The daily live check now calls all 6 database
+  functions it was missing (error reports, company sign-up e-mails, the two "release" steps,
+  waitlist confirm/unsubscribe), each in a way that changes nothing. A new unit test reads the
+  migrations and fails when one adds a callable function the live check doesn't call, so this
+  needs no "after the merge" note again.
+- Checks: typecheck, lint, 305 unit tests (2 new), 83 database tests, 18 social tests, web export,
+  smoke 21/21. The push to `nightly` runs the live check against the live database.
+- Next: unchanged (PostHog once the owner wants analytics; the sprint picks tonight's big item).
+- Owner: nothing new.
+
 ## 2026-11-27 (growth run, Friday 04:17)
 
 - The 01:57 run had finished and logged (last commit 02:07), so this run worked freely; it changed

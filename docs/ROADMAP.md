@@ -419,7 +419,9 @@ The app must keep working on mock data until the owner connects a Supabase proje
         fails the check; "?" while a table isn't live. Read it with
         `gh api repos/AsylDevs/hyveup/check-runs/<live job id>/annotations`. The nightly report
         can quote it under Progress.
-  - [ ] After the merge: add `report_client_error` and `claim_company_notifications` to `FUNCTIONS` in `scripts/live_check.py`.
+  - [x] After the merge: add `report_client_error` and `claim_company_notifications` to `FUNCTIONS` in
+        `scripts/live_check.py` (with the four other missing ones); a unit test now fails when a migration
+        adds a callable function the live check doesn't call. (2026-11-27)
   - [ ] Later, with the store builds: Sentry (or the same reporter) for native crashes, which a
         JS handler can't catch.
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
