@@ -19,6 +19,11 @@ the owner needs to do.
 - Checks: typecheck, lint, 309 unit tests (4 new), 85 database tests (2 new), 18 social tests, web
   export, smoke 21/21 (now checks a new company's own view shows "0× aufgerufen"); screenshot of
   the company Profil looked at.
+- Found on the push: the live check on `nightly` failed, because the live database gets new
+  migrations only with the merge (so `record_event_view` was "missing") and the company check
+  expected the totals to start with "0× gespeichert". Now a function of an unmerged migration is
+  a warning on `nightly` and still a failure on `main` and in the daily run; the company check
+  reads the new wording. The live check passed after that (067319b).
 - Next: after the merge, check with the Supabase connector that the migration arrived; the
   sprint picks tonight's big item.
 - Owner: nothing new.
