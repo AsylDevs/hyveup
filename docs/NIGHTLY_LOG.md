@@ -3,6 +3,24 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-27 (growth run, late firing 19:56, Friday)
+
+- The scheduler started the 04:17 growth task at 19:56, right after the 19:30 product run and
+  45 minutes before the 20:40 sprint. Today's report already went out at 04:17 and the sprint
+  sends tonight's, so one small item in `marketing/` and `docs/`, no e-mail, no merge (the sprint
+  decides that).
+- Replies: none from any organizer in the log today (Gmail searched for their addresses and
+  domains from 27 Nov).
+- Chose: the open note from the 11:37 run, putting the new direct sign-up link into the outreach
+  kit, so the first mails from the hyveup.de mailbox let an organizer sign up in one click.
+- What changed: `restart.md` has the one line for every first mail ("Wer gleich loslegen
+  möchte: https://hyveup.de/veranstalter ...") and the same link in the follow-up; Vorlage 1
+  in `emails.md` has it; the one-pager's footer says "Oder selbst ein Konto anlegen:
+  hyveup.de/veranstalter" (PDF re-rendered and looked at); `render.py --sender <address>` puts
+  the new mailbox address into the PDF, noted in `restart.md` as a step before sending day 1.
+- Next: unchanged (Sat 28 Nov the Christmas-markets Reel; Wed 2 Dec Roundup #5).
+- Owner: nothing new; outreach stays paused until the hyveup.de mailbox is set up.
+
 ## 2026-11-27 (nightly product run, late firing 19:30, Friday)
 
 - The scheduler started the 01:57 task at 19:30, about an hour before the 20:40 end-of-week

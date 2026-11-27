@@ -622,6 +622,10 @@ posted or sent to third parties by the nightly runs.
       Fachschaften left out), and every dated sentence re-checked: STROM now names Extrabreit
       (5.12.) and Mambo Kurt (12.12.), Rote Sonne and ISARNOISE without a date, ArtSpace moved to
       Zentnerstraße 5. (2026-11-27) Next: on the first sending day, re-check round 4's dates.
+  - [x] The direct sign-up link in the outreach kit (2026-11-27, evening growth run): one line
+        with https://hyveup.de/veranstalter before the greeting of every first mail and in the
+        Gmail-to-mailbox follow-up, the one-pager's footer names it, and
+        `render.py --sender <address>` renders the PDF with the new mailbox address.
 - [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
       answers to the likely questions and objections (user numbers, honest; cost later; "already on
       Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the
