@@ -776,8 +776,14 @@ posted or sent to third parties by the nightly runs.
         a hold. (2026-11-17) Week 5 now has a ready Reel next to Roundup #5.
   - [ ] Fri 4 Dec (growth run): re-check post 13 (Eiszauber price, Adventsmusik, Krampuslauf,
         snow: "Rodeln am Olympiaberg" as card 5), re-render if needed, delete the hold.
-  - [ ] The dated picks and renders in the plan's re-check table (Wed 2 Dec Roundup #5, Wed 9 Dec,
-        Wed 16 Dec, Fri 18 Dec, Tue 22 Dec).
+  - [x] Roundup #5 "2. Advent: 5 Ideen, nur eine davon mit Glühwein" for Thu 3 Dec 18:00, picked
+        early: HALLER (Backstage), Chloe Slater (Rote Sonne), Ikokuya (Feierwerk, ab 9 €), Tonic
+        Walter (Muffathalle), Tollwood (free); from the mvp.de listing, 21 s, rendered by
+        `roundup.py`, queued with a hold. (2026-11-28)
+  - [ ] Wed 2 Dec (growth run): re-check Roundup #5 (start times, sold out; swaps are in the
+        queue file's hold), a partner event on card 1 if one exists, re-render, delete the hold.
+  - [ ] The dated picks and renders in the plan's re-check table (Wed 9 Dec, Wed 16 Dec,
+        Fri 18 Dec, Tue 22 Dec).
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
         (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup
