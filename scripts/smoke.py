@@ -416,6 +416,13 @@ async def flow_voucher(pg, base):
     assert await pg.get_by_text('drink up').count() == 0, 'voucher code visible before claiming'
     # Sample events say they are examples, on the page and in the voucher sheet.
     await expect_text(pg, 'Beispiel-Event')
+    # "In Kalender eintragen" downloads the event as an .ics file in München time.
+    async with pg.expect_download(timeout=8000) as dl_info:
+        await click_top(pg, '[aria-label="„The Party“ in den Kalender eintragen"]')
+    dl = await dl_info.value
+    assert dl.suggested_filename == 'the-party.ics', dl.suggested_filename
+    ics = open(await dl.path(), encoding='utf-8').read()
+    assert 'BEGIN:VEVENT' in ics and 'SUMMARY:The Party' in ics and 'DTSTART;TZID=Europe/Berlin:' in ics, ics[:300]
     await click_text(pg, hint)
     await expect_text(pg, 'Code nach dem Sichern')
     await expect_text(pg, 'An der Tür gilt dieser Code nicht.')

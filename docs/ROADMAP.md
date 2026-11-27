@@ -180,6 +180,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
         against the live database. Live with the next merge; until then the preview link needs
         the Vercel login, which bots don't have. Owner check after the merge: paste an event link
         into a WhatsApp chat with yourself.
+- [x] "In Kalender eintragen" on the event page (2026-11-27): a found event should land in the
+      person's calendar, not only in hyve up's saved list. The web version (hyveup.de, testers)
+      downloads an .ics file (iPhone Safari offers "Hinzufügen", Android and computers open their
+      calendar app), in München time with its own time-zone block, an end after midnight on the
+      next day, three hours when there's no end, title, place, tagline and the event's link.
+      Android opens Google Calendar's filled-in "new event" page; iOS shares the .ics file
+      (Kalender takes it; check on the first iOS build). Hidden once the event is over. Works on
+      mock data, nothing leaves the device. `src/lib/calendar.ts` (7 unit tests), smoke test
+      downloads and checks the file. Decided myself (overrule if you like): the link's place and
+      style (design check list). No migration; phones get it with the next native build.
 - [x] Copy an own event as a new one (2026-11-09), for the weekly nights bars and clubs run (Phase 1:
       organizers should post their next weeks in a minute). "Als neues Event kopieren" in Event
       bearbeiten opens the form filled with the event, dated the same weekday one week later (or the
@@ -941,3 +951,6 @@ posted or sent to third parties by the nightly runs.
       "Website" section (an external-link icon and the host name, purple, underlined, after
       Preis); "Feedback senden" in the Profil list after "Meine Events"; the footer's "Version
       1.0.0+abc1234"; the link-preview card (`public/og-image.jpg`, from the feature graphic).
+      Added 2026-11-27 (product run): "In Kalender eintragen" on the event page, a purple
+      underlined link with a calendar-plus icon under the date, place and time (the Website
+      link's style); hidden once the event is over.
