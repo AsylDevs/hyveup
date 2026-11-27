@@ -3,10 +3,14 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
-## 2026-11-27 (nightly product run, Friday 01:57; started 00:55)
+## 2026-11-27 (product run, manual, 27 Nov 00:55)
 
-- Friday, so one focused item. The evening run (26 Nov) left nothing half done; its "Next" list
-  had per-event link previews, the only item there that doesn't wait for a merge or the owner.
+- Started by hand by the owner (~00:55, "run the app one"): next roadmap item(s), no new item
+  after 01:35, done by 01:50 for the regular 01:57 run, no merge, no e-mail (the 04:17 growth run
+  reports). The evening run's report suggested per-event link previews, the only item on its
+  "Next" list that doesn't wait for a merge or the owner.
+- Stopped after this one item at 01:17 on purpose: a second item with the full checks (smoke
+  test ~5 min) would not be safely finished and pushed before 01:50; the 01:57 run picks up.
 - Chose: link previews per event. Organizers (round 3 is due today) and testers share event links
   in WhatsApp and Instagram; until now every link showed the same generic hyve up card. Now a
   shared `hyveup.de/event/<id>` shows the event's own title, "Sa, 28. Nov. · 22:00 Uhr · venue ·
