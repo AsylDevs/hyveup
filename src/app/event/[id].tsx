@@ -33,7 +33,7 @@ import { isSample, sampleTexts } from '@/lib/sample';
 import { eventLink, eventShareText } from '@/lib/share';
 import { hasEnded } from '@/lib/upcoming';
 import { isOpenableWebsite, websiteLabel } from '@/lib/website';
-import { useApp, useEvent } from '@/store/app';
+import { useApp, useCountView, useEvent } from '@/store/app';
 import { colors, fonts, radius } from '@/theme';
 
 /** Event page from the final Figma frame: photo carousel, stacked facts, organizer, Informationen, Preis, Deal, Location. */
@@ -54,6 +54,7 @@ export default function EventDetail() {
   const setHidden = useApp((s) => s.setHidden);
   const setBlocked = useApp((s) => s.setBlocked);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/karte'));
+  useCountView(event);
 
   if (error) {
     return (

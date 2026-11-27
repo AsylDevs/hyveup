@@ -841,15 +841,15 @@ describe('reports on Supabase', () => {
 
   it('loads the numbers of own events through my_event_stats()', async () => {
     const rows = [
-      { event_id: 'e1', saves: 12, vouchers: 3, saves_week: 4, vouchers_week: 1 },
+      { event_id: 'e1', saves: 12, vouchers: 3, saves_week: 4, vouchers_week: 1, views: 80, views_week: 20 },
       // A database from before the week columns.
       { event_id: 'e2', saves: 5, vouchers: 0 },
     ];
     const { client, calls } = fakeClient({ data: rows, error: null }, { user: { id: 'u1' } });
     const api = createSupabaseBackend(URL, 'key', client);
     expect(await api.events.stats()).toEqual([
-      { eventId: 'e1', saves: 12, vouchers: 3, savesWeek: 4, vouchersWeek: 1 },
-      { eventId: 'e2', saves: 5, vouchers: 0, savesWeek: 0, vouchersWeek: 0 },
+      { eventId: 'e1', saves: 12, vouchers: 3, savesWeek: 4, vouchersWeek: 1, views: 80, viewsWeek: 20 },
+      { eventId: 'e2', saves: 5, vouchers: 0, savesWeek: 0, vouchersWeek: 0, views: 0, viewsWeek: 0 },
     ]);
     expect(calls).toContainEqual(['rpc', 'my_event_stats', undefined]);
   });
@@ -859,5 +859,13 @@ describe('reports on Supabase', () => {
     const api = createSupabaseBackend(URL, 'key', client);
     expect(await api.events.stats()).toEqual([]);
     expect(calls.some((c) => c[1] === 'my_event_stats')).toBe(false);
+  });
+
+  it('counts a view through record_event_view() and never throws', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null });
+    await createSupabaseBackend(URL, 'key', client).events.viewed('e1');
+    expect(calls).toContainEqual(['rpc', 'record_event_view', { p_event: 'e1' }]);
+    const failing = fakeClient({ data: null, error: { message: 'Could not find the function', code: 'PGRST202' } });
+    await expect(createSupabaseBackend(URL, 'key', failing.client).events.viewed('e1')).resolves.toBeUndefined();
   });
 });

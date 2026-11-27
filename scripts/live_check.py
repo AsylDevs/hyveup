@@ -67,6 +67,8 @@ FUNCTIONS = {
     'move_sample_events': {},
     # Open to visitors, but an empty message is dropped before anything is saved.
     'report_client_error': {'p_message': ''},
+    # Open to visitors, but an unknown event is ignored, so nothing is counted.
+    'record_event_view': {'p_event': '00000000-0000-0000-0000-000000000000'},
 }
 # __tests__/live-check.test.ts fails when a migration adds a callable function that is missing here.
 

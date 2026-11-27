@@ -651,6 +651,8 @@ async def flow_company_signup(pg, base):
     await expect_path(pg, '/event/')
     await pg.goto(base + '/profil')
     await expect_text(pg, 'Kellerjazz', 15000)
+    # Views count for the numbers, but not the organizer's own (it just opened the event page).
+    await expect_text(pg, 'Ihre Events wurden 0× aufgerufen')
     await axe_check(pg, 'company Profil with own event')
     await shot(pg, 'company-profile-copy')
     await click_top(pg, '[aria-label="„Kellerjazz“ als neues Event kopieren"]')

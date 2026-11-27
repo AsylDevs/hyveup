@@ -47,13 +47,15 @@ type MockData = {
   hidden: Record<string, HiddenList>;
   /** Logos companies set, by organizer id (a `data:` URI; null when removed). */
   logos: Record<string, string | null>;
+  /** Views of event pages: per event id, the time stamps (like the database's per-day counts). */
+  views: Record<string, string[]>;
 };
 
 const WEEK_MS = 7 * 24 * 3600 * 1000;
 /** A time stamp from the last 7 days (an unknown one, e.g. a like saved before stamps existed, is not). */
 const withinWeek = (iso: string | undefined) => !!iso && Date.now() - Date.parse(iso) < WEEK_MS;
 
-const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, likedAt: {}, claims: {}, reports: [], hidden: {}, logos: {} });
+const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, likedAt: {}, claims: {}, reports: [], hidden: {}, logos: {}, views: {} });
 
 /** The demo accounts' pictures that ship with the app. */
 const DEMO_PHOTOS: Record<string, string> = { 'demo-emma': 'bundled:avatar-emma', 'demo-n-club': 'bundled:club-n' };
@@ -455,8 +457,25 @@ export function createMockBackend(): Backend {
               // The last 7 days count real saves and claims only (like the database).
               savesWeek: savers.filter(([account]) => withinWeek(data.likedAt[`${account} ${e.id}`])).length,
               vouchersWeek: claims.filter((c) => withinWeek(c.claimedAt)).length,
+              views: (data.views[e.id] ?? []).length,
+              viewsWeek: (data.views[e.id] ?? []).filter(withinWeek).length,
             };
           });
+      },
+
+      async viewed(id) {
+        try {
+          const data = await load();
+          const event = allEvents(data).find((e) => e.id === id);
+          if (!event) return;
+          const profile = data.session;
+          // The organizer's own views don't count (like the database).
+          if (profile && (event.createdBy === profile.id || event.organizer.id === `user:${profile.id}` || event.organizer.id === profile.organizerId)) return;
+          const list = [...(data.views[id] ?? []), new Date().toISOString()].slice(-5000);
+          await save({ ...data, views: { ...data.views, [id]: list } });
+        } catch {
+          // Counting is best effort.
+        }
       },
     },
 
