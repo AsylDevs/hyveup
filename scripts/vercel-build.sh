@@ -28,4 +28,8 @@ if [ -n "$VERCEL_GIT_COMMIT_SHA" ]; then
   export EXPO_PUBLIC_BUILD
 fi
 
-exec npx expo export -p web --clear
+npx expo export -p web --clear
+
+# The app's own event photos for link previews of shared events (api/_event-preview.js, BUNDLED_PHOTOS).
+mkdir -p dist/og
+for photo in party concert workshop dancing; do cp "assets/images/events/$photo.jpg" dist/og/; done

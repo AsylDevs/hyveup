@@ -120,6 +120,21 @@ def db_checks():
         return s == 200 and b and b[0]['title'] == 'The Party', f'HTTP {s} {str(b)[:200]}'
     check('sample event "The Party" is there', party)
 
+    def link_preview():
+        # The code behind shared event links (api/_event-preview.js, a Vercel function) against
+        # the real database: same query, same row-level security, same columns.
+        import subprocess
+        script = ("require(process.argv[1]).buildEventPreview(process.argv[2])"
+                  ".then(r => console.log(JSON.stringify({found: r.found, ...r.preview})))")
+        out = subprocess.run(['node', '-e', script, os.path.join(HERE, '..', 'api', '_event-preview.js'), PARTY_ID],
+                             capture_output=True, text=True, timeout=30)
+        if out.returncode != 0:
+            return False, out.stderr.strip()[:200]
+        p = json.loads(out.stdout)
+        ok = p['found'] and p['title'] == 'The Party · hyve up' and p['description'].startswith('Beispiel-Event · ')
+        return ok, f"{p['title']} | {p['description'][:80]} | {p['image']}"
+    check('link preview of a shared event shows its title (api/_event-preview.js)', link_preview)
+
     def samples_current():
         # move_sample_events() (pg_cron, hourly at :07) keeps the earliest sample event on today
         # in München. Shortly after midnight the job may not have run yet: yesterday is fine then.
