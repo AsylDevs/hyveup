@@ -180,6 +180,15 @@ The app must keep working on mock data until the owner connects a Supabase proje
         against the live database. Live with the next merge; until then the preview link needs
         the Vercel login, which bots don't have. Owner check after the merge: paste an event link
         into a WhatsApp chat with yourself.
+  - [x] Step 3, organizers (2026-11-27): a shared `hyveup.de/organizer/<id>` link (the share
+        button on every organizer profile) now shows "Club N! · hyve up", "Nächste Events in
+        München: The Party (Sa, 28. Nov.), …" (up to three, from today in München) and the logo,
+        else the first event photo; people who post events (`user:<id>`) work too, sample
+        organizers start with "Beispiel-Veranstalter". `hyveup.de/veranstalter`, the sign-up
+        link in the outreach mails, gets its own card: "hyve up für Veranstalter · Deine Events
+        in München, kostenlos" with one line on free listing, deals and the numbers. Same
+        function and bot rule as events; the Club N! logo is copied to `/og/` too. 6 unit
+        tests, and the live check builds the Club N! card against the live database.
 - [x] "In Kalender eintragen" on the event page (2026-11-27): a found event should land in the
       person's calendar, not only in hyve up's saved list. The web version (hyveup.de, testers)
       downloads an .ics file (iPhone Safari offers "Hinzufügen", Android and computers open their

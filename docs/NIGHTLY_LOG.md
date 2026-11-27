@@ -3,6 +3,24 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-27 (nightly product run, late firing 20:38, Friday)
+
+- The scheduler started the 01:57 task again at 20:38, right as the 20:40 end-of-week sprint
+  begins. So one small item in its own corner (the link-preview function), pushed quickly, no
+  e-mail (nothing urgent; the sprint reports tonight), no merge.
+- Every open product item waits for the owner, so the pick was the bottleneck, organizers: the
+  share button on an organizer profile and the new sign-up link hyveup.de/veranstalter both
+  showed the generic hyve up card in WhatsApp and iMessage.
+- What changed: shared organizer links show the organizer's name, logo (or an event photo) and
+  its next three events with dates; hyveup.de/veranstalter shows "hyve up für Veranstalter ·
+  Deine Events in München, kostenlos". Only preview bots are affected, people get the app as
+  before. The live check now also builds the Club N! card against the live database.
+- Checks: typecheck, lint, 315 unit tests (6 new), 85 database tests, 18 social tests, web
+  export, smoke 21/21.
+- Next: live with the next merge; owner check then: paste hyveup.de/veranstalter into a WhatsApp
+  chat with yourself.
+- Owner: nothing new.
+
 ## 2026-11-27 (growth run, late firing 19:56, Friday)
 
 - The scheduler started the 04:17 growth task at 19:56, right after the 19:30 product run and
