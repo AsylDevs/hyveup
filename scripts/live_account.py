@@ -647,7 +647,9 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
             raise AssertionError('deal not saved')
         await pg.goto(base + '/profil')
         await expect_text(pg, f'Live-Check Firma {tag} Event', 20000)
-        await expect_text(pg, 'Ihre Events wurden 0× gespeichert', 20000)
+        # "Ihre Events wurden [0× aufgerufen, ]0× gespeichert und 0 Voucher geholt." (views since 27 Nov)
+        await expect_text(pg, 'Ihre Events wurden', 20000)
+        await expect_text(pg, '0× gespeichert und 0 Voucher geholt', 20000)
         return 'event with a deal under the organizer, numbers on the company Profil'
 
     async def company_delete(pg):

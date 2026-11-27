@@ -202,9 +202,20 @@ def db_checks():
         s, b = call('POST', f'/rest/v1/rpc/{fn}', args)
         if s == 0 or (isinstance(b, dict) and b.get('code') == 'PGRST202'):
             missing.append(fn)
-    report(not missing, 'every database function of the migrations exists',
-           f'missing: {", ".join(missing)} (a migration did not reach the live database)' if missing
-           else f'{len(FUNCTIONS)} functions')
+    # Migrations reach the live database only with the merge into main, so on another branch
+    # (a push to nightly) a function of a new migration is expected to be missing: a warning there,
+    # a failure on main and in the daily run.
+    branch = os.environ.get('GITHUB_REF_NAME', 'main')
+    if missing and branch != 'main':
+        text = f'missing: {", ".join(missing)} (expected on {branch} until its migrations are merged into main)'
+        print(f'note  every database function of the migrations exists: {text}', flush=True)
+        if ON_GITHUB:
+            print(f'::warning title=Live check::{text[:900]}', flush=True)
+        results.append((True, 'every database function of the migrations exists (new ones wait for the merge)', text))
+    else:
+        report(not missing, 'every database function of the migrations exists',
+               f'missing: {", ".join(missing)} (a migration did not reach the live database)' if missing
+               else f'{len(FUNCTIONS)} functions')
 
     def waitlist_fn():
         s, b = call('POST', '/functions/v1/waitlist', {'action': 'live-check'})
