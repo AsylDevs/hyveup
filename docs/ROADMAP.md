@@ -954,6 +954,8 @@ posted or sent to third parties by the nightly runs.
       purple line with heart/ticket icons on each event card. And the Erstelle "Feed" field
       (2026-10-22): once a file is picked the row says "Bild/Video ausgewählt ✓" with a cross to
       remove it, and a muted line below explains where it shows and the video limits.
+      And the feed's sound button (2026-11-27): a white speaker icon (crossed out while muted)
+      under share in Entdecke, only on pages with a video.
       And the Erstelle "Adresse" suggestions (2026-10-23): a white list under the field, one row
       per place with a purple pin, the name in medium and the address muted below.
       And the profile picture / logo (2026-10-24): on "Profil bearbeiten" the grey circle shows
