@@ -619,6 +619,11 @@ async def flow_company_signup(pg, base):
     await pg.goto(base + '/register/role')
     await expect_text(pg, 'Profil anlegen', 15000)
     await click_text(pg, 'Unternehmen')
+    await expect_text(pg, 'Kontaktdaten')
+    # The link for organizer mails opens the same step directly, in a fresh tab without history.
+    await pg.goto(base + '/veranstalter')
+    await expect_path(pg, '/register/contact', 15000)
+    await expect_text(pg, 'Kontaktdaten')
     await fill(pg, 'Name der Veranstaltungsorganisation', 'Kulturkeller')
     await fill(pg, 'Telefonnummer', '089 123456')
     await fill(pg, 'Adresse', 'Tegernseer Landstraße 75, 81539 München')

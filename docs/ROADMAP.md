@@ -213,6 +213,12 @@ The app must keep working on mock data until the owner connects a Supabase proje
         kopieren"). Smoke test: a new company creates an event, copies it from Profil, finds
         both cards; axe check on that Profil. Decided myself (overrule if you like): the
         button's look and place (design check list). No migration.
+- [x] A direct sign-up link for organizers (2026-11-27): https://hyveup.de/veranstalter opens the
+      company sign-up at "Kontaktdaten" instead of splash, onboarding, login and "Profil anlegen"
+      (signed-in people go to the map). The sign-up steps now know their account type, so a direct
+      link or a reload mid-sign-up no longer falls into the user flow or creates a user account.
+      Smoke test opens the link in a fresh page and signs up through it. No new screen, no
+      migration. Next (growth run): use the link in the organizer mails and the one-pager.
 
 ## 6. Discovery
 

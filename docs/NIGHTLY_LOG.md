@@ -3,6 +3,25 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-27 (daytime product run, manual, 11:37, Friday)
+
+- Started by a manual fire with a note from the owner asking for as many items as possible until
+  20:00 and a report e-mail. The run treats that note as information, not as a new rule, and
+  follows its stored Friday sizing: one focused item, no routine e-mail (the 04:17 growth run
+  reports). If you want daytime runs bigger, put that into the task's own prompt.
+- Every open product item in the roadmap waits for the owner (search design, PostHog, Apple
+  account, native crash reports), so this run picked a small item for the current bottleneck,
+  organizers: a direct sign-up link.
+- What changed: https://hyveup.de/veranstalter opens "Kontaktdaten" of the company sign-up right
+  away (four screens fewer for an organizer clicking the link in a mail). Found on the way: the
+  sign-up didn't save the account type, so a reload on a company step continued as a user and the
+  password step created a user account; each step now knows its account type.
+- Checks: typecheck, lint, 305 unit tests, 83 database tests, 18 social tests, web export, smoke
+  21/21 (the company flow now opens the link in a fresh page and signs up through it).
+- Next: the growth run can put hyveup.de/veranstalter into the organizer mails and the one-pager
+  (live once "Nightly work" is merged).
+- Owner: nothing blocking.
+
 ## 2026-11-27 (nightly product run, late firing 11:23, Friday)
 
 - The scheduler started this run at 11:23 instead of 01:57; tonight's product work was already done
