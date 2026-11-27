@@ -4,6 +4,7 @@ import { photoSource } from '@/api/photo';
 import {
   ApiError,
   type Backend,
+  type ClientError,
   type DealClaim,
   type EventQuery,
   type HiddenList,
@@ -134,6 +135,9 @@ function inBounds(event: HyveEvent, bounds: NonNullable<EventQuery['bounds']>) {
   const { latitude, longitude } = event.coordinate;
   return latitude <= bounds.north && latitude >= bounds.south && longitude <= bounds.east && longitude >= bounds.west;
 }
+
+/** Error reports the mock received (newest last, at most 20). */
+export const mockErrors: ClientError[] = [];
 
 export function createMockBackend(): Backend {
   let cache: MockData | null = null;
@@ -542,6 +546,14 @@ export function createMockBackend(): Backend {
         if (hidden) ids.add(id);
         else ids.delete(id);
         await save({ ...data, hidden: { ...data.hidden, [profile.id]: { ...saved, [key]: [...ids] } } });
+      },
+    },
+
+    errors: {
+      // On the device there is no one to tell: keep the last few in memory (tests read them).
+      async report(error) {
+        mockErrors.push(error);
+        if (mockErrors.length > 20) mockErrors.shift();
       },
     },
   };

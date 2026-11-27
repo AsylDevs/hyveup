@@ -18,6 +18,7 @@ organizers can read the offer and put themselves on the waitlist.
 | `organizers.md` | 30 München organizers (clubs, bars, student groups, workshop studios) with priority, public website, one current event where it could be checked, a deal idea and a status column | Who to contact first, in which order |
 | `organizers-2.md` | List 2: 30 more organizers (bars with quiz/karaoke/open mic, comedy and culture spaces, workshops, student groups), ten with a dated December hook, a send plan for 30 Nov – 4 Dec and a personal first line for each | The backup if fewer than 5 of list 1 say yes by 30 Nov (from 30.11.2026) |
 | `round-4.md` | Round 4: list 2's first ten written out in full (four in English: Shamrock, Bake This, Medium Rare, ESN MESA) plus four student groups asking about January and the summer semester; send plan 30 Nov – 4 Dec | Copy, check one line, send (from 30.11.2026) |
+| `restart.md` | Restart from the hyveup.de mailbox: new signature, a follow-up that explains the new address, the order for the first three sending days, dated sentences re-checked on 27.11. | When the mailbox is set up (planned 2.12.2026) |
 
 ## The offer (Phase 1, Nov 2026 – Jan 2027)
 

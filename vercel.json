@@ -5,15 +5,52 @@
   "outputDirectory": "dist",
   "devCommand": "expo",
   "cleanUrls": true,
-  "rewrites": [{ "source": "/:path*", "destination": "/" }],
+  "rewrites": [
+    {
+      "source": "/event/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview|Pinterest|redditbot|Snapchat|Iframely|Embedly|vkShare|Mastodon|Bluesky|Applebot).*"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "web"
+        }
+      ],
+      "destination": "/api/event-preview?id=:id"
+    },
+    {
+      "source": "/:path*",
+      "destination": "/"
+    }
+  ],
   "headers": [
     {
       "source": "/_expo/static/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
       "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
-  ]
+  ],
+  "functions": {
+    "api/event-preview.js": {
+      "maxDuration": 10
+    }
+  }
 }

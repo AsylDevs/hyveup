@@ -108,6 +108,11 @@ describe('mapping Supabase rows', () => {
     expect(hhmm('09:30:00')).toBe('09:30');
   });
 
+  it('reads the event website, and leaves it out when empty', () => {
+    expect(eventFromCard(card({ website: 'https://tickets.example.de/x' }), URL).website).toBe('https://tickets.example.de/x');
+    expect(eventFromCard(card({ website: null }), URL)).not.toHaveProperty('website');
+  });
+
   it('builds the profile, with the organizer for companies', () => {
     const row = { id: 'u1', account_type: 'company' as const, first_name: 'Club N!', last_name: '', username: null, bio: '', city: 'München' };
     const org = { id: 'o1', name: 'Club N!', phone: '0731', email: 'info@club-n.de', address: null, logo_url: null, verification_status: 'pending' as const };
@@ -460,7 +465,9 @@ describe('copying an own event on Supabase', () => {
     expect(calls.indexOf(feed)).toBeLessThan(calls.findIndex((c) => c[0] === 'from' && c[1] === 'events'));
     expect(calls).toContainEqual(['insert', { event_id: newId, url: cover[3], position: 0 }]);
     expect(calls).toContainEqual(['insert', { event_id: newId, url: feed[3], kind: 'video', position: 100 }]);
-    expect(calls.find((c) => c[0] === 'insert' && (c[1] as { title?: string }).title)?.[1]).not.toHaveProperty('copyMediaFrom');
+    const row = calls.find((c) => c[0] === 'insert' && (c[1] as { title?: string }).title)?.[1];
+    expect(row).not.toHaveProperty('copyMediaFrom');
+    expect(row).toHaveProperty('website', null);
   });
 
   it('takes a new cover and no feed when they were changed, and reuses bundled photos', async () => {
@@ -693,7 +700,21 @@ describe('lazy Supabase backend', () => {
     const api = lazyBackend('supabase', async () => createSupabaseBackend(URL, 'key', client));
     await api.reports.send({ target: 'event', id: 'e1', reason: 'scam' });
     expect(calls).toContainEqual(['rpc', 'report_content', expect.objectContaining({ p_target_id: 'e1' })]);
-    expect(Object.keys(api).sort()).toEqual(['auth', 'deals', 'events', 'hidden', 'kind', 'likes', 'organizers', 'reports']);
+    expect(Object.keys(api).sort()).toEqual(['auth', 'deals', 'errors', 'events', 'hidden', 'kind', 'likes', 'organizers', 'reports']);
+  });
+
+  it('sends error reports anonymously and never throws', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null }, { user: null });
+    const api = lazyBackend('supabase', async () => createSupabaseBackend(URL, 'key', client));
+    await api.errors.report({ message: 'boom', route: '/karte', platform: 'web', appVersion: '1.0.0', fatal: true });
+    expect(calls).toContainEqual([
+      'rpc',
+      'report_client_error',
+      { p_message: 'boom', p_stack: null, p_route: '/karte', p_platform: 'web', p_app_version: '1.0.0', p_fatal: true },
+    ]);
+    const broken = { ...client, rpc: () => Promise.reject(new Error('offline')) } as unknown as typeof client;
+    const offline = createSupabaseBackend(URL, 'key', broken);
+    await expect(offline.errors.report({ message: 'x', platform: 'ios', fatal: false })).resolves.toBeUndefined();
   });
 });
 
@@ -748,6 +769,28 @@ describe('profile picture and logo on Supabase', () => {
     expect(calls.some(([name]) => name === 'update')).toBe(false);
     const signedOut = fakeClient({ data: null, error: null });
     await expect(createSupabaseBackend(URL, 'key', signedOut.client).auth.setPhoto(null)).rejects.toMatchObject({ code: 'not_signed_in' });
+  });
+});
+
+describe('company sign-up on Supabase', () => {
+  const verifying = (type: 'user' | 'company') => {
+    const row = { id: 'u1', account_type: type, first_name: 'Kim', last_name: '', username: null, bio: '', city: 'München' };
+    const organizer = { id: 'o1', owner_id: 'u1', name: 'Bar Test', phone: null, email: null, address: null, logo_url: null, verification_status: 'pending' };
+    const fake = fakeClient({ data: null, error: null }, null, {}, { tables: { profiles: { data: row, error: null }, organizers: { data: organizer, error: null } } });
+    (fake.client.auth as unknown as { verifyOtp: () => Promise<unknown> }).verifyOtp = async () => ({
+      data: { user: { id: 'u1', email: 'kim@bar-test.de' } },
+      error: null,
+    });
+    return fake;
+  };
+
+  it('asks report-notify to tell the owner about a new company, not about people', async () => {
+    const company = verifying('company');
+    await createSupabaseBackend(URL, 'key', company.client).auth.verifySignUp('kim@bar-test.de', '123456');
+    expect(company.calls.filter((c) => c[0] === 'invoke')).toEqual([['invoke', 'report-notify', { body: {} }]]);
+    const person = verifying('user');
+    await createSupabaseBackend(URL, 'key', person.client).auth.verifySignUp('kim@bar-test.de', '123456');
+    expect(person.calls.filter((c) => c[0] === 'invoke')).toEqual([]);
   });
 });
 

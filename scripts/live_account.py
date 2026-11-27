@@ -23,9 +23,16 @@ each new report, but if that call is lost (no connection, app closed) the report
 next one. So once a day, right after signing up, the person's session asks the function to send
 whatever is waiting; it e-mails the owner only if there is something (each report once), and the
 check confirms that nothing is left unsent.
+
+Numbers: before the throwaway accounts are made, the week's numbers are printed (and on GitHub
+written as the notice "Live numbers"): people and companies, new people, companies waiting for
+verification, real upcoming events, saves and vouchers of the last 7 days, confirmed waitlist
+entries, app errors of the last 24 hours with the most frequent messages (`client_errors`). Counts
+only, read-only; they never fail the check.
 """
 import asyncio
 import datetime
+from collections import Counter
 import json
 import os
 import secrets
@@ -100,6 +107,17 @@ class Admin:
         if s != 200:
             raise AssertionError(f'{table}: HTTP {s} {str(b)[:200]}')
         return b
+
+    def count(self, table, query=''):
+        """Number of rows matching a PostgREST filter, or None when the table can't be read."""
+        req = urllib.request.Request(
+            f'{self.url}/rest/v1/{table}?select=*&limit=1' + (f'&{query}' if query else ''), method='HEAD',
+            headers={'apikey': self.key, 'Authorization': f'Bearer {self.key}', 'Prefer': 'count=exact'})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as res:
+                return int((res.headers.get('Content-Range') or '*/0').split('/')[-1])
+        except (urllib.error.HTTPError, urllib.error.URLError, ValueError):
+            return None
 
     def generate_link(self, body):
         s, b = self.call('POST', '/auth/v1/admin/generate_link', body)
@@ -189,6 +207,50 @@ async def until(fn, what, timeout=10):
 
 # ---------- The flows ----------
 
+def numbers(admin, now=None):
+    """The week's numbers on the live project, as (label, value) pairs (None: couldn't be read)."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    week = (now - datetime.timedelta(days=7)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    day = (now - datetime.timedelta(days=1)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    today = now.strftime('%Y-%m-%d')
+    c = admin.count
+    return [
+        ('people', c('profiles', 'account_type=eq.user')),
+        ('new people (7 days)', c('profiles', f'account_type=eq.user&created_at=gte.{week}')),
+        ('companies', c('profiles', 'account_type=eq.company')),
+        ('companies waiting for verification', c('organizers', 'owner_id=not.is.null&verification_status=eq.pending')),
+        ('real upcoming events', c('events', f'created_by=not.is.null&starts_on=gte.{today}')),
+        ('saves (7 days)', c('likes', f'created_at=gte.{week}')),
+        ('vouchers claimed (7 days)', c('voucher_claims', f'claimed_at=gte.{week}')),
+        ('waitlist confirmed', c('waitlist', 'confirmed_at=not.is.null')),
+        ('app errors (24 hours)', c('client_errors', f'created_at=gte.{day}')),
+    ]
+
+
+def top_errors(admin, now=None, limit=3):
+    """The most frequent app error messages of the last 24 hours (client_errors), newest data first."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    day = (now - datetime.timedelta(days=1)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    try:
+        rows = admin.rows('client_errors', f'created_at=gte.{day}&select=message,route&order=created_at.desc&limit=200')
+    except AssertionError:
+        return []
+    counts = Counter(f"{r['message'][:120]} ({r.get('route') or '?'})" for r in rows)
+    return counts.most_common(limit)
+
+
+def print_numbers(admin):
+    """Prints the numbers, on GitHub also as a notice the nightly runs read with the annotations."""
+    pairs = numbers(admin)
+    text = '; '.join(f"{label}: {'?' if value is None else value}" for label, value in pairs)
+    errors = top_errors(admin)
+    if errors:
+        text += ' | top errors: ' + '; '.join(f'{n}× {msg}' for msg, n in errors)
+    print(f'numbers: {text}', flush=True)
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        print(f'::notice title=Live numbers::{text}'[:4000], flush=True)
+
+
 async def run(browser, base, url, token, party_id, report, shots_dir='live-shots'):
     """Walks the signed-in flows with a throwaway account; `report(ok, name, detail)` gets each step."""
     try:
@@ -201,6 +263,12 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
     swept = await asyncio.to_thread(admin.sweep)
     if swept:
         print(f'removed {swept} throwaway account(s) left by earlier runs', flush=True)
+
+    # Before the throwaway accounts exist, so they don't count. Read-only; never fails the check.
+    try:
+        print_numbers(admin)
+    except Exception as e:  # noqa: BLE001
+        print(f'numbers skipped: {type(e).__name__}: {e}'[:300], flush=True)
 
     tag = secrets.token_hex(4)
     email = f'{EMAIL_PREFIX}{tag}@{EMAIL_DOMAIN}'
@@ -289,11 +357,33 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
         except urllib.error.HTTPError as e:
             return e.code, e.read().decode(errors='replace')[:200]
 
+    def waiting_companies():
+        """Pending companies the owner wasn't told about (None while the migration isn't live)."""
+        try:
+            told = {r['organizer_id'] for r in admin.rows('company_notifications', 'select=organizer_id')}
+        except AssertionError:
+            return None
+        pending = admin.rows('organizers', 'owner_id=not.is.null&verification_status=eq.pending&select=id,name')
+        return [o for o in pending if o['id'] not in told and not o['name'].startswith('Live-Check Firma')]
+
+    async def unsent_companies():
+        """Asks report-notify to mail waiting companies too; '' when there was nothing to do."""
+        waiting = await asyncio.to_thread(waiting_companies)
+        if not waiting:
+            return ''
+        token = await asyncio.to_thread(session_token)
+        status, body = await asyncio.to_thread(call_report_notify, token)
+        left = [o for o in (await asyncio.to_thread(waiting_companies) or []) if o['id'] in {w['id'] for w in waiting}]
+        if status != 200 or left:
+            raise AssertionError(f'{len(left)} of {len(waiting)} new company account(s) not e-mailed to the owner '
+                                 f'(report-notify: HTTP {status} {body})')
+        return f'; e-mailed {len(waiting)} new company account(s) that were waiting'
+
     async def unsent_reports(pg):
         query = 'notified_at=is.null&status=eq.open&select=id,created_at&order=created_at'
         waiting = await asyncio.to_thread(admin.rows, 'reports', query)
         if not waiting:
-            return 'no report waiting for its e-mail'
+            return 'no report waiting for its e-mail' + await unsent_companies()
         if not ANON_KEY:
             raise AssertionError(f'{len(waiting)} report(s) not e-mailed yet, and no public key to ask report-notify')
         token = await asyncio.to_thread(session_token)
@@ -306,7 +396,7 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
             raise AssertionError(f'{len(left)} of {len(waiting)} waiting report(s) still not e-mailed '
                                  f'(report-notify: sent {body.get("sent")}, failed {body.get("failed")})')
         oldest = min(r['created_at'] for r in waiting)[:16].replace('T', ' ')
-        return f'e-mailed {body.get("sent")} report(s) that were waiting (oldest from {oldest} UTC)'
+        return f'e-mailed {body.get("sent")} report(s) that were waiting (oldest from {oldest} UTC)' + await unsent_companies()
 
     async def like(pg):
         await pg.goto(base + '/entdecke')
@@ -578,7 +668,7 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
     steps = [
         ('signed in: sign-up with the e-mail code', sign_up),
         # Soft: a failure here is reported but doesn't skip the steps after it.
-        ('signed in: no report left without its e-mail to the owner', unsent_reports, 'soft'),
+        ('signed in: no report or new company left without its e-mail to the owner', unsent_reports, 'soft'),
         ('signed in: like an event', like),
         ('signed in: claim a voucher', voucher),
         ('signed in: Erstelle with a cover photo', create_event),

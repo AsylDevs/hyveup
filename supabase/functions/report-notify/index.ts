@@ -1,4 +1,5 @@
-// Edge Function "report-notify": e-mails the owner about new reports ("Melden"; logic in handler.ts).
+// Edge Function "report-notify": e-mails the owner about new reports ("Melden") and new company
+// accounts waiting for verification (logic in handler.ts).
 // Deployed by .github/workflows/supabase-functions.yml with JWT verification on (the app calls it
 // with the signed-in person's session), using these secrets:
 //   SMTP_USER, SMTP_PASS, SMTP_SENDER_EMAIL  Brevo SMTP login and sender (same as the waitlist)
@@ -10,7 +11,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import nodemailer from 'npm:nodemailer@6.10.1';
 
-import { defaultAllowedOrigin, handle, type Mail, type PendingReport } from './handler.ts';
+import { defaultAllowedOrigin, handle, type Mail, type PendingCompany, type PendingReport } from './handler.ts';
 
 const env = (name: string, fallback = '') => Deno.env.get(name) || fallback;
 
@@ -68,6 +69,15 @@ Deno.serve((request) =>
     release: async (ids) => {
       const { error } = await supabase.rpc('release_report_notifications', { p_ids: ids });
       if (error) throw new Error(`release_report_notifications: ${error.message}`);
+    },
+    claimCompanies: async (limit) => {
+      const { data, error } = await supabase.rpc('claim_company_notifications', { p_limit: limit });
+      if (error) throw new Error(`claim_company_notifications: ${error.message}`);
+      return (data ?? []) as PendingCompany[];
+    },
+    releaseCompanies: async (ids) => {
+      const { error } = await supabase.rpc('release_company_notifications', { p_ids: ids });
+      if (error) throw new Error(`release_company_notifications: ${error.message}`);
     },
     sendMail: (mail) => {
       const apiKey = env('BREVO_API_KEY');

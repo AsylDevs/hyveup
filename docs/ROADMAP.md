@@ -143,6 +143,53 @@ The app must keep working on mock data until the owner connects a Supabase proje
       uploaded files. Only the creator sees the pencil (sample events have none). No migration
       needed: the database already allowed this (now covered by 2 more database tests).
 
+- [x] The event's "Website" is saved and shown (2026-11-26). Erstelle always had the field (Figma),
+      but the app dropped what was typed, while the partner onboarding asks organizers for
+      their ticket link. Now it is checked ("club-n.de/tickets" becomes https://…, anything that
+      isn't an http(s) link gets "Bitte gib einen gültigen Link an …"), saved (`events.website`
+      existed), filled in again in Bearbeiten and copies, and shown on the event page as a
+      "Website" section with the host name ("eventim.de") that opens the link. Only http(s) links
+      are opened; migration `20261126200000_event_website_check` refuses anything else in the
+      database too (2 database tests). `src/lib/website.ts` (6 unit tests), 2 Supabase tests;
+      smoke: a wrong link is refused, the right one shows on the page and in the edit form.
+      Decided myself (overrule if you like): the section's place (after Preis) and look, a plain
+      underlined link (design check list).
+- [x] "Feedback senden" in Profil (2026-11-26), for the Play closed-test testers and the first
+      users (Phase 2 wants 10 feedback calls): opens an e-mail to the address in the Impressum,
+      subject "Feedback zur hyve up App", "Was ist dir aufgefallen? Was fehlt dir?" ("Sie" for
+      companies) and the app version and platform at the bottom. The footer's "Version 1.0" now
+      shows the real build ("1.0.0+abc1234", previews "-preview"). `src/lib/feedback.ts` (2 unit
+      tests); smoke checks the mail opens. When the hyveup.de mailbox exists, change `company.email`
+      in `src/content/legal.ts` (Impressum and feedback follow). Decided myself: the entry's place
+      (after Meine Events; design check list).
+- [x] Link previews (2026-11-26, step 1 of 2): a shared hyveup.de link showed no picture or text in
+      WhatsApp, Instagram or iMessage. `public/index.html` now has Open Graph and Twitter tags
+      ("hyve up · Was geht heute in München?", one line, `public/og-image.jpg` 1200×630 cut from
+      the Play feature graphic), the same card for every page. Step 2, later: a card per event
+      (title, date, photo) through a small Vercel function on `/event/:id`.
+  - [x] Step 2, a card per event (2026-11-27): a shared `hyveup.de/event/<id>` link now shows the
+        event's own title ("The Party · hyve up"), "Sa, 28. Nov. · 22:00 Uhr · Club N!, Schwabing
+        · Deal: Freigetränk · tagline" and its first photo (sample events start with
+        "Beispiel-Event"). Only preview bots (WhatsApp, iMessage, Telegram, Instagram/Facebook,
+        Slack, Discord, LinkedIn, Teams …, matched by user agent in `vercel.json`) go to the Vercel
+        function `api/event-preview.js`; people get the app exactly as before (`?web=1` always
+        skips it), so a failure can at worst bring back the generic card. Reads `event_cards`
+        with the public key (3 s timeout, cached 10 minutes at Vercel's edge, `noindex`); the
+        app's four photos are copied to `/og/` at build time. 19 unit tests (texts, escaping,
+        fallbacks, which user agents count as bots); the daily live check runs the same code
+        against the live database. Live with the next merge; until then the preview link needs
+        the Vercel login, which bots don't have. Owner check after the merge: paste an event link
+        into a WhatsApp chat with yourself.
+- [x] "In Kalender eintragen" on the event page (2026-11-27): a found event should land in the
+      person's calendar, not only in hyve up's saved list. The web version (hyveup.de, testers)
+      downloads an .ics file (iPhone Safari offers "Hinzufügen", Android and computers open their
+      calendar app), in München time with its own time-zone block, an end after midnight on the
+      next day, three hours when there's no end, title, place, tagline and the event's link.
+      Android opens Google Calendar's filled-in "new event" page; iOS shares the .ics file
+      (Kalender takes it; check on the first iOS build). Hidden once the event is over. Works on
+      mock data, nothing leaves the device. `src/lib/calendar.ts` (7 unit tests), smoke test
+      downloads and checks the file. Decided myself (overrule if you like): the link's place and
+      style (design check list). No migration; phones get it with the next native build.
 - [x] Copy an own event as a new one (2026-11-09), for the weekly nights bars and clubs run (Phase 1:
       organizers should post their next weeks in a minute). "Als neues Event kopieren" in Event
       bearbeiten opens the form filled with the event, dated the same weekday one week later (or the
@@ -207,6 +254,27 @@ The app must keep working on mock data until the owner connects a Supabase proje
         function returns no past events.
         When the samples are no longer needed: remove them and unschedule the job
         (`select cron.unschedule('move-sample-events')`).
+- [x] Sample events labelled as examples on the live site (2026-11-26). Since 18 Nov real people
+      sign up on hyveup.de, and the nine demo events (real addresses like Leopoldstraße 50 or the
+      Olympiapark, vouchers like "Freigetränk") looked like real nights out. Decided myself
+      (overrule if you like): label them instead of hiding them, because there are no partner
+      events yet and an empty map would look dead to the closed-test users and to organizers we
+      pitch. Every event without a creator (`created_by is null`: the seed, same rule as
+      `move_sample_events`) gets a dark "Beispiel" pill on its photo (map card, Heute, Popular,
+      Event of the day, organizer lists, the feed) and a soft-purple note on its page: "Beispiel-
+      Event. So sieht ein Event auf hyve up aus. Dieses findet nicht statt: Die ersten Münchner
+      Veranstalter sind bald dabei." The voucher sheet adds "Beispiel-Deal: … An der Tür gilt
+      dieser Code nicht." Claiming still works, so people can try the flow (and the live check
+      keeps claiming one). `src/lib/sample.ts` (3 unit tests); smoke test checks the note on a
+      sample event and its absence on a posted one. No migration. Design check list: the pill and
+      the note. Next, once about 10 partner events are live: delete the samples
+      (`delete from events where created_by is null`, then `select cron.unschedule('move-sample-events')`)
+      and adjust the live check, which uses the sample "The Party".
+  - [x] Real events first (2026-11-26): Entdecke's feed and the list's "Heute" and "Demnächst"
+        show posted events before the samples (each in date order; `realFirst`, 1 unit test), so
+        the first partners' nights don't hide between the examples. The map, "Popular" and
+        "Event of the day" are unchanged (by place / editorial flags). Smoke: a new event is the
+        feed's first page.
 - [x] Likes saved per user, and a place to find them again (2026-10-29). Likes were already saved
       with the account (`likes` table / mock), but nobody could see what they had saved, and a
       claimed voucher's code was only on the event page. New screen Profil → "Gespeichert &
@@ -314,10 +382,46 @@ The app must keep working on mock data until the owner connects a Supabase proje
       Decided myself (overrule if you like): the link's wording and place, saving needs an
       account (instead of saving on the device and moving it at login), the prompts' look
       (design check list). Later: keep a guest's saves and move them into the account at sign-up.
+  - [x] Keep a guest's saves (2026-11-26). The heart in Entdecke now works without an account:
+        the save stays on the device (survives a restart) and moves into the account at login or
+        sign-up (`keepGuestSaves` in the store; saving one the account already has is fine, a
+        failed one is dropped). The guest Profil says "Du hast 2 Events gemerkt. Melde dich an
+        oder registriere dich, damit sie in deinem Konto bleiben." Reminders still need the
+        account (no permission prompt for guests). This replaces the 18 Nov decision "saving needs
+        an account": a first visitor from a Reel can now collect events before signing up, and
+        the sign-up keeps them. Datenschutz section 10 says so. 2 store tests, 2 unit tests; the
+        smoke guest flow saves, sees the count, logs in and finds the event in "Gespeichert &
+        Voucher"; "Zurück ohne Anmeldung" is now tested in the voucher flow. No migration.
 - [ ] Push notifications from the server (an organizer changes or cancels an event, a new event
       from an organizer you follow): needs push tokens, APNs/FCM keys and a server sender, so
       after the Apple Developer account.
-- [ ] Error reporting (Sentry).
+- [x] Error reporting (2026-11-26), without Sentry. Decided myself (overrule if you like): our
+      own small reporter into Supabase instead of Sentry, because it works today without an
+      account for the owner, a new contract or a new processor in the Datenschutz, and the free
+      Sentry plan would add a US company for a handful of beta users. A screen that crashes now
+      shows "Hier ist etwas schiefgelaufen. … Erneut versuchen" (root `ErrorBoundary`, load-error
+      style, design check list) instead of a blank page, and is reported; uncaught script errors
+      and rejected promises (web) and the global JS handler (iOS/Android) are reported too. Each
+      report: message and stack, the path without query, platform, version "1.0.0+<commit>-<env>"
+      (`EXPO_PUBLIC_BUILD` from `scripts/vercel-build.sh`), crashed or not, signed in or not.
+      Never who: e-mails, long numbers, tokens and `user:` ids are scrubbed in the app; no user id
+      or IP in the table. Network errors and browser-extension noise are skipped; each error once,
+      at most 10 per app start. Migration `20261126190000_client_errors` (table closed to everyone
+      but the service role; `report_client_error()` for anon and signed-in; at most 200 a day and
+      20 per message, kept 14 days; 4 database tests). `src/lib/errorReport.ts` (7 unit tests), 1
+      Supabase test. Datenschutz section 5 says so. The mock keeps the last 20 in memory. Live with
+      the next merge (until then the call fails silently). Read them in the Supabase SQL editor:
+      `select created_at, message, route, platform, app_version, fatal from client_errors order by created_at desc limit 50;`
+  - [x] The live check prints the numbers (2026-11-26): before its throwaway accounts exist, the
+        signed-in part writes a notice "Live numbers" (people, new people in 7 days, companies,
+        companies waiting for verification, real upcoming events, saves and vouchers in 7 days,
+        confirmed waitlist, app errors in 24 hours with the top 3 messages). Counts only, never
+        fails the check; "?" while a table isn't live. Read it with
+        `gh api repos/AsylDevs/hyveup/check-runs/<live job id>/annotations`. The nightly report
+        can quote it under Progress.
+  - [ ] After the merge: add `report_client_error` and `claim_company_notifications` to `FUNCTIONS` in `scripts/live_check.py`.
+  - [ ] Later, with the store builds: Sentry (or the same reporter) for native crashes, which a
+        JS handler can't catch.
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:
@@ -376,6 +480,19 @@ The app must keep working on mock data until the owner connects a Supabase proje
         report no longer waits for the next one. The daily "Live check" asks `report-notify`, with
         its throwaway person's session, to send whatever is waiting, and fails if anything stays
         unsent. It mails only when something waits (each report once). No migration, no new secret.
+- [x] New company accounts reach the owner (2026-11-26). A company that signs up waits as
+      "pending" until the owner verifies it, but nothing told the owner (the live numbers show 2
+      companies waiting). Now, after a company's sign-up, the app asks `report-notify` to mail
+      what's new; the function also sends "[hyve up] Neues Unternehmenskonto: <Name> (wartet auf
+      Verifizierung)" with name, contact person, e-mail, phone, address, the three steps to verify
+      (Supabase → organizers → verification_status) and a "Willkommen schreiben" button with a
+      ready German welcome ("Sie", asks for events and a deal); Antworten goes to the company.
+      Each company once (migration `20261126210000_company_notifications`, closed table and
+      service-role functions, 2 database tests); failed mails are given back; the live check's
+      throwaway companies are never mailed. The daily live check sends what a lost call left
+      waiting. Companies already waiting (the 2 today) are mailed on the first call after the
+      merge. 3 function tests, 1 Supabase test; Datenschutz section 4 says so. Live once
+      "Nightly work" is merged (migration and function deploy on `main`).
 - [x] Hidden events and blocks saved with the account, and a list in Profil to undo them.
       (2026-10-25) Table `hidden_content` (migration `20261025010000`, own rows only, at most 1000
       per person, removed with the account; 4 database tests). Hiding or blocking while signed in
@@ -477,6 +594,13 @@ posted or sent to third parties by the nightly runs.
       English line; DMs for Campus Runners and Köşk ("du"); student groups asked about January
       (beta) and April (launch). Bake This 8 Dec re-confirmed on yesticket. Send plan Mon 30 Nov –
       Fri 4 Dec. Next: round 5 (rest of list 2) in the week of 7 Dec if fewer than 8 yes by 4 Dec.
+- [x] Restart pack for the hyveup.de mailbox (`marketing/outreach/restart.md`), since outreach
+      from Gmail is paused (2026-11-26): new signature, a follow-up text for the five Round-2
+      organizers that explains the new address (a new sender can't reply in the Gmail thread),
+      the order for the first three sending days (Do 3.12.–Mo 7.12., max. 6 a day, both TUM
+      Fachschaften left out), and every dated sentence re-checked: STROM now names Extrabreit
+      (5.12.) and Mambo Kurt (12.12.), Rote Sonne and ISARNOISE without a date, ArtSpace moved to
+      Zentnerstraße 5. (2026-11-27) Next: on the first sending day, re-check round 4's dates.
 - [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
       answers to the likely questions and objections (user numbers, honest; cost later; "already on
       Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the
@@ -826,3 +950,14 @@ posted or sent to third parties by the nightly runs.
       right of each own event card, under the category badge. And the week line on the company
       Profil (2026-11-15): "Letzte 7 Tage: …" as a second muted line under the totals. And "Meine Events" for people (2026-11-16): a Profil row under "Gespeichert & Voucher" that opens the person's own organizer page (initials disc, name, "Events" with the numbers and copy buttons; empty: grey box "Du hast noch keine Events erstellt." with "Event erstellen"). And "Ohne Konto umsehen" (2026-11-18): a muted underlined link under "Neu hier? Registrieren!" on the login screen ("Zurück ohne Anmeldung" when the login was opened by a guest's tap, with a reason line instead of the usual subtitle); a guest's Erstelle and Profil show a centred title ("Erstelle dein Event", "Dein Profil"), a muted line, a purple "Anmelden" and an outline "Registrieren" (Profil with the legal links at the bottom). And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
       Club N!, Schwabing". Fine, or are there frames for these?
+      Added 2026-11-26 (evening product run): the "Beispiel" pill (dark, 78 % opacity, white
+      Rubik SemiBold 11, top left of each sample event's photo; in the feed above the white card)
+      and the soft-purple "Beispiel-Event" note with an info icon under the facts on the event page;
+      the purple "Du hast 1 Event gemerkt …" line on a guest's Profil; the crash screen ("Hier ist
+      etwas schiefgelaufen." with "Erneut versuchen", the load-error style); the event page's
+      "Website" section (an external-link icon and the host name, purple, underlined, after
+      Preis); "Feedback senden" in the Profil list after "Meine Events"; the footer's "Version
+      1.0.0+abc1234"; the link-preview card (`public/og-image.jpg`, from the feature graphic).
+      Added 2026-11-27 (product run): "In Kalender eintragen" on the event page, a purple
+      underlined link with a calendar-plus icon under the date, place and time (the Website
+      link's style); hidden once the event is over.

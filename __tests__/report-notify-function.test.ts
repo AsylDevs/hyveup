@@ -10,7 +10,9 @@ import {
   handle,
   reportMail,
   type Deps,
+  companyMail,
   type Mail,
+  type PendingCompany,
   type PendingReport,
 } from '../supabase/functions/report-notify/handler';
 
@@ -64,7 +66,7 @@ describe('report-notify function', () => {
     const { deps, mails, released, limits } = setup([report(), report({ id: 'b', target_type: 'organizer', target_id: 'o1', target_name: 'Club N!', reason: 'offensive' })]);
     const response = await handle(post(), deps);
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ status: 'ok', sent: 2, failed: 0 });
+    expect(await response.json()).toEqual({ status: 'ok', sent: 2, failed: 0, companies: 0, companiesFailed: 0 });
     expect(limits).toEqual([BATCH]);
     expect(released).toEqual([]);
     expect(mails.map((m) => m.subject)).toEqual([
@@ -79,14 +81,14 @@ describe('report-notify function', () => {
   it('works from the native apps (no Origin) and sends nothing when nothing is new', async () => {
     const { deps, mails } = setup([]);
     const response = await handle(post(null), deps);
-    expect(await response.json()).toEqual({ status: 'ok', sent: 0, failed: 0 });
+    expect(await response.json()).toEqual({ status: 'ok', sent: 0, failed: 0, companies: 0, companiesFailed: 0 });
     expect(mails).toEqual([]);
   });
 
   it('gives back the reports whose e-mail failed', async () => {
     const { deps, mails, released } = setup([report(), report({ id: 'b', target_name: 'Kaputt' })], { failFor: ['Kaputt'] });
     const response = await handle(post(), deps);
-    expect(await response.json()).toEqual({ status: 'ok', sent: 1, failed: 1 });
+    expect(await response.json()).toMatchObject({ status: 'ok', sent: 1, failed: 1 });
     expect(mails).toHaveLength(1);
     expect(released).toEqual([['b']]);
   });
@@ -143,5 +145,60 @@ describe('report e-mail', () => {
     expect(templates[0].body).toContain('das Event „The Party“');
     expect(templates[0].subject).toBe('Deine Meldung bei hyve up: The Party');
     expect(answerTemplates(report({ reporter_name: null }))[0].body).toMatch(/^Hallo,/);
+  });
+});
+
+describe('company e-mails', () => {
+  const company = (overrides: Partial<PendingCompany> = {}): PendingCompany => ({
+    organizer_id: '22222222-3333-4444-8555-666666666666',
+    name: 'Bar <Test>',
+    phone: '089 123',
+    address: 'Weg 1, 80331 München',
+    email: 'kim@bar-test.de',
+    contact_name: 'Kim Bar',
+    created_at: '2026-11-26T20:15:00Z',
+    ...overrides,
+  });
+
+  it('mails each new company once, after the reports, and gives back failed ones', async () => {
+    const { deps, mails } = setup([report()]);
+    const released: string[][] = [];
+    deps.claimCompanies = async () => [company(), company({ organizer_id: 'c2', name: 'Kaputt GmbH' })];
+    deps.releaseCompanies = async (ids) => {
+      released.push(ids);
+    };
+    const failing = { ...deps, sendMail: async (mail: Mail) => (mail.subject.includes('Kaputt') ? Promise.reject(new Error('smtp')) : deps.sendMail(mail)) };
+    const response = await handle(post(), failing);
+    expect(await response.json()).toEqual({ status: 'ok', sent: 1, failed: 0, companies: 1, companiesFailed: 1 });
+    expect(mails.map((m) => m.subject)).toEqual([
+      '[hyve up] Neue Meldung: Event „The Party“ (Betrug oder Spam)',
+      '[hyve up] Neues Unternehmenskonto: Bar <Test> (wartet auf Verifizierung)',
+    ]);
+    expect(released).toEqual([['c2']]);
+  });
+
+  it('keeps sending reports when the company part fails (older database)', async () => {
+    const { deps, mails } = setup([report()]);
+    deps.claimCompanies = async () => {
+      throw new Error('function does not exist');
+    };
+    const response = await handle(post(), deps);
+    expect(await response.json()).toMatchObject({ status: 'ok', sent: 1, companies: 0 });
+    expect(mails).toHaveLength(1);
+  });
+
+  it('has the contact data, the next steps and a welcome reply, escaped', () => {
+    const mail = companyMail(company(), { to: ['o@x.de'], appUrl: 'https://hyveup.de', dashboardUrl: 'https://supabase.com/dashboard/project/abc/editor' });
+    expect(mail.replyTo).toBe('kim@bar-test.de');
+    expect(mail.text).toContain('Telefon: 089 123');
+    expect(mail.text).toContain('verification_status');
+    expect(mail.text).toContain('Hallo Kim,');
+    expect(mail.text).toContain('https://hyveup.de/organizer/22222222-3333-4444-8555-666666666666');
+    expect(mail.html).toContain('Bar &lt;Test&gt;');
+    expect(mail.html).not.toContain('Bar <Test>');
+    expect(mail.html).toContain('Willkommen schreiben</a>');
+    const none = companyMail(company({ email: null, contact_name: null, phone: null }), { to: ['o@x.de'], appUrl: 'https://hyveup.de', dashboardUrl: 'x' });
+    expect(none.html).not.toContain('Willkommen schreiben</a>');
+    expect(none.text).toContain('Telefon: (keine)');
   });
 });

@@ -198,6 +198,24 @@ export interface HiddenApi {
   set(target: 'event' | 'organizer', id: string, hidden: boolean): Promise<void>;
 }
 
+/** An error the app met (a crashed screen, an uncaught script error), scrubbed of personal data. */
+export type ClientError = {
+  message: string;
+  stack?: string;
+  /** The screen's path without query string, e.g. "/event/<id>". */
+  route?: string;
+  platform: 'web' | 'ios' | 'android';
+  /** App version and build, e.g. "1.0.0+abc1234". */
+  appVersion?: string;
+  /** True when the error crashed a screen (the error screen was shown). */
+  fatal: boolean;
+};
+
+export interface ErrorsApi {
+  /** Sends an anonymous error report to the hyve up team. Never throws; drops it when that fails. */
+  report(error: ClientError): Promise<void>;
+}
+
 export type Backend = {
   kind: 'mock' | 'supabase';
   auth: AuthApi;
@@ -207,6 +225,7 @@ export type Backend = {
   deals: DealsApi;
   reports: ReportsApi;
   hidden: HiddenApi;
+  errors: ErrorsApi;
 };
 
 export type { CategoryId, Deal, FeedMedia, HyveEvent, Organizer };

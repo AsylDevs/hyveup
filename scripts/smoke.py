@@ -180,25 +180,30 @@ async def flow_guest(pg, base):
     # The choice survives a restart: the splash opens the map, not the login.
     await pg.goto(base + '/')
     await expect_path(pg, '/karte', 15000)
-    # Saving in the feed asks to log in, and the login leads back to the feed.
+    # Saving in the feed works without an account: the save stays on the device ...
     await pg.get_by_role('tab', name='Entdecke').click()
     await pg.wait_for_function(TOP_JS, arg=['[aria-label="Gefällt mir"]', None], timeout=15000)
     await click_top(pg, '[aria-label="Gefällt mir"]')
+    await pg.wait_for_timeout(300)
+    assert '/entdecke' in await pg.evaluate('location.pathname'), 'a guest\'s save opened the login'
+    # ... Profil counts it and says how to keep it ...
+    await pg.get_by_role('tab', name='Profil').click()
+    await expect_text(pg, 'Du hast 1 Event gemerkt.')
+    await shot(pg, 'guest-profile-saves')
+    # ... and logging in moves it into the account ("Gespeichert & Voucher").
+    await click_top(pg, 'div', 'Anmelden')
     await expect_path(pg, '/login')
-    await expect_text(pg, 'Melde dich an, um Events zu speichern und an sie erinnert zu werden.')
+    await expect_text(pg, 'Melde dich an, um Events zu speichern, Voucher zu sichern und eigene Events zu erstellen.')
     await shot(pg, 'guest-login')
-    await click_text(pg, 'Zurück ohne Anmeldung')
-    await expect_path(pg, '/entdecke')
-    # Wait until the login screen has gone and the feed's heart is on top again.
-    await pg.wait_for_function(TOP_JS, arg=['[aria-label="Gefällt mir"]', None], timeout=8000)
-    await click_top(pg, '[aria-label="Gefällt mir"]')
-    await expect_path(pg, '/login')
     await fill(pg, 'E-Mail', 'emma@hyve.de')
     await fill(pg, 'Passwort', 'secret123')
     await click_text(pg, 'Login')
-    await expect_path(pg, '/entdecke')
-    await pg.get_by_role('tab', name='Profil').click()
-    await expect_text(pg, 'Gespeichert & Voucher')
+    await expect_path(pg, '/profil')
+    await click_text(pg, 'Gespeichert & Voucher')
+    await expect_path(pg, '/saved')
+    await expect_text(pg, 'Gespeicherte Events')
+    await pg.goto(base + '/profil')
+    await expect_text(pg, 'Gespeichert & Voucher', 15000)
     # Logout ends the guest mode too: the next start shows the login.
     await click_text(pg, 'Logout')
     await expect_path(pg, '/login')
@@ -225,6 +230,13 @@ async def flow_user_tabs(pg, base):
     await shot(pg, 'feed')
     await pg.get_by_role('tab', name='Profil').click()
     await expect_text(pg, 'Datenschutz')
+    # "Feedback senden" opens a prefilled e-mail (caught here instead of leaving the page).
+    await expect_text(pg, 'Feedback senden')
+    await pg.evaluate("window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; }")
+    await click_top(pg, 'div', 'Feedback senden')
+    await pg.wait_for_timeout(300)
+    opened = await pg.evaluate('window.__opened.concat([location.href])')
+    assert any(u.startswith('mailto:') and 'Feedback' in u for u in opened), f'feedback mail not opened: {opened}'
     await shot(pg, 'profile')
     await click_text(pg, 'Nutzungsbedingungen')
     await expect_path(pg, '/info/nutzungsbedingungen')
@@ -266,6 +278,13 @@ async def flow_user_tabs(pg, base):
     # The backend keeps it: a reload (deep link to the event) still finds it.
     await pg.reload()
     await expect_text(pg, 'Smoke Test Event', 15000)
+    # Posted events come before the samples: it is the feed's first page.
+    await pg.goto(base + '/entdecke')
+    await pg.wait_for_function(
+        """() => [...document.querySelectorAll('div')].some(d => d.textContent === 'Smoke Test Event' && d.children.length === 0
+            && (r => r.width > 0 && r.top >= 0 && r.bottom <= innerHeight)(d.getBoundingClientRect()))""",
+        timeout=15000,
+    )
 
 
 async def flow_edit_delete_event(pg, base):
@@ -277,16 +296,26 @@ async def flow_edit_delete_event(pg, base):
     await fill_address(pg, 'Leopoldstraße 50')
     await fill(pg, 'Titel', 'Freigetränk')
     await fill(pg, 'Code', 'EDIT1')
+    # "Website": a link without https:// is completed; not a link is refused.
+    await fill(pg, 'Link', 'keine adresse')
+    await click_top(pg, 'div', 'Event erstellen')
+    await expect_text(pg, 'Bitte gib einen gültigen Link an')
+    await fill(pg, 'Link', 'tickets.example.de/edit-test')
     await click_top(pg, 'div', 'Event erstellen')
     await expect_path(pg, '/event/')
     event_path = await pg.evaluate('location.pathname')
+    await expect_text(pg, 'tickets.example.de')
+    assert await pg.get_by_label('Website öffnen: tickets.example.de').count() > 0, 'website link missing'
     # Own events show the pencil instead of "Melden".
     assert await pg.get_by_label('Melden').count() == 0, 'own event shows Melden'
+    # A posted event is real: no "Beispiel" note (sample events have one, see flow_voucher).
+    assert await pg.get_by_text('Beispiel-Event', exact=True).count() == 0, 'own event labelled as sample'
     await pg.get_by_label('Event bearbeiten').click()
     await expect_path(pg, '/event-edit/')
     await expect_text(pg, 'Änderungen speichern')
     title = pg.locator('input[placeholder="Titel..."] >> visible=true')
     assert await title.input_value() == 'Edit Test Event', 'edit form not filled'
+    assert await pg.locator('input[placeholder="Link"] >> visible=true').input_value() == 'https://tickets.example.de/edit-test', 'website not filled'
     assert await pg.locator('input[placeholder="Code"] >> visible=true').input_value() == 'EDIT1', 'deal code not filled'
     await title.fill('Edited Test Event')
     # Feed: a video (the promo clip) replaces the cover in Entdecke.
@@ -385,12 +414,28 @@ async def flow_voucher(pg, base):
     await expect_text(pg, hint, 15000)
     # The code is only shown after "Voucher sichern".
     assert await pg.get_by_text('drink up').count() == 0, 'voucher code visible before claiming'
+    # Sample events say they are examples, on the page and in the voucher sheet.
+    await expect_text(pg, 'Beispiel-Event')
+    # "In Kalender eintragen" downloads the event as an .ics file in München time.
+    async with pg.expect_download(timeout=8000) as dl_info:
+        await click_top(pg, '[aria-label="„The Party“ in den Kalender eintragen"]')
+    dl = await dl_info.value
+    assert dl.suggested_filename == 'the-party.ics', dl.suggested_filename
+    ics = open(await dl.path(), encoding='utf-8').read()
+    assert 'BEGIN:VEVENT' in ics and 'SUMMARY:The Party' in ics and 'DTSTART;TZID=Europe/Berlin:' in ics, ics[:300]
     await click_text(pg, hint)
     await expect_text(pg, 'Code nach dem Sichern')
+    await expect_text(pg, 'An der Tür gilt dieser Code nicht.')
     # Signed out, "Voucher sichern" opens the login with the reason and comes back afterwards.
     await click_text(pg, 'Voucher sichern')
     await expect_path(pg, '/login')
     await expect_text(pg, 'Melde dich an, um dir den Voucher zu sichern.')
+    # "Zurück ohne Anmeldung" goes back to the event; asking again opens the login again.
+    await click_text(pg, 'Zurück ohne Anmeldung')
+    await expect_path(pg, '/event/the-party')
+    await click_text(pg, hint)
+    await click_text(pg, 'Voucher sichern')
+    await expect_path(pg, '/login')
     await fill(pg, 'E-Mail', 'emma@hyve.de')
     await fill(pg, 'Passwort', 'secret123')
     await click_text(pg, 'Login')

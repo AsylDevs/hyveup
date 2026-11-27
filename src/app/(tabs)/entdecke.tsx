@@ -5,19 +5,20 @@ import { FlatList, Pressable, Share as RNShare, StyleSheet, View, type ViewToken
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text, useLargeText } from '@/components/Text';
-import { DealPill } from '@/components/EventCards';
+import { DealPill, SampleTag } from '@/components/EventCards';
 import { EventsState } from '@/components/EventsState';
 import { FeedVideo } from '@/components/FeedVideo';
 import { OrgAvatar } from '@/components/Organizer';
 import { SearchBar } from '@/components/SearchBar';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
-import { askToSignIn } from '@/components/SignInPrompt';
 import { Heart, Share } from '@/components/icons';
 import { Row } from '@/components/ui';
 import { formatDate, type HyveEvent } from '@/data/events';
 import { eventsView } from '@/lib/eventsView';
 import { applyFilters } from '@/lib/filters';
 import { likeCount } from '@/lib/saved';
+import { realFirst } from '@/lib/sample';
+import { eventShareText } from '@/lib/share';
 import { askForReminders } from '@/lib/useReminders';
 import { useApp, useEvents } from '@/store/app';
 import { colors, fonts, radius, shadow } from '@/theme';
@@ -35,8 +36,9 @@ export default function EntdeckeScreen() {
   // When nothing matches the filters the feed shows all events, so only loading, error and "no events" remain.
   const view = eventsView(status, events.length, events.length);
   const feed = useMemo(() => {
+    // Real events before the samples (src/lib/sample.ts).
     const list = applyFilters(events, filters);
-    return list.length ? list : events;
+    return realFirst(list.length ? list : events);
   }, [events, filters]);
   // Feed videos play only on the visible page while this tab is shown (tabs stay mounted).
   const focused = useIsFocused();
@@ -86,16 +88,16 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
   const toggleLike = useApp((s) => s.toggleLike);
   const open = () => router.push({ pathname: '/event/[id]', params: { id: event.id } });
   const like = () => {
-    // Saving needs an account (saves, counts and reminders belong to it).
-    if (!useApp.getState().profile) return askToSignIn('save');
+    // A guest's saves stay on the device and move into the account at login or sign-up; reminders
+    // need the account, so their permission is asked only when signed in.
     // Saving an event is the moment to ask for reminders (iOS/Android, once).
-    if (!liked) void askForReminders();
+    if (!liked && useApp.getState().profile) void askForReminders();
     return toggleLike(event.id);
   };
 
   const share = async () => {
     try {
-      await RNShare.share({ message: `${event.title} – ${formatDate(event.date)}, ${event.start} Uhr @ ${event.venue}` });
+      await RNShare.share({ message: eventShareText(event) });
     } catch {
       // Sharing is not available in every browser; ignore.
     }
@@ -106,6 +108,8 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
       {/* The "Feed" picture or video when the organizer added one, else the cover (also the video's backdrop). */}
       <Image source={event.feed?.kind === 'image' ? event.feed.source : event.images[0]} accessibilityLabel="" style={StyleSheet.absoluteFill} contentFit="cover" />
       {event.feed?.kind === 'video' ? <FeedVideo uri={event.feed.uri} playing={playing} /> : null}
+      {/* Above the card, on the photo: sample events are labelled as examples. */}
+      <SampleTag event={event} style={{ left: 24, bottom: bottomInset + cardHeight + 22 }} />
 
       <View style={[styles.actions, { bottom: bottomInset + Math.max(150, cardHeight + 20) }]}>
         <Pressable onPress={like} accessibilityRole="button" accessibilityLabel="Gefällt mir" style={styles.action}>

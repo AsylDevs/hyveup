@@ -20,4 +20,16 @@ else
   echo "Backend: on-device sample data"
 fi
 
-exec npx expo export -p web --clear
+# Error reports say which build they come from: "1.0.0+<commit>" (src/lib/useErrorReporting.ts).
+if [ -n "$VERCEL_GIT_COMMIT_SHA" ]; then
+  EXPO_PUBLIC_BUILD="$(printf '%s' "$VERCEL_GIT_COMMIT_SHA" | cut -c1-7)"
+  # Previews say so ("1.0.0+abc1234-preview"); production shows the plain build.
+  if [ -n "$VERCEL_ENV" ] && [ "$VERCEL_ENV" != production ]; then EXPO_PUBLIC_BUILD="$EXPO_PUBLIC_BUILD-$VERCEL_ENV"; fi
+  export EXPO_PUBLIC_BUILD
+fi
+
+npx expo export -p web --clear
+
+# The app's own event photos for link previews of shared events (api/_event-preview.js, BUNDLED_PHOTOS).
+mkdir -p dist/og
+for photo in party concert workshop dancing; do cp "assets/images/events/$photo.jpg" dist/og/; done

@@ -1,6 +1,6 @@
 # Deploys the Edge Functions in supabase/functions/ ("waitlist", the landing page's waitlist, and
-# "report-notify", which e-mails the owner about new reports from "Melden") to the Supabase project
-# when they change on main, and gives them the e-mail sender's secrets.
+# "report-notify", which e-mails the owner about new reports from "Melden" and new company accounts)
+# to the Supabase project when they change on main, and gives them the e-mail sender's secrets.
 # Secrets (the same ones "Supabase auth settings" uses):
 # - SUPABASE_ACCESS_TOKEN (required; without it the job only leaves a notice)
 # - SMTP_USER, SMTP_PASS, SMTP_SENDER_EMAIL: the Brevo sender for the confirmation e-mails

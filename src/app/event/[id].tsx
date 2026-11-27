@@ -25,9 +25,14 @@ import { MiniMap } from '@/components/MiniMap';
 import { OrgAvatar, VerifiedBadge } from '@/components/Organizer';
 import { ReportSheet } from '@/components/ReportSheet';
 import { askToSignIn } from '@/components/SignInPrompt';
-import { Calendar, Check, Clock, Copy, EyeOff, Flag, Link2, Lock, MapPin, Pencil, Share2, type LucideIcon } from '@/components/icons';
+import { Calendar, CalendarPlus, Check, Clock, Copy, ExternalLink, EyeOff, Flag, Info, Link2, Lock, MapPin, Pencil, Share2, type LucideIcon } from '@/components/icons';
 import { BackButton, Button, DrinkIcon, IconButton, Row } from '@/components/ui';
 import { formatDate, getOrganizer, type HyveEvent } from '@/data/events';
+import { addToCalendar } from '@/lib/addToCalendar';
+import { isSample, sampleTexts } from '@/lib/sample';
+import { eventLink, eventShareText } from '@/lib/share';
+import { hasEnded } from '@/lib/upcoming';
+import { isOpenableWebsite, websiteLabel } from '@/lib/website';
 import { useApp, useEvent } from '@/store/app';
 import { colors, fonts, radius } from '@/theme';
 
@@ -78,7 +83,7 @@ export default function EventDetail() {
   }
 
   const organizer = getOrganizer(event.organizer.id) ?? event.organizer;
-  const link = `https://hyveup.de/event/${event.id}`;
+  const link = eventLink(event);
 
   // Hidden after "Melden" (or the organizer is blocked): say so instead of showing the content.
   if (hidden && !reportOpen) {
@@ -101,7 +106,7 @@ export default function EventDetail() {
 
   const share = async () => {
     try {
-      await Share.share({ message: `${event.title} – ${formatDate(event.date)}, ${event.start} Uhr @ ${event.venue}\n${link}` });
+      await Share.share({ message: eventShareText(event) });
     } catch {
       // Not supported in every browser.
     }
@@ -175,6 +180,26 @@ export default function EventDetail() {
                 <Fact icon={MapPin} text={event.city} />
                 <Fact icon={Clock} text={`${event.start} - ${event.end} Uhr`} strong />
               </View>
+              {hasEnded(event) ? null : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`„${event.title}“ in den Kalender eintragen`}
+                  onPress={() => void addToCalendar(event).catch(() => {})}
+                  style={({ pressed }) => [styles.website, styles.calendar, pressed && { opacity: 0.8 }]}>
+                  <CalendarPlus size={18} color={colors.primary} strokeWidth={2} />
+                  <Text style={styles.websiteText}>In Kalender eintragen</Text>
+                </Pressable>
+              )}
+
+              {isSample(event) ? (
+                <View style={styles.sample} accessible accessibilityLabel={`${sampleTexts.title}. ${sampleTexts.body}`}>
+                  <Info size={18} color={colors.primary} strokeWidth={2} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.sampleTitle}>{sampleTexts.title}</Text>
+                    <Text style={styles.sampleBody}>{sampleTexts.body}</Text>
+                  </View>
+                </View>
+              ) : null}
 
               <Pressable
                 accessibilityRole="button"
@@ -204,6 +229,21 @@ export default function EventDetail() {
                   </Text>
                 ))}
               </Section>
+
+              {isOpenableWebsite(event.website) ? (
+                <Section label="Website">
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel={`Website öffnen: ${websiteLabel(event.website)}`}
+                    onPress={() => Linking.openURL(event.website!).catch(() => {})}
+                    style={({ pressed }) => [styles.website, pressed && { opacity: 0.8 }]}>
+                    <ExternalLink size={18} color={colors.primary} strokeWidth={2} />
+                    <Text style={styles.websiteText} numberOfLines={1}>
+                      {websiteLabel(event.website)}
+                    </Text>
+                  </Pressable>
+                </Section>
+              ) : null}
 
               {event.deal ? (
                 <Section label="Deal">
@@ -337,6 +377,7 @@ function DealSheet({ event, visible, onClose }: { event: HyveEvent; visible: boo
           </View>
         )}
         <Text style={[styles.muted, { fontSize: 12, textAlign: 'center' }]}>{deal.terms}</Text>
+        {isSample(event) ? <Text style={styles.sampleDeal}>{sampleTexts.deal}</Text> : null}
 
         <Button
           title={claimed ? 'Voucher gesichert ✓' : 'Voucher sichern'}
@@ -359,6 +400,20 @@ function DealSheet({ event, visible, onClose }: { event: HyveEvent; visible: boo
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.white },
   missing: { flex: 1, paddingHorizontal: 16, gap: 24, backgroundColor: colors.white },
+  website: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', paddingVertical: 4 },
+  calendar: { marginTop: 12 },
+  websiteText: { fontFamily: fonts.medium, fontSize: 15, color: colors.primary, textDecorationLine: 'underline', flexShrink: 1 },
+  sample: {
+    marginTop: 18,
+    flexDirection: 'row',
+    gap: 10,
+    padding: 14,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+  },
+  sampleTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
+  sampleBody: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: colors.text },
+  sampleDeal: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 19, color: colors.primary, textAlign: 'center', marginTop: 8 },
   claimError: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: '#D92D20', textAlign: 'center', marginTop: 10 },
   h2: { fontFamily: fonts.bold, fontSize: 20, color: colors.text },
   hiddenBox: { marginTop: 48, alignItems: 'center', gap: 16, paddingHorizontal: 16 },

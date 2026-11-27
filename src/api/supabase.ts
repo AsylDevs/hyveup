@@ -236,6 +236,7 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
       latitude: input.coordinate.latitude,
       longitude: input.coordinate.longitude,
       prices: input.prices,
+      website: input.website || null,
     };
   }
 
@@ -345,7 +346,18 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         const result = await supabase.auth.verifyOtp({ email: normalizeEmail(email), token: code.trim(), type: 'email' });
         if (result.error) throw toApiError(result.error).code === 'network' ? toApiError(result.error) : new ApiError(INVALID_CODE, 'invalid_code');
         if (!result.data.user) throw new ApiError(INVALID_CODE, 'invalid_code');
-        return loadProfile(result.data.user);
+        const profile = await loadProfile(result.data.user);
+        // A new company waits for verification: tell the owner by e-mail (Edge Function
+        // "report-notify", which also mails new companies). Not awaited; the daily live check
+        // sends what a lost call left waiting.
+        if (profile.type === 'company') {
+          try {
+            void supabase.functions.invoke('report-notify', { body: {} }).catch(() => undefined);
+          } catch {
+            // Never let the e-mail stop the sign-up.
+          }
+        }
+        return profile;
       },
 
       async requestPasswordReset(email) {
@@ -672,6 +684,24 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
           unwrap(
             await supabase.from('hidden_content').delete().eq('user_id', user.id).eq('target_type', target).eq('target_id', targetId),
           );
+        }
+      },
+    },
+
+    errors: {
+      async report(error) {
+        try {
+          // Anonymous: the database stores whether someone is signed in, never who.
+          await supabase.rpc('report_client_error', {
+            p_message: error.message,
+            p_stack: error.stack ?? null,
+            p_route: error.route ?? null,
+            p_platform: error.platform,
+            p_app_version: error.appVersion ?? null,
+            p_fatal: error.fatal,
+          });
+        } catch {
+          // Best effort (offline, or the migration is not live yet).
         }
       },
     },

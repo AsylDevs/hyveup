@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { maxFontScale, Text, useLargeText } from '@/components/Text';
@@ -10,6 +10,8 @@ import { SignInPrompt } from '@/components/SignInPrompt';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { ChevronRight, MapPin, Pencil, Power } from '@/components/icons';
 import { BackButton, HyveLogo } from '@/components/ui';
+import { feedbackMailto } from '@/lib/feedback';
+import { appVersion } from '@/lib/useErrorReporting';
 import { useApp, useEventStats, useOrganizer, type Profile } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
@@ -90,9 +92,10 @@ function CompanyProfile({ profile }: { profile: Profile }) {
   );
 }
 
-/** Gespeichert & Voucher and Meine Events (people only), Datenschutz, Impressum, Nutzungsbedingungen, Ausgeblendet & blockiert, Konto löschen, Logout and the "Let's hyve up!" footer. */
+/** Gespeichert & Voucher and Meine Events (people only), Feedback senden, Datenschutz, Impressum, Nutzungsbedingungen, Ausgeblendet & blockiert, Konto löschen, Logout and the "Let's hyve up!" footer. */
 function ProfileMenu({ style, saved, mine }: { style?: StyleProp<ViewStyle>; saved?: boolean; mine?: string }) {
   const logout = useApp((s) => s.logout);
+  const formal = useApp((s) => s.profile?.type === 'company');
   const large = useLargeText();
   return (
     <>
@@ -100,6 +103,7 @@ function ProfileMenu({ style, saved, mine }: { style?: StyleProp<ViewStyle>; sav
         {saved ? <Item label="Gespeichert & Voucher" onPress={() => router.push('/saved')} /> : null}
         {/* A person's own events (their organizer page) with the numbers and the copy button. */}
         {mine ? <Item label="Meine Events" onPress={() => router.push({ pathname: '/organizer/[id]', params: { id: mine } })} /> : null}
+        <Item label="Feedback senden" onPress={() => Linking.openURL(feedbackMailto({ version: appVersion, platform: Platform.OS, company: formal })).catch(() => {})} />
         <Item label="Datenschutz" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'datenschutz' } })} />
         <Item label="Impressum" onPress={() => router.push({ pathname: '/info/[page]', params: { page: 'impressum' } })} />
         <Item
@@ -123,7 +127,7 @@ function ProfileMenu({ style, saved, mine }: { style?: StyleProp<ViewStyle>; sav
       <View style={styles.footer}>
         <HyveLogo size={56} color="#8A8A8A" />
         <Text style={styles.footerTitle}>Let’s hyve up!</Text>
-        <Text style={styles.footerText}>Version 1.0{'\n'}Happy Hyves.</Text>
+        <Text style={styles.footerText}>Version {appVersion}{'\n'}Happy Hyves.</Text>
       </View>
     </>
   );

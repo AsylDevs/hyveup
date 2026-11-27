@@ -87,7 +87,7 @@ fields in the app (Erstelle and Profil bearbeiten).
 | Zielgruppe + Preis | Abendkasse / VVK | z. B. "Studierende · 8 €", "Alle · frei" |
 | Adresse | Website | aus den Vorschlägen wählen, damit der Pin stimmt |
 | Kategorie | | meist Party, Musik, Kultur, Kulinarik, Bildung oder Sport |
-| Website | Ticketlink oder Website | |
+| Website | Ticketlink oder Website | erscheint auf der Eventseite als Link (seit 26.11.); ohne https:// geht auch |
 | Fotos | ihre Fotos (nur nach C) | keine Fotos mit erkennbaren Minderjährigen |
 | Deal | Abschnitt F | |
 

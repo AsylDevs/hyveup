@@ -3,6 +3,167 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-27 (growth run, Friday 04:17)
+
+- The 01:57 run had finished and logged (last commit 02:07), so this run worked freely; it changed
+  only `marketing/` and `docs/`.
+- Replies: none from any organizer in the log since the last check (Gmail searched for their
+  addresses and domains from 26 Nov).
+- Chose: a restart pack for the hyveup.de mailbox. Outreach is paused, Phase 1's bottleneck is
+  still organizers, and the owner sets up the mailbox on Wed 2 Dec: with this he can send the
+  next day without re-reading four files. `marketing/outreach/restart.md`: the new signature, a
+  follow-up for the five Round-2 organizers that says why the address changed (a new sender can't
+  reply in the old Gmail thread), the order for three sending days (Thu 3, Fri 4, Mon 7 Dec, max.
+  6 a day), and every dated sentence re-checked.
+- Re-checks: STROM's WesGhost (3 Dec) will have passed, so the mail now names Extrabreit (Sat
+  5 Dec) and Mambo Kurt (Sat 12 Dec), both on mvp.de; Rote Sonne and ISARNOISE without a date
+  (nothing confirmable from here); Harry Klein's placeholder goes if no December night is found;
+  ArtSpace's workshops are now at Zentnerstraße 5 (Rausgegangen). Round 4 slips one week.
+- Decided myself (overrule if you like): both TUM Fachschaften (MPI, BGU) stay out of the queue
+  while the TUM rule holds; the five overdue follow-ups go first on day 1.
+- Next growth step: Sat 28 Nov the Christmas-markets Reel posts by itself; Wed 2 Dec Roundup #5
+  picks and render; Fri 4 Dec post 13 re-check.
+- Owner: set up the hyveup.de mailbox (Wed 2 Dec) and update the growth run's prompt with the new
+  sender; then `restart.md` is the send list.
+
+## 2026-11-27 (nightly product run, 01:57, Friday)
+
+- Two manual runs had already shipped tonight's planned items (per-event link previews, sharing
+  from Entdecke), so this run took one more small item and stopped. Friday is sized to one
+  item, and tonight's 20:40 sprint shares the same weekly limit.
+- Chose: "In Kalender eintragen" on the event page. The rest of the open product list waits for
+  the owner (PostHog, Apple account, search design) or a merge; a found event that lands in the
+  person's own calendar is more likely to be attended, and organizers get the turnout.
+- What changed: on the web (hyveup.de) the link downloads the event as an .ics file in München
+  time (title, place, tagline, the event's link; an end after midnight lands on the next day);
+  Android opens Google Calendar filled in, iOS shares the file. Hidden once the event is over.
+- Checks: typecheck, lint, 303 unit tests (7 new), 83 database tests, 18 social tests, web export,
+  smoke 21/21 (the voucher flow now downloads the file and checks it); screenshot looked at.
+- Decided myself (overrule if you like): the link's place (under date/place/time) and the Website
+  link's style; added to the design check list.
+- Next: unchanged; after the merge add `report_client_error` and `claim_company_notifications`
+  to the live check's FUNCTIONS.
+- Owner: nothing new. After the merge, open an event on hyveup.de on your phone and tap
+  "In Kalender eintragen".
+
+## 2026-11-27 (product run, manual, 01:20, Friday)
+
+- Started by the owner ("make one more run"), 35 minutes before the regular 01:57 run on the
+  same branch, so one small item, finished and pushed before it starts.
+- Chose: sharing from Entdecke. The feed's "Teilen" sent only a line of text without a link, so
+  a friend receiving it had no way into the app; since tonight shared event links open a preview
+  card with the event's photo and title. Both share buttons (feed and event page) now send the
+  same text with the event's link (`src/lib/share.ts`, 2 unit tests).
+- Checks: typecheck, lint, 296 unit tests (2 new), 83 database tests, 18 social tests, web export,
+  smoke 21/21.
+- Owner: nothing new.
+
+## 2026-11-27 (product run, manual, 27 Nov 00:55)
+
+- Started by hand by the owner (~00:55, "run the app one"): next roadmap item(s), no new item
+  after 01:35, done by 01:50 for the regular 01:57 run, no merge, no e-mail (the 04:17 growth run
+  reports). The evening run's report suggested per-event link previews, the only item on its
+  "Next" list that doesn't wait for a merge or the owner.
+- Stopped after this one item at 01:17 on purpose: a second item with the full checks (smoke
+  test ~5 min) would not be safely finished and pushed before 01:50; the 01:57 run picks up.
+- Chose: link previews per event. Organizers (round 3 is due today) and testers share event links
+  in WhatsApp and Instagram; until now every link showed the same generic hyve up card. Now a
+  shared `hyveup.de/event/<id>` shows the event's own title, "Sa, 28. Nov. · 22:00 Uhr · venue ·
+  Deal: … · tagline" and its first photo; sample events start with "Beispiel-Event".
+- How: preview bots (matched by user agent in `vercel.json`) go to a small Vercel function
+  (`api/event-preview.js`) that reads the event from `event_cards` with the public key; people
+  get the app exactly as before (`?web=1` always skips it), so a failure can at worst bring back
+  the generic card. Cached 10 minutes, `noindex`. The app's four photos go to `/og/` at build time.
+- Checks: typecheck, lint, 294 unit tests (19 new), 83 database tests, 18 social tests, web
+  export, smoke 21/21. Vercel built the nightly preview (success); on it, through the Vercel
+  connector: the function answered for "The Party" from the live database with the right title,
+  text and photo, a normal `/event/…` request still gets the app, `/og/party.jpg` is served. The
+  daily live check now runs the same code against the live database too.
+- Decided myself (overrule if you like): only previews go through the function (not every page
+  view), sample events say "Beispiel-Event" in the preview too.
+- Next: after the merge add `report_client_error` and `claim_company_notifications` to the live
+  check's FUNCTIONS; PostHog once the owner wants analytics.
+- Owner: nothing blocking. After the merge, paste an event link into a WhatsApp chat with yourself
+  to see the new card.
+
+## 2026-11-26 (product run, manual, 26 Nov evening)
+
+- Started by hand by the owner at ~18:10 ("advance it more"), with the note to treat it like a
+  Saturday run: several roadmap items in a row, stop new items at 23:30, done by 00:30, report
+  e-mail at the end. The earlier firing note below (no second item) is superseded by this run.
+- Item 1, sample events on the live site: labelled, not hidden (no partner events yet; an empty
+  map would look dead to testers and pitched organizers). "Beispiel" pill on every sample event's
+  photo (map card, lists, feed, organizer pages), a note on the event page ("Dieses findet nicht
+  statt") and in the voucher sheet ("An der Tür gilt dieser Code nicht"). Claiming still works so
+  people can try it. Rule: no creator = sample, the same as the database's hourly mover. Checks:
+  typecheck, lint, 249 unit tests (3 new), 75 database tests, 18 social tests, web export, smoke
+  21/21 (new assertions on the note); screenshots looked at.
+- Item 2, a guest's saves: the heart in Entdecke works without an account; saves stay on the
+  device and move into the account at login or sign-up. Guest Profil counts them ("Du hast 1
+  Event gemerkt …"). Reminders still need the account. Datenschutz section 10 updated. The live
+  check now also looks for the "Beispiel-Event" note. Checks: typecheck, lint, 253 unit tests (4
+  new), web export, smoke 21/21 (guest flow rewritten); database and social tests unchanged.
+- Item 3, error reports: own reporter into Supabase instead of Sentry (no owner account, no new
+  processor). Crashed screens show a German "Hier ist etwas schiefgelaufen" with "Erneut
+  versuchen" and are reported with uncaught errors; anonymous and scrubbed (no user id, no IP,
+  e-mails/codes/tokens removed), capped at 200 a day, kept 14 days. New migration
+  `20261126190000_client_errors`; Datenschutz section 5 updated. Checks: typecheck, lint, 261 unit
+  tests (8 new), 79 database tests (4 new), 18 social tests, web export, smoke 21/21.
+- Item 4, the event's website: found while choosing the next item. Erstelle's "Website" field
+  (in the Figma form) threw the typed link away, but the partner onboarding asks organizers for
+  their ticket link. Now checked, saved, kept in edit and copy, and shown as a link on the event
+  page; only http(s) (app and new database check, migration `20261126200000`). Checks: typecheck,
+  lint, 268 unit tests (7 new), 81 database tests (2 new), web export, smoke 21/21.
+- Item 5, numbers without a dashboard: the daily live check now writes a notice "Live numbers"
+  (people, new people, companies, waiting verifications, real upcoming events, saves and vouchers
+  of the week, confirmed waitlist, app errors with the top messages), read before its own
+  throwaway accounts exist. Counts only, never fails the check. First run (live check 33/33 on
+  25f81a3, with tonight's sample labels, guest saves and error reporter on the nightly build):
+  6 people (1 new this week), 2 companies both waiting for verification, 0 real upcoming events,
+  0 saves and 0 vouchers in 7 days, 2 confirmed waitlist entries; app errors "?" until the
+  migration is merged.
+- Item 6, link previews: shared hyveup.de links get a picture and a line (Open Graph tags and a
+  1200×630 card from the feature graphic). Checks: web export (tags in dist/index.html, Expo's own
+  description not doubled), smoke 21/21.
+- Item 7, "Feedback senden" in Profil: a prefilled e-mail to the Impressum address with the app
+  version, for closed-test testers; the footer shows the real build. Checks: typecheck, lint, 270
+  unit tests (2 new), web export, smoke 21/21 (mail link checked).
+- Item 8, new companies reach the owner: the live numbers showed 2 companies waiting for
+  verification and nothing tells the owner about a sign-up. After a company's sign-up the app asks
+  `report-notify` (the reports mailer) to also mail "Neues Unternehmenskonto" with the contact
+  data, the verification steps and a ready welcome reply; each company once, never the live
+  check's throwaway ones; the daily live check sends what's waiting. New migration
+  `20261126210000_company_notifications`. Checks: typecheck, lint, 274 unit tests (4 new), 83
+  database tests (2 new), 18 social tests, web export, smoke 21/21.
+- Item 9, real events first: posted events come before the samples in Entdecke and the list
+  (Heute, Demnächst). Checks: typecheck, lint, 275 unit tests (1 new), web export, smoke 21/21 (new
+  event is the feed's first page). Live check on the item-8 commit: 33/33.
+- Stopped at 19:05 after 9 items, well before 23:30, on purpose: the regular 01:57 and 04:17 runs
+  and Friday's 20:40 sprint share the same weekly limit (resets Sat 12:00), so the rest stays for them.
+  Also updated the design check list and the README.
+- Decided myself (overrule if you like): label the samples instead of hiding them; a guest's
+  saves stay on the device and move into the account; our own error reporter instead of Sentry;
+  the website section's place; "Feedback senden" in Profil; company e-mails through the existing
+  report-notify function.
+- Merge needs: three migrations (`20261126190000_client_errors`, `20261126200000_event_website_check`,
+  `20261126210000_company_notifications`) and the report-notify deploy; both run on
+  `main` by the existing workflows. On the first call after the merge the owner gets one e-mail
+  per company already waiting (2 today).
+- Next: after the merge add `report_client_error` and `claim_company_notifications` to the live check's FUNCTIONS; per-event link
+  previews (Vercel function, needs a check on the preview); PostHog once the owner wants analytics.
+- Owner: nothing blocking. After the merge, verify the 2 waiting companies (the e-mails say how).
+
+## 2026-11-26 (nightly product run, Thursday; second firing 18:10)
+
+- Fired again 40 minutes after the 17:31 product run, which had already done Thursday's item
+  (legal pages) and was merged (PR #32). `nightly` was one log commit ahead of `main`, no PR open.
+- Chose: no second item. Thursday is sized to one item, and an extra hour at 18:10 would spend
+  the owner's daytime 5-hour window and weekly limit. Opened the "Nightly work" PR again so the
+  next runs have it; the regular 01:57 run on Friday picks up the next item (sample events on the
+  live site).
+- Checks: docs only, no code changed.
+- Owner: nothing new.
+
 ## 2026-11-26 (nightly product run, Thursday; fired 17:31)
 
 - Checked first: no runs had logged since 18 Nov. Meanwhile the owner switched hyveup.de to the
@@ -30,6 +191,7 @@ the owner needs to do.
   label them as examples); keep a guest's saves at sign-up; Sentry/PostHog once there are accounts.
 - Owner: nothing new. Optional: compare Supabase's contracting entity in the signed DPA with the
   Datenschutz (Supabase Inc., Singapur).
+
 ## 2026-11-26 (growth run, Thursday, manual run 17:30)
 
 - Started by hand by the owner, at the same time as the product run, which had pushed nothing yet,
@@ -55,6 +217,10 @@ the owner needs to do.
 - Next growth step: the 5 remaining follow-ups and the first round-3 mails (by 1 Dec); Wed 2 Dec
   Roundup #5 picks; Fri 4 Dec post 13 re-check.
 - Owner: set up the hyveup.de mailbox by Wed 2 Dec; answer dipinto di blu's no if you like.
+- Merge: done (PR #32, ~17:47 Berlin) after the product run had logged. CI and Vercel green on
+  the head (c8267a0), last migrations run on main succeeded, no new migrations. This ships the
+  owner's 18 Nov switch to real accounts on hyveup.de and the legal-page fixes. Vercel production
+  succeeded; "Database migrations" didn't run (nothing to apply). Report e-mail sent.
 
 
 ## 2026-11-18 (growth run, Wednesday 04:17)

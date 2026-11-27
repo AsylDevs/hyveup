@@ -1072,3 +1072,143 @@ describe('hidden content', () => {
     assert.equal((await db.query('select count(*)::int as n from public.hidden_content where user_id = $1', [ben])).rows[0].n, 0);
   });
 });
+
+describe('company notifications', () => {
+  const asService = (sql, params = []) =>
+    db.transaction(async (tx) => {
+      await tx.exec('set local role service_role');
+      return (await tx.query(sql, params)).rows;
+    });
+  const claim = (limit = 100) => asService('select * from public.claim_company_notifications($1)', [limit]);
+  const company = (email, org) =>
+    signUp(email, { account_type: 'company', org_name: org, first_name: 'Kim', last_name: 'Bar', phone: '089 1', address: 'Weg 1, München' });
+
+  it('is only for the Edge Function (service role), and the table is closed', async () => {
+    const can = async (role, fn) =>
+      (await db.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, fn])).rows[0].ok;
+    for (const fn of ['claim_company_notifications(integer)', 'release_company_notifications(uuid[])']) {
+      assert.equal(await can('anon', `public.${fn}`), false, fn);
+      assert.equal(await can('authenticated', `public.${fn}`), false, fn);
+      assert.equal(await can('service_role', `public.${fn}`), true, fn);
+    }
+    await fails(as(null, 'select * from public.company_notifications'), PERMISSION_DENIED);
+    await fails(as(jonas, 'select * from public.company_notifications'), PERMISSION_DENIED);
+  });
+
+  it('hands out each pending company once, never the live check\'s throwaway ones', async () => {
+    await claim(); // companies from the tests above
+    await company('live-check-abc123-firma@hyveup.de', 'Live-Check Firma abc123');
+    const kim = await company('kim@bar-test.de', 'Bar Test');
+    const [mail, ...rest] = await claim();
+    assert.equal(rest.length, 0);
+    assert.equal(mail.name, 'Bar Test');
+    assert.equal(mail.phone, '089 1');
+    assert.equal(mail.email, 'kim@bar-test.de');
+    assert.deepEqual(await claim(), []);
+
+    // A failed e-mail gives the company back; verified companies are not mailed.
+    await asService('select public.release_company_notifications($1)', [[mail.organizer_id]]);
+    assert.equal((await claim(1)).length, 1);
+    await asService('select public.release_company_notifications($1)', [[mail.organizer_id]]);
+    await db.query(`update public.organizers set verification_status = 'verified' where owner_id = $1`, [kim]);
+    assert.deepEqual(await claim(), []);
+    // People's accounts have no organizer and are never mailed.
+    await signUp('lou-notify@example.com', { first_name: 'Lou', last_name: 'N', username: 'lou_n' });
+    assert.deepEqual(await claim(), []);
+  });
+});
+
+describe('event website', () => {
+  const CHECK_VIOLATION = '23514';
+  let mia;
+  before(async () => {
+    mia = await signUp('mia-website@example.com', { first_name: 'Mia', last_name: 'W', username: 'mia_w' });
+  });
+
+  it('stores http(s) links and shows them on the card', async () => {
+    const id = await createEvent(mia, { website: 'https://tickets.example.de/spieleabend' });
+    assert.equal((await cardOf(null, id)).website, 'https://tickets.example.de/spieleabend');
+    assert.equal(await affected(mia, 'update public.events set website = null where id = $1', [id]), 1);
+    assert.equal((await cardOf(null, id)).website, null);
+  });
+
+  it('refuses links that are not http(s)', async () => {
+    for (const website of ['javascript:alert(1)', 'data:text/html,x', 'tickets.de', 'https://x.de/a b']) {
+      await fails(createEvent(mia, { website }), CHECK_VIOLATION);
+    }
+  });
+});
+
+describe('client error reports', () => {
+  const FN = 'public.report_client_error(text, text, text, text, text, boolean)';
+  const send = (user, message, extra = {}) =>
+    as(user, 'select public.report_client_error($1, $2, $3, $4, $5, $6)', [
+      message,
+      extra.stack ?? null,
+      extra.route ?? null,
+      extra.platform ?? 'web',
+      extra.version ?? null,
+      extra.fatal ?? false,
+    ]);
+  const all = async () => (await db.query('select * from public.client_errors order by id')).rows;
+  let lea;
+  before(async () => {
+    lea = await signUp('lea-errors@example.com', { first_name: 'Lea', last_name: 'E', username: 'lea_e' });
+  });
+
+  it('takes reports from visitors and signed-in people, without saying who', async () => {
+    await send(null, 'TypeError: x is undefined', { stack: 'at Karte', route: '/karte', version: '1.0.0+abc1234' });
+    await send(lea, 'Render failed', { route: '/event/1', platform: 'ios', fatal: true });
+    const saved = await all();
+    assert.equal(saved.length, 2);
+    assert.deepEqual(
+      saved.map(({ message, route, platform, app_version, fatal, signed_in }) => ({ message, route, platform, app_version, fatal, signed_in })),
+      [
+        { message: 'TypeError: x is undefined', route: '/karte', platform: 'web', app_version: '1.0.0+abc1234', fatal: false, signed_in: false },
+        { message: 'Render failed', route: '/event/1', platform: 'ios', app_version: null, fatal: true, signed_in: true },
+      ],
+    );
+    const { rows: columns } = await db.query(
+      `select column_name from information_schema.columns where table_schema = 'public' and table_name = 'client_errors'`,
+    );
+    assert.equal(columns.some((c) => /user|email|ip/.test(c.column_name)), false);
+  });
+
+  it('is closed to everyone but the service role', async () => {
+    await fails(as(null, 'select * from public.client_errors'), PERMISSION_DENIED);
+    await fails(as(lea, 'select * from public.client_errors'), PERMISSION_DENIED);
+    await fails(as(lea, `insert into public.client_errors (message, platform) values ('x', 'web')`), PERMISSION_DENIED);
+    await fails(as(lea, 'delete from public.client_errors'), PERMISSION_DENIED);
+    const can = async (role) => (await db.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, FN])).rows[0].ok;
+    assert.equal(await can('anon'), true);
+    assert.equal(await can('authenticated'), true);
+  });
+
+  it('cuts long texts, ignores empty messages and unknown platforms', async () => {
+    await db.query('delete from public.client_errors');
+    await send(null, '   ');
+    await send(null, 'x'.repeat(900), { stack: 's'.repeat(9000), route: '/'.repeat(300), platform: 'windows', version: 'v'.repeat(80) });
+    const [row, ...rest] = await all();
+    assert.equal(rest.length, 0);
+    assert.equal(row.message.length, 500);
+    assert.equal(row.stack.length, 4000);
+    assert.equal(row.route.length, 200);
+    assert.equal(row.app_version.length, 40);
+    assert.equal(row.platform, 'web');
+  });
+
+  it('drops floods silently and forgets reports after 14 days', async () => {
+    await db.query('delete from public.client_errors');
+    for (let i = 0; i < 25; i++) await send(null, 'Same error');
+    assert.equal((await all()).length, 20);
+    await db.query(
+      `insert into public.client_errors (message, platform) select 'filler ' || i, 'web' from generate_series(1, 180) i`,
+    );
+    await send(null, 'One more');
+    await send(null, 'And another');
+    assert.equal((await all()).length, 200);
+    await db.query(`update public.client_errors set created_at = now() - interval '15 days'`);
+    await send(lea, 'Fresh');
+    assert.deepEqual((await all()).map((r) => r.message), ['Fresh']);
+  });
+});

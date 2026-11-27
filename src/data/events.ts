@@ -89,6 +89,8 @@ export type HyveEvent = {
   coordinate: { latitude: number; longitude: number };
   prices: { label: string; amount: number }[];
   deal?: Deal;
+  /** Ticket shop or the organizer's page for this event (http/https; "Website" in Erstelle). */
+  website?: string;
   organizer: Organizer;
   images: ImageSourcePropType[];
   /** What the Entdecke feed shows instead of the cover: an extra picture or a short video ("Feed" in Erstelle). */
