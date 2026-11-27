@@ -25,6 +25,12 @@ the owner needs to do.
   picks and render; Fri 4 Dec post 13 re-check.
 - Owner: set up the hyveup.de mailbox (Wed 2 Dec) and update the growth run's prompt with the new
   sender; then `restart.md` is the send list.
+- Merge: done (PR #33, ~04:27 Berlin). CI and Vercel green on the head (4ee34c9), last
+  migrations run on main had succeeded, the three new migrations are additive and passed the
+  database tests (83/83) tonight. Afterwards "Database migrations" and "Supabase functions"
+  succeeded on main and Vercel production built. Live on hyveup.de: sample-event labels, guest
+  saves, error reports, the event website link, "Feedback senden", company sign-up e-mails, real
+  events first, link previews per event, sharing with the link, "In Kalender eintragen".
 
 ## 2026-11-27 (nightly product run, 01:57, Friday)
 
