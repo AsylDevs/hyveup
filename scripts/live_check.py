@@ -145,6 +145,20 @@ def db_checks():
         return ok, f"{p['title']} | {p['description'][:80]} | {p['image']}"
     check('link preview of a shared event shows its title (api/_event-preview.js)', link_preview)
 
+    def organizer_preview():
+        # The same for shared organizer profiles: the sample organizer with its next events.
+        import subprocess
+        script = ("require(process.argv[1]).buildOrganizerPreview(process.argv[2])"
+                  ".then(r => console.log(JSON.stringify({found: r.found, ...r.preview})))")
+        out = subprocess.run(['node', '-e', script, os.path.join(HERE, '..', 'api', '_event-preview.js'), CLUB_N_ID],
+                             capture_output=True, text=True, timeout=30)
+        if out.returncode != 0:
+            return False, out.stderr.strip()[:200]
+        p = json.loads(out.stdout)
+        ok = p['found'] and p['title'] == 'Club N! · hyve up'
+        return ok, f"{p['title']} | {p['description'][:80]} | {p['image']}"
+    check('link preview of a shared organizer shows its name (api/_event-preview.js)', organizer_preview)
+
     def samples_current():
         # move_sample_events() (pg_cron, hourly at :07) keeps the earliest sample event on today
         # in München. Shortly after midnight the job may not have run yet: yesterday is fine then.

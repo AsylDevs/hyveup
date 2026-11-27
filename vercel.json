@@ -24,6 +24,40 @@
       "destination": "/api/event-preview?id=:id"
     },
     {
+      "source": "/organizer/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview|Pinterest|redditbot|Snapchat|Iframely|Embedly|vkShare|Mastodon|Bluesky|Applebot).*"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "web"
+        }
+      ],
+      "destination": "/api/event-preview?kind=organizer&id=:id"
+    },
+    {
+      "source": "/veranstalter",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview|Pinterest|redditbot|Snapchat|Iframely|Embedly|vkShare|Mastodon|Bluesky|Applebot).*"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "web"
+        }
+      ],
+      "destination": "/api/event-preview?kind=veranstalter"
+    },
+    {
       "source": "/:path*",
       "destination": "/"
     }

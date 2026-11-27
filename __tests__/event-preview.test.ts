@@ -112,6 +112,82 @@ describe('event link previews', () => {
   });
 });
 
+describe('organizer and sign-up link previews', () => {
+  const ORG = 'a1b2c3d4-0000-4000-8000-00000000000a';
+  const env = { EXPO_PUBLIC_SUPABASE_URL: 'https://example.supabase.co/', EXPO_PUBLIC_SUPABASE_ANON_KEY: 'key' };
+  const cards = [
+    { ...row, organizer_name: 'Club N!', organizer_logo_url: 'org/logo.png' },
+    { ...row, title: 'Techno Tuesday', starts_on: '2026-12-01', organizer_name: 'Club N!', organizer_logo_url: 'org/logo.png' },
+  ];
+  const now = new Date('2026-11-27T23:30:00Z'); // already 28 Nov in München
+
+  it('lists the next events and shows the logo', async () => {
+    const fetchMock = okFetch(cards);
+    const { found, html } = await preview.buildOrganizerPreview(ORG, { env, fetch: fetchMock, now });
+    expect(found).toBe(true);
+    expect(content(html, 'og:title')).toBe('Club N! · hyve up');
+    expect(content(html, 'og:description')).toBe(
+      'Nächste Events in München: The Party (Sa, 28. Nov.), Techno Tuesday (Di, 1. Dez.)',
+    );
+    expect(content(html, 'og:image')).toBe('https://example.supabase.co/storage/v1/object/public/logos/org/logo.png');
+    expect(content(html, 'og:url')).toBe(`https://hyveup.de/organizer/${ORG}`);
+    expect(content(html, 'hyveup-preview')).toBe('organizer');
+    expect(html).toContain(`href="https://hyveup.de/organizer/${ORG}?web=1"`);
+    const [url] = (fetchMock as unknown as jest.Mock).mock.calls[0] as [string];
+    expect(url).toContain(`https://example.supabase.co/rest/v1/event_cards?organizer_id=eq.${ORG}&starts_on=gte.2026-11-28&`);
+  });
+
+  it('falls back to the organizer row when nothing is coming up, and to an event photo without a logo', async () => {
+    const fetchMock = jest.fn(async (url: string) => ({
+      ok: true,
+      json: async () => (url.includes('/organizers?') ? [{ name: 'Rote Sonne', logo_url: null }] : []),
+    })) as unknown as typeof fetch;
+    const { found, preview: p } = await preview.buildOrganizerPreview(ORG, { env, fetch: fetchMock, now });
+    expect(found).toBe(true);
+    expect(p.title).toBe('Rote Sonne · hyve up');
+    expect(p.description).toBe('Events in München auf hyve up, mit Karte und Deals.');
+    expect(p.image).toBe(preview.GENERIC.image);
+    const photo = preview.organizerPreview('Lena', null, [{ ...row, media: [{ kind: 'image', url: 'bundled:party', position: 0 }] }], 'https://x');
+    expect(photo.image).toBe('https://hyveup.de/og/party.jpg');
+  });
+
+  it('handles people who post events, sample organizers and bad ids', async () => {
+    const person = `user:${ORG}`;
+    const fetchMock = okFetch([{ ...row, organizer_name: 'Lena', organizer_logo_url: null }]);
+    const { found } = await preview.buildOrganizerPreview(person, { env, fetch: fetchMock, now });
+    expect(found).toBe(true);
+    expect(((fetchMock as unknown as jest.Mock).mock.calls[0] as [string])[0]).toContain(`organizer_id=eq.user%3A${ORG}&`);
+    const sample = preview.organizerPreview('Club N!', 'bundled:club-n', [{ ...row, created_by: null }], 'https://x');
+    expect(sample.description.startsWith('Beispiel-Veranstalter · ')).toBe(true);
+    expect(sample.image).toBe('https://hyveup.de/og/club-n.jpg');
+    const bad = okFetch([]);
+    const res = await preview.buildOrganizerPreview('1 or 1=1', { env, fetch: bad });
+    expect(res.found).toBe(false);
+    expect(bad).not.toHaveBeenCalled();
+    const failing = jest.fn(async () => {
+      throw new Error('timeout');
+    }) as unknown as typeof fetch;
+    expect((await preview.buildOrganizerPreview(ORG, { env, fetch: failing })).preview).toBe(preview.GENERIC);
+  });
+
+  it('gives the sign-up link its own card', async () => {
+    const { html } = preview.buildVeranstalterPreview();
+    expect(content(html, 'og:title')).toBe('hyve up für Veranstalter · Deine Events in München, kostenlos');
+    expect(content(html, 'og:url')).toBe('https://hyveup.de/veranstalter');
+    expect(html).toContain('href="https://hyveup.de/veranstalter?web=1"');
+    const headers: Record<string, string> = {};
+    const res = { statusCode: 0, setHeader: (k: string, v: string) => (headers[k] = v), end: jest.fn() };
+    await handler({ query: { kind: 'veranstalter' } }, res);
+    expect(String((res.end as jest.Mock).mock.calls[0][0])).toContain('hyve up für Veranstalter');
+    expect(headers['Cache-Control']).toContain('s-maxage=600');
+  });
+
+  it('knows the date in München', () => {
+    expect(preview.todayInMunich(new Date('2026-11-27T22:59:00Z'))).toBe('2026-11-27');
+    expect(preview.todayInMunich(new Date('2026-11-27T23:00:00Z'))).toBe('2026-11-28');
+  });
+});
+
 describe('vercel.json sends only preview bots to the function', () => {
   const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
   const rule = config.rewrites[0];
@@ -122,6 +198,18 @@ describe('vercel.json sends only preview bots to the function', () => {
     expect(rule.destination).toBe('/api/event-preview?id=:id');
     expect(rule.missing).toEqual([{ type: 'query', key: 'web' }]);
     expect(config.rewrites[config.rewrites.length - 1]).toEqual({ source: '/:path*', destination: '/' });
+  });
+
+  it('does the same for organizer profiles and the sign-up link', () => {
+    const [, organizer, signup] = config.rewrites;
+    expect(organizer.source).toBe('/organizer/:id');
+    expect(organizer.destination).toBe('/api/event-preview?kind=organizer&id=:id');
+    expect(signup.source).toBe('/veranstalter');
+    expect(signup.destination).toBe('/api/event-preview?kind=veranstalter');
+    for (const r of [organizer, signup]) {
+      expect(r.has).toEqual(rule.has);
+      expect(r.missing).toEqual(rule.missing);
+    }
   });
 
   it.each([

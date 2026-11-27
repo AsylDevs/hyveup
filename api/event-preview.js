@@ -1,9 +1,17 @@
-// Vercel function behind the preview-bot rewrite in vercel.json (see api/_event-preview.js).
-const { buildEventPreview } = require('./_event-preview');
+// Vercel function behind the preview-bot rewrites in vercel.json (see api/_event-preview.js):
+// `?id=<event>` for /event/:id, `?kind=organizer&id=<organizer>` for /organizer/:id and
+// `?kind=veranstalter` for /veranstalter.
+const { buildEventPreview, buildOrganizerPreview, buildVeranstalterPreview } = require('./_event-preview');
 
 module.exports = async function handler(req, res) {
-  const id = req.query && typeof req.query.id === 'string' ? req.query.id : '';
-  const { found, html } = await buildEventPreview(id);
+  const query = req.query || {};
+  const id = typeof query.id === 'string' ? query.id : '';
+  const { found, html } =
+    query.kind === 'veranstalter'
+      ? buildVeranstalterPreview()
+      : query.kind === 'organizer'
+        ? await buildOrganizerPreview(id)
+        : await buildEventPreview(id);
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   // Cached at Vercel's edge: an edited event shows its new title within ~10 minutes; a miss
