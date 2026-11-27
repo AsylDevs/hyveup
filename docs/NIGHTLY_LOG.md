@@ -3,6 +3,26 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-27 (nightly product run, 01:57, Friday)
+
+- Two manual runs had already shipped tonight's planned items (per-event link previews, sharing
+  from Entdecke), so this run took one more small item and stopped. Friday is sized to one
+  item, and tonight's 20:40 sprint shares the same weekly limit.
+- Chose: "In Kalender eintragen" on the event page. The rest of the open product list waits for
+  the owner (PostHog, Apple account, search design) or a merge; a found event that lands in the
+  person's own calendar is more likely to be attended, and organizers get the turnout.
+- What changed: on the web (hyveup.de) the link downloads the event as an .ics file in München
+  time (title, place, tagline, the event's link; an end after midnight lands on the next day);
+  Android opens Google Calendar filled in, iOS shares the file. Hidden once the event is over.
+- Checks: typecheck, lint, 303 unit tests (7 new), 83 database tests, 18 social tests, web export,
+  smoke 21/21 (the voucher flow now downloads the file and checks it); screenshot looked at.
+- Decided myself (overrule if you like): the link's place (under date/place/time) and the Website
+  link's style; added to the design check list.
+- Next: unchanged; after the merge add `report_client_error` and `claim_company_notifications`
+  to the live check's FUNCTIONS.
+- Owner: nothing new. After the merge, open an event on hyveup.de on your phone and tap
+  "In Kalender eintragen".
+
 ## 2026-11-27 (product run, manual, 01:20, Friday)
 
 - Started by the owner ("make one more run"), 35 minutes before the regular 01:57 run on the
