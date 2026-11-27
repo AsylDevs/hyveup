@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-27 (growth run, Friday 04:17)
+
+- The 01:57 run had finished and logged (last commit 02:07), so this run worked freely; it changed
+  only `marketing/` and `docs/`.
+- Replies: none from any organizer in the log since the last check (Gmail searched for their
+  addresses and domains from 26 Nov).
+- Chose: a restart pack for the hyveup.de mailbox. Outreach is paused, Phase 1's bottleneck is
+  still organizers, and the owner sets up the mailbox on Wed 2 Dec: with this he can send the
+  next day without re-reading four files. `marketing/outreach/restart.md`: the new signature, a
+  follow-up for the five Round-2 organizers that says why the address changed (a new sender can't
+  reply in the old Gmail thread), the order for three sending days (Thu 3, Fri 4, Mon 7 Dec, max.
+  6 a day), and every dated sentence re-checked.
+- Re-checks: STROM's WesGhost (3 Dec) will have passed, so the mail now names Extrabreit (Sat
+  5 Dec) and Mambo Kurt (Sat 12 Dec), both on mvp.de; Rote Sonne and ISARNOISE without a date
+  (nothing confirmable from here); Harry Klein's placeholder goes if no December night is found;
+  ArtSpace's workshops are now at Zentnerstraße 5 (Rausgegangen). Round 4 slips one week.
+- Decided myself (overrule if you like): both TUM Fachschaften (MPI, BGU) stay out of the queue
+  while the TUM rule holds; the five overdue follow-ups go first on day 1.
+- Next growth step: Sat 28 Nov the Christmas-markets Reel posts by itself; Wed 2 Dec Roundup #5
+  picks and render; Fri 4 Dec post 13 re-check.
+- Owner: set up the hyveup.de mailbox (Wed 2 Dec) and update the growth run's prompt with the new
+  sender; then `restart.md` is the send list.
+
 ## 2026-11-27 (nightly product run, 01:57, Friday)
 
 - Two manual runs had already shipped tonight's planned items (per-event link previews, sharing

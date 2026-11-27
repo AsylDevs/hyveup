@@ -594,6 +594,13 @@ posted or sent to third parties by the nightly runs.
       English line; DMs for Campus Runners and Köşk ("du"); student groups asked about January
       (beta) and April (launch). Bake This 8 Dec re-confirmed on yesticket. Send plan Mon 30 Nov –
       Fri 4 Dec. Next: round 5 (rest of list 2) in the week of 7 Dec if fewer than 8 yes by 4 Dec.
+- [x] Restart pack for the hyveup.de mailbox (`marketing/outreach/restart.md`), since outreach
+      from Gmail is paused (2026-11-26): new signature, a follow-up text for the five Round-2
+      organizers that explains the new address (a new sender can't reply in the Gmail thread),
+      the order for the first three sending days (Do 3.12.–Mo 7.12., max. 6 a day, both TUM
+      Fachschaften left out), and every dated sentence re-checked: STROM now names Extrabreit
+      (5.12.) and Mambo Kurt (12.12.), Rote Sonne and ISARNOISE without a date, ArtSpace moved to
+      Zentnerstraße 5. (2026-11-27) Next: on the first sending day, re-check round 4's dates.
 - [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
       answers to the likely questions and objections (user numbers, honest; cost later; "already on
       Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the
