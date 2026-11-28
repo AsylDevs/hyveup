@@ -55,6 +55,12 @@ the owner needs to do.
 - Next: Wed 2 Dec re-check Roundup #5; Fri 4 Dec post 13; Wed 9 Dec Roundup #6; Wed 16 Dec
   Roundup #7; Fri 18 Dec post 18 (holiday ideas).
 - Owner: nothing new; outreach stays paused until the hyveup.de mailbox is set up.
+- Merge: done (PR #37, 10:18 Berlin), after the product run's beta-mail work was pushed and
+  logged. CI and Vercel green on the head commit (bd9ab36), the last migrations run on main had
+  succeeded, the one new migration (`beta_mail`) only adds a column and functions and passed the
+  product run's database tests (92/92). Afterwards "Database migrations" succeeded on main and
+  Vercel production built. Live: Roundup #7 in the queue (held), the Beta mail Action.
+  The report e-mail went out before the merge; a short follow-up said it was merged.
 
 ## 2026-11-28 (nightly product run, manual fire 09:38, Saturday)
 
