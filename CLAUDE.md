@@ -105,7 +105,11 @@ rewrites, long caching for hashed files).
   `www.hyveup.de` redirects to the apex.
 - **Domain:** `hyveup.de`, registered by the owner at INWX (5,97 €/year); DNS stays at INWX: apex
   `A 76.76.21.21`, `www CNAME cname.vercel-dns.com`, and the Brevo records (`TXT brevo-code:…` on
-  the apex, `brevo1._domainkey` and `brevo2._domainkey` CNAMEs, `_dmarc TXT v=DMARC1; p=none; …`).
+  the apex, `brevo1._domainkey` and `brevo2._domainkey` CNAMEs, `_dmarc TXT v=DMARC1; p=none; …`),
+  plus mail since 2026-11-28: `MX 10 mx1.forwardemail.net`, `MX 20 mx2.forwardemail.net`, TXT
+  `forward-email=partner:asylbekbug@gmail.com,kontakt:asylbekbug@gmail.com` and SPF
+  `v=spf1 include:spf.forwardemail.net include:spf.brevo.com ~all`. partner@hyveup.de is the outreach
+  sender (Gmail "Send mail as" via Brevo SMTP), kontakt@hyveup.de the public address (`company.email`).
   Runs can't change DNS; note what's needed for the owner.
 - **Nightly preview:** https://hyve-up-git-nightly-asylbekbug-gmailcoms-projects.vercel.app, deployed
   on every push to `nightly`. Preview links need a Vercel login (the owner has one).

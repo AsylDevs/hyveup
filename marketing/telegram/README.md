@@ -85,8 +85,8 @@ Du veranstaltest selbst Events? Dann schreib uns: [Kontakt-E-Mail] – eintragen
 ```
 
 > Owner: `[Kontakt-E-Mail]` is the address partners write to. hyveup.de has no mailbox yet, so use
-> asylbekbug@gmail.com (already public in the Impressum) or, better, set up a forwarding
-> hallo@hyveup.de → Gmail at INWX first (see `marketing/outreach/README.md`, "Sender address").
+> kontakt@hyveup.de (the public address since 2026-11-28; it forwards to the owner's Gmail, see
+> `marketing/outreach/README.md`, "Sender address").
 
 ### Group rules for the discussion group (pin them)
 

@@ -871,7 +871,8 @@ posted or sent to third parties by the nightly runs.
         `send` with the store links, again on the following days until nobody waits.
   - [ ] Thu 7 Jan (product or growth run): `/willkommen` hero "Jetzt in der Beta" with the store
         badges, waitlist form for organizers only (`announcement.md` §5); needs the store links.
-  - [ ] Profil → "Feedback senden" goes to the hyveup.de mailbox once it exists.
+  - [x] Profil → "Feedback senden" goes to the hyveup.de mailbox once it exists (2026-11-28:
+        `company.email` is kontakt@hyveup.de).
   - [ ] Tue 5 Jan (growth run): re-check the January texts, fill in the store links, render the
         beta Reel (`announcement.md` §3) and queue it for Mon 11 Jan 18:00 with a hold.
   - [ ] Sundays 10 Jan – 7 Feb (growth run): the week's scorecard row in the report (the owner
@@ -879,9 +880,14 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
-- [ ] **Set up the hyveup.de mailbox by Wed 2 Dec** (calendar 18:00, with Claude). From 2 Dec the
-      growth run sends no outreach from asylbekbug@gmail.com, not even follow-ups, until its prompt
-      names a hyveup.de sender. Log of every mail: `marketing/outreach/sent-log.md`. (2026-11-26)
+- [x] **Set up the hyveup.de mailbox by Wed 2 Dec** (calendar 18:00, with Claude). Done 2026-11-28,
+      0 €: Forward Email (free, DNS only: MX `mx1`/`mx2.forwardemail.net`, TXT
+      `forward-email=partner:…,kontakt:…`, SPF `v=spf1 include:spf.forwardemail.net include:spf.brevo.com ~all`)
+      forwards partner@ and kontakt@hyveup.de to asylbekbug@gmail.com; Gmail "Send mail as"
+      partner@hyveup.de goes out through Brevo SMTP (key "Gmail", expires 28.11.2027 or after 90 days
+      unused). Outreach sends from partner@hyveup.de; kontakt@hyveup.de is `company.email`
+      (Impressum, Datenschutz, feedback, store listing). The growth run's prompt names partner@.
+      Log of every mail: `marketing/outreach/sent-log.md`. (2026-11-26)
 
 - [x] **Switch hyveup.de to real accounts** (done by the owner 2026-11-18, commit fc7addb "DPAs
       signed": `scripts/vercel-build.sh` now builds production with the live project too). Follow-up
