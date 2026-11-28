@@ -3,6 +3,36 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-28 (nightly product run, scheduled fire 10:02, Saturday)
+
+- Started late (the 01:57 run was delayed until 10:02), after the owner's three manual runs at
+  09:38 had already done Verwaltung step 2, the beta kit and Roundup #6, and PR #36 was merged.
+  Kept it to one focused item, done before the weekly reset at 12:00, so the owner's day isn't
+  eaten by a long run.
+- Chose: the beta mail sender (the December product step of the beta kit, listed as next). The
+  Verwaltung partner mail needs a design decision on who gets numbers; the sender doesn't, and
+  without it the 11 Jan announcement depends on the owner accepting Brevo's marketing terms.
+- What changed: GitHub Action "Beta mail" (started by hand only) with `preview` (counts and both
+  e-mails as a download, sends nothing), `test` (both e-mails to the two owner addresses only)
+  and `send` (needs "send beta mail" typed in, plus the store links). The texts are
+  `announcement.md` §1 (guests) and §2 (organizers, with the signature from the outreach kit),
+  as HTML and plain text, each with the person's own unsubscribe link and reply-to the hyveup.de
+  mailbox; without an App Store link the "Android only" text is used. Migration
+  `20261128120000_beta_mail` adds `waitlist.beta_mail_sent_at` and three service-role-only
+  functions: nobody gets the e-mail twice, at most 100 go out in 24 hours, and a refused e-mail
+  stops the run with the rest left for the next start. Live check knows the new functions.
+- Checks: typecheck, lint, 334 unit tests (10 new), 92 database tests (1 new: closed to visitors
+  and people, oldest first, unconfirmed never, once only, the 100-a-day cap), 18 social tests,
+  web export, smoke 22/22. The guest e-mail rendered and looked at. The Action itself can only
+  run on GitHub after the merge (workflow_dispatch needs the file on `main`).
+- Decided myself (overrule if you like): reply-to defaults to hallo@hyveup.de (change it in the
+  Run form if the mailbox gets another name); organizers get the outreach signature with the
+  phone number; the guest e-mail is signed "Assylbek und Nisa".
+- Next: Verwaltung "later" (Monday partner numbers mail) or the Telegram/feedback items once the
+  mailbox exists.
+- Owner: nothing now. After the merge you can try Actions → Beta mail → `preview` (safe, sends
+  nothing); before 11 Jan run `test` once to see both e-mails in your inbox.
+
 ## 2026-11-28 (nightly product run, manual fire 09:38, Saturday)
 
 - Started by hand at the same moment as the growth run and the end-of-week sprint; those two

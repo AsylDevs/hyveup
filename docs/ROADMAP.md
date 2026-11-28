@@ -831,10 +831,18 @@ posted or sent to third parties by the nightly runs.
         link); both tried on the test database. Decided: the waitlist gets two e-mails only (beta
         and launch, all the consent covers), no incentive for calls, no review campaign, no
         January launch party, calls not recorded.
-  - [ ] December (product run): send the beta e-mail to the confirmed waitlist through Brevo's
-        transactional API, one e-mail per person with their `?abmelden=<token>` link, at most 100
-        a day, dry run on the test database; sent only when the owner says "send beta mail"
-        (way A in `marketing/beta/README.md`).
+  - [x] The sender (2026-11-28, product run): GitHub Action "Beta mail" (started by hand only;
+        `.github/workflows/beta-mail.yml`, `scripts/beta-mail/`) with three modes: `preview`
+        (counts and both e-mails as a download, sends nothing), `test` (both e-mails to the two
+        owner addresses only), `send` (needs "send beta mail" typed in). One e-mail per person
+        with their `?abmelden=` link, the texts of `announcement.md` §1/§2 (HTML and plain text,
+        reply-to the hyveup.de mailbox, "Android only" text without an App Store link), Brevo API
+        or SMTP. Migration `20261128120000_beta_mail`: `waitlist.beta_mail_sent_at`, so nobody
+        gets it twice, and at most 100 in 24 hours (the rest on the next start). 1 database test,
+        10 unit tests.
+  - [ ] Mon 11 Jan: when the owner says "send beta mail", a run starts the Action (`gh api
+        repos/AsylDevs/hyveup/actions/workflows/beta-mail.yml/dispatches`): `test` first, then
+        `send` with the store links, again on the following days until nobody waits.
   - [ ] Thu 7 Jan (product or growth run): `/willkommen` hero "Jetzt in der Beta" with the store
         badges, waitlist form for organizers only (`announcement.md` §5); needs the store links.
   - [ ] Profil → "Feedback senden" goes to the hyveup.de mailbox once it exists.
