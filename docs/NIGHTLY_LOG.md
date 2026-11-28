@@ -3,6 +3,16 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-28 (nightly product run, second scheduled fire 10:49, Saturday)
+
+- A second fire of the 01:57 task, 47 minutes after the delayed 10:02 run had already done
+  tonight's product item (the beta mail sender), merged it (PR #37) and sent the Saturday report.
+  Today has had five runs already, so this run did no new work, to leave the owner's shared usage
+  window for the weekend. Only merged origin/main into `nightly` and wrote this entry. No e-mail.
+- Next for the 01:57 run (Sunday): unchanged, Verwaltung "later" (Monday partner numbers mail) or
+  the Telegram/feedback items once the mailbox exists.
+- Owner: nothing new.
+
 ## 2026-11-28 (nightly product run, scheduled fire 10:02, Saturday)
 
 - Started late (the 01:57 run was delayed until 10:02), after the owner's three manual runs at
