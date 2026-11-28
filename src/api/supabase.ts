@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient, type User } from '@supabase/supabase
 
 import {
   adminCompanyFromRow,
+  adminPartnerFromRow,
   adminReportFromRow,
   eventFromCard,
   isUploadedPath,
@@ -11,6 +12,7 @@ import {
   profileFromRows,
   signUpMetadata,
   type AdminCompanyRow,
+  type AdminPartnerRow,
   type AdminReportRow,
   type EventCardRow,
   type OrganizerRow,
@@ -769,6 +771,11 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         // The rows went with the event; the uploaded files are removed through the Storage API
         // (the team may delete event media of every account).
         await removeFiles(uploadedPaths(urls.map((u) => (typeof u === 'string' ? u : u.url))));
+      },
+
+      async partnerNumbers(weeksBack) {
+        const rows = (await adminRpc<AdminPartnerRow[] | null>('admin_partner_numbers', { p_weeks_back: weeksBack })) ?? [];
+        return rows.map(adminPartnerFromRow);
       },
     },
 

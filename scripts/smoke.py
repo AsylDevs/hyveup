@@ -758,6 +758,17 @@ async def flow_admin(pg, base):
     assert 'the-party' in data['removedSamples'], f'event not removed: {data.get("removedSamples")}'
     assert data['reports'][0]['status'] == 'resolved', f'report not resolved: {data["reports"]}'
 
+    # The Monday numbers for each partner, with the mail ready to open.
+    await pg.get_by_role('button', name='Partner', exact=True).click()
+    await expect_text(pg, 'Ihrer Event-Seiten', 15000)
+    await expect_text(pg, 'Bar Neun')
+    await expect_text(pg, 'E-Mail schreiben')
+    await axe_check(pg, 'Verwaltung, Partner')
+    await shot(pg, 'admin-partners')
+    await pg.get_by_role('button', name='Diese Woche', exact=True).click()
+    await expect_text(pg, '(läuft noch)')
+    assert await pg.locator('text=Per WhatsApp schicken >> visible=true').count() == 0, 'WhatsApp link for a landline'
+
     await pg.get_by_role('button', name='Zahlen', exact=True).click()
     await expect_text(pg, 'Echte kommende Events')
     await expect_text(pg, 'Offene Meldungen')

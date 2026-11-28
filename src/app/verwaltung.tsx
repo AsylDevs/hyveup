@@ -3,7 +3,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { api, messageOf, type AdminCompany, type AdminNumbers, type AdminReport, type ReportStatus, type VerificationStatus } from '@/api';
+import * as Clipboard from 'expo-clipboard';
+
+import { api, messageOf, type AdminCompany, type AdminNumbers, type AdminPartnerWeek, type AdminReport, type ReportStatus, type VerificationStatus } from '@/api';
 import { LoadError } from '@/components/LoadError';
 import { Text } from '@/components/Text';
 import { BackButton, Button, Chip } from '@/components/ui';
@@ -18,10 +20,11 @@ import {
   reportStatusLabels,
   verificationLabels,
 } from '@/lib/admin';
+import { partnerLines, partnerMail, partnerShort, quietTwoWeeks, sortPartners, weekLabel, whatsappLink } from '@/lib/partners';
 import { useApp } from '@/store/app';
 import { colors, fonts, radius } from '@/theme';
 
-type Tab = 'companies' | 'reports' | 'numbers';
+type Tab = 'companies' | 'reports' | 'partners' | 'numbers';
 
 type Loaded<T> = { data?: T; error?: string };
 
@@ -51,6 +54,7 @@ export default function VerwaltungScreen() {
   const admin = useApp((s) => !!s.profile?.admin);
   const [tab, setTab] = useState<Tab>('companies');
   const [openReports, setOpenReports] = useState(true);
+  const [weeksBack, setWeeksBack] = useState(1);
   const [version, setVersion] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -58,6 +62,10 @@ export default function VerwaltungScreen() {
 
   const numbers = useLoad(() => (admin ? api.admin.numbers() : Promise.reject(new Error(ADMIN_ONLY))), `n${version}${admin}`);
   const companies = useLoad(() => (admin ? api.admin.companies() : Promise.resolve([])), `c${version}${admin}`);
+  const partners = useLoad(
+    () => (admin && tab === 'partners' ? api.admin.partnerNumbers(weeksBack).then(sortPartners) : Promise.resolve([])),
+    `p${version}${weeksBack}${admin}${tab === 'partners'}`,
+  );
   const reports = useLoad(() => (admin ? api.admin.reports(openReports) : Promise.resolve([])), `r${version}${openReports}${admin}`);
 
   const act = (id: string, action: () => Promise<void>) => {
@@ -98,11 +106,12 @@ export default function VerwaltungScreen() {
         <Text style={styles.title} role="heading">
           Verwaltung
         </Text>
-        <Text style={styles.muted}>Nur für das hyve up Team sichtbar: neue Unternehmen prüfen, Meldungen entscheiden, Zahlen ansehen.</Text>
+        <Text style={styles.muted}>Nur für das hyve up Team sichtbar: neue Unternehmen prüfen, Meldungen entscheiden, Partnern ihre Woche schicken, Zahlen ansehen.</Text>
 
         <View style={styles.tabs}>
           <Chip label={pending ? `Unternehmen (${pending})` : 'Unternehmen'} active={tab === 'companies'} onPress={() => setTab('companies')} />
           <Chip label={openCount ? `Meldungen (${openCount})` : 'Meldungen'} active={tab === 'reports'} onPress={() => setTab('reports')} />
+          <Chip label="Partner" active={tab === 'partners'} onPress={() => setTab('partners')} />
           <Chip label="Zahlen" active={tab === 'numbers'} onPress={() => setTab('numbers')} />
         </View>
 
@@ -160,6 +169,25 @@ export default function VerwaltungScreen() {
                     }
                   />
                 ))
+              }
+            </State>
+          </>
+        ) : null}
+
+        {tab === 'partners' ? (
+          <>
+            <View style={styles.tabs}>
+              <Chip tone="outline" label="Letzte Woche" active={weeksBack === 1} onPress={() => setWeeksBack(1)} />
+              <Chip tone="outline" label="Diese Woche" active={weeksBack === 0} onPress={() => setWeeksBack(0)} />
+            </View>
+            <Text style={styles.hint}>
+              Die Montagsmail an jedes Unternehmen: echte Zahlen, nie aufgerundet. „E-Mail schreiben“ öffnet sie fertig im Mailprogramm (am besten von partner@hyveup.de senden);
+              einen eigenen Satz dazu (was gut lief, ein Vorschlag) dort ergänzen. Nach zwei Wochen ohne „gemerkt“ und Voucher steht
+              ein Vorschlag statt der Nullen in der Mail.
+            </Text>
+            <State loaded={partners} title="Zahlen konnten nicht geladen werden." onRetry={reload} empty="Noch keine Unternehmenskonten.">
+              {(list: AdminPartnerWeek[]) =>
+                list.map((p) => <PartnerCard key={p.organizerId} partner={p} running={weeksBack === 0} />)
               }
             </State>
           </>
@@ -256,6 +284,45 @@ function CompanyCard({ company: c, busy, onStatus }: { company: AdminCompany; bu
         ) : null}
       </View>
       <Link label="Profil ansehen" onPress={() => router.push({ pathname: '/organizer/[id]', params: { id: c.organizerId } })} />
+    </View>
+  );
+}
+
+function PartnerCard({ partner: p, running }: { partner: AdminPartnerWeek; running: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const quiet = quietTwoWeeks(p);
+  const short = partnerShort(p);
+  const whatsapp = whatsappLink(p.phone, short);
+  const write = () => {
+    const { subject, body } = partnerMail(p, running);
+    void open(mailto(p.email!, subject, body));
+  };
+  const copy = () => {
+    Clipboard.setStringAsync(short).then(
+      () => setCopied(true),
+      () => {},
+    );
+  };
+  return (
+    <View style={styles.card} testID={`partner-${p.organizerId}`}>
+      <View style={styles.cardHead}>
+        <Text style={styles.cardTitle} numberOfLines={2}>
+          {p.name}
+        </Text>
+        {p.status === 'pending' ? <Pill status="pending" label={verificationLabels.pending} /> : null}
+      </View>
+      <Text style={styles.small}>Woche {weekLabel(p.weekFrom, p.weekTo)}{running ? ' (läuft noch)' : ''}</Text>
+      {partnerLines(p).map((line) => (
+        <Text key={line} style={styles.line}>
+          {line}
+        </Text>
+      ))}
+      {quiet ? <Text style={styles.hint}>Zwei Wochen ohne „gemerkt“ und Voucher: lieber eine Änderung vorschlagen als die Nullen schicken.</Text> : null}
+      <View style={styles.actions}>
+        {p.email ? <Button compact title="E-Mail schreiben" onPress={write} /> : null}
+        <Button compact variant="outline" title={copied ? 'Kurztext kopiert' : 'Kurztext kopieren'} onPress={copy} />
+      </View>
+      {whatsapp ? <Link label="Per WhatsApp schicken" onPress={() => open(whatsapp)} /> : null}
     </View>
   );
 }

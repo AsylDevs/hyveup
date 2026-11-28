@@ -20,6 +20,7 @@ import { eventImages, events as seedEvents, organizers as seedOrganizers, withou
 import { applyFilters } from '@/lib/filters';
 import { slug } from '@/lib/format';
 import { ADMIN_ONLY, REOPEN_TAKEN } from '@/lib/admin';
+import { berlinWeek, inWeek } from '@/lib/partners';
 import { REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { rebaseSamples, upcoming } from '@/lib/upcoming';
 
@@ -764,6 +765,42 @@ export function createMockBackend(): Backend {
               : r,
           ),
         });
+      },
+
+      async partnerNumbers(weeksBack) {
+        const data = await requireAdmin();
+        if (!Number.isInteger(weeksBack) || weeksBack < 0 || weeksBack > 52) throw new ApiError('Diese Woche gibt es nicht.', 'not_allowed');
+        const week = berlinWeek(weeksBack);
+        const prev = berlinWeek(weeksBack + 1);
+        const accounts = Object.values(data.accounts);
+        return data.organizers
+          .filter((o) => statusOf(data, o.id) !== 'rejected')
+          .map((o) => {
+            const own = allEvents(data).filter((e) => e.organizer.id === o.id);
+            const ids = new Set(own.map((e) => e.id));
+            const saves = Object.entries(data.likedAt).filter(([key]) => ids.has(key.split(' ')[1])).map(([, at]) => at);
+            const claims = Object.values(data.claims).flat().filter((c) => ids.has(c.eventId));
+            const views = own.flatMap((e) => data.views[e.id] ?? []);
+            const account = accounts.find((a) => a.organizerId === o.id);
+            return {
+              organizerId: o.id,
+              name: o.name,
+              email: o.email ?? account?.email,
+              phone: o.phone,
+              status: statusOf(data, o.id),
+              weekFrom: week.from,
+              weekTo: week.to,
+              eventsWeek: own.filter((e) => inWeek(e.date, week)).length,
+              viewsWeek: views.filter((at) => inWeek(at, week)).length,
+              savesWeek: saves.filter((at) => inWeek(at, week)).length,
+              vouchersWeek: claims.filter((c) => inWeek(c.claimedAt, week)).length,
+              savesPrevWeek: saves.filter((at) => inWeek(at, prev)).length,
+              vouchersPrevWeek: claims.filter((c) => inWeek(c.claimedAt, prev)).length,
+              savesTotal: own.reduce((sum, e) => sum + e.likes, 0) + saves.length,
+              vouchersTotal: claims.length,
+            };
+          })
+          .sort((a, b) => Number(b.status === 'verified') - Number(a.status === 'verified') || a.name.localeCompare(b.name, 'de'));
       },
     },
 

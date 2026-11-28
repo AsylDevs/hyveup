@@ -474,7 +474,18 @@ The app must keep working on mock data until the owner connects a Supabase proje
         team can delete the uploaded files through the Storage API. `admin_reports` now says when
         the target is gone; such reports can't be reopened. Organizer reports keep "Entfernt".
         1 database test, 2 unit tests, smoke flow extended, live check knows the function.
-  - [ ] Later: the Monday numbers mail per partner from Verwaltung (`partner-numbers.sql`).
+  - [x] Step 3 (2026-11-28): the Monday numbers mail per partner, without the SQL editor. New tab
+        "Partner" (Letzte Woche / Diese Woche): one card per company account (rejected ones left
+        out, busiest first) with events that week, views of its event pages, new saves and vouchers
+        with the totals. "E-Mail schreiben" opens the mail of `onboarding.md` §I ("Sie", real
+        numbers, "Wir starten gerade …" when nothing was saved; after two weeks without saves and
+        vouchers a suggestion instead of the zeros), "Kurztext kopieren" the WhatsApp version, and
+        "Per WhatsApp schicken" for German mobile numbers. Migration
+        `20261128140000_admin_partner_numbers` (`admin_partner_numbers(weeks_back)`, Monday to
+        Sunday in German time; 1 database test), `src/lib/partners.ts` (7 unit tests), smoke flow,
+        live check. Decided myself (overrule if you like): views are in the mail (often the only
+        number above zero at the start); signed "Ihr hyve up Team" so either of you can send it;
+        nothing is sent automatically, the team adds its own sentence in the mail program.
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:
@@ -851,7 +862,9 @@ posted or sent to third parties by the nightly runs.
         `send` with the store links, again on the following days until nobody waits.
   - [ ] Thu 7 Jan (product or growth run): `/willkommen` hero "Jetzt in der Beta" with the store
         badges, waitlist form for organizers only (`announcement.md` §5); needs the store links.
-  - [ ] Profil → "Feedback senden" goes to the hyveup.de mailbox once it exists.
+  - [ ] Profil → "Feedback senden" goes to the hyveup.de mailbox once it exists. Companies: done
+        (2026-11-28, partner@hyveup.de). People still write to the Impressum address until there
+        is a mailbox for guests.
   - [ ] Tue 5 Jan (growth run): re-check the January texts, fill in the store links, render the
         beta Reel (`announcement.md` §3) and queue it for Mon 11 Jan 18:00 with a hold.
   - [ ] Sundays 10 Jan – 7 Feb (growth run): the week's scorecard row in the report (the owner
@@ -862,6 +875,12 @@ posted or sent to third parties by the nightly runs.
 - [ ] **Set up the hyveup.de mailbox by Wed 2 Dec** (calendar 18:00, with Claude). From 2 Dec the
       growth run sends no outreach from asylbekbug@gmail.com, not even follow-ups, until its prompt
       names a hyveup.de sender. Log of every mail: `marketing/outreach/sent-log.md`. (2026-11-26)
+      Update 2026-11-28: the owner added **partner@hyveup.de** (said in the 10:48 run). The app now
+      sends companies' "Feedback senden" there and Verwaltung → Partner says to send the Monday mail
+      from it. Left for the owner: (1) confirm it can send and receive (a test mail both ways);
+      (2) name it as the outreach sender in the growth run's prompt, which unpauses outreach;
+      (3) the beta mail's reply-to and organizer signature now default to partner@hyveup.de (was
+      hallo@hyveup.de, which doesn't exist); add a second address for guests if you want one.
 
 - [x] **Switch hyveup.de to real accounts** (done by the owner 2026-11-18, commit fc7addb "DPAs
       signed": `scripts/vercel-build.sh` now builds production with the live project too). Follow-up

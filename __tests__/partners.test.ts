@@ -1,0 +1,192 @@
+import { beforeEach, describe, expect, it } from '@jest/globals';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { createMockBackend } from '@/api/mock';
+import { createSupabaseBackend } from '@/api/supabase';
+import type { AdminPartnerWeek } from '@/api/types';
+import { ADMIN_ONLY } from '@/lib/admin';
+import { berlinDay, berlinWeek, inWeek, partnerLines, partnerMail, partnerShort, quietTwoWeeks, sortPartners, weekLabel, whatsappLink } from '@/lib/partners';
+import { events } from '@/data/events';
+
+const partner = (over: Partial<AdminPartnerWeek> = {}): AdminPartnerWeek => ({
+  organizerId: 'o1',
+  name: 'Bar Neun',
+  contactName: 'Kai Wirt',
+  email: 'kai@bar-neun.de',
+  phone: '0151 2345678',
+  status: 'verified',
+  weekFrom: '2026-11-23',
+  weekTo: '2026-11-29',
+  eventsWeek: 3,
+  viewsWeek: 25,
+  savesWeek: 12,
+  vouchersWeek: 5,
+  savesPrevWeek: 4,
+  vouchersPrevWeek: 1,
+  savesTotal: 40,
+  vouchersTotal: 9,
+  ...over,
+});
+
+describe('partner weeks', () => {
+  it('finds Monday to Sunday in German time', () => {
+    // 22:30 UTC on Sunday 29 Nov is 23:30 in München: still the week of the 23rd.
+    expect(berlinWeek(0, Date.parse('2026-11-29T22:30:00Z'))).toEqual({ from: '2026-11-23', to: '2026-11-29' });
+    // 23:30 UTC on Sunday is Monday 00:30 in München: a new week.
+    expect(berlinWeek(0, Date.parse('2026-11-29T23:30:00Z'))).toEqual({ from: '2026-11-30', to: '2026-12-06' });
+    expect(berlinWeek(1, Date.parse('2026-11-30T08:00:00Z'))).toEqual({ from: '2026-11-23', to: '2026-11-29' });
+    expect(berlinWeek(1, Date.parse('2027-01-04T08:00:00Z'))).toEqual({ from: '2026-12-28', to: '2027-01-03' });
+    expect(berlinDay('2026-07-01T22:30:00Z')).toBe('2026-07-02');
+    const week = { from: '2026-11-23', to: '2026-11-29' };
+    expect(inWeek('2026-11-23', week)).toBe(true);
+    expect(inWeek('2026-11-29T22:59:00Z', week)).toBe(true);
+    expect(inWeek('2026-11-29T23:01:00Z', week)).toBe(false);
+    expect(inWeek(undefined, week)).toBe(false);
+    expect(weekLabel('2026-11-23', '2026-11-29')).toBe('23.11.–29.11.2026');
+    expect(weekLabel('2026-12-28', '2027-01-03')).toBe('28.12.2026–03.01.2027');
+  });
+
+  it('writes the Monday mail with the real numbers', () => {
+    const mail = partnerMail(partner());
+    expect(mail.subject).toBe('Ihre hyve-up-Woche 23.11.–29.11.');
+    expect(mail.body).toBe(
+      'Hallo Kai,\n\nIhre Zahlen von letzter Woche:\n\n- 3 Events auf der Karte\n- 25 Aufrufe Ihrer Event-Seiten\n- 12× gemerkt (insgesamt 40)\n- 5 Voucher gesichert (insgesamt 9)\n\nViele Grüße\nIhr hyve up Team',
+    );
+    expect(partnerMail(partner(), true).body).toContain('Ihre Zahlen dieser Woche (bis heute):');
+    expect(partnerLines(partner({ eventsWeek: 1, viewsWeek: 1, savesTotal: 1200 }))).toEqual([
+      '1 Event auf der Karte',
+      '1 Aufruf Ihrer Event-Seiten',
+      '12× gemerkt (insgesamt 1.200)',
+      '5 Voucher gesichert (insgesamt 9)',
+    ]);
+    // Without a contact person, the team is greeted.
+    expect(partnerMail(partner({ contactName: undefined })).body.startsWith('Hallo Team von Bar Neun,')).toBe(true);
+  });
+
+  it('is honest about small numbers and suggests a change after two quiet weeks', () => {
+    const small = partner({ savesWeek: 0, vouchersWeek: 0 });
+    expect(quietTwoWeeks(small)).toBe(false);
+    expect(partnerMail(small).body).toContain('Wir starten gerade, die Zahlen wachsen mit jedem Partner.');
+    expect(partnerMail(small).body).toContain('- 0× gemerkt (insgesamt 40)');
+
+    const quiet = partner({ savesWeek: 0, vouchersWeek: 0, savesPrevWeek: 0, vouchersPrevWeek: 0 });
+    expect(quietTwoWeeks(quiet)).toBe(true);
+    const body = partnerMail(quiet).body;
+    expect(body).not.toContain('0× gemerkt');
+    expect(body).toContain('Ein Vorschlag');
+    const none = partnerMail({ ...quiet, eventsWeek: 0 }).body;
+    expect(none).toContain('In den letzten zwei Wochen gab es bei hyve up keine Events von Ihnen');
+  });
+
+  it('has a short text and a WhatsApp link for mobile numbers only', () => {
+    expect(partnerShort(partner())).toBe('Hi Kai, eure hyve-up-Woche: 3 Events, 25 Aufrufe, 12× gemerkt, 5 Voucher. Schönen Montag!');
+    expect(partnerShort(partner({ contactName: undefined, eventsWeek: 1 }))).toMatch(/^Hi, eure hyve-up-Woche: 1 Event,/);
+    expect(whatsappLink('0151 2345678', 'Hi & so')).toBe('https://wa.me/491512345678?text=Hi%20%26%20so');
+    expect(whatsappLink('+49 176 12345678', 'x')).toBe('https://wa.me/4917612345678?text=x');
+    expect(whatsappLink('0049 160 1234567', 'x')).toBe('https://wa.me/491601234567?text=x');
+    expect(whatsappLink('089 2345678', 'x')).toBeUndefined();
+    expect(whatsappLink(undefined, 'x')).toBeUndefined();
+  });
+
+  it('sorts the busiest partners first', () => {
+    const list = sortPartners([
+      partner({ organizerId: 'a', name: 'Zeta', vouchersWeek: 0, savesWeek: 0, viewsWeek: 0 }),
+      partner({ organizerId: 'b', name: 'Alpha', vouchersWeek: 0, savesWeek: 0, viewsWeek: 0 }),
+      partner({ organizerId: 'c', name: 'Mitte', vouchersWeek: 0, savesWeek: 3 }),
+      partner({ organizerId: 'd', name: 'Top', vouchersWeek: 2 }),
+    ]);
+    expect(list.map((p) => p.organizerId)).toEqual(['d', 'c', 'b', 'a']);
+  });
+});
+
+describe('partner numbers on the mock', () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+  });
+
+  it('counts each company\'s week, for the team only', async () => {
+    const api = createMockBackend();
+    await api.auth.signUp({ email: 'a@bar.de', password: 'supersecret', type: 'company', orgName: 'Bar A', phone: '089 1', address: 'Weg 1, München' });
+    const company = await api.auth.verifySignUp('a@bar.de', '123456');
+    const { id: _id, organizer: _o, likes: _l, images: _i, feed: _f, ...fields } = events[0];
+    const today = berlinDay(Date.now());
+    const created = await api.events.create({ ...fields, title: 'Heute bei Bar A', date: today });
+    await api.auth.signOut();
+    await api.auth.signUp({ email: 'b@bar.de', password: 'supersecret', type: 'company', orgName: 'Bar B', phone: '089 2', address: 'Weg 2, München' });
+    const rejected = await api.auth.verifySignUp('b@bar.de', '123456');
+    await api.auth.signOut();
+
+    await api.auth.signIn('emma@example.com', 'secret');
+    await api.likes.set(created.id, true);
+    await expect(api.admin.partnerNumbers(1)).rejects.toThrow(ADMIN_ONLY);
+    await api.auth.signOut();
+
+    await api.auth.signIn('team@hyveup.de', 'secret');
+    await api.admin.setVerification(rejected.organizerId!, 'rejected');
+    const [row, ...rest] = await api.admin.partnerNumbers(0);
+    expect(rest).toHaveLength(0);
+    expect(row).toMatchObject({ organizerId: company.organizerId, name: 'Bar A', email: 'a@bar.de', eventsWeek: 1, savesWeek: 1, savesTotal: 1, vouchersWeek: 0, status: 'pending' });
+    expect(row.weekFrom <= today && today <= row.weekTo).toBe(true);
+    const [last] = await api.admin.partnerNumbers(1);
+    expect(last).toMatchObject({ eventsWeek: 0, savesWeek: 0, savesPrevWeek: 0, savesTotal: 1 });
+    await expect(api.admin.partnerNumbers(53)).rejects.toBeTruthy();
+  });
+});
+
+describe('partner numbers on Supabase', () => {
+  it('maps the rows', async () => {
+    const calls: unknown[][] = [];
+    const fake = {
+      rpc: async (name: string, params: unknown) => {
+        calls.push([name, params]);
+        return {
+          data: [
+            {
+              organizer_id: 'o1',
+              name: 'Bar',
+              contact_name: null,
+              email: 'a@bar.de',
+              phone: '0151 1',
+              verification_status: 'verified',
+              week_from: '2026-11-23',
+              week_to: '2026-11-29',
+              events_week: 2,
+              views_week: '7',
+              saves_week: 3,
+              vouchers_week: 1,
+              saves_prev_week: 0,
+              vouchers_prev_week: 0,
+              saves_total: 10,
+              vouchers_total: 2,
+            },
+          ],
+          error: null,
+        };
+      },
+      auth: { getSession: async () => ({ data: { session: { user: { id: 'u1', email: 'asylbekbug@gmail.com' } } }, error: null }) },
+    };
+    const api = createSupabaseBackend('https://abc.supabase.co', 'key', fake as unknown as SupabaseClient);
+    expect(await api.admin.partnerNumbers(1)).toEqual([
+      {
+        organizerId: 'o1',
+        name: 'Bar',
+        contactName: undefined,
+        email: 'a@bar.de',
+        phone: '0151 1',
+        status: 'verified',
+        weekFrom: '2026-11-23',
+        weekTo: '2026-11-29',
+        eventsWeek: 2,
+        viewsWeek: 7,
+        savesWeek: 3,
+        vouchersWeek: 1,
+        savesPrevWeek: 0,
+        vouchersPrevWeek: 0,
+        savesTotal: 10,
+        vouchersTotal: 2,
+      },
+    ]);
+    expect(calls).toContainEqual(['admin_partner_numbers', { p_weeks_back: 1 }]);
+  });
+});

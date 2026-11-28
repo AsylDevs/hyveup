@@ -268,6 +268,29 @@ export type AdminCompany = {
   upcomingEvents: number;
 };
 
+/** A partner's numbers for one Monday-to-Sunday week (the Monday numbers mail, "Verwaltung" → "Partner"). */
+export type AdminPartnerWeek = {
+  organizerId: string;
+  name: string;
+  contactName?: string;
+  email?: string;
+  phone?: string;
+  status: VerificationStatus;
+  /** Monday and Sunday of the week, "YYYY-MM-DD" (German time). */
+  weekFrom: string;
+  weekTo: string;
+  eventsWeek: number;
+  viewsWeek: number;
+  savesWeek: number;
+  vouchersWeek: number;
+  /** The week before, for the "two weeks of zeros" rule. */
+  savesPrevWeek: number;
+  vouchersPrevWeek: number;
+  /** All-time, as the organizer sees them on its own profile. */
+  savesTotal: number;
+  vouchersTotal: number;
+};
+
 /** A report ("Melden") as the team sees it in "Verwaltung". */
 export type AdminReport = {
   id: string;
@@ -303,6 +326,11 @@ export interface AdminApi {
    * open report on it as resolved ("Entfernt").
    */
   removeEvent(eventId: string): Promise<void>;
+  /**
+   * Each company account's numbers (not the rejected ones) for the running week (`weeksBack` 0) or
+   * an earlier one (1 = last week, the Monday mail).
+   */
+  partnerNumbers(weeksBack: number): Promise<AdminPartnerWeek[]>;
 }
 
 export type Backend = {

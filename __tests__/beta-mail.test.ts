@@ -8,7 +8,7 @@ const { run, OWNERS } = require('../scripts/beta-mail/send');
 const links = {
   appStore: 'https://apps.apple.com/de/app/hyve-up/id123',
   play: 'https://play.google.com/store/apps/details?id=de.hyveup.app',
-  replyTo: 'hallo@hyveup.de',
+  replyTo: 'partner@hyveup.de',
 };
 const token = '11111111-2222-4333-8444-555555555555';
 const guest = { email: 'lena@example.com', role: 'gast', organization: null, token };
@@ -74,7 +74,7 @@ describe('beta mail texts', () => {
     expect(mail.subject).toBe('hyve up ist in der Beta: Ihre Events kostenlos auf der Karte');
     expect(mail.text).toContain('kostenlos bis mindestens Ende 2027');
     expect(mail.text).toContain('https://hyveup.de/veranstalter');
-    expect(mail.text).toContain('hallo@hyveup.de · +49 1521 0689361');
+    expect(mail.text).toContain('partner@hyveup.de · +49 1521 0689361');
     expect(mail.text).not.toMatch(/\bdu\b|\bdir\b/);
     expect(mail.html).not.toContain('<N>');
   });
@@ -82,7 +82,7 @@ describe('beta mail texts', () => {
   it('builds the Brevo request with reply-to and the unsubscribe header', () => {
     const body = brevoBody(renderMail(guest, links), 'noreply@hyveup.de');
     expect(body.sender).toEqual({ name: 'hyve up', email: 'noreply@hyveup.de' });
-    expect(body.replyTo).toEqual({ email: 'hallo@hyveup.de' });
+    expect(body.replyTo).toEqual({ email: 'partner@hyveup.de' });
     expect(body.headers['List-Unsubscribe']).toBe(`<https://hyveup.de/willkommen?abmelden=${token}>`);
   });
 
