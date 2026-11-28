@@ -1,7 +1,7 @@
 # Neustart der Organizer-Mails vom hyveup.de-Postfach
 
 Stand: 27.11.2026 (growth run). **Update 28.11.:** das Postfach steht. Absender für alle Organizer-Mails ist
-**partner@hyveup.de** (in Gmail unter „Senden als“, verschickt über Brevo); kontakt@hyveup.de ist die öffentliche
+**partner@hyveup.de** (Runs: Workflow „Outreach mail“ über Brevo, siehe README; Owner: Gmail „Senden als“); kontakt@hyveup.de ist die öffentliche
 Adresse für Website, Impressum und Store. Beide leiten an asylbekbug@gmail.com weiter. Für den Owner: **nichts davon ist verschickt.** Seit 26.11. geht
 keine Mail mehr von asylbekbug@gmail.com raus. Sobald das hyveup.de-Postfach steht (geplant Mi
 2.12., 18:00), ist das hier die Reihenfolge für die ersten drei Sendetage, mit allen Texten, die

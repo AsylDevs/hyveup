@@ -899,7 +899,10 @@ posted or sent to third parties by the nightly runs.
       forwards partner@ and kontakt@hyveup.de to asylbekbug@gmail.com; Gmail "Send mail as"
       partner@hyveup.de goes out through Brevo SMTP (key "Gmail", expires 28.11.2027 or after 90 days
       unused). Outreach sends from partner@hyveup.de; kontakt@hyveup.de is `company.email`
-      (Impressum, Datenschutz, feedback, store listing). The growth run's prompt names partner@.
+      (Impressum, Datenschutz, feedback, store listing). The Gmail connector can only send as
+      asylbekbug@gmail.com, so the growth run sends outreach through the new workflow "Outreach
+      mail" (Brevo, from partner@, copy to partner@); its prompt says so. The workflow can only be
+      started once it is on `main`, so the first send is after the next merge.
       Log of every mail: `marketing/outreach/sent-log.md`. (2026-11-26)
 
 - [x] **Switch hyveup.de to real accounts** (done by the owner 2026-11-18, commit fc7addb "DPAs

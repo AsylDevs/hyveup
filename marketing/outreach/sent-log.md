@@ -1,7 +1,9 @@
 # Outreach sent log
 
-One row per mail sent from asylbekbug@gmail.com (owner approval 2026-11-18, see the growth run's
-prompt). Before each run's sending: search Gmail only for replies from these addresses. Any reply
+One row per mail sent. Until 2026-11-26 from asylbekbug@gmail.com (owner approval 2026-11-18);
+from 2026-11-28 from partner@hyveup.de through the workflow "Outreach mail" (the "Gmail thread id"
+column then holds the workflow run id; replies arrive in Gmail as mails to partner@hyveup.de).
+Rows with status `declined…` or `replied…` are refused by the workflow itself. Before each run's sending: search Gmail only for replies from these addresses. Any reply
 (also an auto-reply) stops all further automatic mail to that organizer; the owner answers replies
 personally. Exactly one follow-up per organizer, 7+ days after the first mail. From 2026-12-02 no
 mail from asylbekbug@gmail.com at all (waiting for the hyveup.de mailbox).

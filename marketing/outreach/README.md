@@ -47,8 +47,14 @@ in the stores. The pitch says "Wir starten richtig zum Sommersemester 2027".
 - **Who redeems the code at the door?** The deal works on trust today (staff look at the code on
   the guest's phone). Fine for a pilot; say so honestly if asked.
 - **Phone number in the signature:** it is already public in the Impressum, so it is in (18.10.).
-- **Sender address:** since 2026-11-28 all organizer mails go out from **partner@hyveup.de**
-  (Gmail "Send mail as", sent through Brevo's SMTP relay with the SMTP key "Gmail"; replies are
+- **Sender address:** since 2026-11-28 all organizer mails go out from **partner@hyveup.de**.
+  The runs send through the workflow **Outreach mail** (`.github/workflows/outreach-mail.yml`,
+  `scripts/outreach-mail/send.js`): one recipient per run, plain text, optional one-pager PDF,
+  a blind copy to partner@ (so it shows up in the owner's Gmail), mode `test` to the owner only;
+  it refuses TUM addresses and anyone the sent log marks as declined or replied. The Gmail
+  connector can't send as partner@ (tested 2026-11-28: it always sends as asylbekbug@gmail.com),
+  so runs never use it for outreach. The owner sends by hand from Gmail ("Send mail as", through
+  Brevo's SMTP relay with the SMTP key "Gmail"); replies are
   forwarded to asylbekbug@gmail.com by Forward Email, free plan, configured only by DNS at INWX).
   kontakt@hyveup.de is the public address (Impressum, store listing, feedback). Mails sent before
   28.11. came from asylbekbug@gmail.com; follow-ups to those use the text in `restart.md`.
