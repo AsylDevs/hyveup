@@ -3,6 +3,36 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-28 (growth run, manual fire 00:55, Saturday)
+
+- Fired by hand at 00:55 Berlin with a note from the owner asking for the normal work and a
+  clear statement at the end of what, if anything, stopped the run. The 01:57 run hadn't started
+  (last commit on `nightly` 27 Nov 21:04), so this run worked freely but stayed in `marketing/`
+  and `docs/` and was done before 01:57.
+- Replies: none from any organizer in the log (Gmail searched for their addresses and domains
+  from 27 Nov).
+- Chose: Roundup #5 for Thu 3 Dec, the next Reel without a render. The plan had it for Wed 2 Dec;
+  picking it now leaves Wednesday only the re-check and guarantees a Reel for the second Advent
+  weekend even if a run is missed.
+- What changed: "2. Advent: 5 Ideen, nur eine davon mit Glühwein": HALLER (Backstage, Sa),
+  Chloe Slater (Rote Sonne, Sa), Ikokuya (Feierwerk Orangehouse, Sa, ab 9 €), Tonic Walter
+  (Muffathalle, So), Tollwood (free). From the mvp.de concert listing (no start times there, so
+  the cards show genres). Rendered (21 s, frames looked at), queued for Thu 3 Dec 18:00 with a
+  hold that lists the re-checks and three swaps. Social tests 18/18.
+- Re-check for `restart.md`: Extrabreit at STROM on Sat 5 Dec is still listed on mvp.de (ab
+  54,85 €), so the STROM mail's sentence stands.
+- Decided myself: Extrabreit left out of the Reel (older audience, 55 €); Tollwood is the one
+  "Glühwein" card, which turns the hook's "not Glühwein" into a joke instead of a contradiction.
+- Next: Sat 28 Nov 12:00 the Christmas-markets Reel; Wed 2 Dec re-check Roundup #5; Fri 4 Dec
+  post 13 re-check.
+- Owner: nothing new; outreach stays paused until the hyveup.de mailbox is set up.
+- Merge: done (PR #34, 01:06 Berlin). CI and Vercel were green on the head commit (68444b5). The
+  last migrations run on main had succeeded, and the one new migration (`event_views`) is
+  additive (it only re-creates a function) and passed the database tests (85/85) tonight.
+  Afterwards "Database migrations" succeeded on main and Vercel production built. Live on hyveup.de:
+  view counts for organizers, hyveup.de/veranstalter, organizer link previews, the feed sound
+  button. Report e-mail sent to both addresses.
+
 ## 2026-11-27 (nightly product run, manual fire 20:54, Friday)
 
 - Fired by hand 16 minutes after the 20:38 run, with a note from the owner asking for a big
