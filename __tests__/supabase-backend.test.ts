@@ -700,7 +700,7 @@ describe('lazy Supabase backend', () => {
     const api = lazyBackend('supabase', async () => createSupabaseBackend(URL, 'key', client));
     await api.reports.send({ target: 'event', id: 'e1', reason: 'scam' });
     expect(calls).toContainEqual(['rpc', 'report_content', expect.objectContaining({ p_target_id: 'e1' })]);
-    expect(Object.keys(api).sort()).toEqual(['auth', 'deals', 'errors', 'events', 'hidden', 'kind', 'likes', 'organizers', 'reports']);
+    expect(Object.keys(api).sort()).toEqual(['admin', 'auth', 'deals', 'errors', 'events', 'hidden', 'kind', 'likes', 'organizers', 'reports']);
   });
 
   it('sends error reports anonymously and never throws', async () => {

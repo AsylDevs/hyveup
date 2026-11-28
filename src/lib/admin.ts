@@ -1,0 +1,89 @@
+import type { AdminNumbers, AdminReport, ReportStatus, VerificationStatus } from '@/api/types';
+import { reportReasons } from '@/lib/reports';
+
+/** "Verwaltung" (Profil, only for the hyve up team): texts and small helpers. */
+
+export const ADMIN_ONLY = 'Das ist nur für das hyve up Team.';
+export const REOPEN_TAKEN =
+  'Diese Person hat dasselbe inzwischen noch einmal gemeldet. Die neuere Meldung ist offen.';
+
+export const verificationLabels: Record<VerificationStatus, string> = {
+  pending: 'Wartet',
+  verified: 'Verifiziert',
+  rejected: 'Abgelehnt',
+};
+
+export const reportStatusLabels: Record<ReportStatus, string> = {
+  open: 'Offen',
+  resolved: 'Entfernt',
+  rejected: 'Bleibt online',
+};
+
+export function reasonLabel(reason: string) {
+  return reportReasons.find((r) => r.id === reason)?.label ?? reason;
+}
+
+/** The "Zahlen" box: label and value, in this order. */
+export function numberRows(n: AdminNumbers): { label: string; value: string }[] {
+  const fmt = (value: number) => value.toLocaleString('de-DE');
+  const plus = (week: number) => (week ? ` (+${fmt(week)})` : '');
+  return [
+    { label: 'Personen', value: `${fmt(n.people)}${plus(n.peopleWeek)}` },
+    { label: 'Unternehmen', value: n.companiesPending ? `${fmt(n.companies)} (${fmt(n.companiesPending)} warten)` : fmt(n.companies) },
+    { label: 'Echte kommende Events', value: fmt(n.eventsUpcoming) },
+    { label: 'Aufrufe (7 Tage)', value: fmt(n.viewsWeek) },
+    { label: 'Gemerkt (7 Tage)', value: fmt(n.savesWeek) },
+    { label: 'Voucher (7 Tage)', value: fmt(n.vouchersWeek) },
+    { label: 'Warteliste', value: fmt(n.waitlist) },
+    { label: 'Offene Meldungen', value: fmt(n.reportsOpen) },
+    { label: 'App-Fehler (24 Std.)', value: fmt(n.errorsDay) },
+  ];
+}
+
+/** "28.11.2026, 14:05" in München time. */
+export function berlinDateTime(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('de-DE', {
+    timeZone: 'Europe/Berlin',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('day')}.${get('month')}.${get('year')}, ${get('hour')}:${get('minute')}`;
+}
+
+/** True when a report has been open for more than 24 hours (the stores expect a reaction by then). */
+export function overdue(report: Pick<AdminReport, 'status' | 'createdAt'>, now = Date.now()) {
+  return report.status === 'open' && now - Date.parse(report.createdAt) > 24 * 3600 * 1000;
+}
+
+export type AnswerKind = 'received' | 'resolved' | 'rejected';
+
+/**
+ * The answer to the reporter ("du"; Art. 16 DSA: confirm receipt, then tell the decision). The same
+ * texts as the buttons in the report e-mail (`supabase/functions/report-notify/handler.ts`, a unit
+ * test keeps them equal).
+ */
+export function reportAnswer(
+  report: Pick<AdminReport, 'target' | 'targetName' | 'reporterName'>,
+  kind: AnswerKind,
+): { subject: string; body: string } {
+  const hello = report.reporterName ? `Hallo ${report.reporterName.split(' ')[0]},` : 'Hallo,';
+  const what = report.target === 'event' ? `das Event „${report.targetName}“` : `„${report.targetName}“`;
+  const subject = `Deine Meldung bei hyve up: ${report.targetName}`;
+  const bye = '\n\nViele Grüße\ndein hyve up Team';
+  const text: Record<AnswerKind, string> = {
+    received: `danke für deine Meldung zu ${what}. Wir haben sie erhalten und prüfen sie so schnell wie möglich, meist innerhalb von 24 Stunden. Sobald wir entschieden haben, schreiben wir dir.`,
+    resolved: `wir haben deine Meldung zu ${what} geprüft und den Inhalt entfernt, weil er gegen unsere Nutzungsbedingungen verstößt. Danke, dass du hilfst, hyve up sicher zu halten.`,
+    rejected: `wir haben deine Meldung zu ${what} sorgfältig geprüft. Wir konnten keinen Verstoß gegen unsere Nutzungsbedingungen oder geltendes Recht feststellen, deshalb bleibt der Inhalt online. Wenn du weitere Hinweise hast, antworte einfach auf diese E-Mail.`,
+  };
+  return { subject, body: `${hello}\n\n${text[kind]}${bye}` };
+}
+
+export function mailto(to: string, subject: string, body: string) {
+  return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}

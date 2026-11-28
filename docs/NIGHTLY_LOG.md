@@ -3,6 +3,36 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-28 (nightly product run, Saturday; started ~00:55, resumed 04:30)
+
+- Saturday, so a bigger item. The 00:55 growth run had merged PR #34; it and this run worked side
+  by side on `nightly` (it only in `marketing/` and `docs/`), merged cleanly before the push.
+  The run paused between ~01:15 and 04:30 (usage limit or a stopped session); the owner had
+  said to restart after 4 am, and a one-shot reminder at 04:30 brought it back.
+- Chose: "Verwaltung", because every open product item waits for the owner and Phase 1's
+  bottleneck is organizers: each new company and each report meant opening the Supabase Table
+  Editor on a laptop (two companies have waited since 26 Nov). Now it is two taps on the phone.
+- What changed: Profil → "Verwaltung" for the team (confirmed e-mail in the new `admins` table:
+  both owner addresses). Unternehmen: waiting companies first with e-mail/phone links, event
+  counts, Verifizieren / Ablehnen / Haken entfernen. Meldungen: open reports oldest first, red
+  after 24 hours, Entfernt / Bleibt online / Wieder öffnen, and the reporter e-mails (receipt,
+  decision) with the same texts as the report mail. Zahlen: the live check's numbers. The
+  report and company e-mails now have "In der App entscheiden / verifizieren" buttons.
+  Migration `20261128010000_admin`; the live check calls its 7 functions (warning on `nightly`
+  until the merge). Mock demo team login: `team@hyveup.de`.
+- Checks: typecheck, lint, 322 unit tests (10 new), 90 database tests (5 new: refusals for
+  visitors, people, companies and an unconfirmed address; verification shows the purple check
+  on the company's events; report listing, deciding, reopening), 18 social tests, web export,
+  smoke 22/22 (new flow: a company signs up, Emma reports, Emma can't open Verwaltung, the team
+  verifies and decides; axe on all three tabs). Screenshots looked at.
+- Decided myself (overrule if you like): who is on the team (both report recipients), the
+  screen's name and layout (added to the design check list), "Entfernt" still means deleting
+  the event in the dashboard until step 2.
+- Next: step 2, taking a reported event down from Verwaltung.
+- Owner: after the next merge, log in on hyveup.de with asylbekbug@gmail.com (sign up first if
+  that address has no account yet); Profil then shows "Verwaltung" with the two waiting
+  companies.
+
 ## 2026-11-28 (growth run, manual fire 00:55, Saturday)
 
 - Fired by hand at 00:55 Berlin with a note from the owner asking for the normal work and a
@@ -26,6 +56,12 @@ the owner needs to do.
 - Next: Sat 28 Nov 12:00 the Christmas-markets Reel; Wed 2 Dec re-check Roundup #5; Fri 4 Dec
   post 13 re-check.
 - Owner: nothing new; outreach stays paused until the hyveup.de mailbox is set up.
+- Merge: done (PR #34, 01:06 Berlin). CI and Vercel were green on the head commit (68444b5). The
+  last migrations run on main had succeeded, and the one new migration (`event_views`) is
+  additive (it only re-creates a function) and passed the database tests (85/85) tonight.
+  Afterwards "Database migrations" succeeded on main and Vercel production built. Live on hyveup.de:
+  view counts for organizers, hyveup.de/veranstalter, organizer link previews, the feed sound
+  button. Report e-mail sent to both addresses.
 
 ## 2026-11-27 (nightly product run, manual fire 20:54, Friday)
 

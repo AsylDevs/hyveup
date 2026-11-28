@@ -456,6 +456,19 @@ The app must keep working on mock data until the owner connects a Supabase proje
         adds a callable function the live check doesn't call. (2026-11-27)
   - [ ] Later, with the store builds: Sentry (or the same reporter) for native crashes, which a
         JS handler can't catch.
+- [ ] "Verwaltung" for the team (2026-11-28), in steps:
+  - [x] Step 1 (2026-11-28): Profil → Verwaltung, only for accounts whose confirmed e-mail is in
+        the new table `admins` (seeded: asylbekbug@gmail.com, nisa.cekmeci@gmail.com; more with
+        one insert in the SQL editor). Tabs: "Unternehmen" (company accounts, waiting first, with
+        contact links, event counts, Verifizieren / Ablehnen / Haken entfernen), "Meldungen" (open
+        ones oldest first, red after 24 hours; Entfernt / Bleibt online / Wieder öffnen; the
+        answer e-mails to the reporter with the same texts as the report e-mail), "Zahlen" (the
+        live check's numbers). Migration `20261128010000_admin` (every `admin_*` function refuses
+        everyone else with 42501; 5 database tests), 9 unit tests, smoke flow. The owner e-mails
+        about reports and new companies now link to hyveup.de/verwaltung. Mock: `team@hyveup.de`.
+  - [ ] Step 2: take an event down from a report in the app (today "Entfernt" still means deleting
+        it in the Supabase dashboard): an admin function that removes the event and its files.
+  - [ ] Later: the Monday numbers mail per partner from Verwaltung (`partner-numbers.sql`).
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:
@@ -1007,3 +1020,6 @@ posted or sent to third parties by the nightly runs.
       Added 2026-11-27 (product run): "In Kalender eintragen" on the event page, a purple
       underlined link with a calendar-plus icon under the date, place and time (the Website
       link's style); hidden once the event is over.
+      Added 2026-11-28: "Verwaltung" (team only), built from the Profil list, chips and outline
+      buttons: white cards with a 1 pt grey border, a status pill (soft purple "Wartet"/"Offen",
+      purple "Verifiziert"/"Entfernt", grey "Abgelehnt"/"Bleibt online"), purple underlined links.

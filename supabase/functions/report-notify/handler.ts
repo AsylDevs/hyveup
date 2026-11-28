@@ -235,12 +235,13 @@ export function reportMail(report: PendingReport, deps: Pick<Deps, 'to' | 'appUr
     ...rows.map(([k, v]) => `${k}: ${v}`),
     '',
     `Ansehen: ${link}`,
-    `Alle Meldungen: ${deps.dashboardUrl}`,
+    `Entscheiden in der App (Profil → Verwaltung): ${deps.appUrl}/verwaltung`,
+    `Alle Meldungen im Dashboard: ${deps.dashboardUrl}`,
     '',
     'So geht es weiter:',
     '1. Inhalt ansehen und entscheiden (Nutzungsbedingungen Abschnitt 7).',
     '2. Der meldenden Person antworten (Vorlagen unten oder Antworten auf diese E-Mail).',
-    '3. Im Supabase-Dashboard "status" auf resolved oder rejected setzen.',
+    '3. In der App unter Profil → Verwaltung → Meldungen "Entfernt" oder "Bleibt online" tippen (oder im Supabase-Dashboard "status" auf resolved oder rejected setzen).',
     ...templates.flatMap((t) => ['', `--- Vorlage: ${t.label} ---`, `Betreff: ${t.subject}`, t.body]),
   ].join('\n');
 
@@ -263,14 +264,14 @@ ${rows
   )
   .join('\n')}
 </table>
-<p style="margin:0 0 20px">${button(link, `${kind} ansehen`, true)}${button(deps.dashboardUrl, 'Alle Meldungen im Dashboard')}</p>
+<p style="margin:0 0 20px">${button(link, `${kind} ansehen`, true)}${button(`${deps.appUrl}/verwaltung`, 'In der App entscheiden')}${button(deps.dashboardUrl, 'Im Dashboard')}</p>
 ${
   templates.length
     ? `<p style="margin:0 0 8px;font-weight:700">Antwort an die meldende Person</p>
 <p style="margin:0 0 20px">${templates.map((t) => button(mailto(report.reporter_email!, t.subject, t.body), t.label)).join('')}</p>`
     : ''
 }
-<p style="margin:0;font-size:13px;color:#6e6e73">Danach im Supabase-Dashboard bei dieser Meldung „status“ auf <b>resolved</b> (entfernt) oder <b>rejected</b> (bleibt) setzen. Regeln: Nutzungsbedingungen Abschnitt 7.</p>
+<p style="margin:0;font-size:13px;color:#6e6e73">Danach in der App unter Profil → Verwaltung → Meldungen <b>Entfernt</b> oder <b>Bleibt online</b> tippen (oder im Supabase-Dashboard „status“ auf resolved oder rejected setzen). Regeln: Nutzungsbedingungen Abschnitt 7.</p>
 </div></body></html>`;
 
   return { to: deps.to, subject, html, text, replyTo: report.reporter_email ?? undefined };
@@ -297,7 +298,7 @@ export function companyMail(company: PendingCompany, deps: Pick<Deps, 'to' | 'ap
   };
   const steps = [
     '1. Angaben prüfen: Impressum der Website oder Google-Eintrag, stimmen Name und Adresse?',
-    '2. Im Supabase-Dashboard (Tabelle organizers, diese Veranstalter-ID) "verification_status" auf verified setzen.',
+    '2. In der App unter Profil → Verwaltung "Verifizieren" tippen (oder im Supabase-Dashboard, Tabelle organizers, "verification_status" auf verified setzen).',
     '3. Willkommen schreiben (Vorlage unten) und nach Events und einem Deal fragen (marketing/outreach/onboarding.md).',
   ];
   const text = [
@@ -306,6 +307,7 @@ export function companyMail(company: PendingCompany, deps: Pick<Deps, 'to' | 'ap
     ...rows.map(([k, v]) => `${k}: ${v}`),
     '',
     `Profil ansehen: ${link}`,
+    `Verifizieren in der App: ${deps.appUrl}/verwaltung`,
     `Dashboard: ${deps.dashboardUrl}`,
     '',
     'So geht es weiter:',
@@ -335,7 +337,7 @@ ${rows
   )
   .join('\n')}
 </table>
-<p style="margin:0 0 20px">${button(link, 'Profil ansehen', true)}${button(deps.dashboardUrl, 'Im Dashboard verifizieren')}${
+<p style="margin:0 0 20px">${button(link, 'Profil ansehen', true)}${button(`${deps.appUrl}/verwaltung`, 'In der App verifizieren')}${
     company.email ? button(mailto(company.email, welcome.subject, welcome.body), 'Willkommen schreiben') : ''
   }</p>
 <ol style="margin:0;padding-left:20px;font-size:14px;color:#1d1d1f">${steps.map((step) => `<li style="margin:0 0 6px">${escapeHtml(step.replace(/^\d\. /, ''))}</li>`).join('')}</ol>

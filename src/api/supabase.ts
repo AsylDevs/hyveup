@@ -2,17 +2,22 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 
 import {
+  adminCompanyFromRow,
+  adminReportFromRow,
   eventFromCard,
   isUploadedPath,
   organizerFromCard,
   organizerFromRow,
   profileFromRows,
   signUpMetadata,
+  type AdminCompanyRow,
+  type AdminReportRow,
   type EventCardRow,
   type OrganizerRow,
   type ProfileRow,
 } from '@/api/supabase-map';
 import { ApiError, type Backend, type DealClaim, type EventQuery, type EventStats, type NewEventInput, type NewFeedMedia, type NewPhoto, type Profile } from '@/api/types';
+import { ADMIN_ONLY, REOPEN_TAKEN } from '@/lib/admin';
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { readFileBytes } from '@/lib/readFile';
@@ -119,8 +124,31 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
   }
 
   async function loadProfile(user: User): Promise<Profile> {
-    const { row, organizer } = await loadRows(user);
-    return profileFromRows(row, user.email ?? '', organizer, url);
+    const [{ row, organizer }, admin] = await Promise.all([loadRows(user), isAdmin()]);
+    const profile = profileFromRows(row, user.email ?? '', organizer, url);
+    return admin ? { ...profile, admin: true } : profile;
+  }
+
+  /** Whether the account belongs to the hyve up team; false when that can't be asked (yet). */
+  async function isAdmin(): Promise<boolean> {
+    try {
+      const { data, error } = await supabase.rpc('is_admin');
+      return !error && data === true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Calls a team-only function; its refusals become German messages. */
+  async function adminRpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
+    await requireUser();
+    const { data, error } = await supabase.rpc(fn, args);
+    if (!error) return data as T;
+    const code = (error as { code?: string }).code;
+    if (code === '42501') throw new ApiError(ADMIN_ONLY, 'not_allowed');
+    if (code === 'P0002') throw new ApiError('Das gibt es nicht mehr. Bitte lade die Liste neu.', 'not_allowed');
+    if (code === '23505') throw new ApiError(REOPEN_TAKEN, 'not_allowed');
+    throw toApiError(error);
   }
 
   /**
@@ -696,6 +724,44 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
             await supabase.from('hidden_content').delete().eq('user_id', user.id).eq('target_type', target).eq('target_id', targetId),
           );
         }
+      },
+    },
+
+    admin: {
+      async numbers() {
+        const n = (await adminRpc<Record<string, number> | null>('admin_numbers')) ?? {};
+        const v = (key: string) => Number(n[key] ?? 0);
+        return {
+          people: v('people'),
+          peopleWeek: v('people_week'),
+          companies: v('companies'),
+          companiesPending: v('companies_pending'),
+          eventsUpcoming: v('events_upcoming'),
+          savesWeek: v('saves_week'),
+          vouchersWeek: v('vouchers_week'),
+          viewsWeek: v('views_week'),
+          waitlist: v('waitlist'),
+          reportsOpen: v('reports_open'),
+          errorsDay: v('errors_day'),
+        };
+      },
+
+      async companies() {
+        const rows = (await adminRpc<AdminCompanyRow[] | null>('admin_companies')) ?? [];
+        return rows.map(adminCompanyFromRow);
+      },
+
+      async setVerification(organizerId, status) {
+        await adminRpc('admin_set_verification', { p_organizer: organizerId, p_status: status });
+      },
+
+      async reports(open) {
+        const rows = (await adminRpc<AdminReportRow[] | null>('admin_reports', { p_open: open })) ?? [];
+        return rows.map(adminReportFromRow);
+      },
+
+      async setReportStatus(id, status) {
+        await adminRpc('admin_set_report_status', { p_report: id, p_status: status });
       },
     },
 

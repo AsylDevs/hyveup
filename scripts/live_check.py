@@ -65,6 +65,14 @@ FUNCTIONS = {
     'waitlist_confirm': {'p_token': '00000000-0000-0000-0000-000000000000'},
     'waitlist_unsubscribe': {'p_token': '00000000-0000-0000-0000-000000000000'},
     'move_sample_events': {},
+    # The team's "Verwaltung": refused without an admin login.
+    'is_admin': {},
+    'require_admin': {},
+    'admin_numbers': {},
+    'admin_companies': {},
+    'admin_set_verification': {'p_organizer': '00000000-0000-0000-0000-000000000000', 'p_status': 'pending'},
+    'admin_reports': {'p_open': True},
+    'admin_set_report_status': {'p_report': '00000000-0000-0000-0000-000000000000', 'p_status': 'open'},
     # Open to visitors, but an empty message is dropped before anything is saved.
     'report_client_error': {'p_message': ''},
     # Open to visitors, but an unknown event is ignored, so nothing is counted.

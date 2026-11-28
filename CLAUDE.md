@@ -25,7 +25,7 @@ Read `AGENTS.md` as well (Expo rules). This file covers the project specifics.
 
 | Path | What |
 | --- | --- |
-| `src/app/` | Screens: splash, onboarding, login, `register/[step]`, `password/[step]`, tabs (`karte`, `entdecke`, `erstelle`, `profil`), `event/[id]`, `event-edit/[id]`, `event-copy/[id]`, `organizer/[id]`, `profile-edit`, `account-delete`, `hidden`, `info/[page]` |
+| `src/app/` | Screens: splash, onboarding, login, `register/[step]`, `password/[step]`, tabs (`karte`, `entdecke`, `erstelle`, `profil`), `event/[id]`, `event-edit/[id]`, `event-copy/[id]`, `organizer/[id]`, `profile-edit`, `account-delete`, `hidden`, `verwaltung` (team only), `info/[page]` |
 | `src/components/` | UI kit (`ui.tsx`), `EventForm` (Erstelle and editing), `FormStep`, `VerifyCode`, `WelcomeScreen`, `EventCards`, `Organizer`, maps, sheets, filter |
 | `src/theme/` | Colors (primary `#620CF6`), Rubik font names, radii, shadows |
 | `assets/images/events/` | Original 1080 px photos from Figma (party, concert, workshop, dancing), Club N! logo, avatars |
@@ -90,7 +90,9 @@ only imitates Supabase for the tests; never run it against a real project.
   Playwright click the top-most copy (`click_top` in `scripts/smoke.py`).
 - figma.com, map tiles and most websites are blocked from the cloud shell; npm and GitHub work.
 - Copy is German. Company-facing screens use "Sie", user-facing screens "du".
-- Demo logins (mock): any e-mail opens the user Emma; `info@club-n.de` opens the company Club N!.
+- Demo logins (mock): any e-mail opens the user Emma; `info@club-n.de` opens the company Club N!;
+  `team@hyveup.de` opens the team account with Profil → Verwaltung (on Supabase the table `admins`
+  decides, by confirmed e-mail address).
 
 ## Hosting (Vercel)
 

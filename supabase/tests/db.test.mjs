@@ -1261,3 +1261,124 @@ describe('event views', () => {
     assert.equal(await can('authenticated'), true);
   });
 });
+
+describe('Verwaltung (admins)', () => {
+  const call = (user, sql, params) => rows(user, sql, params);
+  let admin;
+  let unconfirmed;
+  let mia;
+  let bar;
+  let barOrganizer;
+  before(async () => {
+    admin = await signUp('Nisa.Cekmeci@gmail.com', { first_name: 'Nisa', last_name: 'C', username: 'nisa_admin' });
+    await db.query('update auth.users set email_confirmed_at = now() where id = $1', [admin]);
+    // The same kind of address, but never confirmed: not an admin.
+    await db.query(`insert into public.admins (email) values ('unbestaetigt@example.com')`);
+    unconfirmed = await signUp('unbestaetigt@example.com', { first_name: 'U', last_name: 'B', username: 'unbest' });
+    mia = await signUp('mia-admin@example.com', { first_name: 'Mia', last_name: 'A', username: 'mia_admin' });
+    await db.query('update auth.users set email_confirmed_at = now() where id = $1', [mia]);
+    bar = await signUp('kontakt@bar-admin.de', {
+      account_type: 'company',
+      org_name: 'Bar Admin',
+      first_name: 'Kai',
+      last_name: 'Wirt',
+      phone: '089 2',
+      address: 'Platz 2, München',
+    });
+    [{ id: barOrganizer }] = (await db.query('select id from public.organizers where owner_id = $1', [bar])).rows;
+  });
+
+  it('knows the team by its confirmed e-mail address', async () => {
+    const isAdmin = async (user) => (await call(user, 'select public.is_admin() as ok'))[0].ok;
+    assert.equal(await isAdmin(admin), true);
+    assert.equal(await isAdmin(unconfirmed), false);
+    assert.equal(await isAdmin(mia), false);
+    await fails(as(null, 'select public.is_admin()'), PERMISSION_DENIED);
+    // The list itself is closed.
+    await fails(as(admin, 'select * from public.admins'), PERMISSION_DENIED);
+    await fails(as(mia, `insert into public.admins (email) values ('mia-admin@example.com')`), PERMISSION_DENIED);
+  });
+
+  it('refuses everyone else', async () => {
+    const calls = [
+      ['select public.admin_numbers()', []],
+      ['select * from public.admin_companies()', []],
+      ['select public.admin_set_verification($1, $2)', [barOrganizer, 'verified']],
+      ['select * from public.admin_reports(true)', []],
+      ['select public.admin_set_report_status($1, $2)', ['00000000-0000-0000-0000-000000000000', 'resolved']],
+    ];
+    for (const user of [null, mia, unconfirmed, bar]) {
+      for (const [sql, params] of calls) await fails(as(user, sql, params), PERMISSION_DENIED);
+    }
+    await fails(as(mia, 'select public.require_admin()'), PERMISSION_DENIED);
+    const [row] = (await db.query('select verification_status from public.organizers where id = $1', [barOrganizer])).rows;
+    assert.equal(row.verification_status, 'pending');
+  });
+
+  it('lists companies, waiting ones first, and verifies them', async () => {
+    const list = await call(admin, 'select * from public.admin_companies()');
+    assert.ok(list.every((c) => c.organizer_id));
+    const first = list.findIndex((c) => c.verification_status !== 'pending');
+    const lastPending = list.map((c) => c.verification_status).lastIndexOf('pending');
+    assert.ok(first === -1 || lastPending < first, 'pending companies come first');
+    const entry = list.find((c) => c.organizer_id === barOrganizer);
+    assert.equal(entry.name, 'Bar Admin');
+    assert.equal(entry.email, 'kontakt@bar-admin.de');
+    // Company sign-ups keep the organization's name as the profile name: no separate contact.
+    assert.equal(entry.contact_name, null);
+    assert.equal(entry.phone, '089 2');
+    assert.equal(entry.events, 0);
+    // Seeded editorial organizers have no account and are not listed.
+    assert.ok(!list.some((c) => c.organizer_id === SEED.clubN));
+
+    const quiz = await createEvent(bar, { title: 'Quiz-Abend', organizer_id: barOrganizer });
+    assert.equal((await cardOf(null, quiz)).organizer_verified, false);
+    await call(admin, 'select public.admin_set_verification($1, $2)', [barOrganizer, 'verified']);
+    // The purple check shows on the company's events right away.
+    assert.equal((await cardOf(null, quiz)).organizer_verified, true);
+    const [after] = (await db.query('select verification_status from public.organizers where id = $1', [barOrganizer])).rows;
+    assert.equal(after.verification_status, 'verified');
+    await call(admin, 'select public.admin_set_verification($1, $2)', [barOrganizer, 'rejected']);
+    await fails(as(admin, 'select public.admin_set_verification($1, $2)', ['00000000-0000-0000-0000-000000000000', 'verified']), NO_DATA_FOUND);
+    await fails(as(admin, 'select public.admin_set_verification($1, $2)', [barOrganizer, 'egal']), '22P02');
+  });
+
+  it('lists reports with names and decides them', async () => {
+    await as(mia, 'select public.report_content($1, $2, $3, $4)', ['event', SEED.runAndBrunch, 'scam', 'Link führt woanders hin']);
+    await as(mia, 'select public.report_content($1, $2, $3, $4)', ['organizer', barOrganizer, 'other', null]);
+    const open = await call(admin, 'select * from public.admin_reports(true)');
+    const event = open.find((r) => r.target_id === SEED.runAndBrunch && r.reporter_email === 'mia-admin@example.com');
+    assert.ok(event, 'the event report is listed');
+    assert.equal(event.reason, 'scam');
+    assert.equal(event.details, 'Link führt woanders hin');
+    assert.equal(event.reporter_name, 'Mia A');
+    assert.ok(event.target_name.length > 0);
+    const org = open.find((r) => r.target_id === barOrganizer);
+    assert.equal(org.target_name, 'Bar Admin');
+    assert.ok(open.every((r) => r.status === 'open'));
+
+    await call(admin, 'select public.admin_set_report_status($1, $2)', [event.id, 'resolved']);
+    await call(admin, 'select public.admin_set_report_status($1, $2)', [org.id, 'rejected']);
+    const stillOpen = await call(admin, 'select id from public.admin_reports(true)');
+    assert.ok(!stillOpen.some((r) => r.id === event.id || r.id === org.id));
+    const decided = await call(admin, 'select id, status from public.admin_reports(false)');
+    assert.equal(decided[0].id, org.id, 'last decided first');
+    assert.equal(decided.find((r) => r.id === event.id).status, 'resolved');
+    await fails(as(admin, 'select public.admin_set_report_status($1, $2)', [event.id, 'gelöscht']), INVALID_PARAMETER);
+    await fails(as(admin, 'select public.admin_set_report_status($1, $2)', ['00000000-0000-0000-0000-000000000000', 'open']), NO_DATA_FOUND);
+    // Reopening works, unless the same person reported the same thing again meanwhile.
+    await as(mia, 'select public.report_content($1, $2, $3, $4)', ['organizer', barOrganizer, 'misleading', null]);
+    await fails(as(admin, 'select public.admin_set_report_status($1, $2)', [org.id, 'open']), UNIQUE_VIOLATION);
+    await call(admin, 'select public.admin_set_report_status($1, $2)', [event.id, 'open']);
+  });
+
+  it('counts the numbers', async () => {
+    const [{ admin_numbers: n }] = await call(admin, 'select public.admin_numbers()');
+    for (const key of ['people', 'people_week', 'companies', 'companies_pending', 'events_upcoming', 'saves_week', 'vouchers_week', 'views_week', 'waitlist', 'reports_open', 'errors_day']) {
+      assert.equal(typeof n[key], 'number', key);
+    }
+    assert.ok(n.people >= 3);
+    assert.ok(n.companies >= 2);
+    assert.ok(n.reports_open >= 2);
+  });
+});

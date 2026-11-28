@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 import { bundledImages } from '@/api/photo';
-import type { Profile } from '@/api/types';
+import type { AdminCompany, AdminReport, Profile, ReportReason, ReportStatus, VerificationStatus } from '@/api/types';
 import { termsVersion } from '@/content/legal';
 import { eventImages, type CategoryId, type Deal, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
 import { FEED_POSITION } from '@/lib/upload';
@@ -222,5 +222,65 @@ export function signUpMetadata(input: {
   return {
     ...Object.fromEntries(Object.entries(entries).filter(([, v]) => v != null && String(v).trim() !== '')),
     terms_version: termsVersion,
+  };
+}
+
+/** A row of `admin_companies()`. */
+export type AdminCompanyRow = {
+  organizer_id: string;
+  name: string;
+  contact_name: string | null;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  verification_status: VerificationStatus;
+  created_at: string;
+  events: number;
+  upcoming_events: number;
+};
+
+export function adminCompanyFromRow(row: AdminCompanyRow): AdminCompany {
+  return {
+    organizerId: row.organizer_id,
+    name: row.name,
+    contactName: row.contact_name || undefined,
+    email: row.email || undefined,
+    phone: row.phone || undefined,
+    address: row.address || undefined,
+    status: row.verification_status,
+    createdAt: row.created_at,
+    events: Number(row.events ?? 0),
+    upcomingEvents: Number(row.upcoming_events ?? 0),
+  };
+}
+
+/** A row of `admin_reports()`. */
+export type AdminReportRow = {
+  id: string;
+  target_type: 'event' | 'organizer';
+  target_id: string;
+  target_name: string;
+  reason: ReportReason;
+  details: string | null;
+  status: ReportStatus;
+  reporter_name: string | null;
+  reporter_email: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export function adminReportFromRow(row: AdminReportRow): AdminReport {
+  return {
+    id: row.id,
+    target: row.target_type,
+    targetId: row.target_id,
+    targetName: row.target_name,
+    reason: row.reason,
+    details: row.details || undefined,
+    status: row.status,
+    reporterName: row.reporter_name || undefined,
+    reporterEmail: row.reporter_email || undefined,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
   };
 }

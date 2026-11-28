@@ -1,0 +1,322 @@
+import { router } from 'expo-router';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { api, messageOf, type AdminCompany, type AdminNumbers, type AdminReport, type ReportStatus, type VerificationStatus } from '@/api';
+import { LoadError } from '@/components/LoadError';
+import { Text } from '@/components/Text';
+import { BackButton, Button, Chip } from '@/components/ui';
+import {
+  ADMIN_ONLY,
+  berlinDateTime,
+  mailto,
+  numberRows,
+  overdue,
+  reasonLabel,
+  reportAnswer,
+  reportStatusLabels,
+  verificationLabels,
+} from '@/lib/admin';
+import { useApp } from '@/store/app';
+import { colors, fonts, radius } from '@/theme';
+
+type Tab = 'companies' | 'reports' | 'numbers';
+
+type Loaded<T> = { data?: T; error?: string };
+
+/** Loads `load()` again whenever `key` changes; `data` stays while reloading. */
+function useLoad<T>(load: () => Promise<T>, key: string): Loaded<T> & { loading: boolean } {
+  const [state, setState] = useState<Loaded<T> & { key?: string }>({});
+  useEffect(() => {
+    let active = true;
+    load().then(
+      (data) => active && setState({ data, key }),
+      (e: unknown) => active && setState((s) => ({ data: s.data, error: messageOf(e), key })),
+    );
+    return () => {
+      active = false;
+    };
+    // `load` is a new function on every render; `key` says when to load again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return { data: state.data, error: state.key === key ? state.error : undefined, loading: state.key !== key };
+}
+
+/**
+ * "Verwaltung" (Profil, only for the hyve up team): new companies to verify, reports to decide and
+ * the week's numbers, so nobody has to open the Supabase Table Editor for the daily work.
+ */
+export default function VerwaltungScreen() {
+  const admin = useApp((s) => !!s.profile?.admin);
+  const [tab, setTab] = useState<Tab>('companies');
+  const [openReports, setOpenReports] = useState(true);
+  const [version, setVersion] = useState(0);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const reload = () => setVersion((v) => v + 1);
+
+  const numbers = useLoad(() => (admin ? api.admin.numbers() : Promise.reject(new Error(ADMIN_ONLY))), `n${version}${admin}`);
+  const companies = useLoad(() => (admin ? api.admin.companies() : Promise.resolve([])), `c${version}${admin}`);
+  const reports = useLoad(() => (admin ? api.admin.reports(openReports) : Promise.resolve([])), `r${version}${openReports}${admin}`);
+
+  const act = (id: string, action: () => Promise<void>) => {
+    setBusy(id);
+    setError(null);
+    action()
+      .then(reload, (e: unknown) => setError(messageOf(e)))
+      .finally(() => setBusy(null));
+  };
+
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/profil'));
+
+  if (!admin) {
+    return (
+      <SafeAreaView style={styles.root}>
+        <View style={styles.top}>
+          <BackButton onPress={back} />
+        </View>
+        <View style={styles.content}>
+          <Text style={styles.title} role="heading">
+            Verwaltung
+          </Text>
+          <Text style={styles.muted}>{ADMIN_ONLY}</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const pending = numbers.data?.companiesPending ?? companies.data?.filter((c) => c.status === 'pending').length ?? 0;
+  const openCount = numbers.data?.reportsOpen ?? 0;
+
+  return (
+    <SafeAreaView style={styles.root}>
+      <View style={styles.top}>
+        <BackButton onPress={back} />
+      </View>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.title} role="heading">
+          Verwaltung
+        </Text>
+        <Text style={styles.muted}>Nur für das hyve up Team sichtbar: neue Unternehmen prüfen, Meldungen entscheiden, Zahlen ansehen.</Text>
+
+        <View style={styles.tabs}>
+          <Chip label={pending ? `Unternehmen (${pending})` : 'Unternehmen'} active={tab === 'companies'} onPress={() => setTab('companies')} />
+          <Chip label={openCount ? `Meldungen (${openCount})` : 'Meldungen'} active={tab === 'reports'} onPress={() => setTab('reports')} />
+          <Chip label="Zahlen" active={tab === 'numbers'} onPress={() => setTab('numbers')} />
+        </View>
+
+        {error ? (
+          <Text style={styles.error} accessibilityLiveRegion="polite">
+            {error}
+          </Text>
+        ) : null}
+
+        {tab === 'companies' ? (
+          <State loaded={companies} title="Unternehmen konnten nicht geladen werden." onRetry={reload} empty="Noch keine Unternehmenskonten.">
+            {(list: AdminCompany[]) =>
+              list.map((c) => (
+                <CompanyCard
+                  key={c.organizerId}
+                  company={c}
+                  busy={busy === c.organizerId}
+                  onStatus={(status) => act(c.organizerId, () => api.admin.setVerification(c.organizerId, status))}
+                />
+              ))
+            }
+          </State>
+        ) : null}
+
+        {tab === 'reports' ? (
+          <>
+            <View style={styles.tabs}>
+              <Chip tone="outline" label="Offen" active={openReports} onPress={() => setOpenReports(true)} />
+              <Chip tone="outline" label="Entschieden" active={!openReports} onPress={() => setOpenReports(false)} />
+            </View>
+            <Text style={styles.hint}>
+              Bitte innerhalb von 24 Stunden entscheiden (Nutzungsbedingungen Abschnitt 7). „Entfernt“: Der Inhalt verstößt gegen die
+              Regeln und wird gelöscht (Event im Supabase-Dashboard löschen). „Bleibt online“: kein Verstoß. Danach die meldende Person
+              informieren.
+            </Text>
+            <State
+              loaded={reports}
+              title="Meldungen konnten nicht geladen werden."
+              onRetry={reload}
+              empty={openReports ? 'Keine offenen Meldungen.' : 'Noch keine entschiedenen Meldungen.'}>
+              {(list: AdminReport[]) =>
+                list.map((r) => (
+                  <ReportCard key={r.id} report={r} busy={busy === r.id} onStatus={(status) => act(r.id, () => api.admin.setReportStatus(r.id, status))} />
+                ))
+              }
+            </State>
+          </>
+        ) : null}
+
+        {tab === 'numbers' ? (
+          <State loaded={numbers} title="Zahlen konnten nicht geladen werden." onRetry={reload}>
+            {(n: AdminNumbers) => (
+              <View style={styles.card}>
+                {numberRows(n).map((row) => (
+                  <View key={row.label} style={styles.numberRow}>
+                    <Text style={styles.line}>{row.label}</Text>
+                    <Text style={styles.number}>{row.value}</Text>
+                  </View>
+                ))}
+                <Text style={styles.small}>In Klammern: neu in den letzten 7 Tagen. Nur Zahlen, nie wer.</Text>
+              </View>
+            )}
+          </State>
+        ) : null}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function State<T>({
+  loaded,
+  title,
+  onRetry,
+  empty,
+  children,
+}: {
+  loaded: Loaded<T> & { loading: boolean };
+  title: string;
+  onRetry: () => void;
+  empty?: string;
+  children: (data: T) => ReactNode;
+}) {
+  if (loaded.error && !loaded.loading) return <LoadError title={title} text={loaded.error} onRetry={onRetry} style={{ marginTop: 32 }} />;
+  if (loaded.data === undefined) return <ActivityIndicator color={colors.primary} style={{ marginTop: 32 }} />;
+  if (empty && Array.isArray(loaded.data) && !loaded.data.length) return <Text style={[styles.muted, { marginTop: 24 }]}>{empty}</Text>;
+  return <View style={{ gap: 12, opacity: loaded.loading ? 0.6 : 1 }}>{children(loaded.data)}</View>;
+}
+
+const pillColors: Record<VerificationStatus | ReportStatus, { bg: string; fg: string }> = {
+  pending: { bg: colors.primarySoft, fg: colors.primary },
+  open: { bg: colors.primarySoft, fg: colors.primary },
+  verified: { bg: colors.primary, fg: colors.white },
+  resolved: { bg: colors.primary, fg: colors.white },
+  rejected: { bg: colors.chip, fg: colors.text },
+};
+
+function Pill({ status, label }: { status: VerificationStatus | ReportStatus; label: string }) {
+  const c = pillColors[status];
+  return (
+    <View style={[styles.pill, { backgroundColor: c.bg }]}>
+      <Text style={[styles.pillText, { color: c.fg }]}>{label}</Text>
+    </View>
+  );
+}
+
+function Link({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Text style={styles.link} role="link" onPress={onPress}>
+      {label}
+    </Text>
+  );
+}
+
+const open = (url: string) => Linking.openURL(url).catch(() => {});
+
+function CompanyCard({ company: c, busy, onStatus }: { company: AdminCompany; busy: boolean; onStatus: (status: VerificationStatus) => void }) {
+  return (
+    <View style={styles.card} testID={`company-${c.organizerId}`}>
+      <View style={styles.cardHead}>
+        <Text style={styles.cardTitle} numberOfLines={2}>
+          {c.name}
+        </Text>
+        <Pill status={c.status} label={verificationLabels[c.status]} />
+      </View>
+      {c.contactName ? <Text style={styles.line}>{c.contactName}</Text> : null}
+      {c.email ? <Link label={c.email} onPress={() => open(`mailto:${c.email}`)} /> : null}
+      {c.phone ? <Link label={c.phone} onPress={() => open(`tel:${c.phone!.replace(/[^\d+]/g, '')}`)} /> : null}
+      {c.address ? <Text style={styles.line}>{c.address}</Text> : null}
+      <Text style={styles.small}>
+        Registriert am {berlinDateTime(c.createdAt)} Uhr · {c.events === 1 ? '1 Event' : `${c.events} Events`}
+        {c.events ? `, ${c.upcomingEvents} kommend` : ''}
+      </Text>
+      <View style={styles.actions}>
+        {c.status !== 'verified' ? <Button compact title="Verifizieren" loading={busy} onPress={() => onStatus('verified')} /> : null}
+        {c.status === 'pending' ? <Button compact variant="outline" title="Ablehnen" disabled={busy} onPress={() => onStatus('rejected')} /> : null}
+        {c.status !== 'pending' ? (
+          <Button compact variant="outline" title={c.status === 'verified' ? 'Haken entfernen' : 'Wieder prüfen'} disabled={busy} onPress={() => onStatus('pending')} />
+        ) : null}
+      </View>
+      <Link label="Profil ansehen" onPress={() => router.push({ pathname: '/organizer/[id]', params: { id: c.organizerId } })} />
+    </View>
+  );
+}
+
+function ReportCard({ report: r, busy, onStatus }: { report: AdminReport; busy: boolean; onStatus: (status: ReportStatus) => void }) {
+  const late = overdue(r);
+  const answer = (kind: 'received' | 'resolved' | 'rejected') => {
+    const { subject, body } = reportAnswer(r, kind);
+    void open(mailto(r.reporterEmail!, subject, body));
+  };
+  const target = () =>
+    r.target === 'event'
+      ? router.push({ pathname: '/event/[id]', params: { id: r.targetId } })
+      : router.push({ pathname: '/organizer/[id]', params: { id: r.targetId } });
+  return (
+    <View style={[styles.card, late && styles.cardLate]}>
+      <View style={styles.cardHead}>
+        <Text style={styles.kind}>
+          {r.target === 'event' ? 'EVENT' : 'VERANSTALTER'} · {berlinDateTime(r.createdAt)}
+        </Text>
+        <Pill status={r.status} label={reportStatusLabels[r.status]} />
+      </View>
+      <Text style={[styles.cardTitle, styles.titleLink]} role="link" onPress={target} numberOfLines={2}>
+        {r.targetName}
+      </Text>
+      {late ? <Text style={styles.error}>Seit über 24 Stunden offen</Text> : null}
+      <Text style={styles.line}>{reasonLabel(r.reason)}</Text>
+      {r.details ? <Text style={styles.details}>„{r.details}“</Text> : null}
+      <Text style={styles.small}>
+        Gemeldet von {r.reporterEmail ? `${r.reporterName ?? 'ohne Namen'} (${r.reporterEmail})` : 'einem inzwischen gelöschten Konto'}
+      </Text>
+      <View style={styles.actions}>
+        {r.status === 'open' ? (
+          <>
+            <Button compact title="Entfernt" loading={busy} onPress={() => onStatus('resolved')} />
+            <Button compact variant="outline" title="Bleibt online" disabled={busy} onPress={() => onStatus('rejected')} />
+          </>
+        ) : (
+          <Button compact variant="outline" title="Wieder öffnen" disabled={busy} onPress={() => onStatus('open')} />
+        )}
+      </View>
+      {r.reporterEmail ? (
+        r.status === 'open' ? (
+          <Link label="Eingang bestätigen (E-Mail)" onPress={() => answer('received')} />
+        ) : (
+          <Link label="Person informieren (E-Mail)" onPress={() => answer(r.status === 'resolved' ? 'resolved' : 'rejected')} />
+        )
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.white },
+  top: { paddingHorizontal: 16, marginTop: 16 },
+  content: { padding: 24, paddingBottom: 48, gap: 12 },
+  title: { fontFamily: fonts.bold, fontSize: 24, color: colors.text },
+  muted: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
+  hint: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  error: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: '#D92D20' },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  card: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: 16, gap: 6, backgroundColor: colors.white },
+  cardLate: { borderColor: '#D92D20' },
+  cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  cardTitle: { fontFamily: fonts.medium, fontSize: 16, color: colors.text, flexShrink: 1 },
+  kind: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 0.4, color: colors.textMuted, flexShrink: 1 },
+  line: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.text, flexShrink: 1 },
+  details: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.text, fontStyle: 'italic' },
+  small: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted },
+  link: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.primary, textDecorationLine: 'underline', alignSelf: 'flex-start' },
+  titleLink: { color: colors.primary, textDecorationLine: 'underline' },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
+  pill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
+  pillText: { fontFamily: fonts.semibold, fontSize: 12 },
+  numberRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 4 },
+  number: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
+});
