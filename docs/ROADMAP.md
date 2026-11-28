@@ -807,6 +807,29 @@ posted or sent to third parties by the nightly runs.
   - [ ] Once the owner has created it and sent the invite links: "Folge uns auf Telegram" on the
         landing page and in the outreach kit, plus the Datenschutz section.
 
+- [ ] Quiet beta kit for Phase 2 (7 Jan – 9 Feb 2027, `marketing/beta/`), in steps:
+  - [x] The kit (2026-11-28, end-of-week sprint): run sheet week by week from Mon 4 Jan to the
+        checkpoint on Fri 5 Feb, what must be ready by 7 Jan (owner and runs), every announcement
+        text (waitlist e-mail for guests and organizers, Instagram Reel script + caption + stories,
+        Telegram, partner heads-up and share kit, WhatsApp to friends, Fachschaft blurb, store
+        "Neu" text), the 10 feedback calls (recruiting, 20-minute guide, notes sheet, summing up,
+        review ask, survey), `beta-numbers.sql` (weekly scorecard against the beta targets, team
+        accounts left out) and `waitlist-export.sql` (confirmed entries with their unsubscribe
+        link); both tried on the test database. Decided: the waitlist gets two e-mails only (beta
+        and launch, all the consent covers), no incentive for calls, no review campaign, no
+        January launch party, calls not recorded.
+  - [ ] December (product run): send the beta e-mail to the confirmed waitlist through Brevo's
+        transactional API, one e-mail per person with their `?abmelden=<token>` link, at most 100
+        a day, dry run on the test database; sent only when the owner says "send beta mail"
+        (way A in `marketing/beta/README.md`).
+  - [ ] Thu 7 Jan (product or growth run): `/willkommen` hero "Jetzt in der Beta" with the store
+        badges, waitlist form for organizers only (`announcement.md` §5); needs the store links.
+  - [ ] Profil → "Feedback senden" goes to the hyveup.de mailbox once it exists.
+  - [ ] Tue 5 Jan (growth run): re-check the January texts, fill in the store links, render the
+        beta Reel (`announcement.md` §3) and queue it for Mon 11 Jan 18:00 with a hold.
+  - [ ] Sundays 10 Jan – 7 Feb (growth run): the week's scorecard row in the report (the owner
+        runs `beta-numbers.sql`, or a run once a read-only way exists).
+
 ## Needs the owner
 
 - [ ] **Set up the hyveup.de mailbox by Wed 2 Dec** (calendar 18:00, with Claude). From 2 Dec the

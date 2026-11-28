@@ -3,6 +3,34 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-28 (end-of-week sprint, manual fire 09:38, Saturday)
+
+- Fired by hand at 09:38 with a note from the owner: about 1.5 hours, and the nightly and growth
+  runs started at the same moment on `nightly`, so a growth item away from app code. This run
+  stayed in `marketing/beta/` and `docs/`.
+- Chose: the quiet beta kit (Phase 2, 7 Jan – 9 Feb). Outreach (the Phase 1 bottleneck) is ready
+  for 40 organizers and waits for the hyveup.de mailbox, the next Reels are planned by the growth
+  run, and nothing for the beta existed yet, though it starts in six weeks with the Christmas
+  break in between.
+- What changed: `marketing/beta/` with the run sheet (Mon 4 Jan to the checkpoint Fri 5 Feb, who
+  does what each week), what must be ready by 7 Jan, all announcement texts (waitlist e-mail for
+  guests and organizers, Reel script and caption, stories, Telegram, partner heads-up and share
+  kit, WhatsApp to friends, Fachschaft blurb, store text), the 10 feedback calls (recruiting,
+  call guide with the Sean Ellis question, notes sheet, review ask, survey), a weekly scorecard
+  SQL against the beta targets and a waitlist export with each person's unsubscribe link.
+  Roadmap: new item with five steps for December and January.
+- Checks: both SQL files run on the test database (PGlite with all migrations and the seed) with
+  sample people, likes, vouchers, a verified company with two events, views and a waitlist: team
+  accounts left out, returning people counted, unconfirmed waitlist entries left out. Every
+  promise in the texts checked against the outreach kit ("kostenlos bis mindestens Ende 2027" for
+  founding partners), the waitlist consent ("zum Start und zur Beta, sonst nichts") and the app
+  (Profil → "Feedback senden" already exists). No app code changed.
+- Decided myself (overrule if you like): the waitlist gets two e-mails only (beta 11 Jan, launch
+  12 Apr); sending through Brevo's API by a run (way A) unless the list is over 300; no incentive
+  for calls, no review campaign, no January launch party, calls not recorded.
+- Next for the 01:57 run: unchanged; the beta mail sender is a December product step.
+- Owner: nothing new now. Before 7 Jan: the two store links; on 11 Jan say "send beta mail".
+
 ## 2026-11-28 (nightly product run, Saturday; started ~00:55, resumed 04:30)
 
 - Saturday, so a bigger item. The 00:55 growth run had merged PR #34; it and this run worked side
