@@ -29,7 +29,7 @@ on:
       reply_to:
         description: 'Where replies go (the hyveup.de mailbox)'
         type: string
-        default: 'hallo@hyveup.de'
+        default: 'kontakt@hyveup.de'
       limit:
         description: 'At most this many in this run (1-100)'
         type: string

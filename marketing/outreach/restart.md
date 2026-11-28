@@ -1,6 +1,8 @@
 # Neustart der Organizer-Mails vom hyveup.de-Postfach
 
-Stand: 27.11.2026 (growth run). Für den Owner: **nichts davon ist verschickt.** Seit 26.11. geht
+Stand: 27.11.2026 (growth run). **Update 28.11.:** das Postfach steht. Absender für alle Organizer-Mails ist
+**partner@hyveup.de** (in Gmail unter „Senden als“, verschickt über Brevo); kontakt@hyveup.de ist die öffentliche
+Adresse für Website, Impressum und Store. Beide leiten an asylbekbug@gmail.com weiter. Für den Owner: **nichts davon ist verschickt.** Seit 26.11. geht
 keine Mail mehr von asylbekbug@gmail.com raus. Sobald das hyveup.de-Postfach steht (geplant Mi
 2.12., 18:00), ist das hier die Reihenfolge für die ersten drei Sendetage, mit allen Texten, die
 sich durch die neue Adresse ändern. Die Mail-Texte selbst stehen in den Runden-Dateien; hier steht
@@ -16,7 +18,7 @@ BGU TUM** (Runde 3) vorerst raus.
 ## 1. Was sich mit der neuen Adresse ändert
 
 **Signatur** (ersetzt in jeder Mail die Zeile mit asylbekbug@gmail.com; `[adresse]` = die neue
-Adresse, z. B. hallo@hyveup.de):
+Adresse: **partner@hyveup.de**, steht seit 28.11.2026):
 
 ```
 Viele Grüße

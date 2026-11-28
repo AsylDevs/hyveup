@@ -1,6 +1,6 @@
 """Render the organizer one-pager to PDF and a PNG preview.
 
-    python3 marketing/outreach/render.py [--sender hallo@hyveup.de]
+    python3 marketing/outreach/render.py [--sender partner@hyveup.de]
 
 `--sender` puts that address into the footer of the PDF (the HTML keeps the old one).
 

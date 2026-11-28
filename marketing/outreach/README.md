@@ -46,10 +46,11 @@ in the stores. The pitch says "Wir starten richtig zum Sommersemester 2027".
 - **Who redeems the code at the door?** The deal works on trust today (staff look at the code on
   the guest's phone). Fine for a pilot; say so honestly if asked.
 - **Phone number in the signature:** it is already public in the Impressum, so it is in (18.10.).
-- **Sender address:** the e-mails are signed with asylbekbug@gmail.com, because hyveup.de has no
-  mailbox yet (Brevo only sends). A reply-able address like hallo@hyveup.de looks more credible;
-  a forwarding to the Gmail address at INWX would do (check whether it is included in the
-  domain price). Optional, not a blocker.
+- **Sender address:** since 2026-11-28 all organizer mails go out from **partner@hyveup.de**
+  (Gmail "Send mail as", sent through Brevo's SMTP relay with the SMTP key "Gmail"; replies are
+  forwarded to asylbekbug@gmail.com by Forward Email, free plan, configured only by DNS at INWX).
+  kontakt@hyveup.de is the public address (Impressum, store listing, feedback). Mails sent before
+  28.11. came from asylbekbug@gmail.com; follow-ups to those use the text in `restart.md`.
 
 ## How to run it (suggested)
 

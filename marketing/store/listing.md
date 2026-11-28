@@ -49,7 +49,7 @@ Club, Bar, Fachschaft oder Workshop-Studio? Erstelle ein Unternehmenskonto und s
 SICHER UNTERWEGS
 Unpassende Inhalte kannst du direkt in der App melden und Veranstalter blockieren. hyve up ist für Personen ab 16 Jahren.
 
-hyve up startet in München und wächst mit dir. Fragen oder Ideen? Schreib uns: asylbekbug@gmail.com
+hyve up startet in München und wächst mit dir. Fragen oder Ideen? Schreib uns: kontakt@hyveup.de
 ```
 
 ### Neue Funktionen (first version)
@@ -105,7 +105,7 @@ e-mailed, so Apple's reviewer needs a ready account.
 | Vollständige Beschreibung | 4000 | same as the App Store description above |
 | Kategorie | | Unterhaltung (alternative: Lifestyle) |
 | Tags | | Events, Nachtleben, Lokale Veranstaltungen (pick from Play's list) |
-| E-Mail-Adresse | | asylbekbug@gmail.com (shown publicly) |
+| E-Mail-Adresse | | kontakt@hyveup.de (shown publicly) |
 | Website | | https://hyveup.de/willkommen |
 | Datenschutzerklärung | | https://hyveup.de/info/datenschutz |
 
