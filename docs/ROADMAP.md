@@ -486,6 +486,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
         live check. Decided myself (overrule if you like): views are in the mail (often the only
         number above zero at the start); signed "Ihr hyve up Team" so either of you can send it;
         nothing is sent automatically, the team adds its own sentence in the mail program.
+  - [ ] Step 4: "Willkommens-Mail" on a company's card in Verwaltung → Unternehmen (the mail of
+        `onboarding.md` §G with §H, the note for the door, below it), as a mailto like the Monday
+        mail. Half done (2026-11-28): migration `20261128160000_admin_company_welcome`
+        (`admin_company_welcome(organizer)`: the next event, or the latest, with deal title, code
+        and terms; team only; 1 database test), `api.admin.welcome()` on the mock and Supabase
+        (`AdminWelcome`), live check knows it. Left: the text helper in `src/lib/partners.ts`
+        (subject "<Name> ist live auf hyve up", the organizer page https://hyveup.de/organizer/<id>,
+        the verified sentence only when verified, the deal paragraph and door note only with a deal,
+        phone from `company.phone`, signed "Ihr hyve up Team"; no Instagram handle is stored, so ask
+        for it), the link on `CompanyCard` when the company has events, unit tests and the smoke step.
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:

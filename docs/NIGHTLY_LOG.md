@@ -3,6 +3,33 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-28 (nightly product run, manual fire 10:48, Saturday)
+
+- Started by hand by the owner: as many product steps as possible until 13:30, next to a growth
+  run on `nightly`. The 10:49 entry below ("no new work") was a second scheduled fire of the same
+  task in this session, before the owner's request reached it; this entry replaces its "next".
+  Stopped early at about 11:20 when the owner asked to just save the state.
+- 1. Verwaltung → Partner (step 3): each company's week with the Monday numbers mail ready to
+  open, the short WhatsApp text and a wa.me link for mobile numbers. Migration
+  `20261128140000_admin_partner_numbers`.
+- 2. Beta scorecard without the SQL editor: Verwaltung → Zahlen "Beta-Wochen" (last 6 weeks) and
+  the live check's notice "Beta weeks", which the Sunday reports from 10 Jan can quote.
+  Migration `20261128150000_beta_weeks`.
+- 3. Welcome mail (Verwaltung step 4), half done: the database function and the API are pushed,
+  the button is not (what's left is in the roadmap item).
+- Mailbox: the owner's session set up partner@ (outreach sender) and kontakt@hyveup.de (public,
+  `company.email`), both forwarding to Gmail. I had briefly sent companies' feedback to partner@
+  and the beta reply-to to partner@; on merging I kept the growth run's choice (kontakt@ for
+  both), so there is no change from me there.
+- Checks: typecheck, lint, 350 unit tests, 95 database tests, social tests, web export; smoke
+  22/22 after steps 1 and 2 (screenshots of both tabs looked at). After step 3 the smoke run was
+  stopped halfway by the owner (all flows it reached passed; step 3 has no screen yet).
+- Decided myself (overrule if you like): the Monday mail includes page views, is signed "Ihr hyve
+  up Team" and is never sent automatically; rejected companies are left out of Partner.
+- Not done this run: no PR comment, no Saturday report e-mail (the owner was in the session).
+- Next: finish Verwaltung step 4 (the welcome-mail button), then the next blocker in the roadmap.
+- Owner: nothing new. After the next merge, Verwaltung → Partner and the Beta-Wochen are live.
+
 ## 2026-11-28 (growth run, manual fire 10:48, Saturday)
 
 - Started by hand by the owner, asking for as many growth steps as possible (stop new items by
