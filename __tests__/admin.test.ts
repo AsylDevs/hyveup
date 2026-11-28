@@ -8,7 +8,7 @@ import { ApiError, type AdminNumbers } from '@/api/types';
 import { ADMIN_ONLY, REOPEN_TAKEN, berlinDateTime, mailto, numberRows, overdue, reasonLabel, reportAnswer } from '@/lib/admin';
 import { events } from '@/data/events';
 
-import { answerTemplates } from '../supabase/functions/report-notify/handler';
+import { answerTemplates, companyMail, reportMail } from '../supabase/functions/report-notify/handler';
 
 describe('Verwaltung helpers', () => {
   const numbers: AdminNumbers = {
@@ -192,5 +192,23 @@ describe('Verwaltung on Supabase', () => {
     await api.admin.setVerification('o1', 'verified');
     expect(calls).toContainEqual(['admin_set_verification', { p_organizer: 'o1', p_status: 'verified' }]);
     expect(calls).toContainEqual(['admin_reports', { p_open: true }]);
+  });
+});
+
+describe('the owner e-mails point to Verwaltung', () => {
+  const deps = { to: ['o@x.de'], appUrl: 'https://hyveup.de', dashboardUrl: 'https://supabase.com/dashboard' };
+  it('links the screen in the report and company e-mails', () => {
+    const report = reportMail(
+      { id: 'r1', target_type: 'event', target_id: 'e1', target_name: 'X', reason: 'scam', details: null, reporter_name: null, reporter_email: null, created_at: '2026-11-28T00:00:00Z' },
+      deps,
+    );
+    const company = companyMail(
+      { organizer_id: 'o1', name: 'Bar', phone: null, address: null, email: 'a@bar.de', contact_name: null, created_at: '2026-11-28T00:00:00Z' },
+      deps,
+    );
+    for (const mail of [report, company]) {
+      expect(mail.text).toContain('https://hyveup.de/verwaltung');
+      expect(mail.html).toContain('href="https://hyveup.de/verwaltung"');
+    }
   });
 });
