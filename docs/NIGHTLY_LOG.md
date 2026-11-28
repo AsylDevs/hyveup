@@ -75,6 +75,9 @@ the owner needs to do.
   weekend's free card. Left out the 80–100 € arena shows and the Ü30 party.
 - Next: Wed 2 Dec re-check Roundup #5; Fri 4 Dec post 13; Wed 9 Dec Roundup #6.
 - Owner: nothing new; outreach stays paused until the hyveup.de mailbox is set up (Wed 2 Dec).
+- Merge: not done by this run. PR #35 was merged at 08:52; the new PR #36 also carries the
+  product run's and sprint's work that was still landing (a new database function), so they
+  decide the merge. Report e-mail sent to both addresses.
 
 ## 2026-11-28 (nightly product run, Saturday; started ~00:55, resumed 04:30)
 
