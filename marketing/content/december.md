@@ -43,6 +43,11 @@ keep the account safe" in `plan.md`), same posting route (Reels queued in
   STROM WesGhost Thu 3 Dec is the night before, so skip it; one concert, one free card (Tollwood or
   a free exhibition). Pick on Wed 2 Dec from public listings, render with `roundup.py`.
 - Caption as in `plan.md` week 1.
+- **Rendered and queued on 28 Nov** (`public/social/roundup-2026-12-03.mp4`, queue file
+  `2026-12-03-roundup-5.json`, held until the Wed 2 Dec re-check). Hook "2. Advent: 5 Ideen, nur
+  eine davon mit Glühwein". Cards from the mvp.de listing: HALLER (Backstage, Sa), Chloe Slater
+  (Rote Sonne, Sa), Ikokuya (Feierwerk Orangehouse, Sa, ab 9 €), Tonic Walter (Muffathalle, So),
+  Tollwood (free). The listing has no start times, so the cards show genres until the re-check.
 
 **Post 13 · Sun 6 Dec · Format D · "Winter in München unter 10 €"**
 - Hook: **"Winter in München, aber du hast nur 10 €? Bitte schön."**
@@ -135,7 +140,7 @@ Silvester itself (Thu 31 Dec) and New Year's Day get Stories only (a poll "Wo fe
 
 | Run | What |
 |---|---|
-| Wed 2 Dec | Pick and render Roundup #5 |
+| Wed 2 Dec | Re-check Roundup #5 (picked and rendered 28 Nov: start times, sold out, partner event), re-render, delete the hold |
 | Fri 4 Dec | Re-check post 13 (rendered 17 Nov: Eiszauber price, Adventsmusik, Krampuslauf, snow or not), re-render if needed, delete the hold |
 | Wed 9 Dec | Pick and render Roundup #6 |
 | Wed 16 Dec | Pick and render Roundup #7 |

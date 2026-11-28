@@ -59,8 +59,18 @@ FUNCTIONS = {
     'delete_my_account': {},
     'waitlist_request': {'p_email': 'x', 'p_role': 'x', 'p_organization': 'x', 'p_consent_version': 'x'},
     'claim_report_notifications': {},
+    'release_report_notifications': {'p_ids': []},
+    'claim_company_notifications': {},
+    'release_company_notifications': {'p_ids': []},
+    'waitlist_confirm': {'p_token': '00000000-0000-0000-0000-000000000000'},
+    'waitlist_unsubscribe': {'p_token': '00000000-0000-0000-0000-000000000000'},
     'move_sample_events': {},
+    # Open to visitors, but an empty message is dropped before anything is saved.
+    'report_client_error': {'p_message': ''},
+    # Open to visitors, but an unknown event is ignored, so nothing is counted.
+    'record_event_view': {'p_event': '00000000-0000-0000-0000-000000000000'},
 }
+# __tests__/live-check.test.ts fails when a migration adds a callable function that is missing here.
 
 results = []
 
@@ -135,6 +145,20 @@ def db_checks():
         return ok, f"{p['title']} | {p['description'][:80]} | {p['image']}"
     check('link preview of a shared event shows its title (api/_event-preview.js)', link_preview)
 
+    def organizer_preview():
+        # The same for shared organizer profiles: the sample organizer with its next events.
+        import subprocess
+        script = ("require(process.argv[1]).buildOrganizerPreview(process.argv[2])"
+                  ".then(r => console.log(JSON.stringify({found: r.found, ...r.preview})))")
+        out = subprocess.run(['node', '-e', script, os.path.join(HERE, '..', 'api', '_event-preview.js'), CLUB_N_ID],
+                             capture_output=True, text=True, timeout=30)
+        if out.returncode != 0:
+            return False, out.stderr.strip()[:200]
+        p = json.loads(out.stdout)
+        ok = p['found'] and p['title'] == 'Club N! · hyve up'
+        return ok, f"{p['title']} | {p['description'][:80]} | {p['image']}"
+    check('link preview of a shared organizer shows its name (api/_event-preview.js)', organizer_preview)
+
     def samples_current():
         # move_sample_events() (pg_cron, hourly at :07) keeps the earliest sample event on today
         # in München. Shortly after midnight the job may not have run yet: yesterday is fine then.
@@ -192,9 +216,20 @@ def db_checks():
         s, b = call('POST', f'/rest/v1/rpc/{fn}', args)
         if s == 0 or (isinstance(b, dict) and b.get('code') == 'PGRST202'):
             missing.append(fn)
-    report(not missing, 'every database function of the migrations exists',
-           f'missing: {", ".join(missing)} (a migration did not reach the live database)' if missing
-           else f'{len(FUNCTIONS)} functions')
+    # Migrations reach the live database only with the merge into main, so on another branch
+    # (a push to nightly) a function of a new migration is expected to be missing: a warning there,
+    # a failure on main and in the daily run.
+    branch = os.environ.get('GITHUB_REF_NAME', 'main')
+    if missing and branch != 'main':
+        text = f'missing: {", ".join(missing)} (expected on {branch} until its migrations are merged into main)'
+        print(f'note  every database function of the migrations exists: {text}', flush=True)
+        if ON_GITHUB:
+            print(f'::warning title=Live check::{text[:900]}', flush=True)
+        results.append((True, 'every database function of the migrations exists (new ones wait for the merge)', text))
+    else:
+        report(not missing, 'every database function of the migrations exists',
+               f'missing: {", ".join(missing)} (a migration did not reach the live database)' if missing
+               else f'{len(FUNCTIONS)} functions')
 
     def waitlist_fn():
         s, b = call('POST', '/functions/v1/waitlist', {'action': 'live-check'})

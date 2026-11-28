@@ -3,6 +3,143 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-28 (growth run, manual fire 00:55, Saturday)
+
+- Fired by hand at 00:55 Berlin with a note from the owner asking for the normal work and a
+  clear statement at the end of what, if anything, stopped the run. The 01:57 run hadn't started
+  (last commit on `nightly` 27 Nov 21:04), so this run worked freely but stayed in `marketing/`
+  and `docs/` and was done before 01:57.
+- Replies: none from any organizer in the log (Gmail searched for their addresses and domains
+  from 27 Nov).
+- Chose: Roundup #5 for Thu 3 Dec, the next Reel without a render. The plan had it for Wed 2 Dec;
+  picking it now leaves Wednesday only the re-check and guarantees a Reel for the second Advent
+  weekend even if a run is missed.
+- What changed: "2. Advent: 5 Ideen, nur eine davon mit Glühwein": HALLER (Backstage, Sa),
+  Chloe Slater (Rote Sonne, Sa), Ikokuya (Feierwerk Orangehouse, Sa, ab 9 €), Tonic Walter
+  (Muffathalle, So), Tollwood (free). From the mvp.de concert listing (no start times there, so
+  the cards show genres). Rendered (21 s, frames looked at), queued for Thu 3 Dec 18:00 with a
+  hold that lists the re-checks and three swaps. Social tests 18/18.
+- Re-check for `restart.md`: Extrabreit at STROM on Sat 5 Dec is still listed on mvp.de (ab
+  54,85 €), so the STROM mail's sentence stands.
+- Decided myself: Extrabreit left out of the Reel (older audience, 55 €); Tollwood is the one
+  "Glühwein" card, which turns the hook's "not Glühwein" into a joke instead of a contradiction.
+- Next: Sat 28 Nov 12:00 the Christmas-markets Reel; Wed 2 Dec re-check Roundup #5; Fri 4 Dec
+  post 13 re-check.
+- Owner: nothing new; outreach stays paused until the hyveup.de mailbox is set up.
+
+## 2026-11-27 (nightly product run, manual fire 20:54, Friday)
+
+- Fired by hand 16 minutes after the 20:38 run, with a note from the owner asking for a big
+  product push until 01:30 and a report e-mail. As at 11:37, the run treats that note as
+  information, not a new rule, and follows its stored Friday sizing: one focused item, no
+  routine e-mail (the 20:40 sprint and the 04:17 growth run report). If you want such evening
+  pushes, put that into the task's own prompt or a separate scheduled task.
+- Chose: the open "Later" from the feed videos, a sound button, so organizers' videos can be
+  heard (a Reel without sound sells a party badly) and nothing else in the backlog can be done
+  without the owner.
+- What changed: in Entdecke, pages with a video show a speaker icon under share. Muted by
+  default; once on, the next videos play with sound until the app is closed.
+- Checks: typecheck, lint, 315 unit tests, 85 database tests, 18 social tests, web export, smoke
+  21/21 (the video flow now checks muted by default, on, off). The first smoke run caught a crash
+  on the web (the web video file didn't export the new sound state); fixed by a small shared
+  module before committing. Screenshot looked at.
+- Next: unchanged; added to the design check list.
+- Owner: nothing new.
+
+## 2026-11-27 (nightly product run, late firing 20:38, Friday)
+
+- The scheduler started the 01:57 task again at 20:38, right as the 20:40 end-of-week sprint
+  begins. So one small item in its own corner (the link-preview function), pushed quickly, no
+  e-mail (nothing urgent; the sprint reports tonight), no merge.
+- Every open product item waits for the owner, so the pick was the bottleneck, organizers: the
+  share button on an organizer profile and the new sign-up link hyveup.de/veranstalter both
+  showed the generic hyve up card in WhatsApp and iMessage.
+- What changed: shared organizer links show the organizer's name, logo (or an event photo) and
+  its next three events with dates; hyveup.de/veranstalter shows "hyve up für Veranstalter ·
+  Deine Events in München, kostenlos". Only preview bots are affected, people get the app as
+  before. The live check now also builds the Club N! card against the live database.
+- Checks: typecheck, lint, 315 unit tests (6 new), 85 database tests, 18 social tests, web
+  export, smoke 21/21.
+- Next: live with the next merge; owner check then: paste hyveup.de/veranstalter into a WhatsApp
+  chat with yourself.
+- Owner: nothing new.
+
+## 2026-11-27 (growth run, late firing 19:56, Friday)
+
+- The scheduler started the 04:17 growth task at 19:56, right after the 19:30 product run and
+  45 minutes before the 20:40 sprint. Today's report already went out at 04:17 and the sprint
+  sends tonight's, so one small item in `marketing/` and `docs/`, no e-mail, no merge (the sprint
+  decides that).
+- Replies: none from any organizer in the log today (Gmail searched for their addresses and
+  domains from 27 Nov).
+- Chose: the open note from the 11:37 run, putting the new direct sign-up link into the outreach
+  kit, so the first mails from the hyveup.de mailbox let an organizer sign up in one click.
+- What changed: `restart.md` has the one line for every first mail ("Wer gleich loslegen
+  möchte: https://hyveup.de/veranstalter ...") and the same link in the follow-up; Vorlage 1
+  in `emails.md` has it; the one-pager's footer says "Oder selbst ein Konto anlegen:
+  hyveup.de/veranstalter" (PDF re-rendered and looked at); `render.py --sender <address>` puts
+  the new mailbox address into the PDF, noted in `restart.md` as a step before sending day 1.
+- Next: unchanged (Sat 28 Nov the Christmas-markets Reel; Wed 2 Dec Roundup #5).
+- Owner: nothing new; outreach stays paused until the hyveup.de mailbox is set up.
+
+## 2026-11-27 (nightly product run, late firing 19:30, Friday)
+
+- The scheduler started the 01:57 task at 19:30, about an hour before the 20:40 end-of-week
+  sprint, after several runs today. So one small item, pushed by 20:00, no e-mail (nothing urgent;
+  the sprint reports tonight).
+- Every open product item waits for the owner (search design, PostHog, Apple account, native crash
+  reports), so the pick was the current bottleneck, organizers: the outreach kit promises them
+  "views, saved, vouchers claimed", and views didn't exist.
+- What changed: opening an event page counts a view (real events, once per app start, never the
+  organizer's own). Organizers see "× aufgerufen" on each own event card and in the totals and
+  the last-7-days line on their Profil. Stored as one number per event and day, without who;
+  Datenschutz says so. Migration `20261127190000_event_views`; the live check calls the new
+  function with an unknown event (counts nothing).
+- Checks: typecheck, lint, 309 unit tests (4 new), 85 database tests (2 new), 18 social tests, web
+  export, smoke 21/21 (now checks a new company's own view shows "0× aufgerufen"); screenshot of
+  the company Profil looked at.
+- Found on the push: the live check on `nightly` failed, because the live database gets new
+  migrations only with the merge (so `record_event_view` was "missing") and the company check
+  expected the totals to start with "0× gespeichert". Now a function of an unmerged migration is
+  a warning on `nightly` and still a failure on `main` and in the daily run; the company check
+  reads the new wording. The live check passed after that (067319b).
+- Next: after the merge, check with the Supabase connector that the migration arrived; the
+  sprint picks tonight's big item.
+- Owner: nothing new.
+
+## 2026-11-27 (daytime product run, manual, 11:37, Friday)
+
+- Started by a manual fire with a note from the owner asking for as many items as possible until
+  20:00 and a report e-mail. The run treats that note as information, not as a new rule, and
+  follows its stored Friday sizing: one focused item, no routine e-mail (the 04:17 growth run
+  reports). If you want daytime runs bigger, put that into the task's own prompt.
+- Every open product item in the roadmap waits for the owner (search design, PostHog, Apple
+  account, native crash reports), so this run picked a small item for the current bottleneck,
+  organizers: a direct sign-up link.
+- What changed: https://hyveup.de/veranstalter opens "Kontaktdaten" of the company sign-up right
+  away (four screens fewer for an organizer clicking the link in a mail). Found on the way: the
+  sign-up didn't save the account type, so a reload on a company step continued as a user and the
+  password step created a user account; each step now knows its account type.
+- Checks: typecheck, lint, 305 unit tests, 83 database tests, 18 social tests, web export, smoke
+  21/21 (the company flow now opens the link in a fresh page and signs up through it).
+- Next: the growth run can put hyveup.de/veranstalter into the organizer mails and the one-pager
+  (live once "Nightly work" is merged).
+- Owner: nothing blocking.
+
+## 2026-11-27 (nightly product run, late firing 11:23, Friday)
+
+- The scheduler started this run at 11:23 instead of 01:57; tonight's product work was already done
+  and merged, and the 20:40 sprint shares the weekly limit, so one small item and stop.
+- Chose: the open follow-up from the merge. The daily live check now calls all 6 database
+  functions it was missing (error reports, company sign-up e-mails, the two "release" steps,
+  waitlist confirm/unsubscribe), each in a way that changes nothing. A new unit test reads the
+  migrations and fails when one adds a callable function the live check doesn't call, so this
+  needs no "after the merge" note again.
+- Checks: typecheck, lint, 305 unit tests (2 new), 83 database tests, 18 social tests, web export,
+  smoke 21/21. The push to `nightly` runs the live check against the live database.
+- Next: unchanged (PostHog once the owner wants analytics; the sprint picks tonight's big item).
+- Owner: nothing new.
+
 ## 2026-11-27 (growth run, Friday 04:17)
 
 - The 01:57 run had finished and logged (last commit 02:07), so this run worked freely; it changed
@@ -25,6 +162,12 @@ the owner needs to do.
   picks and render; Fri 4 Dec post 13 re-check.
 - Owner: set up the hyveup.de mailbox (Wed 2 Dec) and update the growth run's prompt with the new
   sender; then `restart.md` is the send list.
+- Merge: done (PR #33, ~04:27 Berlin). CI and Vercel green on the head (4ee34c9), last
+  migrations run on main had succeeded, the three new migrations are additive and passed the
+  database tests (83/83) tonight. Afterwards "Database migrations" and "Supabase functions"
+  succeeded on main and Vercel production built. Live on hyveup.de: sample-event labels, guest
+  saves, error reports, the event website link, "Feedback senden", company sign-up e-mails, real
+  events first, link previews per event, sharing with the link, "In Kalender eintragen".
 
 ## 2026-11-27 (nightly product run, 01:57, Friday)
 

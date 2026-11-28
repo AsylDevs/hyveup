@@ -48,6 +48,7 @@ Mein Vorschlag:
 Wir suchen gerade die ersten 30 Partner in München. Im Anhang ist eine Seite mit allem Wichtigen,
 mehr steht unter https://hyveup.de/willkommen#veranstalter. Hätten Sie diese oder nächste Woche
 10 Minuten für ein kurzes Telefonat?
+Wer gleich loslegen möchte: https://hyveup.de/veranstalter (Konto in 2 Minuten, kostenlos).
 
 Viele Grüße
 Assylbek Bugybay

@@ -337,6 +337,13 @@ async def flow_edit_delete_event(pg, base):
         "() => [...document.querySelectorAll('video')].some(v => /^blob:/.test(v.currentSrc || v.src))", timeout=8000
     )
     await shot(pg, 'feed-video')
+    # Muted by default; the sound button under share turns it on and off again.
+    blob_muted = "() => [...document.querySelectorAll('video')].filter(v => /^blob:/.test(v.currentSrc || v.src))"
+    assert await pg.evaluate(blob_muted + ".every(v => v.muted)"), 'the feed video plays with sound by default'
+    await click_top(pg, '[aria-label="Ton einschalten"]')
+    await pg.wait_for_function(blob_muted + ".some(v => !v.muted)", timeout=5000)
+    await click_top(pg, '[aria-label="Ton ausschalten"]')
+    await pg.wait_for_function(blob_muted + ".every(v => v.muted)", timeout=5000)
     await click_top(pg, 'div', 'Edited Test Event')
     await pg.wait_for_function('p => location.pathname === p', arg=event_path, timeout=8000)
     # The edit form remembers it, and the cross removes it again.
@@ -619,6 +626,11 @@ async def flow_company_signup(pg, base):
     await pg.goto(base + '/register/role')
     await expect_text(pg, 'Profil anlegen', 15000)
     await click_text(pg, 'Unternehmen')
+    await expect_text(pg, 'Kontaktdaten')
+    # The link for organizer mails opens the same step directly, in a fresh tab without history.
+    await pg.goto(base + '/veranstalter')
+    await expect_path(pg, '/register/contact', 15000)
+    await expect_text(pg, 'Kontaktdaten')
     await fill(pg, 'Name der Veranstaltungsorganisation', 'Kulturkeller')
     await fill(pg, 'Telefonnummer', '089 123456')
     await fill(pg, 'Adresse', 'Tegernseer Landstraße 75, 81539 München')
@@ -646,6 +658,8 @@ async def flow_company_signup(pg, base):
     await expect_path(pg, '/event/')
     await pg.goto(base + '/profil')
     await expect_text(pg, 'Kellerjazz', 15000)
+    # Views count for the numbers, but not the organizer's own (it just opened the event page).
+    await expect_text(pg, 'Ihre Events wurden 0× aufgerufen')
     await axe_check(pg, 'company Profil with own event')
     await shot(pg, 'company-profile-copy')
     await click_top(pg, '[aria-label="„Kellerjazz“ als neues Event kopieren"]')

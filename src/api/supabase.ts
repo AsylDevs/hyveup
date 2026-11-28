@@ -562,9 +562,10 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
 
       async stats() {
         if (!(await currentUser())) return [];
-        type Row = { event_id: string; saves: number; vouchers: number; saves_week?: number; vouchers_week?: number };
+        type Row = { event_id: string; saves: number; vouchers: number; saves_week?: number; vouchers_week?: number; views?: number; views_week?: number };
         const rows = unwrap(await supabase.rpc('my_event_stats')) as Row[] | null;
-        // A database from before the week columns (migration 20261115010000) counts as 0 this week.
+        // A database from before the week columns (migration 20261115010000) or the views
+        // (20261127190000) counts them as 0.
         return (rows ?? []).map(
           (r): EventStats => ({
             eventId: r.event_id,
@@ -572,8 +573,18 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
             vouchers: Number(r.vouchers),
             savesWeek: Number(r.saves_week ?? 0),
             vouchersWeek: Number(r.vouchers_week ?? 0),
+            views: Number(r.views ?? 0),
+            viewsWeek: Number(r.views_week ?? 0),
           }),
         );
+      },
+
+      async viewed(id) {
+        try {
+          await supabase.rpc('record_event_view', { p_event: id });
+        } catch {
+          // Counting is best effort (an older database without the function, or offline).
+        }
       },
     },
 

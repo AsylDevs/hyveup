@@ -35,6 +35,7 @@ Build: `expo export -p web`, output `dist/`.
 | Onboarding (2 slides) | `src/app/onboarding.tsx` | Login › "Los geht's" |
 | Login, Google/Apple buttons, "Ohne Konto umsehen" (guests see map, feed and event pages; saves stay on the device and move into the account at login; vouchers, Erstelle and Profil ask to log in and come back) | `src/app/login.tsx`, `src/components/SignInPrompt.tsx` | Login › "Welcome Hyvers!" (the guest link and the Erstelle/Profil prompts need a design check) |
 | Registration (User & Unternehmen) | `src/app/register/[step].tsx` | Profil anlegen → … → Willkommen; Kontaktdaten → Zugangsdaten → Vielen Dank |
+| Link for organizers | `src/app/veranstalter.tsx` | hyveup.de/veranstalter opens the company sign-up (Kontaktdaten) directly |
 | Password reset | `src/app/password/[step].tsx` | Passwort vergessen? / Code eingeben / Neues Passwort erstellen |
 | **Karte**: map with pins (overlapping ones merge into a bubble with the count), card carousel (with category badge), filter sheet, list view | `src/app/(tabs)/karte.tsx` | Map, Map List |
 | **Entdecke**: full-screen vertical feed | `src/app/(tabs)/entdecke.tsx` | Discover |

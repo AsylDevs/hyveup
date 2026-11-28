@@ -127,7 +127,11 @@ The app must keep working on mock data until the owner connects a Supabase proje
         10 MB (checked before upload). Stored in `event_media` at position 100; migration
         `20261022010000_feed_media` adds the position to `event_cards` (1 database test). Needs a new
         development build for iOS/Android (`expo-video`, `expo-file-system`). Live once "Nightly
-        work" is merged. Later: a sound on/off button in the feed, a poster frame for videos.
+        work" is merged. Later: a poster frame for videos.
+  - [x] Sound on/off in the feed (2026-11-27): on pages with a video a white speaker icon sits
+        under share ("Ton einschalten" / "Ton ausschalten"). Muted by default, like Reels; once
+        on, the next videos play with sound until the app is closed (not saved). Web and
+        iOS/Android (iOS/Android with the next build); the smoke test toggles it on the web.
 - [x] Address search that returns coordinates for the map. (2026-10-23) Typing in "Adresse" (Erstelle
       and "Event bearbeiten") suggests places in and around München from Photon (komoot, OpenStreetMap
       data, no key); picking one fills venue name, address and Stadtteil and moves the mini map to it.
@@ -180,6 +184,15 @@ The app must keep working on mock data until the owner connects a Supabase proje
         against the live database. Live with the next merge; until then the preview link needs
         the Vercel login, which bots don't have. Owner check after the merge: paste an event link
         into a WhatsApp chat with yourself.
+  - [x] Step 3, organizers (2026-11-27): a shared `hyveup.de/organizer/<id>` link (the share
+        button on every organizer profile) now shows "Club N! · hyve up", "Nächste Events in
+        München: The Party (Sa, 28. Nov.), …" (up to three, from today in München) and the logo,
+        else the first event photo; people who post events (`user:<id>`) work too, sample
+        organizers start with "Beispiel-Veranstalter". `hyveup.de/veranstalter`, the sign-up
+        link in the outreach mails, gets its own card: "hyve up für Veranstalter · Deine Events
+        in München, kostenlos" with one line on free listing, deals and the numbers. Same
+        function and bot rule as events; the Club N! logo is copied to `/og/` too. 6 unit
+        tests, and the live check builds the Club N! card against the live database.
 - [x] "In Kalender eintragen" on the event page (2026-11-27): a found event should land in the
       person's calendar, not only in hyve up's saved list. The web version (hyveup.de, testers)
       downloads an .ics file (iPhone Safari offers "Hinzufügen", Android and computers open their
@@ -213,6 +226,12 @@ The app must keep working on mock data until the owner connects a Supabase proje
         kopieren"). Smoke test: a new company creates an event, copies it from Profil, finds
         both cards; axe check on that Profil. Decided myself (overrule if you like): the
         button's look and place (design check list). No migration.
+- [x] A direct sign-up link for organizers (2026-11-27): https://hyveup.de/veranstalter opens the
+      company sign-up at "Kontaktdaten" instead of splash, onboarding, login and "Profil anlegen"
+      (signed-in people go to the map). The sign-up steps now know their account type, so a direct
+      link or a reload mid-sign-up no longer falls into the user flow or creates a user account.
+      Smoke test opens the link in a fresh page and signs up through it. No new screen, no
+      migration. Next (growth run): use the link in the organizer mails and the one-pager.
 
 ## 6. Discovery
 
@@ -344,6 +363,19 @@ The app must keep working on mock data until the owner connects a Supabase proje
         (a person without events has no organizer row, so the page builds one from the profile).
         Decided myself (overrule if you like): the menu entry's place and name, and reusing the
         organizer page instead of a new screen (design check list).
+  - [x] Views (2026-11-27): the outreach kit promises "views, saved, vouchers claimed", but there
+        were no views. An event page now counts once per app start, real events only and never
+        the organizer's own view; the company Profil (and "Meine Events") shows "Ihre Events wurden
+        120× aufgerufen, 12× gespeichert und 3 Voucher geholt.", the same for the last 7 days, and
+        "40× aufgerufen" (eye icon) on each card. Migration `20261127190000_event_views`: one
+        number per event and day in `event_views` (no user id, IP or device id; closed to everyone
+        but the service role), `record_event_view()` for visitors and signed-in people (unknown
+        events ignored, at most 5000 a day per event), `views` / `views_week` in
+        `my_event_stats()`. 2 database tests, 3 unit tests, smoke checks the organizer's own view
+        isn't counted; Datenschutz section on likes says so. Live with the next merge (until then
+        the count fails silently and shows 0). Decided myself (overrule if you like): views first
+        in the line, counted per app start (a reload counts again on the web), wording "aufgerufen"
+        (design check list).
 
 ## 7. Release
 
@@ -419,7 +451,9 @@ The app must keep working on mock data until the owner connects a Supabase proje
         fails the check; "?" while a table isn't live. Read it with
         `gh api repos/AsylDevs/hyveup/check-runs/<live job id>/annotations`. The nightly report
         can quote it under Progress.
-  - [ ] After the merge: add `report_client_error` and `claim_company_notifications` to `FUNCTIONS` in `scripts/live_check.py`.
+  - [x] After the merge: add `report_client_error` and `claim_company_notifications` to `FUNCTIONS` in
+        `scripts/live_check.py` (with the four other missing ones); a unit test now fails when a migration
+        adds a callable function the live check doesn't call. (2026-11-27)
   - [ ] Later, with the store builds: Sentry (or the same reporter) for native crashes, which a
         JS handler can't catch.
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
@@ -601,6 +635,10 @@ posted or sent to third parties by the nightly runs.
       Fachschaften left out), and every dated sentence re-checked: STROM now names Extrabreit
       (5.12.) and Mambo Kurt (12.12.), Rote Sonne and ISARNOISE without a date, ArtSpace moved to
       Zentnerstraße 5. (2026-11-27) Next: on the first sending day, re-check round 4's dates.
+  - [x] The direct sign-up link in the outreach kit (2026-11-27, evening growth run): one line
+        with https://hyveup.de/veranstalter before the greeting of every first mail and in the
+        Gmail-to-mailbox follow-up, the one-pager's footer names it, and
+        `render.py --sender <address>` renders the PDF with the new mailbox address.
 - [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
       answers to the likely questions and objections (user numbers, honest; cost later; "already on
       Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the
@@ -738,8 +776,14 @@ posted or sent to third parties by the nightly runs.
         a hold. (2026-11-17) Week 5 now has a ready Reel next to Roundup #5.
   - [ ] Fri 4 Dec (growth run): re-check post 13 (Eiszauber price, Adventsmusik, Krampuslauf,
         snow: "Rodeln am Olympiaberg" as card 5), re-render if needed, delete the hold.
-  - [ ] The dated picks and renders in the plan's re-check table (Wed 2 Dec Roundup #5, Wed 9 Dec,
-        Wed 16 Dec, Fri 18 Dec, Tue 22 Dec).
+  - [x] Roundup #5 "2. Advent: 5 Ideen, nur eine davon mit Glühwein" for Thu 3 Dec 18:00, picked
+        early: HALLER (Backstage), Chloe Slater (Rote Sonne), Ikokuya (Feierwerk, ab 9 €), Tonic
+        Walter (Muffathalle), Tollwood (free); from the mvp.de listing, 21 s, rendered by
+        `roundup.py`, queued with a hold. (2026-11-28)
+  - [ ] Wed 2 Dec (growth run): re-check Roundup #5 (start times, sold out; swaps are in the
+        queue file's hold), a partner event on card 1 if one exists, re-render, delete the hold.
+  - [ ] The dated picks and renders in the plan's re-check table (Wed 9 Dec, Wed 16 Dec,
+        Fri 18 Dec, Tue 22 Dec).
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
         (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup
@@ -916,6 +960,8 @@ posted or sent to third parties by the nightly runs.
       purple line with heart/ticket icons on each event card. And the Erstelle "Feed" field
       (2026-10-22): once a file is picked the row says "Bild/Video ausgewählt ✓" with a cross to
       remove it, and a muted line below explains where it shows and the video limits.
+      And the feed's sound button (2026-11-27): a white speaker icon (crossed out while muted)
+      under share in Entdecke, only on pages with a video.
       And the Erstelle "Adresse" suggestions (2026-10-23): a white list under the field, one row
       per place with a purple pin, the name in medium and the address muted below.
       And the profile picture / logo (2026-10-24): on "Profil bearbeiten" the grey circle shows
@@ -948,7 +994,7 @@ posted or sent to third parties by the nightly runs.
       in the copy form, with a muted line listing the dates. And the copy button on the company
       Profil cards (2026-11-11): a 28 pt white circle with a purple ring and copy icon, bottom
       right of each own event card, under the category badge. And the week line on the company
-      Profil (2026-11-15): "Letzte 7 Tage: …" as a second muted line under the totals. And "Meine Events" for people (2026-11-16): a Profil row under "Gespeichert & Voucher" that opens the person's own organizer page (initials disc, name, "Events" with the numbers and copy buttons; empty: grey box "Du hast noch keine Events erstellt." with "Event erstellen"). And "Ohne Konto umsehen" (2026-11-18): a muted underlined link under "Neu hier? Registrieren!" on the login screen ("Zurück ohne Anmeldung" when the login was opened by a guest's tap, with a reason line instead of the usual subtitle); a guest's Erstelle and Profil show a centred title ("Erstelle dein Event", "Dein Profil"), a muted line, a purple "Anmelden" and an outline "Registrieren" (Profil with the legal links at the bottom). And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
+      Profil (2026-11-15): "Letzte 7 Tage: …" as a second muted line under the totals. And views (2026-11-27): "40× aufgerufen" with an eye icon before "× gespeichert" on own event cards (the row wraps to two lines on a phone), and "… wurden 120× aufgerufen, …" in the totals. And "Meine Events" for people (2026-11-16): a Profil row under "Gespeichert & Voucher" that opens the person's own organizer page (initials disc, name, "Events" with the numbers and copy buttons; empty: grey box "Du hast noch keine Events erstellt." with "Event erstellen"). And "Ohne Konto umsehen" (2026-11-18): a muted underlined link under "Neu hier? Registrieren!" on the login screen ("Zurück ohne Anmeldung" when the login was opened by a guest's tap, with a reason line instead of the usual subtitle); a guest's Erstelle and Profil show a centred title ("Erstelle dein Event", "Dein Profil"), a muted line, a purple "Anmelden" and an outline "Registrieren" (Profil with the legal links at the bottom). And the reminder text (2026-11-07): "Heute: The Party" / "22:00 Uhr ·
       Club N!, Schwabing". Fine, or are there frames for these?
       Added 2026-11-26 (evening product run): the "Beispiel" pill (dark, 78 % opacity, white
       Rubik SemiBold 11, top left of each sample event's photo; in the feed above the white card)

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'rea
 
 import { maxFontScale, Text, useLargeText } from '@/components/Text';
 import { categoryIcons } from '@/components/categoryIcons';
-import { Calendar, Clock, Copy, Heart, MapPin, PartyPopper, Ticket } from '@/components/icons';
+import { Calendar, Clock, Copy, Eye, Heart, MapPin, PartyPopper, Ticket } from '@/components/icons';
 import { Chip, DrinkIcon, Row } from '@/components/ui';
 import { badgeDate, categoryLabel, formatDate, priceFrom, type CategoryId, type HyveEvent } from '@/data/events';
 import { isSample, SAMPLE_LABEL } from '@/lib/sample';
@@ -95,11 +95,17 @@ export function MapEventCard({ event, onPress, width }: { event: HyveEvent; onPr
 /** Numbers shown on an own event's card (company profile). */
 export type { CardStats };
 
-/** "12× gespeichert · 3 Voucher": on own events only, the voucher count only when there is a deal. */
+/** "40× aufgerufen · 12× gespeichert · 3 Voucher": on own events only, the voucher count only when there is a deal. */
 function StatsLine({ event, stats }: { event: HyveEvent; stats: CardStats }) {
   const voucherText = `${stats.vouchers} Voucher geholt`;
   return (
     <Row gap={12} style={{ flexWrap: 'wrap' }}>
+      {stats.views !== undefined ? (
+        <View style={styles.statItem} accessible accessibilityLabel={`${stats.views}-mal aufgerufen`}>
+          <Eye size={13} color={colors.primary} strokeWidth={2} />
+          <Text style={styles.stat}>{stats.views}× aufgerufen</Text>
+        </View>
+      ) : null}
       <View style={styles.statItem} accessible accessibilityLabel={`${stats.saves}-mal gespeichert`}>
         <Heart size={13} color={colors.primary} strokeWidth={2} />
         <Text style={styles.stat}>{stats.saves}× gespeichert</Text>

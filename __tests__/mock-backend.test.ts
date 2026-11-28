@@ -304,8 +304,8 @@ describe('numbers for organizers', () => {
     await api.auth.signIn('info@club-n.de', 'secret1');
     const own = await api.events.create(newEvent());
     const stats = await api.events.stats();
-    expect(stats).toContainEqual({ eventId: 'the-party', saves: party.likes + 1, vouchers: 1, savesWeek: 1, vouchersWeek: 1 });
-    expect(stats).toContainEqual({ eventId: own.id, saves: 0, vouchers: 0, savesWeek: 0, vouchersWeek: 0 });
+    expect(stats).toContainEqual({ eventId: 'the-party', saves: party.likes + 1, vouchers: 1, savesWeek: 1, vouchersWeek: 1, views: 0, viewsWeek: 0 });
+    expect(stats).toContainEqual({ eventId: own.id, saves: 0, vouchers: 0, savesWeek: 0, vouchersWeek: 0, views: 0, viewsWeek: 0 });
     const clubEvents = events.filter((e) => e.organizer.id === party.organizer.id).length;
     expect(stats).toHaveLength(clubEvents + 1);
   });
@@ -315,7 +315,7 @@ describe('numbers for organizers', () => {
     await api.auth.signIn('mia@example.com', 'secret1');
     const own = await api.events.create(newEvent());
     await api.likes.set(own.id, true);
-    expect(await api.events.stats()).toEqual([{ eventId: own.id, saves: 1, vouchers: 0, savesWeek: 1, vouchersWeek: 0 }]);
+    expect(await api.events.stats()).toEqual([{ eventId: own.id, saves: 1, vouchers: 0, savesWeek: 1, vouchersWeek: 0, views: 0, viewsWeek: 0 }]);
   });
 
   it('counts only the saves and claims of the last 7 days in the week numbers', async () => {
@@ -341,7 +341,22 @@ describe('numbers for organizers', () => {
     await api.likes.set(own.id, true);
     await api.auth.signIn('info@club-n.de', 'secret1');
     await api.likes.set(own.id, true);
-    expect((await api.events.stats()).find((s) => s.eventId === own.id)).toEqual({ eventId: own.id, saves: 2, vouchers: 1, savesWeek: 1, vouchersWeek: 0 });
+    expect((await api.events.stats()).find((s) => s.eventId === own.id)).toEqual({ eventId: own.id, saves: 2, vouchers: 1, savesWeek: 1, vouchersWeek: 0, views: 0, viewsWeek: 0 });
+  });
+});
+
+describe('event views', () => {
+  it("count others' views of own events, never the organizer's own or sample events", async () => {
+    await api.auth.signIn('info@club-n.de', 'secret1');
+    const own = await api.events.create(newEvent());
+    await api.events.viewed(own.id); // the club itself
+    await api.auth.signOut();
+    await api.events.viewed(own.id);
+    await api.auth.signIn('mia@example.com', 'secret1');
+    await api.events.viewed(own.id);
+    await api.events.viewed('unknown-event');
+    await api.auth.signIn('info@club-n.de', 'secret1');
+    expect((await api.events.stats()).find((s) => s.eventId === own.id)).toMatchObject({ views: 2, viewsWeek: 2 });
   });
 });
 

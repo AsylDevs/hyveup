@@ -1212,3 +1212,52 @@ describe('client error reports', () => {
     assert.deepEqual((await all()).map((r) => r.message), ['Fresh']);
   });
 });
+
+describe('event views', () => {
+  const view = (user, id) => as(user, 'select public.record_event_view($1)', [id]);
+  const counts = async (user, id) => {
+    const [r] = await rows(user, 'select views, views_week from public.my_event_stats() where event_id = $1', [id]);
+    return r && [r.views, r.views_week];
+  };
+  let mia;
+  before(async () => {
+    mia = await signUp('mia-views@example.com', { first_name: 'Mia', last_name: 'V', username: 'mia_v' });
+  });
+
+  it('counts views from visitors and other people, never the organizer\'s own, without saying who', async () => {
+    const lesung = await createEvent(mia, { title: 'Lesung' });
+    await view(null, lesung);
+    await view(null, lesung);
+    await view(emma, lesung);
+    await view(mia, lesung); // the organizer looking at the own event
+    assert.deepEqual(await counts(mia, lesung), [3, 3]);
+    // Unknown events and null are ignored without an error.
+    await view(null, '00000000-0000-0000-0000-000000000000');
+    await view(null, null);
+    // Older than 7 days counts only in the total.
+    await db.query(`update public.event_views set day = day - 8 where event_id = $1`, [lesung]);
+    await view(club, lesung);
+    assert.deepEqual(await counts(mia, lesung), [4, 1]);
+    const { rows: columns } = await db.query(
+      `select column_name from information_schema.columns where table_schema = 'public' and table_name = 'event_views'`,
+    );
+    assert.deepEqual(columns.map((c) => c.column_name).sort(), ['day', 'event_id', 'views']);
+    // Caps a flood at 5000 a day.
+    await db.query(`update public.event_views set views = 5000 where event_id = $1 and day = (now() at time zone 'Europe/Berlin')::date`, [lesung]);
+    await view(null, lesung);
+    assert.deepEqual(await counts(mia, lesung), [5003, 5000]);
+    // The rows go with the event.
+    assert.equal(await affected(mia, 'delete from public.events where id = $1', [lesung]), 1);
+    assert.equal((await db.query('select count(*)::int as n from public.event_views where event_id = $1', [lesung])).rows[0].n, 0);
+  });
+
+  it('are written only through record_event_view()', async () => {
+    await fails(as(null, 'select * from public.event_views'), PERMISSION_DENIED);
+    await fails(as(emma, 'select * from public.event_views'), PERMISSION_DENIED);
+    await fails(as(emma, `insert into public.event_views (event_id, views) values ($1, 100)`, [SEED.theParty]), PERMISSION_DENIED);
+    const can = async (role) =>
+      (await db.query(`select has_function_privilege($1, 'public.record_event_view(uuid)', 'execute') as ok`, [role])).rows[0].ok;
+    assert.equal(await can('anon'), true);
+    assert.equal(await can('authenticated'), true);
+  });
+});

@@ -29,6 +29,16 @@ const nextStep: Record<AccountType, Partial<Record<Step, Step>>> = {
   company: { role: 'contact', contact: 'access', access: 'verify', verify: 'thanks', thanks: 'welcome' },
 };
 
+/** The account type a step belongs to; `role`, `verify` and `welcome` are shared. */
+const stepType: Partial<Record<Step, AccountType>> = {
+  personal: 'user',
+  credentials: 'user',
+  location: 'user',
+  contact: 'company',
+  access: 'company',
+  thanks: 'company',
+};
+
 export default function RegisterStep() {
   const { step = 'role' } = useLocalSearchParams<{ step: Step }>();
   const draft = useApp((s) => s.draft);
@@ -36,9 +46,14 @@ export default function RegisterStep() {
   const verifySignUp = useApp((s) => s.verifySignUp);
   const resendSignUpCode = useApp((s) => s.resendSignUpCode);
   const finishRegistration = useApp((s) => s.finishRegistration);
-  const type: AccountType = draft.type ?? 'user';
+  // Most steps belong to one account type, so a reload or a direct link (hyveup.de/veranstalter)
+  // keeps the right flow even though the draft isn't saved on the device.
+  const type: AccountType = stepType[step as Step] ?? draft.type ?? 'user';
   const go = (s?: Step) => s && router.push({ pathname: '/register/[step]', params: { step: s } });
-  const advance = () => go(nextStep[type][step as Step]);
+  const advance = () => {
+    if (draft.type !== type) update({ type });
+    go(nextStep[type][step as Step]);
+  };
 
   switch (step as Step) {
     case 'role':
@@ -78,9 +93,9 @@ export default function RegisterStep() {
         />
       );
     case 'credentials':
-      return <Credentials title="Anmeldedaten" onSubmit={advance} />;
+      return <Credentials title="Anmeldedaten" type="user" onSubmit={advance} />;
     case 'access':
-      return <Credentials title="Zugangsdaten" icon={<BuildingBadge />} back="arrow" formal onSubmit={advance} />;
+      return <Credentials title="Zugangsdaten" type="company" icon={<BuildingBadge />} back="arrow" formal onSubmit={advance} />;
     case 'verify':
       return (
         <VerifyCode
@@ -213,12 +228,15 @@ function Fields({
 
 function Credentials({
   title,
+  type,
   onSubmit,
   icon = <PersonFilled size={56} />,
   back,
   formal,
 }: {
   title: string;
+  /** The account this step creates (also when the page was reloaded and the draft is gone). */
+  type: AccountType;
   onSubmit: () => void;
   icon?: ReactNode;
   back?: 'button' | 'arrow';
@@ -226,6 +244,7 @@ function Credentials({
   formal?: boolean;
 }) {
   const signUp = useApp((s) => s.signUp);
+  const updateDraft = useApp((s) => s.updateDraft);
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
@@ -242,6 +261,7 @@ function Credentials({
       footer={<TermsNotice formal={formal} />}
       onSubmit={async () => {
         // Creates the account and sends the confirmation code.
+        updateDraft({ type });
         await signUp(email, pw);
         onSubmit();
       }}>

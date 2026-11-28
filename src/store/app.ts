@@ -8,6 +8,7 @@ import { rebaseSamples } from '@/lib/upcoming';
 import { events as sampleEvents, withoutDealCode, type HyveEvent } from '@/data/events';
 import { defaultFilters, type Filters } from '@/lib/filters';
 import { withoutHidden } from '@/lib/reports';
+import { isSample } from '@/lib/sample';
 import { withTimeout } from '@/lib/withTimeout';
 
 export type { AccountType, Profile } from '@/api';
@@ -493,7 +494,7 @@ export function useOrganizer(id: string | undefined) {
 }
 
 /**
- * Saves and claimed vouchers of the signed-in person's own events, by event id. Reloads when the
+ * Views, saves and claimed vouchers of the signed-in person's own events, by event id. Reloads when the
  * event list changes; undefined while loading, empty when it can't be loaded (the numbers are a
  * bonus, so a failure only hides them).
  */
@@ -517,4 +518,20 @@ export function useEventStats(enabled = true): Record<string, EventStats> | unde
   }, [key, events]);
 
   return result?.key === key ? result.stats : undefined;
+}
+
+/** Event pages already counted since the app started (each counts once per app start). */
+const viewedThisStart = new Set<string>();
+
+/**
+ * Counts one view of an event page for the organizer's numbers ("Aufrufe"). Real events only, once
+ * per app start; the backend skips the organizer's own views. Fire and forget.
+ */
+export function useCountView(event: Pick<HyveEvent, 'id' | 'createdBy'> | null | undefined) {
+  const id = event && !isSample(event) ? event.id : undefined;
+  useEffect(() => {
+    if (!id || viewedThisStart.has(id)) return;
+    viewedThisStart.add(id);
+    void api.events.viewed(id);
+  }, [id]);
 }

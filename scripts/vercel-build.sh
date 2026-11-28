@@ -30,6 +30,6 @@ fi
 
 npx expo export -p web --clear
 
-# The app's own event photos for link previews of shared events (api/_event-preview.js, BUNDLED_PHOTOS).
+# The app's own event photos and the sample logo for link previews of shared events and organizers (api/_event-preview.js, BUNDLED_PHOTOS).
 mkdir -p dist/og
-for photo in party concert workshop dancing; do cp "assets/images/events/$photo.jpg" dist/og/; done
+for photo in party concert workshop dancing club-n; do cp "assets/images/events/$photo.jpg" dist/og/; done

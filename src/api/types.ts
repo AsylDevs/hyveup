@@ -85,7 +85,16 @@ export type EventQuery = {
 
 /** Numbers for an own event: how often it was saved (liked) and how many vouchers were claimed. */
 /** Saves and claimed vouchers of an own event, in total and in the last 7 days. */
-export type EventStats = { eventId: string; saves: number; vouchers: number; savesWeek: number; vouchersWeek: number };
+export type EventStats = {
+  eventId: string;
+  saves: number;
+  vouchers: number;
+  savesWeek: number;
+  vouchersWeek: number;
+  /** How often the event page was opened (never the organizer's own views). */
+  views: number;
+  viewsWeek: number;
+};
 
 export type DealClaim = { eventId: string; code: string; claimedAt: string };
 
@@ -161,10 +170,15 @@ export interface EventsApi {
   /** Deletes an own event with its photos, deal and vouchers. */
   remove(id: string): Promise<void>;
   /**
-   * Saves and claimed vouchers of the signed-in person's own events (for companies: every event
-   * under their organizer). Counts only, never who. Empty when signed out.
+   * Views, saves and claimed vouchers of the signed-in person's own events (for companies: every
+   * event under their organizer). Counts only, never who. Empty when signed out.
    */
   stats(): Promise<EventStats[]>;
+  /**
+   * Counts one view of an event page (anonymous; the organizer's own views don't count). Never
+   * throws: a failed count must not disturb the page.
+   */
+  viewed(id: string): Promise<void>;
 }
 
 export interface OrganizersApi {

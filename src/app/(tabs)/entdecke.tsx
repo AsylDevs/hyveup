@@ -11,10 +11,11 @@ import { FeedVideo } from '@/components/FeedVideo';
 import { OrgAvatar } from '@/components/Organizer';
 import { SearchBar } from '@/components/SearchBar';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
-import { Heart, Share } from '@/components/icons';
+import { Heart, Share, Volume2, VolumeX } from '@/components/icons';
 import { Row } from '@/components/ui';
 import { formatDate, type HyveEvent } from '@/data/events';
 import { eventsView } from '@/lib/eventsView';
+import { useFeedSound } from '@/lib/feedSound';
 import { applyFilters } from '@/lib/filters';
 import { likeCount } from '@/lib/saved';
 import { realFirst } from '@/lib/sample';
@@ -119,6 +120,7 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
         <Pressable onPress={share} accessibilityRole="button" accessibilityLabel="Teilen" style={styles.action}>
           <Share size={28} color={colors.white} strokeWidth={1.6} />
         </Pressable>
+        {event.feed?.kind === 'video' ? <SoundButton /> : null}
       </View>
 
       <Pressable onPress={open} accessibilityRole="button" style={[styles.card, shadow(1), { bottom: bottomInset }]}
@@ -143,6 +145,18 @@ function FeedItem({ event, height, bottomInset, playing }: { event: HyveEvent; h
         </Row>
       </Pressable>
     </View>
+  );
+}
+
+/** Sound on/off for the feed's videos, under share (only on pages with a video). */
+function SoundButton() {
+  const on = useFeedSound((s) => s.on);
+  const toggle = useFeedSound((s) => s.toggle);
+  const Icon = on ? Volume2 : VolumeX;
+  return (
+    <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={on ? 'Ton ausschalten' : 'Ton einschalten'} style={styles.action}>
+      <Icon size={28} color={colors.white} strokeWidth={1.6} />
+    </Pressable>
   );
 }
 

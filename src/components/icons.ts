@@ -60,6 +60,8 @@ export { default as User } from 'lucide-react-native/icons/user';
 export { default as Users } from 'lucide-react-native/icons/users';
 export { default as UtensilsCrossed } from 'lucide-react-native/icons/utensils-crossed';
 export { default as Volleyball } from 'lucide-react-native/icons/volleyball';
+export { default as Volume2 } from 'lucide-react-native/icons/volume-2';
+export { default as VolumeX } from 'lucide-react-native/icons/volume-x';
 export { default as WifiOff } from 'lucide-react-native/icons/wifi-off';
 export { default as Wrench } from 'lucide-react-native/icons/wrench';
 export { default as X } from 'lucide-react-native/icons/x';

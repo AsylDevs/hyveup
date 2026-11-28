@@ -41,10 +41,27 @@ asylbekbug@gmail.com. hyve up hat jetzt ein eigenes Postfach, deshalb schreibe i
 
 Falls es gerade nicht passt, ist das völlig in Ordnung, dann melde ich mich nicht mehr. Wenn Sie
 es ausprobieren möchten, reicht eine Antwort mit "Ja", und wir stellen Ihr nächstes Event ein.
+Oder Sie legen sich selbst ein kostenloses Konto an: https://hyveup.de/veranstalter
 
 Viele Grüße
 Assylbek
 ```
+
+**Anmeldelink in jeder Mail (neu seit 27.11.):** https://hyveup.de/veranstalter öffnet direkt die
+Anmeldung für Veranstalter (ohne die vier Einführungs-Seiten). In jede Erstkontakt-Mail kommt vor
+dem Gruß diese Zeile, der Satz mit `willkommen#veranstalter` bleibt als Info-Link stehen:
+
+```
+Wer gleich loslegen möchte: https://hyveup.de/veranstalter (Konto in 2 Minuten, kostenlos).
+```
+
+Bei "ihr"-Mails: `Wer gleich loslegen will: https://hyveup.de/veranstalter (Konto in 2 Minuten,
+kostenlos).` Der Link funktioniert, sobald "Nightly work" auf `main` gemergt ist (vor dem 3.12.
+einmal auf dem Handy öffnen).
+
+**One-Pager mit neuer Adresse:** `python3 marketing/outreach/render.py --sender [adresse]` schreibt
+`one-pager.pdf` mit der neuen Adresse im Fuß (der Fuß nennt jetzt auch hyveup.de/veranstalter).
+Vor Tag 1 einmal so erzeugen, sonst steht im Anhang noch die Gmail-Adresse.
 
 Antworten auf alte Mails kommen weiter in Gmail an: dort bis Ende Januar einmal pro Woche
 nachsehen (die Nachtläufe lesen sie mit und melden sie im Bericht).
