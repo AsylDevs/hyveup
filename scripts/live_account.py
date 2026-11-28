@@ -27,7 +27,8 @@ check confirms that nothing is left unsent.
 Numbers: before the throwaway accounts are made, the week's numbers are printed (and on GitHub
 written as the notice "Live numbers"): people and companies, new people, companies waiting for
 verification, real upcoming events, saves and vouchers of the last 7 days, confirmed waitlist
-entries, app errors of the last 24 hours with the most frequent messages (`client_errors`). Counts
+entries, app errors of the last 24 hours with the most frequent messages (`client_errors`), and
+the beta scorecard of the running and the last week (`beta_weeks()`, notice "Beta weeks"). Counts
 only, read-only; they never fail the check.
 """
 import asyncio
@@ -239,6 +240,31 @@ def top_errors(admin, now=None, limit=3):
     return counts.most_common(limit)
 
 
+def beta_weeks_text(rows):
+    """The beta scorecard rows (`beta_weeks()`, newest first) as one line per week."""
+    def day(value):
+        y, m, d = str(value)[:10].split('-')
+        return f'{d}.{m}.'
+    return ' | '.join(
+        f"{day(r['week_from'])}–{day(r['week_to'])}: new people {r['people_new']} (total {r['people_total']}), "
+        f"active {r['active']} (returning {r['returning_people']}), saves {r['saves']}, vouchers {r['vouchers']}, "
+        f"views {r['views']}, real events {r['events']} by {r['organizers_active']} organizers, "
+        f"verified companies {r['companies_verified']}, waitlist {r['waitlist']}"
+        for r in rows)
+
+
+def print_beta_weeks(admin, weeks=2):
+    """The beta scorecard of the running and the last week, as the notice "Beta weeks"."""
+    s, rows = admin.call('POST', '/rest/v1/rpc/beta_weeks', {'p_weeks': weeks})
+    if s != 200 or not isinstance(rows, list):
+        print(f'beta weeks skipped: HTTP {s} {str(rows)[:200]}', flush=True)
+        return
+    text = beta_weeks_text(rows)
+    print(f'beta weeks: {text}', flush=True)
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        print(f'::notice title=Beta weeks::{text}'[:4000], flush=True)
+
+
 def print_numbers(admin):
     """Prints the numbers, on GitHub also as a notice the nightly runs read with the annotations."""
     pairs = numbers(admin)
@@ -269,6 +295,10 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
         print_numbers(admin)
     except Exception as e:  # noqa: BLE001
         print(f'numbers skipped: {type(e).__name__}: {e}'[:300], flush=True)
+    try:
+        print_beta_weeks(admin)
+    except Exception as e:  # noqa: BLE001
+        print(f'beta weeks skipped: {type(e).__name__}: {e}'[:300], flush=True)
 
     tag = secrets.token_hex(4)
     email = f'{EMAIL_PREFIX}{tag}@{EMAIL_DOMAIN}'

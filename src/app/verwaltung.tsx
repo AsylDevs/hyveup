@@ -5,13 +5,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import * as Clipboard from 'expo-clipboard';
 
-import { api, messageOf, type AdminCompany, type AdminNumbers, type AdminPartnerWeek, type AdminReport, type ReportStatus, type VerificationStatus } from '@/api';
+import { api, messageOf, type AdminBetaWeek, type AdminCompany, type AdminNumbers, type AdminPartnerWeek, type AdminReport, type ReportStatus, type VerificationStatus } from '@/api';
 import { LoadError } from '@/components/LoadError';
 import { Text } from '@/components/Text';
 import { BackButton, Button, Chip } from '@/components/ui';
 import {
   ADMIN_ONLY,
   berlinDateTime,
+  betaWeekRows,
   mailto,
   numberRows,
   overdue,
@@ -65,6 +66,10 @@ export default function VerwaltungScreen() {
   const partners = useLoad(
     () => (admin && tab === 'partners' ? api.admin.partnerNumbers(weeksBack).then(sortPartners) : Promise.resolve([])),
     `p${version}${weeksBack}${admin}${tab === 'partners'}`,
+  );
+  const beta = useLoad(
+    () => (admin && tab === 'numbers' ? api.admin.betaWeeks(6) : Promise.resolve([])),
+    `b${version}${admin}${tab === 'numbers'}`,
   );
   const reports = useLoad(() => (admin ? api.admin.reports(openReports) : Promise.resolve([])), `r${version}${openReports}${admin}`);
 
@@ -207,6 +212,36 @@ export default function VerwaltungScreen() {
               </View>
             )}
           </State>
+        ) : null}
+
+        {tab === 'numbers' ? (
+          <>
+            <Text style={styles.sectionTitle} role="heading" aria-level={2}>
+              Beta-Wochen
+            </Text>
+            <Text style={styles.hint}>
+              Montag bis Sonntag, neueste zuerst, ohne die Konten des Teams. „Aktiv“: hat ein Event gemerkt oder einen Voucher
+              gesichert. Ziele bis 5. Februar: 20 Veranstalter, 80+ Events im Monat, 50 Voucher.
+            </Text>
+            <State loaded={beta} title="Beta-Wochen konnten nicht geladen werden." onRetry={reload}>
+              {(weeks: AdminBetaWeek[]) =>
+                weeks.map((w, i) => (
+                  <View key={w.weekFrom} style={styles.card}>
+                    <Text style={styles.cardTitle}>
+                      Woche {weekLabel(w.weekFrom, w.weekTo)}
+                      {i === 0 ? ' (läuft noch)' : ''}
+                    </Text>
+                    {betaWeekRows(w).map((row) => (
+                      <View key={row.label} style={styles.numberRow}>
+                        <Text style={styles.line}>{row.label}</Text>
+                        <Text style={styles.number}>{row.value}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ))
+              }
+            </State>
+          </>
         ) : null}
       </ScrollView>
     </SafeAreaView>
@@ -436,5 +471,6 @@ const styles = StyleSheet.create({
   pill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   pillText: { fontFamily: fonts.semibold, fontSize: 12 },
   numberRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 4 },
-  number: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
+  number: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text, flexShrink: 1, textAlign: 'right' },
+  sectionTitle: { fontFamily: fonts.semibold, fontSize: 18, color: colors.text, marginTop: 12 },
 });

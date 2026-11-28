@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createMockBackend } from '@/api/mock';
 import { createSupabaseBackend } from '@/api/supabase';
 import type { AdminPartnerWeek } from '@/api/types';
-import { ADMIN_ONLY } from '@/lib/admin';
+import { ADMIN_ONLY, betaWeekRows } from '@/lib/admin';
 import { berlinDay, berlinWeek, inWeek, partnerLines, partnerMail, partnerShort, quietTwoWeeks, sortPartners, weekLabel, whatsappLink } from '@/lib/partners';
 import { events } from '@/data/events';
 
@@ -188,5 +188,68 @@ describe('partner numbers on Supabase', () => {
       },
     ]);
     expect(calls).toContainEqual(['admin_partner_numbers', { p_weeks_back: 1 }]);
+  });
+});
+
+describe('beta weeks', () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+  });
+
+  it('lists the scorecard in German', () => {
+    const rows = Object.fromEntries(
+      betaWeekRows({
+        weekFrom: '2027-01-04',
+        weekTo: '2027-01-10',
+        peopleNew: 30,
+        peopleTotal: 1200,
+        active: 12,
+        returning: 4,
+        saves: 40,
+        vouchers: 6,
+        views: 900,
+        events: 22,
+        organizersActive: 9,
+        companiesVerified: 14,
+        waitlist: 310,
+      }).map((r) => [r.label, r.value]),
+    );
+    expect(rows['Neue Personen']).toBe('30 (gesamt 1.200)');
+    expect(rows.Aktiv).toBe('12 (4 wiederkehrend)');
+    expect(rows['Echte Events']).toBe('22 von 9 Veranstaltern');
+    expect(rows.Warteliste).toBe('310');
+  });
+
+  it('counts the weeks on the mock without the team, newest first', async () => {
+    const api = createMockBackend();
+    await api.auth.signIn('emma@example.com', 'secret');
+    await api.likes.set(events[0].id, true);
+    await expect(api.admin.betaWeeks(2)).rejects.toThrow(ADMIN_ONLY);
+    await api.auth.signOut();
+    await api.auth.signIn('team@hyveup.de', 'secret');
+    await api.likes.set(events[1].id, true);
+    const weeks = await api.admin.betaWeeks(3);
+    expect(weeks).toHaveLength(3);
+    expect(weeks.map((w) => w.weekFrom)).toEqual([berlinWeek(0).from, berlinWeek(1).from, berlinWeek(2).from]);
+    // Emma's save counts, the team's doesn't.
+    expect(weeks[0]).toMatchObject({ saves: 1, active: 1, returning: 0 });
+    expect(weeks[1]).toMatchObject({ saves: 0, active: 0 });
+    await expect(api.admin.betaWeeks(0)).rejects.toBeTruthy();
+  });
+
+  it('maps the Supabase rows', async () => {
+    const fake = {
+      rpc: async (name: string, params: unknown) => ({
+        data: name === 'admin_beta_weeks' && (params as { p_weeks: number }).p_weeks === 6
+          ? [{ week_from: '2027-01-04', week_to: '2027-01-10', people_new: 3, people_total: '40', active: 5, returning_people: 2, saves: 12, vouchers: 3, views: 200, events: 8, organizers_active: 4, companies_verified: 5, waitlist: 30 }]
+          : null,
+        error: null,
+      }),
+      auth: { getSession: async () => ({ data: { session: { user: { id: 'u1', email: 'asylbekbug@gmail.com' } } }, error: null }) },
+    };
+    const api = createSupabaseBackend('https://abc.supabase.co', 'key', fake as unknown as SupabaseClient);
+    expect(await api.admin.betaWeeks(6)).toEqual([
+      { weekFrom: '2027-01-04', weekTo: '2027-01-10', peopleNew: 3, peopleTotal: 40, active: 5, returning: 2, saves: 12, vouchers: 3, views: 200, events: 8, organizersActive: 4, companiesVerified: 5, waitlist: 30 },
+    ]);
   });
 });

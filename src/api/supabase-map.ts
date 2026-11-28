@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 import { bundledImages } from '@/api/photo';
-import type { AdminCompany, AdminPartnerWeek, AdminReport, Profile, ReportReason, ReportStatus, VerificationStatus } from '@/api/types';
+import type { AdminBetaWeek, AdminCompany, AdminPartnerWeek, AdminReport, Profile, ReportReason, ReportStatus, VerificationStatus } from '@/api/types';
 import { termsVersion } from '@/content/legal';
 import { eventImages, type CategoryId, type Deal, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
 import { FEED_POSITION } from '@/lib/upload';
@@ -296,6 +296,42 @@ export function adminPartnerFromRow(row: AdminPartnerRow): AdminPartnerWeek {
     vouchersPrevWeek: n(row.vouchers_prev_week),
     savesTotal: n(row.saves_total),
     vouchersTotal: n(row.vouchers_total),
+  };
+}
+
+/** A row of `admin_beta_weeks()`. */
+export type AdminBetaRow = {
+  week_from: string | Date;
+  week_to: string | Date;
+  people_new: number;
+  people_total: number;
+  active: number;
+  returning_people: number;
+  saves: number;
+  vouchers: number;
+  views: number;
+  events: number;
+  organizers_active: number;
+  companies_verified: number;
+  waitlist: number;
+};
+
+export function adminBetaFromRow(row: AdminBetaRow): AdminBetaWeek {
+  const n = (value: number | null | undefined) => Number(value ?? 0);
+  return {
+    weekFrom: day(row.week_from),
+    weekTo: day(row.week_to),
+    peopleNew: n(row.people_new),
+    peopleTotal: n(row.people_total),
+    active: n(row.active),
+    returning: n(row.returning_people),
+    saves: n(row.saves),
+    vouchers: n(row.vouchers),
+    views: n(row.views),
+    events: n(row.events),
+    organizersActive: n(row.organizers_active),
+    companiesVerified: n(row.companies_verified),
+    waitlist: n(row.waitlist),
   };
 }
 

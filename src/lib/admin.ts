@@ -1,4 +1,4 @@
-import type { AdminNumbers, AdminReport, ReportStatus, VerificationStatus } from '@/api/types';
+import type { AdminBetaWeek, AdminNumbers, AdminReport, ReportStatus, VerificationStatus } from '@/api/types';
 import { reportReasons } from '@/lib/reports';
 
 /** "Verwaltung" (Profil, only for the hyve up team): texts and small helpers. */
@@ -37,6 +37,21 @@ export function numberRows(n: AdminNumbers): { label: string; value: string }[] 
     { label: 'Warteliste', value: fmt(n.waitlist) },
     { label: 'Offene Meldungen', value: fmt(n.reportsOpen) },
     { label: 'App-Fehler (24 Std.)', value: fmt(n.errorsDay) },
+  ];
+}
+
+/** One week of the beta scorecard: label and value, in this order. */
+export function betaWeekRows(w: AdminBetaWeek): { label: string; value: string }[] {
+  const fmt = (value: number) => value.toLocaleString('de-DE');
+  return [
+    { label: 'Neue Personen', value: `${fmt(w.peopleNew)} (gesamt ${fmt(w.peopleTotal)})` },
+    { label: 'Aktiv', value: w.returning ? `${fmt(w.active)} (${fmt(w.returning)} wiederkehrend)` : fmt(w.active) },
+    { label: 'Gemerkt', value: fmt(w.saves) },
+    { label: 'Voucher', value: fmt(w.vouchers) },
+    { label: 'Aufrufe', value: fmt(w.views) },
+    { label: 'Echte Events', value: w.events ? `${fmt(w.events)} von ${fmt(w.organizersActive)} ${w.organizersActive === 1 ? 'Veranstalter' : 'Veranstaltern'}` : '0' },
+    { label: 'Verifizierte Unternehmen', value: fmt(w.companiesVerified) },
+    { label: 'Warteliste', value: fmt(w.waitlist) },
   ];
 }
 

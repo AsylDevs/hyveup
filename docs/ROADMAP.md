@@ -899,8 +899,15 @@ posted or sent to third parties by the nightly runs.
         `company.email` is kontakt@hyveup.de).
   - [ ] Tue 5 Jan (growth run): re-check the January texts, fill in the store links, render the
         beta Reel (`announcement.md` §3) and queue it for Mon 11 Jan 18:00 with a hold.
-  - [ ] Sundays 10 Jan – 7 Feb (growth run): the week's scorecard row in the report (the owner
-        runs `beta-numbers.sql`, or a run once a read-only way exists).
+  - [x] A read-only way to the scorecard (2026-11-28, product run): migration
+        `20261128150000_beta_weeks` adds `beta_weeks(weeks)` (service role) and
+        `admin_beta_weeks(weeks)` (team), the same numbers as `beta-numbers.sql` per Monday-to-Sunday
+        week, newest first, team accounts left out. Verwaltung → Zahlen shows the last 6 weeks
+        under "Beta-Wochen" with the targets; the live check prints the running and the last week
+        as the notice "Beta weeks" (read it with `gh api
+        repos/AsylDevs/hyveup/check-runs/<live job id>/annotations`). 1 database test, 3 unit tests.
+  - [ ] Sundays 10 Jan – 7 Feb (growth run): the week's scorecard row in the report, from the live
+        check's "Beta weeks" notice (or the owner reads Verwaltung → Zahlen).
 
 ## Needs the owner
 

@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient, type User } from '@supabase/supabase
 
 import {
   adminCompanyFromRow,
+  adminBetaFromRow,
   adminPartnerFromRow,
   adminReportFromRow,
   eventFromCard,
@@ -12,6 +13,7 @@ import {
   profileFromRows,
   signUpMetadata,
   type AdminCompanyRow,
+  type AdminBetaRow,
   type AdminPartnerRow,
   type AdminReportRow,
   type EventCardRow,
@@ -776,6 +778,11 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
       async partnerNumbers(weeksBack) {
         const rows = (await adminRpc<AdminPartnerRow[] | null>('admin_partner_numbers', { p_weeks_back: weeksBack })) ?? [];
         return rows.map(adminPartnerFromRow);
+      },
+
+      async betaWeeks(weeks) {
+        const rows = (await adminRpc<AdminBetaRow[] | null>('admin_beta_weeks', { p_weeks: weeks })) ?? [];
+        return rows.map(adminBetaFromRow);
       },
     },
 

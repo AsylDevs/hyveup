@@ -291,6 +291,27 @@ export type AdminPartnerWeek = {
   vouchersTotal: number;
 };
 
+/** One week of the beta scorecard (Monday to Sunday, German time; team accounts left out). */
+export type AdminBetaWeek = {
+  weekFrom: string;
+  weekTo: string;
+  peopleNew: number;
+  peopleTotal: number;
+  /** People who saved an event or claimed a voucher that week (the north-star number). */
+  active: number;
+  /** Of them, people who had already been active in an earlier week. */
+  returning: number;
+  saves: number;
+  vouchers: number;
+  views: number;
+  /** Real events (not the samples) taking place that week, and how many organizers they come from. */
+  events: number;
+  organizersActive: number;
+  /** Verified company accounts and confirmed waitlist entries up to the end of the week. */
+  companiesVerified: number;
+  waitlist: number;
+};
+
 /** A report ("Melden") as the team sees it in "Verwaltung". */
 export type AdminReport = {
   id: string;
@@ -331,6 +352,8 @@ export interface AdminApi {
    * an earlier one (1 = last week, the Monday mail).
    */
   partnerNumbers(weeksBack: number): Promise<AdminPartnerWeek[]>;
+  /** The beta scorecard for the last `weeks` weeks up to the running one (1–26), newest first. */
+  betaWeeks(weeks: number): Promise<AdminBetaWeek[]>;
 }
 
 export type Backend = {

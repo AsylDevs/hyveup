@@ -772,7 +772,10 @@ async def flow_admin(pg, base):
     await pg.get_by_role('button', name='Zahlen', exact=True).click()
     await expect_text(pg, 'Echte kommende Events')
     await expect_text(pg, 'Offene Meldungen')
+    await expect_text(pg, 'Beta-Wochen')
+    await expect_text(pg, 'Verifizierte Unternehmen')
     await axe_check(pg, 'Verwaltung, Zahlen')
+    await shot(pg, 'admin-numbers')
 
 
 async def flow_password_reset(pg, base):

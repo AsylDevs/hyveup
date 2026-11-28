@@ -20,7 +20,7 @@ import { eventImages, events as seedEvents, organizers as seedOrganizers, withou
 import { applyFilters } from '@/lib/filters';
 import { slug } from '@/lib/format';
 import { ADMIN_ONLY, REOPEN_TAKEN } from '@/lib/admin';
-import { berlinWeek, inWeek } from '@/lib/partners';
+import { berlinDay, berlinWeek, inWeek } from '@/lib/partners';
 import { REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { rebaseSamples, upcoming } from '@/lib/upcoming';
 
@@ -801,6 +801,43 @@ export function createMockBackend(): Backend {
             };
           })
           .sort((a, b) => Number(b.status === 'verified') - Number(a.status === 'verified') || a.name.localeCompare(b.name, 'de'));
+      },
+
+      async betaWeeks(count) {
+        const data = await requireAdmin();
+        if (!Number.isInteger(count) || count < 1 || count > 26) throw new ApiError('So viele Wochen gibt es hier nicht.', 'not_allowed');
+        const accounts = Object.values(data.accounts);
+        const team = new Set(['demo-team', ...accounts.filter((a) => MOCK_ADMIN_EMAILS.includes(a.email.trim().toLowerCase())).map((a) => a.id)]);
+        const people = accounts.filter((a) => a.type === 'user' && !team.has(a.id));
+        // Activity: saves and vouchers of everyone but the team, as [account, time].
+        const saves = Object.entries(data.likedAt)
+          .map(([key, at]) => [key.split(' ')[0], at] as const)
+          .filter(([account]) => !team.has(account));
+        const claims = Object.entries(data.claims).flatMap(([account, list]) => (team.has(account) ? [] : list.map((c) => [account, c.claimedAt] as const)));
+        const activity = [...saves, ...claims];
+        const real = data.events.filter((e) => !team.has(e.createdBy ?? ''));
+        return Array.from({ length: count }, (_, i) => {
+          const week = berlinWeek(i);
+          const active = new Set(activity.filter(([, at]) => inWeek(at, week)).map(([account]) => account));
+          const before = new Set(activity.filter(([, at]) => berlinDay(at) < week.from).map(([account]) => account));
+          const events = real.filter((e) => inWeek(e.date, week));
+          return {
+            weekFrom: week.from,
+            weekTo: week.to,
+            // The mock doesn't know when an account was made; sign-ups on this device count as this week's.
+            peopleNew: i === 0 ? people.length : 0,
+            peopleTotal: people.length,
+            active: active.size,
+            returning: [...active].filter((account) => before.has(account)).length,
+            saves: saves.filter(([, at]) => inWeek(at, week)).length,
+            vouchers: claims.filter(([, at]) => inWeek(at, week)).length,
+            views: Object.values(data.views).flat().filter((at) => inWeek(at, week)).length,
+            events: events.length,
+            organizersActive: new Set(events.map((e) => e.organizer.id)).size,
+            companiesVerified: data.organizers.filter((o) => statusOf(data, o.id) === 'verified').length,
+            waitlist: 0,
+          };
+        });
       },
     },
 
