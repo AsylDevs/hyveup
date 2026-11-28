@@ -844,8 +844,10 @@ posted or sent to third parties by the nightly runs.
         checked on muenchen.de (Damische Ritter Sun 31 Jan 13:13, München narrisch 7–9 Feb, Tanz der
         Marktweiber Tue 9 Feb 11:00, Eiszauber until 10 Jan) plus Uni-Ball 16 Jan and Improcup 23 Jan,
         and a pick/re-check table for the growth runs.
-  - [ ] Before Tue 5 Jan (product or growth run): a switch in `roundup.py` for the beta end card
-        ("Jetzt in der Beta", store links) instead of the waitlist.
+  - [x] A switch in `roundup.py` for the beta end card (2026-11-28): posts dated from 7 Jan 2027
+        end on "Jetzt in der Beta: hyve up laden · App Store & Google Play"; an entry can set
+        `'cta': 'android'` ("Jetzt in der Beta für Android · bei Google Play") or `'waitlist'`.
+        Earlier Reels are unchanged. On Tue 5 Jan: check both store links before rendering.
   - [ ] The dated picks and renders in the plan's table (5, 12, 19, 26 Jan; 1 and 9 Feb).
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"

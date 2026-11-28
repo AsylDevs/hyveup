@@ -14,7 +14,7 @@ The beta's own texts (waitlist e-mail, beta Reel, stories, Telegram, partner kit
   (`hyveup.de/willkommen`). From 7 Jan the end card and caption say **"Jetzt in der Beta: hyve up
   im App Store und bei Google Play (Link in Bio)"**, but only once both store links work (Tue 5 Jan
   check in `marketing/beta/README.md`). If only Android is out: "Jetzt für Android, iPhone folgt".
-  `roundup.py` needs one switch for this end card (product or growth run, before Tue 5 Jan).
+  `roundup.py` does this by itself for posts dated from 7 Jan (`cta`: `beta`, or `android`).
 - **Partners first, now with real deals.** From 7 Jan card 1 of every roundup is a partner event
   with its deal, if one exists. A roundup with a partner deal is "Werbung" only if the partner
   pays or gives us something; free listings are not, so no label (check `plan.md` rules again if
