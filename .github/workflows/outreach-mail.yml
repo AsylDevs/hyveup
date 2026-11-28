@@ -1,0 +1,77 @@
+# Sends one organizer outreach e-mail from partner@hyveup.de through Brevo
+# (scripts/outreach-mail/send.js). Started only by hand or by the growth run with
+#   gh api -X POST repos/AsylDevs/hyveup/actions/workflows/outreach-mail.yml/dispatches -f ref=main \
+#     -f 'inputs[mode]=send' -f 'inputs[to]=…' -f 'inputs[subject]=…' -f 'inputs[body]=…' \
+#     -f 'inputs[attach_one_pager]=true' -f 'inputs[confirm]=send outreach'
+# never on a push or schedule. Mode test sends to asylbekbug@gmail.com only. The result (or the
+# reason it refused) is a check-run annotation, because job logs can't be opened from the cloud
+# workspace. Secrets: BREVO_API_KEY, or SMTP_USER/SMTP_PASS (the same Brevo account as the sign-up codes).
+name: Outreach mail
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'test (to the owner only) or send'
+        type: choice
+        options: [test, send]
+        default: test
+      to:
+        description: 'One recipient address'
+        type: string
+        required: true
+      subject:
+        description: 'Subject'
+        type: string
+        required: true
+      body:
+        description: 'Plain-text body including the signature'
+        type: string
+        required: true
+      attach_one_pager:
+        description: 'Attach marketing/outreach/one-pager.pdf (first contacts)'
+        type: boolean
+        default: false
+      confirm:
+        description: 'For mode send: type "send outreach"'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: outreach-mail
+  cancel-in-progress: false
+
+jobs:
+  mail:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Install the SMTP client (only without BREVO_API_KEY)
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+        run: |
+          if [ -z "$BREVO_API_KEY" ]; then npm install --no-save --no-package-lock nodemailer@6.10.1; fi
+
+      - name: Outreach mail (${{ inputs.mode }})
+        env:
+          MODE: ${{ inputs.mode }}
+          TO: ${{ inputs.to }}
+          SUBJECT: ${{ inputs.subject }}
+          BODY: ${{ inputs.body }}
+          ATTACH: ${{ inputs.attach_one_pager }}
+          CONFIRM: ${{ inputs.confirm }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_HOST: ${{ vars.SMTP_HOST || 'smtp-relay.brevo.com' }}
+          SMTP_PORT: ${{ vars.SMTP_PORT || '587' }}
+        run: node scripts/outreach-mail/send.js

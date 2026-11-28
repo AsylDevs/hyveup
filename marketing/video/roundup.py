@@ -240,6 +240,48 @@ ROUNDUPS = {
              'Winterspaziergang am Kanal · 6–18 Uhr', '0 €', True),
         ],
     },
+    # Format D, post 18 of marketing/content/december.md ("Über die Feiertage in München?"),
+    # picked early on 28 Nov. muenchen.de (28 Nov): Eiszauber 13.11.-10.1., daily from 10:30 incl.
+    # 24-26 and 31 Dec, 10:30-13 Uhr 8 €; Tollwood until 23.12., free; 1-euro Sundays (checked
+    # 15 Nov); stille Tage page: Heiligabend from 14:00 no dance events. Re-check Fri 18 Dec.
+    '2026-12-20': {
+        'file': 'feiertage-2026-12-20',
+        'photo': 'party.jpg',
+        'hook': ['Du bleibst über', 'Weihnachten', 'in München?', 'Dann merk dir das'],
+        'save': 'Schick\'s deinem Mitbewohner',
+        'events': [
+            ('TÄGLICH', 'Eiszauber\nam Stachus', 'Karlsplatz · bis 10. Januar',
+             'ab 10:30 · auch am 24., 25. & 26.12.', 'ab 8 €', False),
+            ('BIS MI 23.12.', 'Tollwood\nWinterfestival', 'Theresienwiese · U4/U5',
+             'die letzten Tage · Markt der Ideen', 'Eintritt frei', True),
+            ('JEDEN TAG', 'Winterspaziergang\nan der Isar', 'Flaucher · Englischer Garten',
+             'gegen das Weihnachtsessen-Koma', '0 €', True),
+            ('SO 27.12.', 'Museum für 1 €', 'Pinakotheken · Brandhorst · Glyptothek',
+             'Sonntagseintritt · Dauerausstellungen', '1 €', False),
+            ('GUT ZU WISSEN', 'Tanzverbot\nan Heiligabend', 'ganz Bayern · stiller Tag',
+             '24.12. ab 14 Uhr keine Partys', '14–24 Uhr', False),
+        ],
+    },
+    # Roundup #8 (post 19 of marketing/content/december.md), Wed 23 Dec instead of Thursday
+    # (Heiligabend). Only 25-27 Dec. From the mvp.de "Weihnachten" listing (24.-26.12., read
+    # 28 Nov, no start times shown) and muenchen.de (Eiszauber). Re-check Tue 22 Dec.
+    '2026-12-23': {
+        'photo': 'concert.jpg',
+        'hook': ['Weihnachtsessen', 'überstanden?', 'Hier geht\'s', 'danach weiter'],
+        'save': 'Speichern für den 26.',
+        'events': [
+            ('FR 25.12.', 'Liebe braucht\nkeine Ferien', 'Isarphilharmonie · Gasteig HP8',
+             'in Concert · auch Sa 26.12.', 'ab 56 €', False),
+            ('SA 26.12.', 'Deelit\nX-Mas Party', '794 studio',
+             'Party am zweiten Feiertag', 'ab 18 €', False),
+            ('SA 26.12.', 'Bluekilla', 'Milla · Glockenbachviertel',
+             'Ska-Konzert zum Feiertag', 'ab 30 €', False),
+            ('SA 26.12.', 'Comedy Open Mic', 'Hoftheater München',
+             'LUCKY PUNCH · neue Stand-ups', 'ab 10 €', False),
+            ('FR – SO', 'Eiszauber\nam Stachus', 'Karlsplatz · auch an den Feiertagen',
+             'ab 10:30 · Abendslot 19:30–22 Uhr', 'ab 8 €', False),
+        ],
+    },
 }
 
 HOOK_LEN, CARD_LEN, END_LEN = 2.6, 3.2, 2.4
@@ -304,7 +346,23 @@ def card_frame(n, ev, t):
     return Image.alpha_composite(img, layer).convert('RGB')
 
 
-def end_frame(logo, t, save='Speichern, damit du\'s Samstag noch findest'):
+# End card call to action. Until the apps are public every Reel points to the waitlist; from the
+# beta (Thu 7 Jan 2027, marketing/content/january-february.md) to the stores. A ROUNDUPS entry can
+# set 'cta' to 'waitlist', 'beta' (both stores) or 'android' (only Google Play is out yet);
+# without it, posts dated from BETA_START get 'beta'. Check on Tue 5 Jan that both links work.
+BETA_START = '2027-01-07'
+CTAS = {
+    'waitlist': (('Alle Events + Deals', 'auf einer Karte'), 'hyveup.de/willkommen'),
+    'beta': (('Jetzt in der Beta:', 'hyve up laden'), 'App Store & Google Play'),
+    'android': (('Jetzt in der Beta', 'für Android:'), 'bei Google Play'),
+}
+
+
+def cta_for(date, spec):
+    return spec.get('cta') or ('beta' if date >= BETA_START else 'waitlist')
+
+
+def end_frame(logo, t, save='Speichern, damit du\'s Samstag noch findest', cta='waitlist'):
     img = BG.copy().convert('RGBA')
     k = ease(t / 0.4)
     size = int(400 * (0.85 + 0.15 * k))
@@ -314,11 +372,11 @@ def end_frame(logo, t, save='Speichern, damit du\'s Samstag noch findest'):
     layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     a = int(255 * ease((t - 0.3) / 0.4))
-    text_center(d, 1000, 'Alle Events + Deals', F('bold', 62), alpha=a)
-    text_center(d, 1080, 'auf einer Karte', F('bold', 62), alpha=a)
+    (line1, line2), label = CTAS[cta]
+    text_center(d, 1000, line1, F('bold', 62), alpha=a)
+    text_center(d, 1080, line2, F('bold', 62), alpha=a)
     a3 = int(255 * ease((t - 0.6) / 0.4))
     font = F('bold', 50)
-    label = 'hyveup.de/willkommen'
     lw = d.textlength(label, font=font)
     d.rounded_rectangle(((W - lw) / 2 - 40, 1220, (W + lw) / 2 + 40, 1330), 55, fill=WHITE + (a3,))
     d.text(((W - lw) / 2, 1245), label, font=font, fill=VIOLET + (a3,))
@@ -334,7 +392,8 @@ def render(date):
     parts = [(HOOK_LEN, lambda t: hook_frame(photo, spec['hook'], t))]
     for i, ev in enumerate(spec['events']):
         parts.append((CARD_LEN, lambda t, i=i, ev=ev: card_frame(i + 1, ev, t)))
-    parts.append((END_LEN, lambda t: end_frame(logo, t, spec.get('save', 'Speichern, damit du\'s Samstag noch findest'))))
+    parts.append((END_LEN, lambda t: end_frame(logo, t, spec.get('save', 'Speichern, damit du\'s Samstag noch findest'),
+                                                   cta_for(date, spec))))
     OUT.mkdir(parents=True, exist_ok=True)
     name = spec.get('file', f'roundup-{date}')
     out = OUT / f'{name}.mp4'

@@ -36,6 +36,7 @@ Read `AGENTS.md` as well (Expo rules). This file covers the project specifics.
 | `marketing/social/` | Instagram posting queue (`queue/*.json`, videos in `public/social/`), posted by `.github/workflows/instagram-post.yml` via `scripts/social/instagram.mjs` once merged into `main`; setup and rules in its README |
 | `marketing/landing/` | Landing page source (`page.html`); `build.py` writes the hosted copy to `public/willkommen/` (served at `/willkommen`) |
 | `scripts/beta-mail/` | The beta e-mail to the confirmed waitlist (texts in `mail.js`, sending in `send.js`, tested in `__tests__/beta-mail.test.ts`), run only by hand by `.github/workflows/beta-mail.yml` (modes preview, test, send) |
+| `scripts/outreach-mail/` | One organizer e-mail from partner@hyveup.de through Brevo (`send.js`, tested in `__tests__/outreach-mail.test.ts`), run only by `.github/workflows/outreach-mail.yml` on dispatch (modes test, send); rules in `marketing/outreach/README.md` |
 | `scripts/smoke.py` | Playwright smoke test of the main flows against the web build |
 | `scripts/live_check.py` | Check of the web app and database against the live Supabase project; run by `.github/workflows/live-check.yml` (the cloud shell can't reach supabase.co), results as annotations. Read-only, plus (with `SUPABASE_ACCESS_TOKEN`) the signed-in flows of two throwaway accounts in `scripts/live_account.py`, which removes them again |
 | `docs/STRATEGY.md` | Business plan for the nightly runs: goal, phases, channels, how to pick the night's work, guardrails, the report e-mail to the owner after every run |
@@ -105,7 +106,11 @@ rewrites, long caching for hashed files).
   `www.hyveup.de` redirects to the apex.
 - **Domain:** `hyveup.de`, registered by the owner at INWX (5,97 €/year); DNS stays at INWX: apex
   `A 76.76.21.21`, `www CNAME cname.vercel-dns.com`, and the Brevo records (`TXT brevo-code:…` on
-  the apex, `brevo1._domainkey` and `brevo2._domainkey` CNAMEs, `_dmarc TXT v=DMARC1; p=none; …`).
+  the apex, `brevo1._domainkey` and `brevo2._domainkey` CNAMEs, `_dmarc TXT v=DMARC1; p=none; …`),
+  plus mail since 2026-11-28: `MX 10 mx1.forwardemail.net`, `MX 20 mx2.forwardemail.net`, TXT
+  `forward-email=partner:asylbekbug@gmail.com,kontakt:asylbekbug@gmail.com` and SPF
+  `v=spf1 include:spf.forwardemail.net include:spf.brevo.com ~all`. partner@hyveup.de is the outreach
+  sender (Gmail "Send mail as" via Brevo SMTP), kontakt@hyveup.de the public address (`company.email`).
   Runs can't change DNS; note what's needed for the owner.
 - **Nightly preview:** https://hyve-up-git-nightly-asylbekbug-gmailcoms-projects.vercel.app, deployed
   on every push to `nightly`. Preview links need a Vercel login (the owner has one).

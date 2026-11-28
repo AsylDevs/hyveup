@@ -3,6 +3,45 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-28 (growth run, manual fire 10:48, Saturday)
+
+- Started by hand by the owner, asking for as many growth steps as possible (stop new items by
+  13:30, merge and report by 14:00), next to a product run on `nightly`, so this run stayed in
+  `marketing/` and `docs/` and merged origin/nightly before every push. The 09:38/10:01 runs had
+  done Roundups #6/#7, the beta kit and the announcement texts; not redone.
+- Replies: none from any organizer in the log (Gmail searched for their addresses and domains
+  from 28 Nov). Outreach stays paused: nothing sent, no drafts. The owner's session set up
+  partner@ and kontakt@hyveup.de at 11:00 (commit 9b79dc0); this run's prompt still says
+  paused, so sending waits for the prompt to name partner@hyveup.de.
+- Five steps, each pushed on its own:
+  1. Post 18 "Du bleibst über Weihnachten in München?" (Sun 20 Dec) and Roundup #8
+     "Weihnachtsessen überstanden?" (Wed 23 Dec, only 25–27 Dec), picked early from
+     muenchen.de and mvp.de's Christmas listing, rendered (21 s each, frames looked at), queued
+     with holds. Every planned December Reel except the two owner-on-camera posts is now ready.
+  2. Outreach round 4 re-checked for sending 7–9 Dec (`restart.md` §4): new paragraphs for
+     Substanz (next quiz 6 Jan), Bake This (holiday show nearly sold out), Sing Circle (address
+     hello@singcircle.de from its own site) and Köşk; Vereinsheim 14.12., Medium Rare 15.12.
+     (Am Einlaß 2A) and ambioSonics 14.12./11.1. confirmed; tu film (TUM) taken out.
+  3. Outreach round 5 written out in full (`round-5.md`): UniKult LMU (Uni-Ball 16 Jan, ticket
+     sale 16 Dec), fastfood theater (Improcup from 23 Jan), Unterfahrt (Sunday jam 5 €), three
+     pottery studios, Kulturhaus Milbertshofen, Heppel & Ettlich, a DM for the LMU Studiobühne,
+     three bars as visits; addresses only from the organizers' own sites; send plan 10–14 Dec.
+  4. Content plan part 3 (`marketing/content/january-february.md`): the quiet beta and Fasching,
+     9 posts from 7 Jan to 11 Feb, the call to action switching to the stores on 7 Jan, Fasching
+     dates checked on muenchen.de (Damische Ritter 31 Jan, München narrisch 7–9 Feb, Tanz der
+     Marktweiber 9 Feb), a pick/re-check table.
+  5. `roundup.py`: Reels dated from 7 Jan 2027 end on "Jetzt in der Beta · App Store & Google
+     Play" (or `'cta': 'android'`); earlier Reels unchanged. Social tests 18/18 after each step.
+- Decided myself (overrule if you like): post 18 has no 25 Dec club night (none listed) but a
+  "Tanzverbot an Heiligabend" info card; the 26 Dec party goes to Roundup #8 so the two don't
+  repeat; round 5 leaves out TUMChor and ZHS (TUM), Küchenteufel and Fachschaft BWL; two Reels a
+  week during the beta, Rosenmontag/Faschingsdienstag as Stories only.
+- Next: Wed 2 Dec re-check Roundup #5; Fri 4 Dec post 13; then the holds of #6, #7, post 18,
+  #8 and post 20 on their dates. Outreach: once the prompt names partner@hyveup.de, `restart.md`
+  day 1 (five follow-ups + Link & Bikini), then rounds 4 and 5.
+- Owner: change the growth run's outreach paragraph to the new sender (partner@hyveup.de) when
+  you want sending to restart.
+
 ## 2026-11-28 (nightly product run, second scheduled fire 10:49, Saturday)
 
 - A second fire of the 01:57 task, 47 minutes after the delayed 10:02 run had already done

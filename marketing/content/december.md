@@ -92,7 +92,12 @@ of a partner (as in `plan.md`). If there is no partner yet: skip, two posts this
 - The last Tollwood weekend (until Wed 23 Dec), Pink Christmas ends Sun 20 Dec, plus three events
   from listings; pick on Wed 16 Dec.
 
-**Post 18 · Sun 20 Dec · Format D · "Über die Feiertage in München? 5 Ideen"**
+**Post 18 · Sun 20 Dec · Format D · "Über die Feiertage in München? 5 Ideen"** (picked and rendered
+early on 28 Nov: `public/social/feiertage-2026-12-20.mp4`, queue file `2026-12-20-feiertage.json`,
+held until the Fri 18 Dec re-check). Final cards: Eiszauber (daily from 10:30, also 24–26 Dec, ab
+8 €), Tollwood until Wed 23 Dec (free), Winterspaziergang an der Isar (0 €), Sun 27 Dec Museum für
+1 €, and "Gut zu wissen: Tanzverbot an Heiligabend 14–24 Uhr". No 25 Dec club night: mvp.de's
+Christmas listing has none on the 25th, and the 26th's party went to Roundup #8. Original idea:
 - Hook: **"Du bleibst über Weihnachten in München? Dann merk dir das."**
 - Cards: Eiszauber (until 10 Jan), Tollwood until 23 Dec, 25 Dec club nights (check which clubs
   run one), a free walk (Englischer Garten / Isar), Kino on 26 Dec. Note on screen: "24.12. ab
@@ -105,6 +110,11 @@ of a partner (as in `plan.md`). If there is no partner yet: skip, two posts this
 **Post 19 · Wed 23 Dec · Format A · Roundup #8 "Weihnachten in München: 25.–27.12."** (instead of
 Thursday, which is Heiligabend)
 - Hook: **"Weihnachtsessen überstanden? Hier geht's danach weiter."**
+- Picked and rendered early on 28 Nov (`public/social/roundup-2026-12-23.mp4`, queue file
+  `2026-12-23-roundup-8.json`, held until the Tue 22 Dec re-check), from mvp.de's Christmas
+  listing: "Liebe braucht keine Ferien" in Concert (Isarphilharmonie, Fr 25 + Sa 26 Dec, ab 56 €),
+  Deelit X-Mas Party (794 studio, Sa, ab 18 €), Bluekilla (Milla, Sa, ab 30 €), LUCKY PUNCH Comedy
+  Open Mic (Hoftheater, Sa, ab 10 €), Eiszauber (open on the holidays, ab 8 €); swaps in the hold.
 - Only events on 25, 26 and 27 Dec (none on the 24th after 14:00). Pick on Tue 22 Dec. If fewer
   than four real events can be checked, skip the post; never fill with guesses.
 
@@ -148,8 +158,8 @@ Silvester itself (Thu 31 Dec) and New Year's Day get Stories only (a poll "Wo fe
 | Fri 4 Dec | Re-check post 13 (rendered 17 Nov: Eiszauber price, Adventsmusik, Krampuslauf, snow or not), re-render if needed, delete the hold |
 | Wed 9 Dec | Re-check Roundup #6 (picked and rendered 28 Nov: Rote Sonne night, start times, sold out, partner event), re-render, delete the hold |
 | Wed 16 Dec | Re-check Roundup #7 (picked and rendered 28 Nov, queued with a hold) |
-| Fri 18 Dec | Render post 18 (which clubs run a 25 Dec night) |
-| Tue 22 Dec | Pick and render Roundup #8 (or skip) |
+| Fri 18 Dec | Re-check post 18 (rendered 28 Nov: Eiszauber holiday hours, Tollwood, the 1-euro Sunday on 27 Dec, snow), re-render if needed, delete the hold |
+| Tue 22 Dec | Re-check Roundup #8 (picked and rendered 28 Nov: sold out, start times, partner event; skip if fewer than four hold), re-render, delete the hold |
 | Wed 23 Dec | Re-check post 20 (city's 2026/27 fireworks rules, Tollwood party price), re-render, delete the hold |
 
 ## Sources (checked 10 Nov 2026)

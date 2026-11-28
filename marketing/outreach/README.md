@@ -18,6 +18,7 @@ organizers can read the offer and put themselves on the waitlist.
 | `organizers.md` | 30 München organizers (clubs, bars, student groups, workshop studios) with priority, public website, one current event where it could be checked, a deal idea and a status column | Who to contact first, in which order |
 | `organizers-2.md` | List 2: 30 more organizers (bars with quiz/karaoke/open mic, comedy and culture spaces, workshops, student groups), ten with a dated December hook, a send plan for 30 Nov – 4 Dec and a personal first line for each | The backup if fewer than 5 of list 1 say yes by 30 Nov (from 30.11.2026) |
 | `round-4.md` | Round 4: list 2's first ten written out in full (four in English: Shamrock, Bake This, Medium Rare, ESN MESA) plus four student groups asking about January and the summer semester; send plan 30 Nov – 4 Dec | Copy, check one line, send (from 30.11.2026) |
+| `round-5.md` | Round 5: the rest of list 2 (UniKult LMU, fastfood theater, Unterfahrt, three pottery studios, Kulturhaus Milbertshofen, Heppel & Ettlich, Studiobühne DM, three bars as visits); send plan 10–14 Dec after round 4 | Waits for the new hyveup.de sender |
 | `restart.md` | Restart from the hyveup.de mailbox: new signature, a follow-up that explains the new address, the order for the first three sending days, dated sentences re-checked on 27.11. | When the mailbox is set up (planned 2.12.2026) |
 
 ## The offer (Phase 1, Nov 2026 – Jan 2027)
@@ -46,10 +47,17 @@ in the stores. The pitch says "Wir starten richtig zum Sommersemester 2027".
 - **Who redeems the code at the door?** The deal works on trust today (staff look at the code on
   the guest's phone). Fine for a pilot; say so honestly if asked.
 - **Phone number in the signature:** it is already public in the Impressum, so it is in (18.10.).
-- **Sender address:** the e-mails are signed with asylbekbug@gmail.com, because hyveup.de has no
-  mailbox yet (Brevo only sends). A reply-able address like hallo@hyveup.de looks more credible;
-  a forwarding to the Gmail address at INWX would do (check whether it is included in the
-  domain price). Optional, not a blocker.
+- **Sender address:** since 2026-11-28 all organizer mails go out from **partner@hyveup.de**.
+  The runs send through the workflow **Outreach mail** (`.github/workflows/outreach-mail.yml`,
+  `scripts/outreach-mail/send.js`): one recipient per run, plain text, optional one-pager PDF,
+  a blind copy to partner@ (so it shows up in the owner's Gmail), mode `test` to the owner only;
+  it refuses TUM addresses and anyone the sent log marks as declined or replied. The Gmail
+  connector can't send as partner@ (tested 2026-11-28: it always sends as asylbekbug@gmail.com),
+  so runs never use it for outreach. The owner sends by hand from Gmail ("Send mail as", through
+  Brevo's SMTP relay with the SMTP key "Gmail"); replies are
+  forwarded to asylbekbug@gmail.com by Forward Email, free plan, configured only by DNS at INWX).
+  kontakt@hyveup.de is the public address (Impressum, store listing, feedback). Mails sent before
+  28.11. came from asylbekbug@gmail.com; follow-ups to those use the text in `restart.md`.
 
 ## How to run it (suggested)
 
