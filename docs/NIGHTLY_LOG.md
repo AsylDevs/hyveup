@@ -26,6 +26,12 @@ the owner needs to do.
 - Next: Sat 28 Nov 12:00 the Christmas-markets Reel; Wed 2 Dec re-check Roundup #5; Fri 4 Dec
   post 13 re-check.
 - Owner: nothing new; outreach stays paused until the hyveup.de mailbox is set up.
+- Merge: done (PR #34, 01:06 Berlin). CI and Vercel were green on the head commit (68444b5). The
+  last migrations run on main had succeeded, and the one new migration (`event_views`) is
+  additive (it only re-creates a function) and passed the database tests (85/85) tonight.
+  Afterwards "Database migrations" succeeded on main and Vercel production built. Live on hyveup.de:
+  view counts for organizers, hyveup.de/veranstalter, organizer link previews, the feed sound
+  button. Report e-mail sent to both addresses.
 
 ## 2026-11-27 (nightly product run, manual fire 20:54, Friday)
 
