@@ -136,6 +136,24 @@ ROUNDUPS = {
              '15 Uhr · über 300 Krampusse & Perchten', '0 €', True),
         ],
     },
+    # Roundup #7 (post 17 of the December plan), last weekend before Christmas 18–20 Dec, picked
+    # early on 28 Nov from the mvp.de concert listing and muenchen.de. Re-check Wed 16 Dec.
+    '2026-12-17': {
+        'photo': 'concert.jpg',
+        'hook': ['Letzte Chance', 'vor Weihnachten:', '5 Events am', 'Wochenende'],
+        'events': [
+            ('FR 18.12.', 'Killerpilze', 'Backstage Werk',
+             '20 Jahre · "Invasion der Killerpilze"', 'ab 43 €', False),
+            ('SA 19.12.', 'Blackout Problems', 'Muffathalle · Haidhausen',
+             'Jahresabschluss-Show der Münchner Band', 'ab 39 €', False),
+            ('SA 19.12.', 'Danger Dan', 'Zenith · Lilienthalallee 29',
+             '"Keine Angst"-Tour 2026', 'ab 66 €', False),
+            ('SO 20.12.', 'Pink Christmas', 'Stephansplatz · Glockenbachviertel',
+             'letzter Tag · Travestieshow', '14–22 Uhr', False),
+            ('FR – SO', 'Tollwood\nWinterfestival', 'Theresienwiese · U4/U5',
+             'letztes Wochenende · bis 23.12.', 'Eintritt frei', True),
+        ],
+    },
     # Format D ("München-Hacks für Studis"), post 5 of the content plan. Same cards; its own
     # file name and save line. Facts checked 3 Nov on muenchen.de, re-checked 15 Nov (Eisbach card
     # softened: the wave's autumn 2026 status could not be confirmed).
