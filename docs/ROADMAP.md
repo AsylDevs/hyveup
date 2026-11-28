@@ -661,6 +661,15 @@ posted or sent to third parties by the nightly runs.
         with https://hyveup.de/veranstalter before the greeting of every first mail and in the
         Gmail-to-mailbox follow-up, the one-pager's footer names it, and
         `render.py --sender <address>` renders the PDF with the new mailbox address.
+- [x] Round 5 of the outreach, the rest of list 2, written out in full
+      (`marketing/outreach/round-5.md`, 2026-11-28): mails for UniKult LMU (Uni-Ball 16 Jan,
+      ticket sale 16 Dec; U.Kino 3,50 €), fastfood theater (Improcup from 23 Jan), Jazzclub
+      Unterfahrt (Sunday jam 5 €), three pottery studios (Munich Clay Collective via its form,
+      Studio Babo, Kamishovka), Kulturhaus Milbertshofen (Brettspielabend 18 Dec) and Heppel &
+      Ettlich (Open Stage 15 Dec), a DM for the LMU Studiobühne; Maxe Belle Spitz, Kennedy's and
+      Hopfendolde as visits. Addresses only from the organizers' own sites. Left out: TUMChor and
+      ZHS (TUM), Küchenteufel, Fachschaft BWL. Send plan Thu 10 – Mon 14 Dec, after round 4, once
+      the new sender is approved. Next: follow-ups for rounds 4 and 5 from Thu 7 Jan.
 - [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
       answers to the likely questions and objections (user numbers, honest; cost later; "already on
       Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the
