@@ -3,6 +3,9 @@ import { createClient, type SupabaseClient, type User } from '@supabase/supabase
 
 import {
   adminCompanyFromRow,
+  adminBetaFromRow,
+  adminPartnerFromRow,
+  adminWelcomeFromRow,
   adminReportFromRow,
   eventFromCard,
   isUploadedPath,
@@ -11,6 +14,9 @@ import {
   profileFromRows,
   signUpMetadata,
   type AdminCompanyRow,
+  type AdminBetaRow,
+  type AdminPartnerRow,
+  type AdminWelcomeRow,
   type AdminReportRow,
   type EventCardRow,
   type OrganizerRow,
@@ -769,6 +775,21 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         // The rows went with the event; the uploaded files are removed through the Storage API
         // (the team may delete event media of every account).
         await removeFiles(uploadedPaths(urls.map((u) => (typeof u === 'string' ? u : u.url))));
+      },
+
+      async partnerNumbers(weeksBack) {
+        const rows = (await adminRpc<AdminPartnerRow[] | null>('admin_partner_numbers', { p_weeks_back: weeksBack })) ?? [];
+        return rows.map(adminPartnerFromRow);
+      },
+
+      async betaWeeks(weeks) {
+        const rows = (await adminRpc<AdminBetaRow[] | null>('admin_beta_weeks', { p_weeks: weeks })) ?? [];
+        return rows.map(adminBetaFromRow);
+      },
+
+      async welcome(organizerId) {
+        const rows = (await adminRpc<AdminWelcomeRow[] | null>('admin_company_welcome', { p_organizer: organizerId })) ?? [];
+        return rows[0] ? adminWelcomeFromRow(rows[0]) : null;
       },
     },
 

@@ -474,7 +474,28 @@ The app must keep working on mock data until the owner connects a Supabase proje
         team can delete the uploaded files through the Storage API. `admin_reports` now says when
         the target is gone; such reports can't be reopened. Organizer reports keep "Entfernt".
         1 database test, 2 unit tests, smoke flow extended, live check knows the function.
-  - [ ] Later: the Monday numbers mail per partner from Verwaltung (`partner-numbers.sql`).
+  - [x] Step 3 (2026-11-28): the Monday numbers mail per partner, without the SQL editor. New tab
+        "Partner" (Letzte Woche / Diese Woche): one card per company account (rejected ones left
+        out, busiest first) with events that week, views of its event pages, new saves and vouchers
+        with the totals. "E-Mail schreiben" opens the mail of `onboarding.md` §I ("Sie", real
+        numbers, "Wir starten gerade …" when nothing was saved; after two weeks without saves and
+        vouchers a suggestion instead of the zeros), "Kurztext kopieren" the WhatsApp version, and
+        "Per WhatsApp schicken" for German mobile numbers. Migration
+        `20261128140000_admin_partner_numbers` (`admin_partner_numbers(weeks_back)`, Monday to
+        Sunday in German time; 1 database test), `src/lib/partners.ts` (7 unit tests), smoke flow,
+        live check. Decided myself (overrule if you like): views are in the mail (often the only
+        number above zero at the start); signed "Ihr hyve up Team" so either of you can send it;
+        nothing is sent automatically, the team adds its own sentence in the mail program.
+  - [ ] Step 4: "Willkommens-Mail" on a company's card in Verwaltung → Unternehmen (the mail of
+        `onboarding.md` §G with §H, the note for the door, below it), as a mailto like the Monday
+        mail. Half done (2026-11-28): migration `20261128160000_admin_company_welcome`
+        (`admin_company_welcome(organizer)`: the next event, or the latest, with deal title, code
+        and terms; team only; 1 database test), `api.admin.welcome()` on the mock and Supabase
+        (`AdminWelcome`), live check knows it. Left: the text helper in `src/lib/partners.ts`
+        (subject "<Name> ist live auf hyve up", the organizer page https://hyveup.de/organizer/<id>,
+        the verified sentence only when verified, the deal paragraph and door note only with a deal,
+        phone from `company.phone`, signed "Ihr hyve up Team"; no Instagram handle is stored, so ask
+        for it), the link on `CompanyCard` when the company has events, unit tests and the smoke step.
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:
@@ -653,11 +674,23 @@ posted or sent to third parties by the nightly runs.
       the order for the first three sending days (Do 3.12.–Mo 7.12., max. 6 a day, both TUM
       Fachschaften left out), and every dated sentence re-checked: STROM now names Extrabreit
       (5.12.) and Mambo Kurt (12.12.), Rote Sonne and ISARNOISE without a date, ArtSpace moved to
-      Zentnerstraße 5. (2026-11-27) Next: on the first sending day, re-check round 4's dates.
+      Zentnerstraße 5. (2026-11-27) Round 4 re-checked for sending 7–9 Dec (2026-11-28, `restart.md`
+      §4): new paragraphs for Substanz (next quiz 6 Jan), Bake This (holiday show nearly sold out),
+      Sing Circle (hello@singcircle.de from their site) and Köşk; Vereinsheim 14.12., Medium Rare
+      15.12. (Am Einlaß 2A) and ambioSonics 14.12./11.1. confirmed; tu film (TUM) left out.
   - [x] The direct sign-up link in the outreach kit (2026-11-27, evening growth run): one line
         with https://hyveup.de/veranstalter before the greeting of every first mail and in the
         Gmail-to-mailbox follow-up, the one-pager's footer names it, and
         `render.py --sender <address>` renders the PDF with the new mailbox address.
+- [x] Round 5 of the outreach, the rest of list 2, written out in full
+      (`marketing/outreach/round-5.md`, 2026-11-28): mails for UniKult LMU (Uni-Ball 16 Jan,
+      ticket sale 16 Dec; U.Kino 3,50 €), fastfood theater (Improcup from 23 Jan), Jazzclub
+      Unterfahrt (Sunday jam 5 €), three pottery studios (Munich Clay Collective via its form,
+      Studio Babo, Kamishovka), Kulturhaus Milbertshofen (Brettspielabend 18 Dec) and Heppel &
+      Ettlich (Open Stage 15 Dec), a DM for the LMU Studiobühne; Maxe Belle Spitz, Kennedy's and
+      Hopfendolde as visits. Addresses only from the organizers' own sites. Left out: TUMChor and
+      ZHS (TUM), Küchenteufel, Fachschaft BWL. Send plan Thu 10 – Mon 14 Dec, after round 4, once
+      the new sender is approved. Next: follow-ups for rounds 4 and 5 from Thu 7 Jan.
 - [x] Reply playbook for the outreach answers (`marketing/outreach/replies.md`): 15 ready German
       answers to the likely questions and objections (user numbers, honest; cost later; "already on
       Rausgegangen"; more info; see the app, the demo on hyveup.de; no time; no discounts; the
@@ -815,7 +848,28 @@ posted or sent to third parties by the nightly runs.
         (2026-11-28)
   - [ ] Wed 16 Dec (growth run): re-check Roundup #7 (sold out, start times; swaps are in the
         queue file's hold), a partner event on card 1 if one exists, re-render, delete the hold.
-  - [ ] The dated picks and renders in the plan's re-check table (Fri 18 Dec, Tue 22 Dec).
+  - [x] Post 18 "Du bleibst über Weihnachten in München? Dann merk dir das" for Sun 20 Dec 19:00
+        and Roundup #8 "Weihnachtsessen überstanden? Hier geht's danach weiter" (25–27 Dec) for
+        Wed 23 Dec 18:00, picked early from muenchen.de and mvp.de's Christmas listing, 21 s each,
+        rendered by `roundup.py`, queued with holds. (2026-11-28) Every planned December Reel
+        except the two owner-on-camera posts is now rendered.
+  - [ ] Fri 18 Dec (growth run): re-check post 18 (Eiszauber holiday hours, Tollwood, the 1-euro
+        Sunday on 27 Dec, snow), re-render if needed, delete the hold.
+  - [ ] Tue 22 Dec (growth run): re-check Roundup #8 (sold out, start times; swaps are in the
+        queue file's hold; skip if fewer than four hold), re-render, delete the hold.
+- [ ] Content plan part 3, the quiet beta and Fasching (`marketing/content/january-february.md`),
+      weeks 10–15 (4 Jan – 14 Feb):
+  - [x] The plan (2026-11-28): 9 posts (Roundups #9–#12, the beta Reel, a deal screen recording,
+        the Fasching tips on Thu 4 Feb, a founder post at the checkpoint, exam-week Studi-Hacks),
+        the call to action switching from the waitlist to "Jetzt in der Beta" on 7 Jan, dates
+        checked on muenchen.de (Damische Ritter Sun 31 Jan 13:13, München narrisch 7–9 Feb, Tanz der
+        Marktweiber Tue 9 Feb 11:00, Eiszauber until 10 Jan) plus Uni-Ball 16 Jan and Improcup 23 Jan,
+        and a pick/re-check table for the growth runs.
+  - [x] A switch in `roundup.py` for the beta end card (2026-11-28): posts dated from 7 Jan 2027
+        end on "Jetzt in der Beta: hyve up laden · App Store & Google Play"; an entry can set
+        `'cta': 'android'` ("Jetzt in der Beta für Android · bei Google Play") or `'waitlist'`.
+        Earlier Reels are unchanged. On Tue 5 Jan: check both store links before rendering.
+  - [ ] The dated picks and renders in the plan's table (5, 12, 19, 26 Jan; 1 and 9 Feb).
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
         (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup
@@ -851,17 +905,33 @@ posted or sent to third parties by the nightly runs.
         `send` with the store links, again on the following days until nobody waits.
   - [ ] Thu 7 Jan (product or growth run): `/willkommen` hero "Jetzt in der Beta" with the store
         badges, waitlist form for organizers only (`announcement.md` §5); needs the store links.
-  - [ ] Profil → "Feedback senden" goes to the hyveup.de mailbox once it exists.
+  - [x] Profil → "Feedback senden" goes to the hyveup.de mailbox once it exists (2026-11-28:
+        `company.email` is kontakt@hyveup.de).
   - [ ] Tue 5 Jan (growth run): re-check the January texts, fill in the store links, render the
         beta Reel (`announcement.md` §3) and queue it for Mon 11 Jan 18:00 with a hold.
-  - [ ] Sundays 10 Jan – 7 Feb (growth run): the week's scorecard row in the report (the owner
-        runs `beta-numbers.sql`, or a run once a read-only way exists).
+  - [x] A read-only way to the scorecard (2026-11-28, product run): migration
+        `20261128150000_beta_weeks` adds `beta_weeks(weeks)` (service role) and
+        `admin_beta_weeks(weeks)` (team), the same numbers as `beta-numbers.sql` per Monday-to-Sunday
+        week, newest first, team accounts left out. Verwaltung → Zahlen shows the last 6 weeks
+        under "Beta-Wochen" with the targets; the live check prints the running and the last week
+        as the notice "Beta weeks" (read it with `gh api
+        repos/AsylDevs/hyveup/check-runs/<live job id>/annotations`). 1 database test, 3 unit tests.
+  - [ ] Sundays 10 Jan – 7 Feb (growth run): the week's scorecard row in the report, from the live
+        check's "Beta weeks" notice (or the owner reads Verwaltung → Zahlen).
 
 ## Needs the owner
 
-- [ ] **Set up the hyveup.de mailbox by Wed 2 Dec** (calendar 18:00, with Claude). From 2 Dec the
-      growth run sends no outreach from asylbekbug@gmail.com, not even follow-ups, until its prompt
-      names a hyveup.de sender. Log of every mail: `marketing/outreach/sent-log.md`. (2026-11-26)
+- [x] **Set up the hyveup.de mailbox by Wed 2 Dec** (calendar 18:00, with Claude). Done 2026-11-28,
+      0 €: Forward Email (free, DNS only: MX `mx1`/`mx2.forwardemail.net`, TXT
+      `forward-email=partner:…,kontakt:…`, SPF `v=spf1 include:spf.forwardemail.net include:spf.brevo.com ~all`)
+      forwards partner@ and kontakt@hyveup.de to asylbekbug@gmail.com; Gmail "Send mail as"
+      partner@hyveup.de goes out through Brevo SMTP (key "Gmail", expires 28.11.2027 or after 90 days
+      unused). Outreach sends from partner@hyveup.de; kontakt@hyveup.de is `company.email`
+      (Impressum, Datenschutz, feedback, store listing). The Gmail connector can only send as
+      asylbekbug@gmail.com, so the growth run sends outreach through the new workflow "Outreach
+      mail" (Brevo, from partner@, copy to partner@); its prompt says so. The workflow can only be
+      started once it is on `main`, so the first send is after the next merge.
+      Log of every mail: `marketing/outreach/sent-log.md`. (2026-11-26)
 
 - [x] **Switch hyveup.de to real accounts** (done by the owner 2026-11-18, commit fc7addb "DPAs
       signed": `scripts/vercel-build.sh` now builds production with the live project too). Follow-up

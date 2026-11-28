@@ -26,7 +26,7 @@ export const company = {
   city: '85774 Unterföhring',
   /** Person responsible for the content; the founder until a managing director exists. */
   representative: 'Assylbek Bugybay',
-  email: 'asylbekbug@gmail.com',
+  email: 'kontakt@hyveup.de',
   phone: '+49 1521 0689361',
   /** e.g. 'Amtsgericht München, HRB 123456'; empty while not registered. */
   register: '',
@@ -116,6 +116,7 @@ const datenschutz: LegalPage = {
         'Unternehmenskonten prüfen wir vor der Verifizierung anhand der angegebenen Daten. Damit das schnell geht, schickt uns die App die Angaben eines neuen Unternehmenskontos (Name, Ansprechperson, E-Mail, Telefon, Adresse) per E-Mail an unser eigenes Postfach (über Brevo, Abschnitt 6). Rechtsgrundlage ist jeweils Art. 6 Abs. 1 lit. b DSGVO.',
         'Wenn du ein Event oder einen Veranstalter über „Melden“ meldest, speichern wir die Meldung (was du meldest, den Grund, deine Beschreibung und den Zeitpunkt) mit deinem Konto, damit wir sie prüfen und dir per E-Mail antworten können. Damit wir schnell reagieren, schickt uns die App jede neue Meldung zusammen mit deinem Namen und deiner E-Mail-Adresse per E-Mail an unser eigenes Postfach (über Brevo, Abschnitt 6). Der Veranstalter erfährt nicht, wer gemeldet hat. Rechtsgrundlage ist Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit Art. 16 des Digital Services Act und Art. 6 Abs. 1 lit. f DSGVO (eine sichere Plattform). Meldungen löschen wir sechs Monate nach unserer Entscheidung; löschst du vorher dein Konto, bleibt die Meldung ohne Verbindung zu dir bis dahin erhalten.',
         'Events, die du ausblendest, und Veranstalter, die du blockierst, speichern wir mit deinem Konto, damit sie dir auch auf anderen Geräten nicht mehr angezeigt werden. Niemand außer dir sieht diese Liste, auch der Veranstalter nicht. Du kannst sie unter Profil → „Ausgeblendet & blockiert“ jederzeit aufheben. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.',
+        'E-Mails, die du an eine unserer Adressen @hyveup.de schreibst (zum Beispiel kontakt@hyveup.de), leitet Forward Email (Forward Email LLC, Delaware, USA) an unser Postfach bei Google Gmail weiter. Dabei werden deine E-Mail-Adresse, der Inhalt der E-Mail und technische Verbindungsdaten verarbeitet; Forward Email speichert die weitergeleiteten E-Mails nicht dauerhaft. Unsere Antworten verschicken wir über Brevo. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn es um dein Konto oder eine Zusammenarbeit geht, sonst Art. 6 Abs. 1 lit. f DSGVO (unser berechtigtes Interesse, Anfragen zu beantworten).',
       ],
     },
     {

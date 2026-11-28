@@ -1460,4 +1460,130 @@ describe('Verwaltung (admins)', () => {
     assert.ok(n.companies >= 2);
     assert.ok(n.reports_open >= 2);
   });
+
+  it('counts each partner\'s week for the Monday mail', async () => {
+    for (const user of [null, mia, unconfirmed, bar]) {
+      await fails(as(user, 'select * from public.admin_partner_numbers(1)'), PERMISSION_DENIED);
+    }
+    await fails(as(admin, 'select * from public.admin_partner_numbers(53)'), INVALID_PARAMETER);
+    await fails(as(admin, 'select * from public.admin_partner_numbers(-1)'), INVALID_PARAMETER);
+
+    // Rejected companies are left out.
+    assert.ok(!(await call(admin, 'select organizer_id from public.admin_partner_numbers(0)')).some((r) => r.organizer_id === barOrganizer));
+    await call(admin, 'select public.admin_set_verification($1, $2)', [barOrganizer, 'verified']);
+
+    const today = (await db.query(`select (now() at time zone 'Europe/Berlin')::date::text as d`)).rows[0].d;
+    const lastWeek = (await db.query(`select ((now() at time zone 'Europe/Berlin')::date - 7)::text as d`)).rows[0].d;
+    const tonight = await createEvent(bar, { title: 'Partner-Abend', organizer_id: barOrganizer, starts_on: today });
+    const earlier = await createEvent(bar, { title: 'Partner-Vorwoche', organizer_id: barOrganizer, starts_on: lastWeek });
+    await as(bar, `insert into public.deals (event_id, title, code) values ($1, 'Freigetränk', 'PARTNER')`, [tonight]);
+    await as(mia, 'insert into public.likes (event_id) values ($1)', [tonight]);
+    await as(admin, 'insert into public.likes (event_id) values ($1)', [tonight]);
+    await as(mia, 'select * from public.claim_voucher($1)', [tonight]);
+    await as(mia, 'insert into public.likes (event_id) values ($1)', [earlier]);
+    // Mia's save of the earlier event was made last week.
+    await db.query(`update public.likes set created_at = now() - interval '7 days' where event_id = $1`, [earlier]);
+    await db.query('insert into public.event_views (event_id, day, views) values ($1, $2, 4)', [tonight, today]);
+
+    const row = async (weeksBack) =>
+      (await call(admin, 'select * from public.admin_partner_numbers($1)', [weeksBack])).find((r) => r.organizer_id === barOrganizer);
+    const now = await row(0);
+    assert.equal(now.name, 'Bar Admin');
+    assert.equal(now.email, 'kontakt@bar-admin.de');
+    assert.equal(now.verification_status, 'verified');
+    assert.equal(now.events_week, 1);
+    assert.equal(now.views_week, 4);
+    assert.equal(now.saves_week, 2);
+    assert.equal(now.vouchers_week, 1);
+    assert.equal(now.saves_prev_week, 1);
+    assert.equal(now.vouchers_prev_week, 0);
+    assert.equal(now.saves_total, 3);
+    assert.equal(now.vouchers_total, 1);
+    // The week runs Monday to Sunday.
+    const [week] = await call(
+      admin,
+      'select extract(isodow from week_from)::int as dow, (week_to - week_from)::int as days, week_from <= $2::date and $2::date <= week_to as has_today from public.admin_partner_numbers(0) where organizer_id = $1',
+      [barOrganizer, today],
+    );
+    assert.deepEqual(week, { dow: 1, days: 6, has_today: true });
+
+    const before = await row(1);
+    assert.equal(before.events_week, 1);
+    assert.equal(before.saves_week, 1);
+    assert.equal(before.vouchers_week, 0);
+    assert.equal(before.views_week, 0);
+    assert.equal(before.saves_total, 3, 'totals are all-time');
+    // Seeded editorial organizers have no account and are not listed.
+    assert.ok(!(await call(admin, 'select organizer_id from public.admin_partner_numbers(1)')).some((r) => r.organizer_id === SEED.clubN));
+  });
+
+  it('finds the event and deal code for the welcome mail', async () => {
+    for (const user of [null, mia, unconfirmed, bar]) {
+      await fails(as(user, 'select * from public.admin_company_welcome($1)', [barOrganizer]), PERMISSION_DENIED);
+    }
+    await fails(as(admin, 'select * from public.admin_company_welcome($1)', ['00000000-0000-0000-0000-000000000000']), NO_DATA_FOUND);
+    // The next event (not last week's), with the code the door needs.
+    const [first] = await call(admin, 'select *, starts_on::text as day from public.admin_company_welcome($1)', [barOrganizer]);
+    assert.equal(first.title, 'Partner-Abend');
+    assert.equal(first.deal_code, 'PARTNER');
+    assert.equal(first.deal_title, 'Freigetränk');
+    assert.match(first.start_time, /^\d\d:\d\d$/);
+    // A company without events: nothing.
+    const fresh = await signUp('kontakt@neu-admin.de', { account_type: 'company', org_name: 'Neu Admin', first_name: 'N', last_name: 'A', phone: '1', address: 'x' });
+    const [{ id: freshOrganizer }] = (await db.query('select id from public.organizers where owner_id = $1', [fresh])).rows;
+    assert.deepEqual(await call(admin, 'select * from public.admin_company_welcome($1)', [freshOrganizer]), []);
+    // Only past events: the latest of them.
+    await db.query(`update public.events set starts_on = starts_on - 30 where organizer_id = $1`, [barOrganizer]);
+    const [past] = await call(admin, 'select event_id from public.admin_company_welcome($1)', [barOrganizer]);
+    const [latest] = (await db.query('select id from public.events where organizer_id = $1 order by starts_on desc limit 1', [barOrganizer])).rows;
+    assert.equal(past.event_id, latest.id);
+    await db.query(`update public.events set starts_on = starts_on + 30 where organizer_id = $1`, [barOrganizer]);
+  });
+
+  it('keeps the beta scorecard, week by week, without the team', async () => {
+    const can = async (role, fn) =>
+      (await db.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, fn])).rows[0].ok;
+    assert.equal(await can('anon', 'public.beta_weeks(integer)'), false);
+    assert.equal(await can('authenticated', 'public.beta_weeks(integer)'), false);
+    assert.equal(await can('service_role', 'public.beta_weeks(integer)'), true);
+    for (const user of [null, mia, unconfirmed, bar]) {
+      await fails(as(user, 'select * from public.admin_beta_weeks(2)'), PERMISSION_DENIED);
+    }
+    await fails(as(admin, 'select * from public.admin_beta_weeks(0)'), INVALID_PARAMETER);
+    await fails(as(admin, 'select * from public.admin_beta_weeks(27)'), INVALID_PARAMETER);
+
+    const weeks = await call(
+      admin,
+      `select *, extract(isodow from week_from)::int as dow, (week_to - week_from)::int as days,
+              week_from <= (now() at time zone 'Europe/Berlin')::date and (now() at time zone 'Europe/Berlin')::date <= week_to as running
+         from public.admin_beta_weeks(2)`,
+    );
+    assert.equal(weeks.length, 2);
+    assert.ok(weeks.every((w) => w.dow === 1 && w.days === 6));
+    assert.deepEqual(weeks.map((w) => w.running), [true, false], 'newest first');
+
+    // The running week: saves of everyone but the team (the admin's save of "Partner-Abend" doesn't count).
+    const [{ n: saves }] = (
+      await db.query(
+        `select count(*)::int as n from public.likes l
+          where l.created_at >= date_trunc('week', now() at time zone 'Europe/Berlin') at time zone 'Europe/Berlin'
+            and l.user_id not in (select u.id from auth.users u join public.admins a on a.email = lower(u.email))`,
+      )
+    ).rows;
+    assert.equal(weeks[0].saves, saves);
+    assert.ok(weeks[0].vouchers >= 1);
+    assert.ok(weeks[0].views >= 4);
+    // Mia saved something last week and again this week: she is returning.
+    assert.ok(weeks[0].returning_people >= 1);
+    assert.ok(weeks[1].active >= 1);
+    assert.ok(weeks[0].people_total >= weeks[1].people_total);
+    assert.ok(weeks[0].companies_verified >= 1);
+
+    // The live check reads the same rows with the service role.
+    const service = await db.transaction(async (tx) => {
+      await tx.exec('set local role service_role');
+      return (await tx.query('select saves from public.beta_weeks(1)')).rows;
+    });
+    assert.deepEqual(service, [{ saves }]);
+  });
 });

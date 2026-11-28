@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 import { bundledImages } from '@/api/photo';
-import type { AdminCompany, AdminReport, Profile, ReportReason, ReportStatus, VerificationStatus } from '@/api/types';
+import type { AdminBetaWeek, AdminCompany, AdminPartnerWeek, AdminWelcome, AdminReport, Profile, ReportReason, ReportStatus, VerificationStatus } from '@/api/types';
 import { termsVersion } from '@/content/legal';
 import { eventImages, type CategoryId, type Deal, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
 import { FEED_POSITION } from '@/lib/upload';
@@ -251,6 +251,110 @@ export function adminCompanyFromRow(row: AdminCompanyRow): AdminCompany {
     createdAt: row.created_at,
     events: Number(row.events ?? 0),
     upcomingEvents: Number(row.upcoming_events ?? 0),
+  };
+}
+
+/** A row of `admin_partner_numbers()`. */
+export type AdminPartnerRow = {
+  organizer_id: string;
+  name: string;
+  contact_name: string | null;
+  email: string | null;
+  phone: string | null;
+  verification_status: VerificationStatus;
+  week_from: string | Date;
+  week_to: string | Date;
+  events_week: number;
+  views_week: number;
+  saves_week: number;
+  vouchers_week: number;
+  saves_prev_week: number;
+  vouchers_prev_week: number;
+  saves_total: number;
+  vouchers_total: number;
+};
+
+/** "YYYY-MM-DD" from a Postgres date (a string from PostgREST). */
+const day = (value: string | Date) => (typeof value === 'string' ? value.slice(0, 10) : value.toISOString().slice(0, 10));
+
+export function adminPartnerFromRow(row: AdminPartnerRow): AdminPartnerWeek {
+  const n = (value: number | null | undefined) => Number(value ?? 0);
+  return {
+    organizerId: row.organizer_id,
+    name: row.name,
+    contactName: row.contact_name || undefined,
+    email: row.email || undefined,
+    phone: row.phone || undefined,
+    status: row.verification_status,
+    weekFrom: day(row.week_from),
+    weekTo: day(row.week_to),
+    eventsWeek: n(row.events_week),
+    viewsWeek: n(row.views_week),
+    savesWeek: n(row.saves_week),
+    vouchersWeek: n(row.vouchers_week),
+    savesPrevWeek: n(row.saves_prev_week),
+    vouchersPrevWeek: n(row.vouchers_prev_week),
+    savesTotal: n(row.saves_total),
+    vouchersTotal: n(row.vouchers_total),
+  };
+}
+
+/** A row of `admin_company_welcome()`. */
+export type AdminWelcomeRow = {
+  event_id: string;
+  title: string;
+  starts_on: string | Date;
+  start_time: string;
+  deal_title: string | null;
+  deal_code: string | null;
+  deal_terms: string | null;
+};
+
+export function adminWelcomeFromRow(row: AdminWelcomeRow): AdminWelcome {
+  return {
+    eventId: row.event_id,
+    title: row.title,
+    date: day(row.starts_on),
+    start: String(row.start_time ?? '').slice(0, 5),
+    dealTitle: row.deal_title || undefined,
+    dealCode: row.deal_code || undefined,
+    dealTerms: row.deal_terms || undefined,
+  };
+}
+
+/** A row of `admin_beta_weeks()`. */
+export type AdminBetaRow = {
+  week_from: string | Date;
+  week_to: string | Date;
+  people_new: number;
+  people_total: number;
+  active: number;
+  returning_people: number;
+  saves: number;
+  vouchers: number;
+  views: number;
+  events: number;
+  organizers_active: number;
+  companies_verified: number;
+  waitlist: number;
+};
+
+export function adminBetaFromRow(row: AdminBetaRow): AdminBetaWeek {
+  const n = (value: number | null | undefined) => Number(value ?? 0);
+  return {
+    weekFrom: day(row.week_from),
+    weekTo: day(row.week_to),
+    peopleNew: n(row.people_new),
+    peopleTotal: n(row.people_total),
+    active: n(row.active),
+    returning: n(row.returning_people),
+    saves: n(row.saves),
+    vouchers: n(row.vouchers),
+    views: n(row.views),
+    events: n(row.events),
+    organizersActive: n(row.organizers_active),
+    companiesVerified: n(row.companies_verified),
+    waitlist: n(row.waitlist),
   };
 }
 
