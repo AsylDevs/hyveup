@@ -117,6 +117,25 @@ ROUNDUPS = {
              'die eine Idee mit Glühwein', 'Eintritt frei', True),
         ],
     },
+    # Roundup #6 (post 15 of marketing/content/december.md), picked early on 28 Nov from the
+    # mvp.de München concert listing (from=120/160) and technoairlines.com (Rote Sonne, 9 Nov).
+    # No start times on the listing except the club night; re-check on Wed 9 Dec.
+    '2026-12-10': {
+        'photo': 'party.jpg',
+        'hook': ['Noch 1 Woche Uni,', 'dann Ferien.', 'Das Wochenende', 'davor: 5 Ideen'],
+        'events': [
+            ('FR 11.12.', 'Sustain!', 'Rote Sonne · Maximiliansplatz',
+             'ab 23 Uhr · Techno mit QZB & GEST', 'Tickets online', False),
+            ('FR 11.12.', 'Megaloh, Umse\n& Lakmann', 'Backstage Halle',
+             'Deutschrap · drei an einem Abend', 'ab 50 €', False),
+            ('SA 12.12.', 'Mambo Kurt', 'STROM · Lindwurmstraße',
+             'Party-Hits auf der Heimorgel', 'ab 29 €', False),
+            ('SO 13.12.', 'viko & penglord', 'Ampere · Muffatwerk',
+             '"Aquarium"-Tour 2026', 'ab 38 €', False),
+            ('SO 13.12.', 'Krampuslauf', 'Frauenplatz bis Altes Rathaus',
+             '15 Uhr · über 300 Krampusse & Perchten', '0 €', True),
+        ],
+    },
     # Format D ("München-Hacks für Studis"), post 5 of the content plan. Same cards; its own
     # file name and save line. Facts checked 3 Nov on muenchen.de, re-checked 15 Nov (Eisbach card
     # softened: the wave's autumn 2026 status could not be confirmed).

@@ -3,6 +3,27 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-28 (growth run, manual fire 09:38, Saturday)
+
+- Started by hand by the owner (the scheduled run hit the usage limit), at the same moment as the
+  product run and the end-of-week sprint, so this run stayed in `marketing/` and `docs/` and
+  merged origin/nightly before pushing. PR #35 was already merged into `main` at 08:52.
+- Replies: none from any organizer in the log (Gmail searched for their addresses and domains
+  from 28 Nov).
+- Chose: Roundup #6 for Thu 10 Dec, the next Reel without a render (the plan had it for Wed 9
+  Dec). Picking it now, like #5 last night, means a Reel is ready for the third Advent weekend
+  even if runs are missed; Wednesday only re-checks.
+- What changed: "Noch 1 Woche Uni, dann Ferien. Das Wochenende davor: 5 Ideen": Sustain! (Rote
+  Sonne, Fr ab 23 Uhr, the club from outreach round 3), Megaloh, Umse & Lakmann (Backstage
+  Halle, Fr, ab 50 €), Mambo Kurt (STROM, Sa, ab 29 €), viko & penglord (Ampere, So, ab 38 €),
+  Krampuslauf (So 15 Uhr, free). From the mvp.de concert listing; rendered (21 s, frames looked
+  at), queued for Thu 10 Dec 18:00 with a hold listing the re-checks and four swaps. Social tests
+  18/18.
+- Decided myself: the Krampuslauf also appears on post 13 (Sun 6 Dec) as a preview; kept as this
+  weekend's free card. Left out the 80–100 € arena shows and the Ü30 party.
+- Next: Wed 2 Dec re-check Roundup #5; Fri 4 Dec post 13; Wed 9 Dec Roundup #6.
+- Owner: nothing new; outreach stays paused until the hyveup.de mailbox is set up (Wed 2 Dec).
+
 ## 2026-11-28 (nightly product run, Saturday; started ~00:55, resumed 04:30)
 
 - Saturday, so a bigger item. The 00:55 growth run had merged PR #34; it and this run worked side
