@@ -3,6 +3,55 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-28 (end-of-week sprint, manual fire 09:38, Saturday)
+
+- Fired by hand at 09:38 with a note from the owner: about 1.5 hours, and the nightly and growth
+  runs started at the same moment on `nightly`, so a growth item away from app code. This run
+  stayed in `marketing/beta/` and `docs/`.
+- Chose: the quiet beta kit (Phase 2, 7 Jan – 9 Feb). Outreach (the Phase 1 bottleneck) is ready
+  for 40 organizers and waits for the hyveup.de mailbox, the next Reels are planned by the growth
+  run, and nothing for the beta existed yet, though it starts in six weeks with the Christmas
+  break in between.
+- What changed: `marketing/beta/` with the run sheet (Mon 4 Jan to the checkpoint Fri 5 Feb, who
+  does what each week), what must be ready by 7 Jan, all announcement texts (waitlist e-mail for
+  guests and organizers, Reel script and caption, stories, Telegram, partner heads-up and share
+  kit, WhatsApp to friends, Fachschaft blurb, store text), the 10 feedback calls (recruiting,
+  call guide with the Sean Ellis question, notes sheet, review ask, survey), a weekly scorecard
+  SQL against the beta targets and a waitlist export with each person's unsubscribe link.
+  Roadmap: new item with five steps for December and January.
+- Checks: both SQL files run on the test database (PGlite with all migrations and the seed) with
+  sample people, likes, vouchers, a verified company with two events, views and a waitlist: team
+  accounts left out, returning people counted, unconfirmed waitlist entries left out. Every
+  promise in the texts checked against the outreach kit ("kostenlos bis mindestens Ende 2027" for
+  founding partners), the waitlist consent ("zum Start und zur Beta, sonst nichts") and the app
+  (Profil → "Feedback senden" already exists). No app code changed.
+- Decided myself (overrule if you like): the waitlist gets two e-mails only (beta 11 Jan, launch
+  12 Apr); sending through Brevo's API by a run (way A) unless the list is over 300; no incentive
+  for calls, no review campaign, no January launch party, calls not recorded.
+- Next for the 01:57 run: unchanged; the beta mail sender is a December product step.
+- Owner: nothing new now. Before 7 Jan: the two store links; on 11 Jan say "send beta mail".
+
+## 2026-11-28 (growth run, manual fire 09:38, Saturday)
+
+- Started by hand by the owner (the scheduled run hit the usage limit), at the same moment as the
+  product run and the end-of-week sprint, so this run stayed in `marketing/` and `docs/` and
+  merged origin/nightly before pushing. PR #35 was already merged into `main` at 08:52.
+- Replies: none from any organizer in the log (Gmail searched for their addresses and domains
+  from 28 Nov).
+- Chose: Roundup #6 for Thu 10 Dec, the next Reel without a render (the plan had it for Wed 9
+  Dec). Picking it now, like #5 last night, means a Reel is ready for the third Advent weekend
+  even if runs are missed; Wednesday only re-checks.
+- What changed: "Noch 1 Woche Uni, dann Ferien. Das Wochenende davor: 5 Ideen": Sustain! (Rote
+  Sonne, Fr ab 23 Uhr, the club from outreach round 3), Megaloh, Umse & Lakmann (Backstage
+  Halle, Fr, ab 50 €), Mambo Kurt (STROM, Sa, ab 29 €), viko & penglord (Ampere, So, ab 38 €),
+  Krampuslauf (So 15 Uhr, free). From the mvp.de concert listing; rendered (21 s, frames looked
+  at), queued for Thu 10 Dec 18:00 with a hold listing the re-checks and four swaps. Social tests
+  18/18.
+- Decided myself: the Krampuslauf also appears on post 13 (Sun 6 Dec) as a preview; kept as this
+  weekend's free card. Left out the 80–100 € arena shows and the Ü30 party.
+- Next: Wed 2 Dec re-check Roundup #5; Fri 4 Dec post 13; Wed 9 Dec Roundup #6.
+- Owner: nothing new; outreach stays paused until the hyveup.de mailbox is set up (Wed 2 Dec).
+
 ## 2026-11-28 (nightly product run, Saturday; started ~00:55, resumed 04:30)
 
 - Saturday, so a bigger item. The 00:55 growth run had merged PR #34; it and this run worked side
