@@ -1,11 +1,11 @@
 # Runde 5: der Rest von Liste 2, fertig zum Senden
 
 Stand: 28.11.2026 (growth run). Die zweite Hälfte von `organizers-2.md`, für den Fall, dass bis
-Fr 4.12. weniger als 8 Partner "Ja" gesagt haben (bisher: 0 Antworten). **Gesendet wird nichts,
-bis der Owner das neue hyveup.de-Postfach als Absender freigibt** (siehe `restart.md`). Regeln wie
+Fr 4.12. weniger als 8 Partner "Ja" gesagt haben (bisher: 0 Antworten). Absender ist **partner@hyveup.de** (steht seit 28.11.). **Gesendet wird erst,
+wenn der Owner die Outreach im Prompt des Growth-Runs wieder freigibt** (siehe `restart.md`). Regeln wie
 immer: max. 6 Mails am Tag, ein Empfänger pro Mail, kein CC/BCC, Klartext, Links ausgeschrieben,
 niemand, der Nein gesagt hat oder schon eine Erstmail bekam. Signatur aus `restart.md` §1
-(`[adresse]` = das neue Postfach), One-Pager mit `render.py --sender [adresse]` als Anhang.
+(Absender partner@hyveup.de), One-Pager `one-pager.pdf` (nennt partner@hyveup.de) als Anhang.
 
 ## Sendeplan
 
@@ -62,7 +62,7 @@ Passt das für euch?
 
 Liebe Grüße
 Assylbek
-hyve up · [adresse]
+hyve up · partner@hyveup.de
 https://hyveup.de
 
 ---
@@ -164,7 +164,7 @@ https://hyveup.de/willkommen#veranstalter
 
 Liebe Grüße
 Assylbek
-hyve up · [adresse]
+hyve up · partner@hyveup.de
 https://hyveup.de
 
 ---
@@ -196,7 +196,7 @@ seht ihr genau, was es bringt. Alles Weitere: https://hyveup.de/willkommen#veran
 
 Liebe Grüße
 Assylbek
-hyve up · [adresse]
+hyve up · partner@hyveup.de
 https://hyveup.de
 
 ---
