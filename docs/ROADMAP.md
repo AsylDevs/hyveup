@@ -653,7 +653,10 @@ posted or sent to third parties by the nightly runs.
       the order for the first three sending days (Do 3.12.–Mo 7.12., max. 6 a day, both TUM
       Fachschaften left out), and every dated sentence re-checked: STROM now names Extrabreit
       (5.12.) and Mambo Kurt (12.12.), Rote Sonne and ISARNOISE without a date, ArtSpace moved to
-      Zentnerstraße 5. (2026-11-27) Next: on the first sending day, re-check round 4's dates.
+      Zentnerstraße 5. (2026-11-27) Round 4 re-checked for sending 7–9 Dec (2026-11-28, `restart.md`
+      §4): new paragraphs for Substanz (next quiz 6 Jan), Bake This (holiday show nearly sold out),
+      Sing Circle (hello@singcircle.de from their site) and Köşk; Vereinsheim 14.12., Medium Rare
+      15.12. (Am Einlaß 2A) and ambioSonics 14.12./11.1. confirmed; tu film (TUM) left out.
   - [x] The direct sign-up link in the outreach kit (2026-11-27, evening growth run): one line
         with https://hyveup.de/veranstalter before the greeting of every first mail and in the
         Gmail-to-mailbox follow-up, the one-pager's footer names it, and

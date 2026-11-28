@@ -72,7 +72,8 @@ nachsehen (die Nachtläufe lesen sie mit und melden sie im Bericht).
 |---|---|
 | Tag 1 (Do 3.12.) | Nachfassen: Silberfabrik · Entkorkte Kunst · Kongressbar · Palais · Backstage · Erstkontakt: Link & Bikini |
 | Tag 2 (Fr 4.12.) | Erstkontakt: ArtSpace · STROM · ISARNOISE (DM oder Mail) · Rote Sonne · Fachschaft Medizin LMU |
-| Tag 3 (Mo 7.12.) | Erstkontakt: Neuraum · Harry Klein · dann Runde 4 (`round-4.md`) ab The Shamrock |
+| Tag 3 (Mo 7.12.) | Erstkontakt: Neuraum · Harry Klein · dann Runde 4 (`round-4.md`) ab The Shamrock (Abschnitt 4) |
+| Tag 4–5 (Di 8.12., Mi 9.12.) | Rest von Runde 4 (ohne tu film), Texte wie in Abschnitt 4 |
 
 Warum so: die fünf Nachfass-Mails sind seit 25.11. fällig und werden mit jedem Tag schwächer;
 Workshops und kleine Clubs entscheiden schnell; Neuraum und Harry Klein sind große Clubs und kommen
@@ -140,6 +141,64 @@ ausverkauft und ist dann vorbei: nicht nennen.
 **Harry Klein** (`round-3.md` Nr. 6): Kein Termin aus der Cloud prüfbar. Den Platzhalter
 "[Nacht am Datum …] wäre dafür perfekt." **streichen**, wenn auf ra.co keine Dezember-Nacht zu
 sehen ist; der Absatz funktioniert auch ohne.
+
+## 4. Runde 4: Sätze mit Datum, neu geprüft am 28.11.
+
+Runde 4 beginnt an Tag 3 (Mo 7.12.) nach Neuraum und Harry Klein. Bei max. 6 Mails am Tag gehen
+ihre 13 Nachrichten am **Mo 7.12. (4), Di 8.12. (6) und Mi 9.12. (3)** raus, in der Reihenfolge
+der Tabelle in `round-4.md`. Geprüft für diese Sendetage:
+
+| Nr. | Organizer | Stand 28.11. | Was tun |
+|---|---|---|---|
+| 1 | The Shamrock | Wochenprogramm (Website, 16.11.) | Text kann bleiben |
+| 2 | Substanz | Quiz am 2.12. vorbei; nächste Termine **Mi 6.1.** und Mi 20.1.2027, 20 Uhr | Absatz unten |
+| 3 | Vereinsheim | Blickpunkt Spot **Mo 14.12.** bestätigt (19:30), danach Mo 28.12. und Mo 4.1. | Text kann bleiben |
+| 4 | Bake This | Holiday Show **Di 8.12.** fast ausverkauft (yesticket: Warteliste), danach kein Termin sichtbar | Absatz unten, ohne Datum |
+| 5 | Medium Rare | Open Mic **Di 15.12.**, 20 Uhr, wöchentlich dienstags, Buena Vista Bar, **Am Einlaß 2A** | Text kann bleiben, diese Adresse |
+| 6 | Sing Circle | **10.12.** im LEGAL Club bestätigt; Adresse auf der eigenen Website: **hello@singcircle.de** | bis Di 8.12. so senden, danach Absatz unten |
+| 7 | Campus Runners | Instagram-DM, Zeiten dort prüfen | unverändert |
+| 8 | Glockenbachwerkstatt | ambioSonics **Mo 14.12.** und **Mo 11.1.**, 20:30, Eintritt frei, bestätigt | Text kann bleiben |
+| 9 | Köşk | Teesalons laufen nur bis 15.12. | Absatz unten |
+| 10 | Montuno Club | sonntags, Ort auf montuno.club prüfen | unverändert |
+| 11–13 | StuVe HM · Fachschaft Jura LMU · ESN MESA | ohne Datum (Januar, Sommersemester) | Text kann bleiben |
+| 14 | **tu film** | studentische Gruppe der TUM | **raus**, bis der Owner TUM wieder freigibt (wie MPI und BGU) |
+
+**Substanz** (`round-4.md` Nr. 2), zweiter Absatz neu:
+
+```
+Ich habe gesehen, dass Ihr Pub-Quiz am 6. Januar wieder losgeht, und würde es gern auf hyve up
+zeigen, kostenlos. Ein Quizabend unter der Woche ist genau das, was Studis suchen, die mit
+Freunden raus wollen, aber nicht in den Club.
+```
+
+**Bake This** (`round-4.md` Nr. 4), zweiter Absatz neu (die Holiday Show ist am Sendetag fast
+ausverkauft oder vorbei):
+
+```
+First, congratulations on 15 years, and on a holiday show that sold so well! Your English improv
+nights are exactly what our users look for, many of them international students who want
+something in English. Can we list your next shows for free?
+```
+
+**Sing Circle** (`round-4.md` Nr. 6), nur wenn die Mail nach Di 8.12. rausgeht, zweiter Absatz neu:
+
+```
+Ein Klavier-Singalong ist genau das, was auf den üblichen Event-Seiten fehlt. Eure nächsten Abende
+würde ich gern auf hyve up zeigen, für Leute, die gern singen, aber nicht in einen Chor wollen.
+```
+
+**Köşk** (`round-4.md` Nr. 9), Satz zu den Teesalons neu:
+
+```
+Eure Teesalons am Dienstag sind genau das, was Studis suchen, die mal etwas anderes als Club
+wollen, und schön, dass es im Schlachthofviertel weitergeht. Dürfen wir eure nächsten Abende,
+auch im neuen Jahr, kostenlos auf die Karte setzen?
+```
+
+Quellen (gelesen 28.11.2026): in-muenchen.de (Substanzielles Pub-Quiz; Blickpunkt Spot im
+Vereinsheim; Bake This Holiday Show; ambioSonics Glockenbachwerkstatt 2026/2027), yesticket.org
+(Holiday Musical Improv Show 08.12.26), meetup.com/medium-rare-english-comedy-club,
+singcircle-website.pages.dev (singcircle.de).
 
 ## Quellen (gelesen 27.11.2026)
 

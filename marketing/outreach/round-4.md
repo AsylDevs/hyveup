@@ -1,5 +1,9 @@
 # Runde 4: Liste 2, die ersten zehn plus vier Studigruppen, fertig zum Senden
 
+> **Stand 28.11.:** Senden erst ab Mo 7.12. mit der neuen Adresse. Neue Absätze für Substanz,
+> Bake This, Sing Circle und Köşk und die geprüften Termine stehen in `restart.md` Abschnitt 4;
+> **tu film** (TUM) fällt vorerst raus.
+
 Stand: 16.11.2026 (growth run). Für den Owner: **nichts davon ist verschickt.** Runde 4 nach
 `first-10.md`, `next-10.md` und `round-3.md`, aus der zweiten Liste (`organizers-2.md`).
 Vorschlag: **Mo 30.11. bis Fr 4.12.**, nach dem Checkpoint am 30.11. Wenn bis dahin schon fünf
