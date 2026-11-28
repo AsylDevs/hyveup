@@ -32,6 +32,7 @@ the owner needs to do.
   mailbox exists.
 - Owner: nothing now. After the merge you can try Actions → Beta mail → `preview` (safe, sends
   nothing); before 11 Jan run `test` once to see both e-mails in your inbox.
+
 ## 2026-11-28 (growth run, manual fire 10:01, Saturday)
 
 - Started by hand at 10:01 together with a product run; that run works on `nightly`, so this run
