@@ -32,6 +32,28 @@ the owner needs to do.
   mailbox exists.
 - Owner: nothing now. After the merge you can try Actions → Beta mail → `preview` (safe, sends
   nothing); before 11 Jan run `test` once to see both e-mails in your inbox.
+## 2026-11-28 (growth run, manual fire 10:01, Saturday)
+
+- Started by hand at 10:01 together with a product run; that run works on `nightly`, so this run
+  stayed in `marketing/` and `docs/` and merged origin/nightly before pushing. PR #36 (the 09:38
+  runs) was merged into `main` at 10:01.
+- Replies: none from any organizer in the log (Gmail searched for their addresses and domains
+  from 28 Nov).
+- Chose: Roundup #7 for Thu 17 Dec, the last Thursday Reel before Christmas and the next one
+  without a render (the plan had it for Wed 16 Dec). With it, every Thursday until the holidays
+  has a ready Reel even if runs are missed; the Wednesdays only re-check.
+- What changed: "Letzte Chance vor Weihnachten: 5 Events am Wochenende": Killerpilze (Backstage
+  Werk, Fr, ab 43 €), Blackout Problems' year-end show (Muffathalle, Sa, ab 39 €), Danger Dan
+  (Zenith, Sa, ab 66 €), Pink Christmas's last day (Stephansplatz, So 14–22 Uhr), Tollwood's last
+  weekend (free). From the mvp.de concert listing and muenchen.de; rendered (21 s, frames looked
+  at), queued for Thu 17 Dec 18:00 with a hold listing the re-checks and four swaps. Social tests
+  18/18.
+- Decided myself: the Pink Christmas card shows its hours, not "free" (muenchen.de doesn't say
+  entry is free); left out Night of the Proms and ACCEPT (70 €+, older audience) and the church
+  concerts.
+- Next: Wed 2 Dec re-check Roundup #5; Fri 4 Dec post 13; Wed 9 Dec Roundup #6; Wed 16 Dec
+  Roundup #7; Fri 18 Dec post 18 (holiday ideas).
+- Owner: nothing new; outreach stays paused until the hyveup.de mailbox is set up.
 
 ## 2026-11-28 (nightly product run, manual fire 09:38, Saturday)
 
