@@ -273,8 +273,10 @@ export type AdminReport = {
   id: string;
   target: 'event' | 'organizer';
   targetId: string;
-  /** The event's title or the organizer's name; "(gelöscht)" once it is gone. */
+  /** The event's title or the organizer's name (a removed event keeps its title; otherwise "(gelöscht)" once it is gone). */
   targetName: string;
+  /** The reported event or organizer no longer exists. */
+  targetGone: boolean;
   reason: ReportReason;
   details?: string;
   status: ReportStatus;
@@ -296,6 +298,11 @@ export interface AdminApi {
   reports(open: boolean): Promise<AdminReport[]>;
   /** Decides a report: resolved (removed or changed), rejected (stays) or open again. */
   setReportStatus(id: string, status: ReportStatus): Promise<void>;
+  /**
+   * Takes a reported event down: deletes it with its photos, deal and vouchers and marks every
+   * open report on it as resolved ("Entfernt").
+   */
+  removeEvent(eventId: string): Promise<void>;
 }
 
 export type Backend = {

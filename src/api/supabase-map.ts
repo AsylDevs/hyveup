@@ -260,6 +260,8 @@ export type AdminReportRow = {
   target_type: 'event' | 'organizer';
   target_id: string;
   target_name: string;
+  /** Missing before migration 20261128100000. */
+  target_gone?: boolean | null;
   reason: ReportReason;
   details: string | null;
   status: ReportStatus;
@@ -275,6 +277,7 @@ export function adminReportFromRow(row: AdminReportRow): AdminReport {
     target: row.target_type,
     targetId: row.target_id,
     targetName: row.target_name,
+    targetGone: row.target_gone ?? row.target_name === '(gelöscht)',
     reason: row.reason,
     details: row.details || undefined,
     status: row.status,

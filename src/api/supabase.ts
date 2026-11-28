@@ -763,6 +763,13 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
       async setReportStatus(id, status) {
         await adminRpc('admin_set_report_status', { p_report: id, p_status: status });
       },
+
+      async removeEvent(eventId) {
+        const urls = (await adminRpc<(string | { url: string })[] | null>('admin_remove_event', { p_event: eventId })) ?? [];
+        // The rows went with the event; the uploaded files are removed through the Storage API
+        // (the team may delete event media of every account).
+        await removeFiles(uploadedPaths(urls.map((u) => (typeof u === 'string' ? u : u.url))));
+      },
     },
 
     errors: {

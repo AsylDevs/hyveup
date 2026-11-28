@@ -54,6 +54,8 @@ type MockData = {
   views: Record<string, string[]>;
   /** Verification set in "Verwaltung", by organizer id (companies that signed up start pending). */
   verification: Record<string, VerificationStatus>;
+  /** Sample events the team removed in "Verwaltung" (the samples themselves are not saved). */
+  removedSamples: string[];
 };
 
 /** A report as the mock keeps it (id, status and updatedAt are missing in reports saved before "Verwaltung"). */
@@ -61,6 +63,8 @@ type MockReport = ReportInput & {
   reporterId: string;
   createdAt: string;
   rid?: string;
+  /** The event's title when the team removed it. */
+  targetName?: string;
   /** The reporter's name and e-mail address when they reported (the demo user's address changes with each login). */
   reporterName?: string;
   reporterEmail?: string;
@@ -80,7 +84,7 @@ const WEEK_MS = 7 * 24 * 3600 * 1000;
 /** A time stamp from the last 7 days (an unknown one, e.g. a like saved before stamps existed, is not). */
 const withinWeek = (iso: string | undefined) => !!iso && Date.now() - Date.parse(iso) < WEEK_MS;
 
-const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, likedAt: {}, claims: {}, reports: [], hidden: {}, logos: {}, views: {}, verification: {} });
+const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, likedAt: {}, claims: {}, reports: [], hidden: {}, logos: {}, views: {}, verification: {}, removedSamples: [] });
 
 /** The demo accounts' pictures that ship with the app. */
 const DEMO_PHOTOS: Record<string, string> = { 'demo-emma': 'bundled:avatar-emma', 'demo-n-club': 'bundled:club-n' };
@@ -227,7 +231,10 @@ export function createMockBackend(): Backend {
 
   const allOrganizers = (data: MockData) => [...seedOrganizers, ...data.organizers];
   // The sample events always lie in the coming days (their January 2025 dates come from the design).
-  const allEvents = (data: MockData) => [...data.events, ...rebaseSamples(seedEvents)];
+  const allEvents = (data: MockData) => {
+    const removed = new Set(data.removedSamples);
+    return [...data.events, ...rebaseSamples(seedEvents).filter((e) => !removed.has(e.id))];
+  };
 
   /** An event the signed-in person created (only those can be changed), or a German error. */
   function ownEvent(data: MockData, profile: Profile, id: string): HyveEvent {
@@ -708,7 +715,8 @@ export function createMockBackend(): Backend {
               id: r.rid ?? '',
               target: r.target,
               targetId: r.id,
-              targetName: name ?? '(gelöscht)',
+              targetName: name ?? r.targetName ?? '(gelöscht)',
+              targetGone: !name,
               reason: r.reason,
               details: r.details,
               status: r.status ?? 'open',
@@ -736,6 +744,26 @@ export function createMockBackend(): Backend {
           throw new ApiError(REOPEN_TAKEN, 'not_allowed');
         }
         await save({ ...data, reports: data.reports.map((r) => (r === report ? { ...r, status, updatedAt: new Date().toISOString() } : r)) });
+      },
+
+      async removeEvent(eventId) {
+        const data = await requireAdmin();
+        const event = allEvents(data).find((e) => e.id === eventId);
+        if (!event) throw new ApiError('Das gibt es nicht mehr. Bitte lade die Liste neu.', 'not_allowed');
+        const now = new Date().toISOString();
+        const sample = !data.events.some((e) => e.id === eventId);
+        await save({
+          ...data,
+          events: data.events.filter((e) => e.id !== eventId),
+          removedSamples: sample ? [...data.removedSamples, eventId] : data.removedSamples,
+          claims: withoutEvent(data.claims, eventId),
+          likes: Object.fromEntries(Object.entries(data.likes).map(([account, ids]) => [account, ids.filter((x) => x !== eventId)])),
+          reports: data.reports.map((r) =>
+            r.target === 'event' && r.id === eventId
+              ? { ...r, targetName: event.title, ...((r.status ?? 'open') === 'open' ? { status: 'resolved' as const, updatedAt: now } : {}) }
+              : r,
+          ),
+        });
       },
     },
 

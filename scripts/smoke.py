@@ -740,6 +740,24 @@ async def flow_admin(pg, base):
     reports = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend')).reports")
     assert reports[0]['status'] == 'rejected', f'report not decided: {reports}'
 
+    # Reopened, the report is decided again by taking the event down.
+    await pg.get_by_role('button', name='Wieder öffnen', exact=True).click()
+    await expect_text(pg, 'Noch keine entschiedenen Meldungen.')
+    await pg.get_by_role('button', name='Offen', exact=True).click()
+    await pg.get_by_role('button', name='Event löschen', exact=True).click()
+    await expect_text(pg, 'wirklich löschen?')
+    await axe_check(pg, 'Verwaltung, Event löschen')
+    await shot(pg, 'admin-remove-event')
+    await pg.get_by_role('button', name='Endgültig löschen', exact=True).click()
+    await expect_text(pg, 'Keine offenen Meldungen.')
+    await pg.get_by_role('button', name='Entschieden', exact=True).click()
+    await expect_text(pg, 'The Party (gelöscht)')
+    await expect_text(pg, 'Person informieren (E-Mail)')
+    assert await pg.locator('text=Wieder öffnen >> visible=true').count() == 0, 'a removed event can be reopened'
+    data = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend'))")
+    assert 'the-party' in data['removedSamples'], f'event not removed: {data.get("removedSamples")}'
+    assert data['reports'][0]['status'] == 'resolved', f'report not resolved: {data["reports"]}'
+
     await pg.get_by_role('button', name='Zahlen', exact=True).click()
     await expect_text(pg, 'Echte kommende Events')
     await expect_text(pg, 'Offene Meldungen')
@@ -1170,7 +1188,7 @@ FLOWS_ALL = [
     ('report an event and an organizer, hide and block, saved with the account, undo in Profil', flow_report),
     ('user sign-up', flow_user_signup),
     ('company sign-up', flow_company_signup),
-    ('Verwaltung: the team verifies a company and decides a report', flow_admin),
+    ('Verwaltung: the team verifies a company, decides a report and takes an event down', flow_admin),
     ('password reset', flow_password_reset),
     ('company demo login (info@club-n.de)', flow_company_demo),
     ('profile picture and company logo', flow_profile_photo),

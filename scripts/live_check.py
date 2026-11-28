@@ -73,6 +73,7 @@ FUNCTIONS = {
     'admin_set_verification': {'p_organizer': '00000000-0000-0000-0000-000000000000', 'p_status': 'pending'},
     'admin_reports': {'p_open': True},
     'admin_set_report_status': {'p_report': '00000000-0000-0000-0000-000000000000', 'p_status': 'open'},
+    'admin_remove_event': {'p_event': '00000000-0000-0000-0000-000000000000'},
     # Open to visitors, but an empty message is dropped before anything is saved.
     'report_client_error': {'p_message': ''},
     # Open to visitors, but an unknown event is ignored, so nothing is counted.

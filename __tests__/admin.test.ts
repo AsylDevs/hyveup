@@ -133,20 +133,49 @@ describe('Verwaltung on the mock', () => {
     await expect(api.admin.setReportStatus(open[0].id, 'open')).rejects.toThrow(REOPEN_TAKEN);
     expect(await api.admin.reports(true)).toHaveLength(2);
   });
+
+  it('takes a reported event down', async () => {
+    const api = createMockBackend();
+    const sample = events[0];
+    await api.auth.signIn('emma@example.com', 'secret');
+    await api.likes.set(sample.id, true);
+    await api.reports.send({ target: 'event', id: sample.id, reason: 'scam' });
+    await expect(api.admin.removeEvent(sample.id)).rejects.toThrow(ADMIN_ONLY);
+    await api.auth.signOut();
+
+    await api.auth.signIn('team@hyveup.de', 'secret');
+    const [report] = await api.admin.reports(true);
+    expect(report.targetGone).toBe(false);
+    await api.admin.removeEvent(sample.id);
+    expect(await api.events.get(sample.id)).toBeNull();
+    expect((await api.events.list()).some((e) => e.id === sample.id)).toBe(false);
+    expect(await api.admin.reports(true)).toHaveLength(0);
+    expect((await api.admin.reports(false))[0]).toMatchObject({ id: report.id, status: 'resolved', targetName: sample.title, targetGone: true });
+    await expect(api.admin.removeEvent(sample.id)).rejects.toBeInstanceOf(ApiError);
+  });
 });
 
 describe('Verwaltung on Supabase', () => {
   type Answer = { data: unknown; error: unknown };
   function client(answers: Record<string, Answer>) {
     const calls: unknown[][] = [];
+    const removed: [string, string[]][] = [];
     const fake = {
       rpc: async (name: string, params: unknown) => {
         calls.push([name, params]);
         return answers[name] ?? { data: null, error: null };
       },
       auth: { getSession: async () => ({ data: { session: { user: { id: 'u1', email: 'asylbekbug@gmail.com' } } }, error: null }) },
+      storage: {
+        from: (bucket: string) => ({
+          remove: async (paths: string[]) => {
+            removed.push([bucket, paths]);
+            return { data: [], error: null };
+          },
+        }),
+      },
     };
-    return { api: createSupabaseBackend('https://abc.supabase.co', 'key', fake as unknown as SupabaseClient), calls };
+    return { api: createSupabaseBackend('https://abc.supabase.co', 'key', fake as unknown as SupabaseClient), calls, removed };
   }
 
   it('maps the rows and the refusals', async () => {
@@ -192,6 +221,21 @@ describe('Verwaltung on Supabase', () => {
     await api.admin.setVerification('o1', 'verified');
     expect(calls).toContainEqual(['admin_set_verification', { p_organizer: 'o1', p_status: 'verified' }]);
     expect(calls).toContainEqual(['admin_reports', { p_open: true }]);
+  });
+
+  it('removes the files of a taken-down event', async () => {
+    const { api, calls, removed } = client({
+      admin_remove_event: { data: ['u1/cover.jpg', 'https://example.com/x.jpg', 'u1/feed.mp4'], error: null },
+      admin_reports: {
+        data: [{ id: 'r1', target_type: 'event', target_id: 'e1', target_name: 'Fake', target_gone: true, reason: 'scam', details: null, status: 'resolved', reporter_name: null, reporter_email: null, created_at: 'x', updated_at: 'x' }],
+        error: null,
+      },
+    });
+    await api.admin.removeEvent('e1');
+    expect(calls).toContainEqual(['admin_remove_event', { p_event: 'e1' }]);
+    // Only uploaded files; a remote link is not ours to delete.
+    expect(removed).toEqual([['event-media', ['u1/cover.jpg', 'u1/feed.mp4']]]);
+    expect((await api.admin.reports(false))[0]).toMatchObject({ targetName: 'Fake', targetGone: true });
   });
 });
 

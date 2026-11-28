@@ -1372,6 +1372,41 @@ describe('Verwaltung (admins)', () => {
     await call(admin, 'select public.admin_set_report_status($1, $2)', [event.id, 'open']);
   });
 
+  it('takes a reported event down with its files', async () => {
+    const eventId = await createEvent(mia, { title: 'Fake-Party' });
+    const file = `${mia}/fake-party.jpg`;
+    await as(mia, 'insert into storage.objects (bucket_id, name) values ($1, $2)', ['event-media', file]);
+    await as(mia, 'insert into public.event_media (event_id, url, position) values ($1, $2, 0)', [eventId, file]);
+    await as(admin, 'select public.report_content($1, $2, $3, $4)', ['event', eventId, 'scam', null]);
+    await as(bar, 'select public.report_content($1, $2, $3, $4)', ['event', eventId, 'misleading', null]);
+
+    // Nobody but the team, and an unknown event is an error.
+    for (const user of [null, mia, bar, unconfirmed]) {
+      await fails(as(user, 'select * from public.admin_remove_event($1)', [eventId]), PERMISSION_DENIED);
+    }
+    await fails(as(admin, 'select * from public.admin_remove_event($1)', ['00000000-0000-0000-0000-000000000000']), NO_DATA_FOUND);
+    // Other people can't delete Mia's file.
+    assert.equal(await affected(bar, 'delete from storage.objects where name = $1', [file]), 0);
+
+    const urls = await call(admin, 'select * from public.admin_remove_event($1) as url', [eventId]);
+    assert.deepEqual(urls.map((r) => r.url), [file]);
+    assert.equal((await db.query('select count(*)::int as n from public.events where id = $1', [eventId])).rows[0].n, 0);
+    assert.equal((await db.query('select count(*)::int as n from public.event_media where event_id = $1', [eventId])).rows[0].n, 0);
+    // Both reports are decided and still name the event.
+    const decided = (await call(admin, 'select * from public.admin_reports(false)')).filter((r) => r.target_id === eventId);
+    assert.equal(decided.length, 2);
+    assert.ok(decided.every((r) => r.status === 'resolved' && r.target_name === 'Fake-Party' && r.target_gone === true));
+    assert.ok(!(await call(admin, 'select target_id from public.admin_reports(true)')).some((r) => r.target_id === eventId));
+    // A live target is not gone.
+    const open = await call(admin, 'select target_id, target_gone from public.admin_reports(true)');
+    assert.ok(open.length && open.every((r) => r.target_gone === false));
+
+    // Then the app removes the file through the Storage API; the team may, the owner's folder or not.
+    assert.equal(await affected(admin, 'delete from storage.objects where name = $1', [file]), 1);
+    await as(mia, 'insert into storage.objects (bucket_id, name) values ($1, $2)', ['avatars', `${mia}/me.jpg`]);
+    assert.equal(await affected(admin, 'delete from storage.objects where name = $1', [`${mia}/me.jpg`]), 0, 'only event media');
+  });
+
   it('counts the numbers', async () => {
     const [{ admin_numbers: n }] = await call(admin, 'select public.admin_numbers()');
     for (const key of ['people', 'people_week', 'companies', 'companies_pending', 'events_upcoming', 'saves_week', 'vouchers_week', 'views_week', 'waitlist', 'reports_open', 'errors_day']) {

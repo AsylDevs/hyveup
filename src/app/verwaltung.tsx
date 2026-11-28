@@ -134,9 +134,10 @@ export default function VerwaltungScreen() {
               <Chip tone="outline" label="Entschieden" active={!openReports} onPress={() => setOpenReports(false)} />
             </View>
             <Text style={styles.hint}>
-              Bitte innerhalb von 24 Stunden entscheiden (Nutzungsbedingungen Abschnitt 7). „Entfernt“: Der Inhalt verstößt gegen die
-              Regeln und wird gelöscht (Event im Supabase-Dashboard löschen). „Bleibt online“: kein Verstoß. Danach die meldende Person
-              informieren.
+              Bitte innerhalb von 24 Stunden entscheiden (Nutzungsbedingungen Abschnitt 7). „Event löschen“: Das Event verstößt gegen die
+              Regeln und wird mit Fotos, Deal und Vouchern gelöscht; alle offenen Meldungen dazu gelten dann als entfernt. Bei
+              Veranstaltern „Entfernt“, sobald die Inhalte geändert oder entfernt sind. „Bleibt online“: kein Verstoß. Danach die meldende
+              Person informieren.
             </Text>
             <State
               loaded={reports}
@@ -145,7 +146,19 @@ export default function VerwaltungScreen() {
               empty={openReports ? 'Keine offenen Meldungen.' : 'Noch keine entschiedenen Meldungen.'}>
               {(list: AdminReport[]) =>
                 list.map((r) => (
-                  <ReportCard key={r.id} report={r} busy={busy === r.id} onStatus={(status) => act(r.id, () => api.admin.setReportStatus(r.id, status))} />
+                  <ReportCard
+                    key={r.id}
+                    report={r}
+                    busy={busy === r.id}
+                    onStatus={(status) => act(r.id, () => api.admin.setReportStatus(r.id, status))}
+                    onRemoveEvent={() =>
+                      act(r.id, async () => {
+                        await api.admin.removeEvent(r.targetId);
+                        // Gone from the map and lists right away, not only after the next refresh.
+                        useApp.setState((s) => ({ events: s.events.filter((e) => e.id !== r.targetId) }));
+                      })
+                    }
+                  />
                 ))
               }
             </State>
@@ -247,8 +260,21 @@ function CompanyCard({ company: c, busy, onStatus }: { company: AdminCompany; bu
   );
 }
 
-function ReportCard({ report: r, busy, onStatus }: { report: AdminReport; busy: boolean; onStatus: (status: ReportStatus) => void }) {
+function ReportCard({
+  report: r,
+  busy,
+  onStatus,
+  onRemoveEvent,
+}: {
+  report: AdminReport;
+  busy: boolean;
+  onStatus: (status: ReportStatus) => void;
+  onRemoveEvent: () => void;
+}) {
   const late = overdue(r);
+  const [confirming, setConfirming] = useState(false);
+  // An open report on an event that still exists is decided by deleting the event.
+  const removable = r.status === 'open' && r.target === 'event' && !r.targetGone;
   const answer = (kind: 'received' | 'resolved' | 'rejected') => {
     const { subject, body } = reportAnswer(r, kind);
     void open(mailto(r.reporterEmail!, subject, body));
@@ -265,9 +291,16 @@ function ReportCard({ report: r, busy, onStatus }: { report: AdminReport; busy: 
         </Text>
         <Pill status={r.status} label={reportStatusLabels[r.status]} />
       </View>
-      <Text style={[styles.cardTitle, styles.titleLink]} role="link" onPress={target} numberOfLines={2}>
-        {r.targetName}
-      </Text>
+      {r.targetGone ? (
+        <Text style={styles.cardTitle} numberOfLines={2}>
+          {r.targetName}
+          {r.targetName !== '(gelöscht)' ? ' (gelöscht)' : ''}
+        </Text>
+      ) : (
+        <Text style={[styles.cardTitle, styles.titleLink]} role="link" onPress={target} numberOfLines={2}>
+          {r.targetName}
+        </Text>
+      )}
       {late ? <Text style={styles.error}>Seit über 24 Stunden offen</Text> : null}
       <Text style={styles.line}>{reasonLabel(r.reason)}</Text>
       {r.details ? <Text style={styles.details}>„{r.details}“</Text> : null}
@@ -275,12 +308,28 @@ function ReportCard({ report: r, busy, onStatus }: { report: AdminReport; busy: 
         Gemeldet von {r.reporterEmail ? `${r.reporterName ?? 'ohne Namen'} (${r.reporterEmail})` : 'einem inzwischen gelöschten Konto'}
       </Text>
       <View style={styles.actions}>
-        {r.status === 'open' ? (
+        {removable && confirming ? (
+          <View style={styles.confirmBox}>
+            <Text style={styles.line}>
+              „{r.targetName}“ wirklich löschen? Fotos, Deal und gesicherte Voucher werden mit gelöscht. Das lässt sich nicht rückgängig
+              machen.
+            </Text>
+            <View style={styles.actions}>
+              <Button compact title="Endgültig löschen" loading={busy} style={styles.deleteButton} onPress={onRemoveEvent} />
+              <Button compact variant="outline" title="Abbrechen" disabled={busy} onPress={() => setConfirming(false)} />
+            </View>
+          </View>
+        ) : removable ? (
+          <>
+            <Button compact title="Event löschen" disabled={busy} onPress={() => setConfirming(true)} />
+            <Button compact variant="outline" title="Bleibt online" disabled={busy} onPress={() => onStatus('rejected')} />
+          </>
+        ) : r.status === 'open' ? (
           <>
             <Button compact title="Entfernt" loading={busy} onPress={() => onStatus('resolved')} />
             <Button compact variant="outline" title="Bleibt online" disabled={busy} onPress={() => onStatus('rejected')} />
           </>
-        ) : (
+        ) : r.targetGone ? null : (
           <Button compact variant="outline" title="Wieder öffnen" disabled={busy} onPress={() => onStatus('open')} />
         )}
       </View>
@@ -315,6 +364,8 @@ const styles = StyleSheet.create({
   link: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.primary, textDecorationLine: 'underline', alignSelf: 'flex-start' },
   titleLink: { color: colors.primary, textDecorationLine: 'underline' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
+  confirmBox: { gap: 4, flexBasis: '100%' },
+  deleteButton: { backgroundColor: '#D92D20' },
   pill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   pillText: { fontFamily: fonts.semibold, fontSize: 12 },
   numberRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 4 },
