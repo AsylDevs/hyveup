@@ -291,6 +291,19 @@ export type AdminPartnerWeek = {
   vouchersTotal: number;
 };
 
+/** What the welcome mail to a new partner names: its next event (or latest) and the deal code. */
+export type AdminWelcome = {
+  eventId: string;
+  title: string;
+  /** "YYYY-MM-DD" */
+  date: string;
+  /** "HH:MM" */
+  start: string;
+  dealTitle?: string;
+  dealCode?: string;
+  dealTerms?: string;
+};
+
 /** One week of the beta scorecard (Monday to Sunday, German time; team accounts left out). */
 export type AdminBetaWeek = {
   weekFrom: string;
@@ -354,6 +367,8 @@ export interface AdminApi {
   partnerNumbers(weeksBack: number): Promise<AdminPartnerWeek[]>;
   /** The beta scorecard for the last `weeks` weeks up to the running one (1–26), newest first. */
   betaWeeks(weeks: number): Promise<AdminBetaWeek[]>;
+  /** The company's next event (or latest) with its deal code, for the welcome mail; null without events. */
+  welcome(organizerId: string): Promise<AdminWelcome | null>;
 }
 
 export type Backend = {

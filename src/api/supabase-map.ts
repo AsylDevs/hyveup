@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 import { bundledImages } from '@/api/photo';
-import type { AdminBetaWeek, AdminCompany, AdminPartnerWeek, AdminReport, Profile, ReportReason, ReportStatus, VerificationStatus } from '@/api/types';
+import type { AdminBetaWeek, AdminCompany, AdminPartnerWeek, AdminWelcome, AdminReport, Profile, ReportReason, ReportStatus, VerificationStatus } from '@/api/types';
 import { termsVersion } from '@/content/legal';
 import { eventImages, type CategoryId, type Deal, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
 import { FEED_POSITION } from '@/lib/upload';
@@ -296,6 +296,29 @@ export function adminPartnerFromRow(row: AdminPartnerRow): AdminPartnerWeek {
     vouchersPrevWeek: n(row.vouchers_prev_week),
     savesTotal: n(row.saves_total),
     vouchersTotal: n(row.vouchers_total),
+  };
+}
+
+/** A row of `admin_company_welcome()`. */
+export type AdminWelcomeRow = {
+  event_id: string;
+  title: string;
+  starts_on: string | Date;
+  start_time: string;
+  deal_title: string | null;
+  deal_code: string | null;
+  deal_terms: string | null;
+};
+
+export function adminWelcomeFromRow(row: AdminWelcomeRow): AdminWelcome {
+  return {
+    eventId: row.event_id,
+    title: row.title,
+    date: day(row.starts_on),
+    start: String(row.start_time ?? '').slice(0, 5),
+    dealTitle: row.deal_title || undefined,
+    dealCode: row.deal_code || undefined,
+    dealTerms: row.deal_terms || undefined,
   };
 }
 

@@ -803,6 +803,25 @@ export function createMockBackend(): Backend {
           .sort((a, b) => Number(b.status === 'verified') - Number(a.status === 'verified') || a.name.localeCompare(b.name, 'de'));
       },
 
+      async welcome(organizerId) {
+        const data = await requireAdmin();
+        if (!allOrganizers(data).some((o) => o.id === organizerId)) throw new ApiError('Das gibt es nicht mehr. Bitte lade die Liste neu.', 'not_allowed');
+        const today = berlinDay(Date.now());
+        const own = allEvents(data).filter((e) => e.organizer.id === organizerId);
+        const coming = own.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+        const event = coming[0] ?? [...own].sort((a, b) => b.date.localeCompare(a.date))[0];
+        if (!event) return null;
+        return {
+          eventId: event.id,
+          title: event.title,
+          date: event.date,
+          start: event.start,
+          dealTitle: event.deal?.title,
+          dealCode: event.deal?.code,
+          dealTerms: event.deal?.terms || undefined,
+        };
+      },
+
       async betaWeeks(count) {
         const data = await requireAdmin();
         if (!Number.isInteger(count) || count < 1 || count > 26) throw new ApiError('So viele Wochen gibt es hier nicht.', 'not_allowed');

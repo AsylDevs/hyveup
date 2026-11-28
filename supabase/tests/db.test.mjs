@@ -1517,6 +1517,29 @@ describe('Verwaltung (admins)', () => {
     assert.ok(!(await call(admin, 'select organizer_id from public.admin_partner_numbers(1)')).some((r) => r.organizer_id === SEED.clubN));
   });
 
+  it('finds the event and deal code for the welcome mail', async () => {
+    for (const user of [null, mia, unconfirmed, bar]) {
+      await fails(as(user, 'select * from public.admin_company_welcome($1)', [barOrganizer]), PERMISSION_DENIED);
+    }
+    await fails(as(admin, 'select * from public.admin_company_welcome($1)', ['00000000-0000-0000-0000-000000000000']), NO_DATA_FOUND);
+    // The next event (not last week's), with the code the door needs.
+    const [first] = await call(admin, 'select *, starts_on::text as day from public.admin_company_welcome($1)', [barOrganizer]);
+    assert.equal(first.title, 'Partner-Abend');
+    assert.equal(first.deal_code, 'PARTNER');
+    assert.equal(first.deal_title, 'Freigetränk');
+    assert.match(first.start_time, /^\d\d:\d\d$/);
+    // A company without events: nothing.
+    const fresh = await signUp('kontakt@neu-admin.de', { account_type: 'company', org_name: 'Neu Admin', first_name: 'N', last_name: 'A', phone: '1', address: 'x' });
+    const [{ id: freshOrganizer }] = (await db.query('select id from public.organizers where owner_id = $1', [fresh])).rows;
+    assert.deepEqual(await call(admin, 'select * from public.admin_company_welcome($1)', [freshOrganizer]), []);
+    // Only past events: the latest of them.
+    await db.query(`update public.events set starts_on = starts_on - 30 where organizer_id = $1`, [barOrganizer]);
+    const [past] = await call(admin, 'select event_id from public.admin_company_welcome($1)', [barOrganizer]);
+    const [latest] = (await db.query('select id from public.events where organizer_id = $1 order by starts_on desc limit 1', [barOrganizer])).rows;
+    assert.equal(past.event_id, latest.id);
+    await db.query(`update public.events set starts_on = starts_on + 30 where organizer_id = $1`, [barOrganizer]);
+  });
+
   it('keeps the beta scorecard, week by week, without the team', async () => {
     const can = async (role, fn) =>
       (await db.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, fn])).rows[0].ok;

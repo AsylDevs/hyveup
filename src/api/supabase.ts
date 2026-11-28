@@ -5,6 +5,7 @@ import {
   adminCompanyFromRow,
   adminBetaFromRow,
   adminPartnerFromRow,
+  adminWelcomeFromRow,
   adminReportFromRow,
   eventFromCard,
   isUploadedPath,
@@ -15,6 +16,7 @@ import {
   type AdminCompanyRow,
   type AdminBetaRow,
   type AdminPartnerRow,
+  type AdminWelcomeRow,
   type AdminReportRow,
   type EventCardRow,
   type OrganizerRow,
@@ -783,6 +785,11 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
       async betaWeeks(weeks) {
         const rows = (await adminRpc<AdminBetaRow[] | null>('admin_beta_weeks', { p_weeks: weeks })) ?? [];
         return rows.map(adminBetaFromRow);
+      },
+
+      async welcome(organizerId) {
+        const rows = (await adminRpc<AdminWelcomeRow[] | null>('admin_company_welcome', { p_organizer: organizerId })) ?? [];
+        return rows[0] ? adminWelcomeFromRow(rows[0]) : null;
       },
     },
 
