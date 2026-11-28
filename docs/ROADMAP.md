@@ -466,8 +466,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
         live check's numbers). Migration `20261128010000_admin` (every `admin_*` function refuses
         everyone else with 42501; 5 database tests), 9 unit tests, smoke flow. The owner e-mails
         about reports and new companies now link to hyveup.de/verwaltung. Mock: `team@hyveup.de`.
-  - [ ] Step 2: take an event down from a report in the app (today "Entfernt" still means deleting
-        it in the Supabase dashboard): an admin function that removes the event and its files.
+  - [x] Step 2 (2026-11-28): take an event down from a report in the app. An open report on an
+        event shows "Event löschen" (with a confirmation) instead of "Entfernt": migration
+        `20261128100000_admin_remove_event` adds `admin_remove_event()` (deletes the event with
+        photos, deal, vouchers, likes and views; every open report on it becomes "Entfernt"; the
+        reports keep the event's title in `reports.target_name`) and two storage policies so the
+        team can delete the uploaded files through the Storage API. `admin_reports` now says when
+        the target is gone; such reports can't be reopened. Organizer reports keep "Entfernt".
+        1 database test, 2 unit tests, smoke flow extended, live check knows the function.
   - [ ] Later: the Monday numbers mail per partner from Verwaltung (`partner-numbers.sql`).
 - [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
       web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".

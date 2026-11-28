@@ -3,6 +3,30 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-28 (nightly product run, manual fire 09:38, Saturday)
+
+- Started by hand at the same moment as the growth run and the end-of-week sprint; those two
+  stayed in `marketing/` and `docs/`, this run in the app code. Merged their pushes before mine.
+  The night's Saturday report had already gone out, PR #35 (Verwaltung) was merged at 08:52 and
+  on `main` the database migrations, live check, CI and Supabase functions all succeeded.
+- Chose: Verwaltung step 2, the item logged as next. Without it, "Entfernt" on a reported event
+  still meant opening the Supabase dashboard on a laptop to delete it, and reports must be
+  handled within 24 hours.
+- What changed: an open report on an event now shows "Event löschen" next to "Bleibt online".
+  After a confirmation the event is deleted with its photos, deal and vouchers, every open
+  report on it is marked "Entfernt", and the reports keep the event's title, so "Person
+  informieren" still names it. Organizer reports keep "Entfernt". Migration
+  `20261128100000_admin_remove_event` (function `admin_remove_event`, `reports.target_name`,
+  storage policies that let only the team delete event photos and videos of other accounts).
+- Checks: typecheck, lint, 324 unit tests (2 new), 91 database tests (1 new: refusals for
+  visitors, people, companies and unconfirmed addresses, the files and both reports, only event
+  media deletable), 18 social tests, web export, smoke 22/22 (the Verwaltung flow now reopens
+  the report and deletes The Party; axe on the confirmation). Screenshot looked at.
+- Decided myself (overrule if you like): deleting needs one confirmation; removed reports can't
+  be reopened; the button is red only in the confirmation (same as the event's own delete).
+- Next: Verwaltung "later" (the Monday numbers mail per partner); otherwise the beta mail sender.
+- Owner: nothing new. After the next merge, the button is live on hyveup.de/verwaltung.
+
 ## 2026-11-28 (end-of-week sprint, manual fire 09:38, Saturday)
 
 - Fired by hand at 09:38 with a note from the owner: about 1.5 hours, and the nightly and growth
