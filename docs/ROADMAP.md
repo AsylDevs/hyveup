@@ -815,7 +815,15 @@ posted or sent to third parties by the nightly runs.
         (2026-11-28)
   - [ ] Wed 16 Dec (growth run): re-check Roundup #7 (sold out, start times; swaps are in the
         queue file's hold), a partner event on card 1 if one exists, re-render, delete the hold.
-  - [ ] The dated picks and renders in the plan's re-check table (Fri 18 Dec, Tue 22 Dec).
+  - [x] Post 18 "Du bleibst über Weihnachten in München? Dann merk dir das" for Sun 20 Dec 19:00
+        and Roundup #8 "Weihnachtsessen überstanden? Hier geht's danach weiter" (25–27 Dec) for
+        Wed 23 Dec 18:00, picked early from muenchen.de and mvp.de's Christmas listing, 21 s each,
+        rendered by `roundup.py`, queued with holds. (2026-11-28) Every planned December Reel
+        except the two owner-on-camera posts is now rendered.
+  - [ ] Fri 18 Dec (growth run): re-check post 18 (Eiszauber holiday hours, Tollwood, the 1-euro
+        Sunday on 27 Dec, snow), re-render if needed, delete the hold.
+  - [ ] Tue 22 Dec (growth run): re-check Roundup #8 (sold out, start times; swaps are in the
+        queue file's hold; skip if fewer than four hold), re-render, delete the hold.
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
         (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup

@@ -240,6 +240,48 @@ ROUNDUPS = {
              'Winterspaziergang am Kanal · 6–18 Uhr', '0 €', True),
         ],
     },
+    # Format D, post 18 of marketing/content/december.md ("Über die Feiertage in München?"),
+    # picked early on 28 Nov. muenchen.de (28 Nov): Eiszauber 13.11.-10.1., daily from 10:30 incl.
+    # 24-26 and 31 Dec, 10:30-13 Uhr 8 €; Tollwood until 23.12., free; 1-euro Sundays (checked
+    # 15 Nov); stille Tage page: Heiligabend from 14:00 no dance events. Re-check Fri 18 Dec.
+    '2026-12-20': {
+        'file': 'feiertage-2026-12-20',
+        'photo': 'party.jpg',
+        'hook': ['Du bleibst über', 'Weihnachten', 'in München?', 'Dann merk dir das'],
+        'save': 'Schick\'s deinem Mitbewohner',
+        'events': [
+            ('TÄGLICH', 'Eiszauber\nam Stachus', 'Karlsplatz · bis 10. Januar',
+             'ab 10:30 · auch am 24., 25. & 26.12.', 'ab 8 €', False),
+            ('BIS MI 23.12.', 'Tollwood\nWinterfestival', 'Theresienwiese · U4/U5',
+             'die letzten Tage · Markt der Ideen', 'Eintritt frei', True),
+            ('JEDEN TAG', 'Winterspaziergang\nan der Isar', 'Flaucher · Englischer Garten',
+             'gegen das Weihnachtsessen-Koma', '0 €', True),
+            ('SO 27.12.', 'Museum für 1 €', 'Pinakotheken · Brandhorst · Glyptothek',
+             'Sonntagseintritt · Dauerausstellungen', '1 €', False),
+            ('GUT ZU WISSEN', 'Tanzverbot\nan Heiligabend', 'ganz Bayern · stiller Tag',
+             '24.12. ab 14 Uhr keine Partys', '14–24 Uhr', False),
+        ],
+    },
+    # Roundup #8 (post 19 of marketing/content/december.md), Wed 23 Dec instead of Thursday
+    # (Heiligabend). Only 25-27 Dec. From the mvp.de "Weihnachten" listing (24.-26.12., read
+    # 28 Nov, no start times shown) and muenchen.de (Eiszauber). Re-check Tue 22 Dec.
+    '2026-12-23': {
+        'photo': 'concert.jpg',
+        'hook': ['Weihnachtsessen', 'überstanden?', 'Hier geht\'s', 'danach weiter'],
+        'save': 'Speichern für den 26.',
+        'events': [
+            ('FR 25.12.', 'Liebe braucht\nkeine Ferien', 'Isarphilharmonie · Gasteig HP8',
+             'in Concert · auch Sa 26.12.', 'ab 56 €', False),
+            ('SA 26.12.', 'Deelit\nX-Mas Party', '794 studio',
+             'Party am zweiten Feiertag', 'ab 18 €', False),
+            ('SA 26.12.', 'Bluekilla', 'Milla · Glockenbachviertel',
+             'Ska-Konzert zum Feiertag', 'ab 30 €', False),
+            ('SA 26.12.', 'Comedy Open Mic', 'Hoftheater München',
+             'LUCKY PUNCH · neue Stand-ups', 'ab 10 €', False),
+            ('FR – SO', 'Eiszauber\nam Stachus', 'Karlsplatz · auch an den Feiertagen',
+             'ab 10:30 · Abendslot 19:30–22 Uhr', 'ab 8 €', False),
+        ],
+    },
 }
 
 HOOK_LEN, CARD_LEN, END_LEN = 2.6, 3.2, 2.4
