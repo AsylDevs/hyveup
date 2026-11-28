@@ -836,6 +836,17 @@ posted or sent to third parties by the nightly runs.
         Sunday on 27 Dec, snow), re-render if needed, delete the hold.
   - [ ] Tue 22 Dec (growth run): re-check Roundup #8 (sold out, start times; swaps are in the
         queue file's hold; skip if fewer than four hold), re-render, delete the hold.
+- [ ] Content plan part 3, the quiet beta and Fasching (`marketing/content/january-february.md`),
+      weeks 10–15 (4 Jan – 14 Feb):
+  - [x] The plan (2026-11-28): 9 posts (Roundups #9–#12, the beta Reel, a deal screen recording,
+        the Fasching tips on Thu 4 Feb, a founder post at the checkpoint, exam-week Studi-Hacks),
+        the call to action switching from the waitlist to "Jetzt in der Beta" on 7 Jan, dates
+        checked on muenchen.de (Damische Ritter Sun 31 Jan 13:13, München narrisch 7–9 Feb, Tanz der
+        Marktweiber Tue 9 Feb 11:00, Eiszauber until 10 Jan) plus Uni-Ball 16 Jan and Improcup 23 Jan,
+        and a pick/re-check table for the growth runs.
+  - [ ] Before Tue 5 Jan (product or growth run): a switch in `roundup.py` for the beta end card
+        ("Jetzt in der Beta", store links) instead of the waitlist.
+  - [ ] The dated picks and renders in the plan's table (5, 12, 19, 26 Jan; 1 and 9 Feb).
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
         (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup
