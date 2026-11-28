@@ -30,6 +30,8 @@ export type Profile = {
    * `bundled:<name>`; show it with `photoSource`. Null or missing: initials instead.
    */
   photo?: string | null;
+  /** The hyve up team: sees "Verwaltung" in Profil (companies, reports, numbers). */
+  admin?: boolean;
 };
 
 /** A new profile picture or logo, already cropped square and scaled down (`preparePhoto`). */
@@ -230,6 +232,72 @@ export interface ErrorsApi {
   report(error: ClientError): Promise<void>;
 }
 
+export type VerificationStatus = 'pending' | 'verified' | 'rejected';
+export type ReportStatus = 'open' | 'resolved' | 'rejected';
+
+/** The week's numbers for the team (counts only). */
+export type AdminNumbers = {
+  people: number;
+  peopleWeek: number;
+  companies: number;
+  companiesPending: number;
+  /** Upcoming events posted by real accounts (not the samples). */
+  eventsUpcoming: number;
+  savesWeek: number;
+  vouchersWeek: number;
+  viewsWeek: number;
+  /** Confirmed waitlist entries. */
+  waitlist: number;
+  reportsOpen: number;
+  /** App errors in the last 24 hours. */
+  errorsDay: number;
+};
+
+/** A company account as the team sees it in "Verwaltung". */
+export type AdminCompany = {
+  organizerId: string;
+  name: string;
+  contactName?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  status: VerificationStatus;
+  /** ISO time of the sign-up. */
+  createdAt: string;
+  events: number;
+  upcomingEvents: number;
+};
+
+/** A report ("Melden") as the team sees it in "Verwaltung". */
+export type AdminReport = {
+  id: string;
+  target: 'event' | 'organizer';
+  targetId: string;
+  /** The event's title or the organizer's name; "(gelöscht)" once it is gone. */
+  targetName: string;
+  reason: ReportReason;
+  details?: string;
+  status: ReportStatus;
+  reporterName?: string;
+  /** To answer the reporter; missing once they deleted their account. */
+  reporterEmail?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Only for the hyve up team (`Profile.admin`); everyone else gets an ApiError "not_allowed". */
+export interface AdminApi {
+  numbers(): Promise<AdminNumbers>;
+  /** Company accounts, waiting ones first, then newest first. */
+  companies(): Promise<AdminCompany[]>;
+  /** Sets the purple check (verified), refuses it (rejected) or puts the company back to waiting. */
+  setVerification(organizerId: string, status: VerificationStatus): Promise<void>;
+  /** Open reports (oldest first), or with `open: false` the last 50 decided ones (newest first). */
+  reports(open: boolean): Promise<AdminReport[]>;
+  /** Decides a report: resolved (removed or changed), rejected (stays) or open again. */
+  setReportStatus(id: string, status: ReportStatus): Promise<void>;
+}
+
 export type Backend = {
   kind: 'mock' | 'supabase';
   auth: AuthApi;
@@ -240,6 +308,7 @@ export type Backend = {
   reports: ReportsApi;
   hidden: HiddenApi;
   errors: ErrorsApi;
+  admin: AdminApi;
 };
 
 export type { CategoryId, Deal, FeedMedia, HyveEvent, Organizer };

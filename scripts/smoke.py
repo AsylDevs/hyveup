@@ -675,6 +675,77 @@ async def flow_company_signup(pg, base):
     )
 
 
+async def flow_admin(pg, base):
+    # A company signs up through the organizer link ...
+    await pg.goto(base + '/veranstalter')
+    await expect_path(pg, '/register/contact', 15000)
+    await fill(pg, 'Name der Veranstaltungsorganisation', 'Bar Neun')
+    await fill(pg, 'Telefonnummer', '089 999')
+    await fill(pg, 'Adresse', 'Neunerweg 9, 80331 München')
+    await click_text(pg, 'Weiter')
+    await fill(pg, 'E-Mail', 'hallo@bar-neun.de')
+    await fill(pg, 'Passwort', 'supersecret')
+    await fill(pg, 'Passwort wiederholen', 'supersecret')
+    await click_text(pg, 'Weiter')
+    await pg.get_by_label('Bestätigungscode eingeben').click()
+    await pg.keyboard.type('123456')
+    await click_text(pg, 'Bestätigen')
+    await expect_text(pg, 'Vielen Dank für Ihre Registrierung!')
+    await pg.goto(base + '/profil')
+    await click_text(pg, 'Logout')
+    await expect_path(pg, '/login')
+    # ... and someone reports an event; people don't see "Verwaltung".
+    await login(pg, base, 'emma@hyve.de')
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'Informationen', 15000)
+    await pg.get_by_label('Melden', exact=True).click()
+    await click_text(pg, 'Betrug oder Spam')
+    await click_text(pg, 'Meldung senden')
+    await click_text(pg, 'Fertig')
+    await pg.goto(base + '/profil')
+    await expect_text(pg, 'Gespeichert & Voucher', 15000)
+    assert await pg.locator('text=Verwaltung >> visible=true').count() == 0, 'Verwaltung shown to a person'
+    await pg.goto(base + '/verwaltung')
+    await expect_text(pg, 'Das ist nur für das hyve up Team.', 15000)
+    await pg.goto(base + '/profil')
+    await click_text(pg, 'Logout')
+    await expect_path(pg, '/login')
+
+    # The team verifies the company and decides the report.
+    await login(pg, base, 'team@hyveup.de')
+    await pg.goto(base + '/profil')
+    await click_text(pg, 'Verwaltung')
+    await expect_path(pg, '/verwaltung')
+    await expect_text(pg, 'Bar Neun', 15000)
+    await expect_text(pg, 'Unternehmen (1)')
+    await expect_text(pg, 'Wartet')
+    await axe_check(pg, 'Verwaltung, Unternehmen')
+    await shot(pg, 'admin-companies')
+    await pg.get_by_role('button', name='Verifizieren', exact=True).click()
+    await expect_text(pg, 'Haken entfernen')
+    await expect_text(pg, 'Verifiziert')
+    org = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend')).organizers.find(o => o.name === 'Bar Neun')")
+    assert org['verified'] is True, f'not verified: {org}'
+
+    await pg.get_by_role('button', name='Meldungen (1)', exact=True).click()
+    await expect_text(pg, 'The Party')
+    await expect_text(pg, 'Betrug oder Spam')
+    await expect_text(pg, 'Eingang bestätigen (E-Mail)')
+    await axe_check(pg, 'Verwaltung, Meldungen')
+    await shot(pg, 'admin-reports')
+    await pg.get_by_role('button', name='Bleibt online', exact=True).click()
+    await expect_text(pg, 'Keine offenen Meldungen.')
+    await pg.get_by_role('button', name='Entschieden', exact=True).click()
+    await expect_text(pg, 'Person informieren (E-Mail)')
+    reports = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend')).reports")
+    assert reports[0]['status'] == 'rejected', f'report not decided: {reports}'
+
+    await pg.get_by_role('button', name='Zahlen', exact=True).click()
+    await expect_text(pg, 'Echte kommende Events')
+    await expect_text(pg, 'Offene Meldungen')
+    await axe_check(pg, 'Verwaltung, Zahlen')
+
+
 async def flow_password_reset(pg, base):
     await pg.goto(base + '/login')
     await expect_text(pg, 'Passwort vergessen?', 15000)
@@ -1099,6 +1170,7 @@ FLOWS_ALL = [
     ('report an event and an organizer, hide and block, saved with the account, undo in Profil', flow_report),
     ('user sign-up', flow_user_signup),
     ('company sign-up', flow_company_signup),
+    ('Verwaltung: the team verifies a company and decides a report', flow_admin),
     ('password reset', flow_password_reset),
     ('company demo login (info@club-n.de)', flow_company_demo),
     ('profile picture and company logo', flow_profile_photo),

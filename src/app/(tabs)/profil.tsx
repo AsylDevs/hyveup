@@ -92,14 +92,17 @@ function CompanyProfile({ profile }: { profile: Profile }) {
   );
 }
 
-/** Gespeichert & Voucher and Meine Events (people only), Feedback senden, Datenschutz, Impressum, Nutzungsbedingungen, Ausgeblendet & blockiert, Konto löschen, Logout and the "Let's hyve up!" footer. */
+/** Verwaltung (the team only), Gespeichert & Voucher and Meine Events (people only), Feedback senden, Datenschutz, Impressum, Nutzungsbedingungen, Ausgeblendet & blockiert, Konto löschen, Logout and the "Let's hyve up!" footer. */
 function ProfileMenu({ style, saved, mine }: { style?: StyleProp<ViewStyle>; saved?: boolean; mine?: string }) {
   const logout = useApp((s) => s.logout);
   const formal = useApp((s) => s.profile?.type === 'company');
   const large = useLargeText();
+  const admin = useApp((s) => !!s.profile?.admin);
   return (
     <>
       <View style={[styles.list, large && styles.wide, style]}>
+        {/* The hyve up team only: new companies, reports and numbers. */}
+        {admin ? <Item label="Verwaltung" onPress={() => router.push('/verwaltung')} /> : null}
         {saved ? <Item label="Gespeichert & Voucher" onPress={() => router.push('/saved')} /> : null}
         {/* A person's own events (their organizer page) with the numbers and the copy button. */}
         {mine ? <Item label="Meine Events" onPress={() => router.push({ pathname: '/organizer/[id]', params: { id: mine } })} /> : null}

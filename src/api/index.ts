@@ -6,7 +6,7 @@ export * from '@/api/types';
 type Section = Exclude<keyof Backend, 'kind'>;
 // A record, so TypeScript reports a section that is missing here (reports once was, and "Melden"
 // failed on Supabase).
-const sectionNames: Record<Section, true> = { auth: true, events: true, organizers: true, likes: true, deals: true, reports: true, hidden: true, errors: true };
+const sectionNames: Record<Section, true> = { auth: true, events: true, organizers: true, likes: true, deals: true, reports: true, hidden: true, errors: true, admin: true };
 const sections = Object.keys(sectionNames) as Section[];
 
 /**

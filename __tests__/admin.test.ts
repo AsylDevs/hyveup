@@ -1,0 +1,196 @@
+import { beforeEach, describe, expect, it } from '@jest/globals';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { createMockBackend } from '@/api/mock';
+import { createSupabaseBackend } from '@/api/supabase';
+import { ApiError, type AdminNumbers } from '@/api/types';
+import { ADMIN_ONLY, REOPEN_TAKEN, berlinDateTime, mailto, numberRows, overdue, reasonLabel, reportAnswer } from '@/lib/admin';
+import { events } from '@/data/events';
+
+import { answerTemplates } from '../supabase/functions/report-notify/handler';
+
+describe('Verwaltung helpers', () => {
+  const numbers: AdminNumbers = {
+    people: 1200,
+    peopleWeek: 14,
+    companies: 5,
+    companiesPending: 2,
+    eventsUpcoming: 21,
+    savesWeek: 0,
+    vouchersWeek: 3,
+    viewsWeek: 400,
+    waitlist: 7,
+    reportsOpen: 1,
+    errorsDay: 0,
+  };
+
+  it('lists the numbers in German', () => {
+    const rows = Object.fromEntries(numberRows(numbers).map((r) => [r.label, r.value]));
+    expect(rows.Personen).toBe('1.200 (+14)');
+    expect(rows.Unternehmen).toBe('5 (2 warten)');
+    expect(rows['Echte kommende Events']).toBe('21');
+    expect(rows['Gemerkt (7 Tage)']).toBe('0');
+    expect(numberRows({ ...numbers, peopleWeek: 0, companiesPending: 0 }).slice(0, 2).map((r) => r.value)).toEqual(['1.200', '5']);
+  });
+
+  it('shows times in München and flags reports open for over a day', () => {
+    expect(berlinDateTime('2026-11-28T00:05:00Z')).toBe('28.11.2026, 01:05');
+    expect(berlinDateTime('2026-07-01T22:30:00Z')).toBe('02.07.2026, 00:30');
+    expect(berlinDateTime('kaputt')).toBe('');
+    const now = Date.parse('2026-11-28T12:00:00Z');
+    expect(overdue({ status: 'open', createdAt: '2026-11-27T11:00:00Z' }, now)).toBe(true);
+    expect(overdue({ status: 'open', createdAt: '2026-11-27T13:00:00Z' }, now)).toBe(false);
+    expect(overdue({ status: 'resolved', createdAt: '2026-11-01T00:00:00Z' }, now)).toBe(false);
+    expect(reasonLabel('scam')).toBe('Betrug oder Spam');
+  });
+
+  it('answers the reporter with the same texts as the report e-mail', () => {
+    for (const target of ['event', 'organizer'] as const) {
+      for (const reporterName of ['Ben Kraus', undefined]) {
+        const templates = answerTemplates({
+          id: 'r1',
+          target_type: target,
+          target_id: 'x',
+          target_name: 'The Party',
+          reason: 'scam',
+          details: null,
+          reporter_name: reporterName ?? null,
+          reporter_email: 'ben@example.com',
+          created_at: '2026-11-28T00:00:00Z',
+        });
+        const ours = (['received', 'resolved', 'rejected'] as const).map((kind) => reportAnswer({ target, targetName: 'The Party', reporterName }, kind));
+        expect(ours).toEqual(templates.map(({ subject, body }) => ({ subject, body })));
+      }
+    }
+    expect(mailto('a b@x.de', 'Hallo & so', 'Zeile\n2')).toBe('mailto:a%20b%40x.de?subject=Hallo%20%26%20so&body=Zeile%0A2');
+  });
+});
+
+describe('Verwaltung on the mock', () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+  });
+
+  const signUpCompany = async (api: ReturnType<typeof createMockBackend>, email: string, orgName: string) => {
+    await api.auth.signUp({ email, password: 'supersecret', type: 'company', orgName, phone: '089 1', address: 'Weg 1, München' });
+    return api.auth.verifySignUp(email, '123456');
+  };
+
+  it('is only for the team', async () => {
+    const api = createMockBackend();
+    await expect(api.admin.companies()).rejects.toBeInstanceOf(ApiError);
+    const emma = await api.auth.signIn('emma@example.com', 'secret');
+    expect(emma.admin).toBeUndefined();
+    await expect(api.admin.numbers()).rejects.toThrow(ADMIN_ONLY);
+    await api.auth.signOut();
+    expect((await api.auth.signIn('Team@hyveup.de', 'secret')).admin).toBe(true);
+    expect((await api.auth.currentProfile())?.admin).toBe(true);
+  });
+
+  it('verifies companies and decides reports', async () => {
+    const api = createMockBackend();
+    const first = await signUpCompany(api, 'a@bar.de', 'Bar A');
+    await api.auth.signOut();
+    const second = await signUpCompany(api, 'b@bar.de', 'Bar B');
+    await api.auth.signOut();
+
+    await api.auth.signIn('emma@example.com', 'secret');
+    await api.reports.send({ target: 'event', id: events[0].id, reason: 'scam', details: 'Fake' });
+    await api.reports.send({ target: 'organizer', id: first.organizerId!, reason: 'other' });
+    await api.auth.signOut();
+
+    await api.auth.signIn('team@hyveup.de', 'secret');
+    let list = await api.admin.companies();
+    expect(list.map((c) => [c.name, c.status])).toEqual([
+      ['Bar B', 'pending'],
+      ['Bar A', 'pending'],
+    ]);
+    expect(list[0]).toMatchObject({ email: 'b@bar.de', phone: '089 1', events: 0 });
+    await api.admin.setVerification(first.organizerId!, 'verified');
+    list = await api.admin.companies();
+    expect(list.map((c) => c.name)).toEqual(['Bar B', 'Bar A']);
+    expect(list[1].status).toBe('verified');
+    expect((await api.organizers.get(first.organizerId!))?.verified).toBe(true);
+    await api.admin.setVerification(second.organizerId!, 'rejected');
+    expect((await api.admin.numbers()).companiesPending).toBe(0);
+
+    const open = await api.admin.reports(true);
+    expect(open).toHaveLength(2);
+    expect(open[0]).toMatchObject({ target: 'event', targetName: events[0].title, reason: 'scam', details: 'Fake', reporterName: 'Emma Schneider', status: 'open' });
+    expect(open[1]).toMatchObject({ target: 'organizer', targetName: 'Bar A' });
+    expect((await api.admin.numbers()).reportsOpen).toBe(2);
+    await api.admin.setReportStatus(open[0].id, 'resolved');
+    expect((await api.admin.reports(true)).map((r) => r.id)).toEqual([open[1].id]);
+    expect((await api.admin.reports(false))[0]).toMatchObject({ id: open[0].id, status: 'resolved' });
+
+    // Emma reports the same event again: a new open report; the old one can't be reopened.
+    await api.auth.signOut();
+    await api.auth.signIn('emma@example.com', 'secret');
+    await api.reports.send({ target: 'event', id: events[0].id, reason: 'misleading' });
+    await api.auth.signOut();
+    await api.auth.signIn('team@hyveup.de', 'secret');
+    await expect(api.admin.setReportStatus(open[0].id, 'open')).rejects.toThrow(REOPEN_TAKEN);
+    expect(await api.admin.reports(true)).toHaveLength(2);
+  });
+});
+
+describe('Verwaltung on Supabase', () => {
+  type Answer = { data: unknown; error: unknown };
+  function client(answers: Record<string, Answer>) {
+    const calls: unknown[][] = [];
+    const fake = {
+      rpc: async (name: string, params: unknown) => {
+        calls.push([name, params]);
+        return answers[name] ?? { data: null, error: null };
+      },
+      auth: { getSession: async () => ({ data: { session: { user: { id: 'u1', email: 'asylbekbug@gmail.com' } } }, error: null }) },
+    };
+    return { api: createSupabaseBackend('https://abc.supabase.co', 'key', fake as unknown as SupabaseClient), calls };
+  }
+
+  it('maps the rows and the refusals', async () => {
+    const { api, calls } = client({
+      admin_companies: {
+        data: [
+          {
+            organizer_id: 'o1',
+            name: 'Bar',
+            contact_name: null,
+            email: 'a@bar.de',
+            phone: null,
+            address: 'Weg 1',
+            verification_status: 'pending',
+            created_at: '2026-11-27T10:00:00Z',
+            events: 2,
+            upcoming_events: 1,
+          },
+        ],
+        error: null,
+      },
+      admin_numbers: { data: { people: 6, companies_pending: '2' }, error: null },
+      admin_reports: { data: null, error: { code: '42501', message: 'not allowed' } },
+      admin_set_report_status: { data: null, error: { code: '23505', message: 'duplicate' } },
+    });
+    expect(await api.admin.companies()).toEqual([
+      {
+        organizerId: 'o1',
+        name: 'Bar',
+        contactName: undefined,
+        email: 'a@bar.de',
+        phone: undefined,
+        address: 'Weg 1',
+        status: 'pending',
+        createdAt: '2026-11-27T10:00:00Z',
+        events: 2,
+        upcomingEvents: 1,
+      },
+    ]);
+    expect(await api.admin.numbers()).toMatchObject({ people: 6, companiesPending: 2, waitlist: 0 });
+    await expect(api.admin.reports(true)).rejects.toThrow(ADMIN_ONLY);
+    await expect(api.admin.setReportStatus('r1', 'open')).rejects.toThrow(REOPEN_TAKEN);
+    await api.admin.setVerification('o1', 'verified');
+    expect(calls).toContainEqual(['admin_set_verification', { p_organizer: 'o1', p_status: 'verified' }]);
+    expect(calls).toContainEqual(['admin_reports', { p_open: true }]);
+  });
+});

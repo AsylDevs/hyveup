@@ -12,11 +12,14 @@ import {
   type NewFeedMedia,
   type Profile,
   type ReportInput,
+  type ReportStatus,
   type SignUpInput,
+  type VerificationStatus,
 } from '@/api/types';
 import { eventImages, events as seedEvents, organizers as seedOrganizers, withoutDealCode, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
 import { applyFilters } from '@/lib/filters';
 import { slug } from '@/lib/format';
+import { ADMIN_ONLY, REOPEN_TAKEN } from '@/lib/admin';
 import { REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { rebaseSamples, upcoming } from '@/lib/upcoming';
 
@@ -42,20 +45,42 @@ type MockData = {
   /** Voucher claims per account id. */
   claims: Record<string, DealClaim[]>;
   /** Reports sent from the app (kept so the demo behaves like the database). */
-  reports: (ReportInput & { reporterId: string; createdAt: string })[];
+  reports: MockReport[];
   /** Hidden events and blocked organizers per account id. */
   hidden: Record<string, HiddenList>;
   /** Logos companies set, by organizer id (a `data:` URI; null when removed). */
   logos: Record<string, string | null>;
   /** Views of event pages: per event id, the time stamps (like the database's per-day counts). */
   views: Record<string, string[]>;
+  /** Verification set in "Verwaltung", by organizer id (companies that signed up start pending). */
+  verification: Record<string, VerificationStatus>;
 };
+
+/** A report as the mock keeps it (id, status and updatedAt are missing in reports saved before "Verwaltung"). */
+type MockReport = ReportInput & {
+  reporterId: string;
+  createdAt: string;
+  rid?: string;
+  /** The reporter's name and e-mail address when they reported (the demo user's address changes with each login). */
+  reporterName?: string;
+  reporterEmail?: string;
+  status?: ReportStatus;
+  updatedAt?: string;
+};
+
+/**
+ * The team in the demo: signing in with one of these addresses opens "Verwaltung" in Profil. On
+ * Supabase the table `admins` decides.
+ */
+export const MOCK_ADMIN_EMAILS = ['team@hyveup.de'];
+const asAdmin = (profile: Profile): Profile =>
+  MOCK_ADMIN_EMAILS.includes(profile.email.trim().toLowerCase()) ? { ...profile, admin: true } : profile;
 
 const WEEK_MS = 7 * 24 * 3600 * 1000;
 /** A time stamp from the last 7 days (an unknown one, e.g. a like saved before stamps existed, is not). */
 const withinWeek = (iso: string | undefined) => !!iso && Date.now() - Date.parse(iso) < WEEK_MS;
 
-const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, likedAt: {}, claims: {}, reports: [], hidden: {}, logos: {}, views: {} });
+const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, likedAt: {}, claims: {}, reports: [], hidden: {}, logos: {}, views: {}, verification: {} });
 
 /** The demo accounts' pictures that ship with the app. */
 const DEMO_PHOTOS: Record<string, string> = { 'demo-emma': 'bundled:avatar-emma', 'demo-n-club': 'bundled:club-n' };
@@ -75,6 +100,18 @@ const demoUser = (email: string): Profile => ({
   email,
   type: 'user',
   photo: DEMO_PHOTOS['demo-emma'],
+});
+
+/** The demo team account (`MOCK_ADMIN_EMAILS`), apart from Emma so its reports and saves are its own. */
+const demoTeam = (email: string): Profile => ({
+  id: 'demo-team',
+  firstName: 'hyve up',
+  lastName: 'Team',
+  username: 'hyveup',
+  bio: '',
+  city: 'München',
+  email,
+  type: 'user',
 });
 
 const organizerAccount = (org: Organizer): Profile => ({
@@ -179,6 +216,15 @@ export function createMockBackend(): Backend {
     return { data, profile: data.session };
   }
 
+  async function requireAdmin() {
+    const { data, profile } = await requireSession();
+    if (!profile.admin) throw new ApiError(ADMIN_ONLY, 'not_allowed');
+    return data;
+  }
+
+  const statusOf = (data: MockData, organizerId: string): VerificationStatus =>
+    data.verification[organizerId] ?? (data.organizers.find((o) => o.id === organizerId)?.verified ? 'verified' : 'pending');
+
   const allOrganizers = (data: MockData) => [...seedOrganizers, ...data.organizers];
   // The sample events always lie in the coming days (their January 2025 dates come from the design).
   const allEvents = (data: MockData) => [...data.events, ...rebaseSamples(seedEvents)];
@@ -235,7 +281,7 @@ export function createMockBackend(): Backend {
         }
         const data = await load();
         const org = seedOrganizers.find((o) => o.email?.toLowerCase() === address);
-        const profile = data.accounts[address] ?? (org ? organizerAccount(org) : demoUser(email.trim()));
+        const profile = asAdmin(data.accounts[address] ?? (org ? organizerAccount(org) : MOCK_ADMIN_EMAILS.includes(address) ? demoTeam(address) : demoUser(email.trim())));
         await save({ ...data, session: profile });
         return profile;
       },
@@ -276,7 +322,7 @@ export function createMockBackend(): Backend {
               verified: false,
             }
           : null;
-        const profile: Profile = {
+        const profile: Profile = asAdmin({
           id: `u-${randomId()}`,
           firstName: (company ? organizer?.name : input.firstName?.trim()) || 'Hyver',
           lastName: company ? '' : input.lastName?.trim() ?? '',
@@ -286,7 +332,7 @@ export function createMockBackend(): Backend {
           email: address,
           type: input.type,
           ...(organizer ? { orgName: organizer.name, phone: input.phone, address: input.address, organizerId: organizer.id } : null),
-        };
+        });
         pending.delete(address);
         await save({
           ...data,
@@ -540,12 +586,27 @@ export function createMockBackend(): Backend {
             : allOrganizers(data).some((o) => o.id === input.id) || allEvents(data).some((e) => e.organizer.id === input.id);
         if (!known) throw new ApiError(REPORT_TARGET_GONE, 'not_allowed');
         const details = input.details?.trim().slice(0, 1000) || undefined;
-        const others = data.reports.filter((r) => !(r.reporterId === profile.id && r.target === input.target && r.id === input.id));
+        // Reporting the same thing again while it is open replaces that report (like the database).
+        const others = data.reports.filter(
+          (r) => !(r.reporterId === profile.id && r.target === input.target && r.id === input.id && (r.status ?? 'open') === 'open'),
+        );
         const today = others.filter((r) => r.reporterId === profile.id && Date.now() - Date.parse(r.createdAt) < 24 * 3600 * 1000);
         if (others.length === data.reports.length && today.length >= 20) throw new ApiError(REPORT_LIMIT, 'not_allowed');
         await save({
           ...data,
-          reports: [...others, { ...input, details, reporterId: profile.id, createdAt: new Date().toISOString() }],
+          reports: [
+            ...others,
+            {
+              ...input,
+              details,
+              reporterId: profile.id,
+              reporterName: [profile.firstName, profile.lastName].filter(Boolean).join(' ') || undefined,
+              reporterEmail: profile.email || undefined,
+              createdAt: new Date().toISOString(),
+              rid: `r-${randomId()}`,
+              status: 'open',
+            },
+          ],
         });
       },
     },
@@ -565,6 +626,116 @@ export function createMockBackend(): Backend {
         if (hidden) ids.add(id);
         else ids.delete(id);
         await save({ ...data, hidden: { ...data.hidden, [profile.id]: { ...saved, [key]: [...ids] } } });
+      },
+    },
+
+    admin: {
+      async numbers() {
+        const data = await requireAdmin();
+        const accounts = Object.values(data.accounts);
+        const people = accounts.filter((a) => a.type === 'user');
+        const today = new Date().toISOString().slice(0, 10);
+        const claims = Object.values(data.claims).flat();
+        const companies = data.organizers.map((o) => statusOf(data, o.id));
+        return {
+          people: people.length,
+          // The mock doesn't know when an account was made; sign-ups on this device are recent.
+          peopleWeek: people.length,
+          companies: accounts.filter((a) => a.type === 'company').length,
+          companiesPending: companies.filter((c) => c === 'pending').length,
+          eventsUpcoming: data.events.filter((e) => e.date >= today).length,
+          savesWeek: Object.values(data.likedAt).filter(withinWeek).length,
+          vouchersWeek: claims.filter((c) => withinWeek(c.claimedAt)).length,
+          viewsWeek: Object.values(data.views).flat().filter(withinWeek).length,
+          waitlist: 0,
+          reportsOpen: data.reports.filter((r) => (r.status ?? 'open') === 'open').length,
+          errorsDay: mockErrors.length,
+        };
+      },
+
+      async companies() {
+        const data = await requireAdmin();
+        const today = new Date().toISOString().slice(0, 10);
+        const accounts = Object.values(data.accounts);
+        const list = data.organizers.map((o, index) => {
+          const own = data.events.filter((e) => e.organizer.id === o.id);
+          const account = accounts.find((a) => a.organizerId === o.id);
+          return {
+            index,
+            company: {
+              organizerId: o.id,
+              name: o.name,
+              email: o.email ?? account?.email,
+              phone: o.phone,
+              address: o.address,
+              status: statusOf(data, o.id),
+              // Organizers are added in sign-up order; the mock has no time stamp for them.
+              createdAt: new Date(Date.now() - (data.organizers.length - index) * 1000).toISOString(),
+              events: own.length,
+              upcomingEvents: own.filter((e) => e.date >= today).length,
+            },
+          };
+        });
+        list.sort((a, b) => Number(b.company.status === 'pending') - Number(a.company.status === 'pending') || b.index - a.index);
+        return list.map((entry) => entry.company);
+      },
+
+      async setVerification(organizerId, status) {
+        const data = await requireAdmin();
+        if (!data.organizers.some((o) => o.id === organizerId)) throw new ApiError('Dieses Unternehmen gibt es nicht mehr.', 'not_allowed');
+        await save({
+          ...data,
+          verification: { ...data.verification, [organizerId]: status },
+          organizers: data.organizers.map((o) => (o.id === organizerId ? { ...o, verified: status === 'verified' } : o)),
+        });
+      },
+
+      async reports(open) {
+        let data = await requireAdmin();
+        // Reports saved before "Verwaltung" get an id once.
+        if (data.reports.some((r) => !r.rid)) {
+          data = { ...data, reports: data.reports.map((r) => (r.rid ? r : { ...r, rid: `r-${randomId()}` })) };
+          await save(data);
+        }
+        const list = data.reports
+          .filter((r) => ((r.status ?? 'open') === 'open') === open)
+          .map((r) => {
+            const name =
+              r.target === 'event'
+                ? allEvents(data).find((e) => e.id === r.id)?.title
+                : (allOrganizers(data).find((o) => o.id === r.id) ?? allEvents(data).find((e) => e.organizer.id === r.id)?.organizer)?.name;
+            return {
+              id: r.rid ?? '',
+              target: r.target,
+              targetId: r.id,
+              targetName: name ?? '(gelöscht)',
+              reason: r.reason,
+              details: r.details,
+              status: r.status ?? 'open',
+              reporterName: r.reporterName,
+              reporterEmail: r.reporterEmail,
+              createdAt: r.createdAt,
+              updatedAt: r.updatedAt ?? r.createdAt,
+            };
+          });
+        return open
+          ? list.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+          : list.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 50);
+      },
+
+      async setReportStatus(id, status) {
+        const data = await requireAdmin();
+        const report = data.reports.find((r) => r.rid === id);
+        if (!report) throw new ApiError('Diese Meldung gibt es nicht mehr.', 'not_allowed');
+        if (
+          status === 'open' &&
+          data.reports.some(
+            (r) => r !== report && r.reporterId === report.reporterId && r.target === report.target && r.id === report.id && (r.status ?? 'open') === 'open',
+          )
+        ) {
+          throw new ApiError(REOPEN_TAKEN, 'not_allowed');
+        }
+        await save({ ...data, reports: data.reports.map((r) => (r === report ? { ...r, status, updatedAt: new Date().toISOString() } : r)) });
       },
     },
 
