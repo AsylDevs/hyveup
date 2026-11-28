@@ -871,6 +871,50 @@ describe('waitlist', () => {
     await fails(asService('select public.waitlist_request($1, $2, $3, $4)', ['a@b.de', 'gast', null, '']), CHECK_VIOLATION);
   });
 
+  it('hands out the beta e-mail once per confirmed address, at most 100 a day', async () => {
+    const can = async (role, fn) =>
+      (await db.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, fn])).rows[0].ok;
+    for (const fn of ['beta_mail_recipients(integer)', 'beta_mail_mark_sent(uuid)', 'beta_mail_status()']) {
+      assert.equal(await can('anon', `public.${fn}`), false, fn);
+      assert.equal(await can('authenticated', `public.${fn}`), false, fn);
+      assert.equal(await can('service_role', `public.${fn}`), true, fn);
+    }
+    await db.query(`delete from public.waitlist`);
+    await db.query(`insert into public.waitlist (email, role, organization, consent_version, confirmed_at)
+      select 'beta' || i || '@example.com', case when i % 10 = 0 then 'veranstalter' else 'gast' end,
+             case when i % 10 = 0 then 'Club ' || i end, '2026-10', now() - (200 - i) * interval '1 minute'
+      from generate_series(1, 150) i`);
+    await db.query(`insert into public.waitlist (email, role, consent_version) values ('offen@example.com', 'gast', '2026-10')`);
+    const recipients = (limit) => asService('select * from public.beta_mail_recipients($1)', [limit]);
+    const status = async () => (await asService('select public.beta_mail_status() as s'))[0].s;
+    assert.deepEqual(await status(), { waiting_guests: 135, waiting_organizers: 15, sent: 0, sent_last_24h: 0 });
+
+    // Oldest confirmation first, unconfirmed never, and never more than 100.
+    const first = await recipients(5);
+    assert.deepEqual(first.map((r) => r.email), ['beta1@example.com', 'beta2@example.com', 'beta3@example.com', 'beta4@example.com', 'beta5@example.com']);
+    assert.equal((await recipients(500)).length, 100);
+    assert.equal((await recipients(500)).some((r) => r.email === 'offen@example.com'), false);
+
+    // Marked once; a second mark (a retried run) says false.
+    assert.equal((await asService('select public.beta_mail_mark_sent($1) as r', [first[0].token]))[0].r, true);
+    assert.equal((await asService('select public.beta_mail_mark_sent($1) as r', [first[0].token]))[0].r, false);
+    const offen = await entry('offen@example.com');
+    assert.equal((await asService('select public.beta_mail_mark_sent($1) as r', [offen.token]))[0].r, false);
+    assert.equal((await recipients(5))[0].email, 'beta2@example.com');
+
+    // After 100 sent in 24 hours nothing more until the next day.
+    await db.query(`update public.waitlist set beta_mail_sent_at = now() - interval '1 hour'
+      where email in (select email from public.waitlist where confirmed_at is not null order by confirmed_at limit 100)`);
+    assert.equal((await recipients(100)).length, 0);
+    await db.query(`update public.waitlist set beta_mail_sent_at = now() - interval '25 hours' where beta_mail_sent_at is not null`);
+    const tomorrow = await recipients(100);
+    assert.equal(tomorrow.length, 50);
+    assert.equal(tomorrow[0].email, 'beta101@example.com');
+    assert.deepEqual(await status(), { waiting_guests: 45, waiting_organizers: 5, sent: 100, sent_last_24h: 0 });
+    assert.equal(tomorrow.find((r) => r.role === 'veranstalter').organization, 'Club 110');
+    await db.query(`delete from public.waitlist`);
+  });
+
   it('stops after 100 e-mails a day', async () => {
     await db.query(`insert into public.waitlist (email, role, consent_version, last_sent_at, send_count)
       select 'massen' || i || '@example.com', 'gast', '2026-10', now() - interval '1 hour', 1 from generate_series(1, 100) i`);

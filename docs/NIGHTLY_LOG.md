@@ -3,6 +3,59 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-28 (nightly product run, scheduled fire 10:02, Saturday)
+
+- Started late (the 01:57 run was delayed until 10:02), after the owner's three manual runs at
+  09:38 had already done Verwaltung step 2, the beta kit and Roundup #6, and PR #36 was merged.
+  Kept it to one focused item, done before the weekly reset at 12:00, so the owner's day isn't
+  eaten by a long run.
+- Chose: the beta mail sender (the December product step of the beta kit, listed as next). The
+  Verwaltung partner mail needs a design decision on who gets numbers; the sender doesn't, and
+  without it the 11 Jan announcement depends on the owner accepting Brevo's marketing terms.
+- What changed: GitHub Action "Beta mail" (started by hand only) with `preview` (counts and both
+  e-mails as a download, sends nothing), `test` (both e-mails to the two owner addresses only)
+  and `send` (needs "send beta mail" typed in, plus the store links). The texts are
+  `announcement.md` §1 (guests) and §2 (organizers, with the signature from the outreach kit),
+  as HTML and plain text, each with the person's own unsubscribe link and reply-to the hyveup.de
+  mailbox; without an App Store link the "Android only" text is used. Migration
+  `20261128120000_beta_mail` adds `waitlist.beta_mail_sent_at` and three service-role-only
+  functions: nobody gets the e-mail twice, at most 100 go out in 24 hours, and a refused e-mail
+  stops the run with the rest left for the next start. Live check knows the new functions.
+- Checks: typecheck, lint, 334 unit tests (10 new), 92 database tests (1 new: closed to visitors
+  and people, oldest first, unconfirmed never, once only, the 100-a-day cap), 18 social tests,
+  web export, smoke 22/22. The guest e-mail rendered and looked at. The Action itself can only
+  run on GitHub after the merge (workflow_dispatch needs the file on `main`).
+- Decided myself (overrule if you like): reply-to defaults to hallo@hyveup.de (change it in the
+  Run form if the mailbox gets another name); organizers get the outreach signature with the
+  phone number; the guest e-mail is signed "Assylbek und Nisa".
+- Next: Verwaltung "later" (Monday partner numbers mail) or the Telegram/feedback items once the
+  mailbox exists.
+- Owner: nothing now. After the merge you can try Actions → Beta mail → `preview` (safe, sends
+  nothing); before 11 Jan run `test` once to see both e-mails in your inbox.
+
+## 2026-11-28 (growth run, manual fire 10:01, Saturday)
+
+- Started by hand at 10:01 together with a product run; that run works on `nightly`, so this run
+  stayed in `marketing/` and `docs/` and merged origin/nightly before pushing. PR #36 (the 09:38
+  runs) was merged into `main` at 10:01.
+- Replies: none from any organizer in the log (Gmail searched for their addresses and domains
+  from 28 Nov).
+- Chose: Roundup #7 for Thu 17 Dec, the last Thursday Reel before Christmas and the next one
+  without a render (the plan had it for Wed 16 Dec). With it, every Thursday until the holidays
+  has a ready Reel even if runs are missed; the Wednesdays only re-check.
+- What changed: "Letzte Chance vor Weihnachten: 5 Events am Wochenende": Killerpilze (Backstage
+  Werk, Fr, ab 43 €), Blackout Problems' year-end show (Muffathalle, Sa, ab 39 €), Danger Dan
+  (Zenith, Sa, ab 66 €), Pink Christmas's last day (Stephansplatz, So 14–22 Uhr), Tollwood's last
+  weekend (free). From the mvp.de concert listing and muenchen.de; rendered (21 s, frames looked
+  at), queued for Thu 17 Dec 18:00 with a hold listing the re-checks and four swaps. Social tests
+  18/18.
+- Decided myself: the Pink Christmas card shows its hours, not "free" (muenchen.de doesn't say
+  entry is free); left out Night of the Proms and ACCEPT (70 €+, older audience) and the church
+  concerts.
+- Next: Wed 2 Dec re-check Roundup #5; Fri 4 Dec post 13; Wed 9 Dec Roundup #6; Wed 16 Dec
+  Roundup #7; Fri 18 Dec post 18 (holiday ideas).
+- Owner: nothing new; outreach stays paused until the hyveup.de mailbox is set up.
+
 ## 2026-11-28 (nightly product run, manual fire 09:38, Saturday)
 
 - Started by hand at the same moment as the growth run and the end-of-week sprint; those two

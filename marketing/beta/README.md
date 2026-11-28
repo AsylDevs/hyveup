@@ -85,9 +85,13 @@ Two ways, decided: **way A** unless the list is over 300 people.
 
 - **A. By the runs (default):** a small Edge Function or GitHub Action that sends the e-mail through
   Brevo's transactional API (the same account and sender as the double opt-in mails), one e-mail
-  per person with their link, at most 100 a day on the free plan. Built and tested in a nightly run
-  in December, sent only when the owner says "send beta mail". With 100 a day, a list of 250 takes
-  three days (Mon–Wed), which is fine for a quiet beta.
+  per person with their link, at most 100 a day on the free plan. Sent only when the owner says
+  "send beta mail". With 100 a day, a list of 250 takes three days (Mon–Wed), which is fine for a
+  quiet beta. **Built (28.11.2026):** GitHub → Actions → "Beta mail" → Run workflow, mode
+  `preview` (counts and both e-mails as a download), `test` (to the two owner addresses), then
+  `send` with the store links and "send beta mail" typed in; start `send` again the next day for
+  the rest. The database remembers who got it (`waitlist.beta_mail_sent_at`), so a second start
+  never sends twice.
 - **B. By the owner in Brevo:** export with `waitlist-export.sql` (CSV with the `abmelden_link`
   column), import into a Brevo contact list, send as a campaign with `{{ contact.ABMELDEN_LINK }}`
   in the footer. Free plan: 300 e-mails a day. Needs the owner to accept Brevo's marketing terms

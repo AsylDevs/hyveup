@@ -1,0 +1,107 @@
+# Sends the beta e-mail to the confirmed waitlist (marketing/beta/README.md, way A;
+# scripts/beta-mail/). Only started by hand (Actions → Beta mail → Run workflow), never on a push or
+# schedule. The waitlist consent covers this e-mail once per address; the database keeps track and
+# lets at most 100 out in 24 hours (Brevo's free plan), so for a longer list start "send" again the
+# next day. Modes:
+#   preview  counts who waits and attaches both e-mails to the run (artifact "beta-mail-preview")
+#   test     sends both e-mails to the two owner addresses only
+#   send     sends to the waitlist; the confirm field must say "send beta mail"
+# Secrets: SUPABASE_ACCESS_TOKEN (to fetch the project's secret key), SMTP_SENDER_EMAIL, and
+# BREVO_API_KEY or SMTP_USER/SMTP_PASS (the same Brevo sender as the sign-up codes).
+name: Beta mail
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'preview (sends nothing), test (owners only) or send (the waitlist)'
+        type: choice
+        options: [preview, test, send]
+        default: preview
+      play_link:
+        description: 'Google Play link (https://play.google.com/…)'
+        type: string
+        default: ''
+      app_store_link:
+        description: 'App Store link (https://apps.apple.com/…); empty = the "Android only" text'
+        type: string
+        default: ''
+      reply_to:
+        description: 'Where replies go (the hyveup.de mailbox)'
+        type: string
+        default: 'hallo@hyveup.de'
+      limit:
+        description: 'At most this many in this run (1-100)'
+        type: string
+        default: '100'
+      confirm:
+        description: 'For mode send: type "send beta mail"'
+        type: string
+        default: ''
+
+concurrency:
+  group: beta-mail
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_URL: https://cgdslqefwhxfoqtcrktp.supabase.co
+  PROJECT_REF: cgdslqefwhxfoqtcrktp
+
+jobs:
+  mail:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Fetch the project's secret key
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "::error title=Beta mail::SUPABASE_ACCESS_TOKEN is not set"; exit 1
+          fi
+          key=$(curl -sS --fail "https://api.supabase.com/v1/projects/$PROJECT_REF/api-keys?reveal=true" \
+                  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" |
+                jq -r '([.[] | select(.type == "secret") | .api_key | select(startswith("sb_secret_"))] +
+                        [.[] | select(.name == "service_role") | .api_key]) | map(select(. != null)) | first // empty')
+          if [ -z "$key" ]; then echo "::error title=Beta mail::no secret key in the Management API answer"; exit 1; fi
+          echo "::add-mask::$key"
+          echo "SUPABASE_SECRET_KEY=$key" >> "$GITHUB_ENV"
+
+      - name: Install the SMTP client (only without BREVO_API_KEY)
+        if: inputs.mode != 'preview'
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+        run: |
+          if [ -z "$BREVO_API_KEY" ]; then npm install --no-save --no-package-lock nodemailer@6.10.1; fi
+
+      - name: Beta mail (${{ inputs.mode }})
+        env:
+          MODE: ${{ inputs.mode }}
+          LIMIT: ${{ inputs.limit }}
+          PLAY_LINK: ${{ inputs.play_link }}
+          APP_STORE_LINK: ${{ inputs.app_store_link }}
+          REPLY_TO: ${{ inputs.reply_to }}
+          CONFIRM: ${{ inputs.confirm }}
+          SENDER: ${{ secrets.SMTP_SENDER_EMAIL }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_HOST: ${{ vars.SMTP_HOST || 'smtp-relay.brevo.com' }}
+          SMTP_PORT: ${{ vars.SMTP_PORT || '587' }}
+        run: node scripts/beta-mail/send.js
+
+      - uses: actions/upload-artifact@v6
+        if: inputs.mode == 'preview'
+        with:
+          name: beta-mail-preview
+          path: beta-mail-preview/
+          retention-days: 7
