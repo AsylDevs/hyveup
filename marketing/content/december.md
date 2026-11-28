@@ -72,7 +72,11 @@ of a partner (as in `plan.md`). If there is no partner yet: skip, two posts this
 
 **Post 15 · Thu 10 Dec · Format A · Roundup #6 "3. Advent: Was geht am Wochenende?"**
 - Hook: **"Noch eine Woche Uni, dann Ferien. Das Wochenende davor: 5 Ideen."**
-- Rote Sonne Fri 11 Dec from `round-3.md` is a candidate; pick on Wed 9 Dec.
+- Picked early and rendered on Sat 28 Nov (`public/social/roundup-2026-12-10.mp4`, queue file
+  `2026-12-10-roundup-6.json`, held until the Wed 9 Dec re-check): Sustain! (Rote Sonne, Fr, ab
+  23 Uhr, the `round-3.md` candidate), Megaloh, Umse & Lakmann (Backstage Halle, Fr, ab 50 €),
+  Mambo Kurt (STROM, Sa, ab 29 €), viko & penglord (Ampere, So, ab 38 €), Krampuslauf (So 15 Uhr,
+  free). From the mvp.de listing; swaps are in the queue file's hold.
 
 **Post 16 · Sun 13 Dec · Format E · "6 Wochen hyve up: Was ich gelernt habe" (owner on camera)**
 - Hook: **"Ich hab 30 Veranstalter in München angeschrieben. So viele haben Ja gesagt."** (real
@@ -142,7 +146,7 @@ Silvester itself (Thu 31 Dec) and New Year's Day get Stories only (a poll "Wo fe
 |---|---|
 | Wed 2 Dec | Re-check Roundup #5 (picked and rendered 28 Nov: start times, sold out, partner event), re-render, delete the hold |
 | Fri 4 Dec | Re-check post 13 (rendered 17 Nov: Eiszauber price, Adventsmusik, Krampuslauf, snow or not), re-render if needed, delete the hold |
-| Wed 9 Dec | Pick and render Roundup #6 |
+| Wed 9 Dec | Re-check Roundup #6 (picked and rendered 28 Nov: Rote Sonne night, start times, sold out, partner event), re-render, delete the hold |
 | Wed 16 Dec | Pick and render Roundup #7 |
 | Fri 18 Dec | Render post 18 (which clubs run a 25 Dec night) |
 | Tue 22 Dec | Pick and render Roundup #8 (or skip) |

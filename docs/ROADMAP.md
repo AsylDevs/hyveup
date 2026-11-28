@@ -795,7 +795,14 @@ posted or sent to third parties by the nightly runs.
         `roundup.py`, queued with a hold. (2026-11-28)
   - [ ] Wed 2 Dec (growth run): re-check Roundup #5 (start times, sold out; swaps are in the
         queue file's hold), a partner event on card 1 if one exists, re-render, delete the hold.
-  - [ ] The dated picks and renders in the plan's re-check table (Wed 9 Dec, Wed 16 Dec,
+  - [x] Roundup #6 "Noch 1 Woche Uni, dann Ferien. Das Wochenende davor: 5 Ideen" for Thu 10 Dec
+        18:00, picked early: Sustain! (Rote Sonne), Megaloh, Umse & Lakmann (Backstage Halle),
+        Mambo Kurt (STROM), viko & penglord (Ampere), Krampuslauf (free); from the mvp.de listing,
+        21 s, rendered by `roundup.py`, queued with a hold. (2026-11-28)
+  - [ ] Wed 9 Dec (growth run): re-check Roundup #6 (the Rote Sonne night, start times, sold out;
+        swaps are in the queue file's hold), a partner event on card 1 if one exists, re-render,
+        delete the hold.
+  - [ ] The dated picks and renders in the plan's re-check table (Wed 16 Dec,
         Fri 18 Dec, Tue 22 Dec).
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
