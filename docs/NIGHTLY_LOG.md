@@ -41,6 +41,10 @@ the owner needs to do.
   day 1 (five follow-ups + Link & Bikini), then rounds 4 and 5.
 - Owner: change the growth run's outreach paragraph to the new sender (partner@hyveup.de) when
   you want sending to restart.
+- Merge: not done by this run. The parallel product run was still pushing app work at 11:19
+  (Verwaltung step 3, the beta scorecard, "welcome mail step 1, no screen yet") with two new
+  migrations (functions only; `npm run test:db` 93/93 here) and CI still running, so it decides
+  the merge once its work is complete. PR #38 stays open. Report e-mail sent to both addresses.
 
 ## 2026-11-28 (nightly product run, second scheduled fire 10:49, Saturday)
 
