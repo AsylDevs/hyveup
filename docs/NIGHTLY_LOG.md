@@ -3,6 +3,30 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-29 (nightly product run, 01:57, Sunday)
+
+- Chose: Verwaltung step 4, the welcome-mail button, listed as "next" by yesterday's run and
+  half done (database and API were already merged in PR #38). Finishes the Verwaltung item, so
+  the first partner's onboarding needs no copy-pasting from the outreach kit.
+- What changed: on a company's card in Verwaltung → Unternehmen, once it has an event (not for
+  rejected companies), a line "Willkommens-Mail zu „<Event>“, <Tag, Datum, Uhrzeit>, mit Hinweis
+  für die Tür" and the button "Willkommens-Mail schreiben", which opens the mail program with the
+  §G mail of the outreach kit and the §H note for the door below it. The mail has the organizer
+  page link, the next event (or the latest), the verified sentence only when verified, the deal
+  paragraph and door note only with a deal, asks for the Instagram handle (none is stored), phone
+  +49 1521 0689361 from the Impressum details, signed "Ihr hyve up Team". The event is loaded with
+  the card, so the mail program opens straight from the tap (browsers block windows opened after
+  a wait).
+- Checks: typecheck, lint, 354 unit tests (4 new), 95 database tests, 18 social tests, web
+  export, smoke 22/22 (new step: a Bar Neun event is added, the card shows the line, the opened
+  mailto has the link, the verified sentence, the code and the door note); screenshot looked at.
+- Decided myself (overrule if you like): the button stays on the card after the first mail (you
+  may want to resend after a new event); the mail asks for the Instagram handle instead of
+  writing "@[handle]"; the door note gives the hyve up number, not a person's name.
+- Next: the next open product blocker in the roadmap (Google/Apple login buttons work or hidden
+  by Mon 14 Dec), or the PostHog beta analytics.
+- Owner: nothing new. After the next merge the button is live in Verwaltung.
+
 ## 2026-11-28 (nightly product run, manual fire 10:48, Saturday)
 
 - Started by hand by the owner: as many product steps as possible until 13:30, next to a growth

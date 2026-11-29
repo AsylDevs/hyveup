@@ -456,7 +456,7 @@ The app must keep working on mock data until the owner connects a Supabase proje
         adds a callable function the live check doesn't call. (2026-11-27)
   - [ ] Later, with the store builds: Sentry (or the same reporter) for native crashes, which a
         JS handler can't catch.
-- [ ] "Verwaltung" for the team (2026-11-28), in steps:
+- [x] "Verwaltung" for the team (2026-11-28, all four steps done 2026-11-29), in steps:
   - [x] Step 1 (2026-11-28): Profil → Verwaltung, only for accounts whose confirmed e-mail is in
         the new table `admins` (seeded: asylbekbug@gmail.com, nisa.cekmeci@gmail.com; more with
         one insert in the SQL editor). Tabs: "Unternehmen" (company accounts, waiting first, with
