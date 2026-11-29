@@ -1,4 +1,4 @@
-import type { AdminPartnerWeek } from '@/api/types';
+import type { AdminPartnerWeek, AdminWelcome, VerificationStatus } from '@/api/types';
 
 /**
  * "Verwaltung" → "Partner": the Monday numbers mail per partner (outreach kit, `onboarding.md` §I),
@@ -106,4 +106,59 @@ export function whatsappLink(phone: string | undefined, text: string): string | 
   else if (digits.startsWith('0')) digits = `49${digits.slice(1)}`;
   if (!/^491[5-7]\d{7,10}$/.test(digits)) return undefined;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+/** "Fr., 4.12.2026, 22:00 Uhr" */
+export function eventWhen(date: string, start?: string) {
+  const [y, m, d] = date.split('-');
+  const weekday = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'][new Date(`${date}T12:00:00Z`).getUTCDay()];
+  return `${weekday}, ${Number(d)}.${Number(m)}.${y}${start ? `, ${start} Uhr` : ''}`;
+}
+
+/** The public organizer page that the welcome mail links to. */
+export const organizerLink = (organizerId: string) => `https://hyveup.de/organizer/${encodeURIComponent(organizerId)}`;
+
+/**
+ * The welcome mail once a company's first event is live (outreach kit, `onboarding.md` §G), with the
+ * note for the door staff (§H) below it when the event has a deal. "Sie"; signed by the team so
+ * either founder can send it. No Instagram handle is stored, so the mail asks for it.
+ */
+export function welcomeMail(
+  c: { organizerId: string; name: string; contactName?: string; status: VerificationStatus },
+  w: AdminWelcome,
+  phone: string,
+): { subject: string; body: string } {
+  const name = c.contactName?.trim().split(/\s+/)[0];
+  const hello = name ? `Hallo ${name},` : `Hallo Team von ${c.name},`;
+  const when = eventWhen(w.date, w.start);
+  const parts = [
+    hello,
+    `Ihre Seite ist online: ${organizerLink(c.organizerId)} (Ihr Event: „${w.title}“, ${when}).` +
+      (c.status === 'verified' ? ' Ihr Konto ist außerdem verifiziert, daher der lila Haken.' : ''),
+  ];
+  const deal = w.dealTitle && w.dealCode;
+  if (deal) {
+    parts.push(
+      `So funktioniert der Deal an der Tür: Gäste tippen in der App auf „Voucher sichern“ und zeigen Ihnen den Code ${w.dealCode} auf dem Handy. Ein Hinweis für Ihr Team ist unten angehängt, gern ausdrucken oder in die Team-Gruppe schicken.`,
+    );
+  }
+  parts.push(
+    'Ab nächster Woche bekommen Sie montags eine kurze Mail mit Ihren Zahlen: wie oft Ihre Events gemerkt und wie viele Voucher gesichert wurden. Die Gesamtzahlen sehen Sie auch selbst in der App auf Ihrem Profil.',
+    'Wenn wir Ihr Event in unseren Posts zeigen, markieren wir Sie gern. Wie heißt Ihr Instagram-Konto? Über einen Repost oder eine Story mit „Freigetränk mit hyve up“ freuen wir uns, Pflicht ist das nicht.',
+    'Viele Grüße\nIhr hyve up Team',
+  );
+  if (deal) {
+    const lines = [
+      '---',
+      `hyve up Deal: ${w.dealTitle}`,
+      '',
+      `Gäste zeigen in der App hyve up den Code ${w.dealCode} beim Event „${w.title}“ (${when}).`,
+      `${w.dealTerms ? `Gilt: ${w.dealTerms.trim().replace(/\.?$/, '.')} ` : ''}Einmal pro Person.`,
+      'Alkohol nur mit Altersnachweis wie sonst auch (Bier ab 16, Spirituosen ab 18).',
+      'Bitte kurz mitzählen (Strichliste reicht), dann wissen wir beide, was der Deal bringt.',
+      `Fragen: hyve up Team, ${phone}`,
+    ];
+    parts.push(lines.join('\n'));
+  }
+  return { subject: `${c.name} ist live auf hyve up`, body: parts.join('\n\n') };
 }

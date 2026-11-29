@@ -21,7 +21,8 @@ import {
   reportStatusLabels,
   verificationLabels,
 } from '@/lib/admin';
-import { partnerLines, partnerMail, partnerShort, quietTwoWeeks, sortPartners, weekLabel, whatsappLink } from '@/lib/partners';
+import { company as hyveup } from '@/content/legal';
+import { eventWhen, partnerLines, partnerMail, partnerShort, quietTwoWeeks, sortPartners, weekLabel, welcomeMail, whatsappLink } from '@/lib/partners';
 import { useApp } from '@/store/app';
 import { colors, fonts, radius } from '@/theme';
 
@@ -134,6 +135,7 @@ export default function VerwaltungScreen() {
                   key={c.organizerId}
                   company={c}
                   busy={busy === c.organizerId}
+                  version={version}
                   onStatus={(status) => act(c.organizerId, () => api.admin.setVerification(c.organizerId, status))}
                 />
               ))
@@ -294,9 +296,53 @@ function Link({ label, onPress }: { label: string; onPress: () => void }) {
 
 const open = (url: string) => Linking.openURL(url).catch(() => {});
 
-function CompanyCard({ company: c, busy, onStatus }: { company: AdminCompany; busy: boolean; onStatus: (status: VerificationStatus) => void }) {
+function CompanyCard({
+  company: c,
+  busy,
+  version,
+  onStatus,
+}: {
+  company: AdminCompany;
+  busy: boolean;
+  version: number;
+  onStatus: (status: VerificationStatus) => void;
+}) {
   return (
     <View style={styles.card} testID={`company-${c.organizerId}`}>
+      <CompanyDetails company={c} busy={busy} onStatus={onStatus} />
+      {c.events > 0 && c.email && c.status !== 'rejected' ? <WelcomeLink company={c} version={version} /> : null}
+      <Link label="Profil ansehen" onPress={() => router.push({ pathname: '/organizer/[id]', params: { id: c.organizerId } })} />
+    </View>
+  );
+}
+
+/**
+ * The welcome mail (outreach kit §G with the door note §H), loaded with the card so the mail program
+ * opens straight from the tap (browsers block windows opened after a wait).
+ */
+function WelcomeLink({ company: c, version }: { company: AdminCompany; version: number }) {
+  const welcome = useLoad(() => api.admin.welcome(c.organizerId), `${c.organizerId}:${c.status}:${c.events}:${version}`);
+  if (welcome.error) return <Text style={styles.small}>Willkommens-Mail: {welcome.error}</Text>;
+  const w = welcome.data;
+  if (!w) return null;
+  const write = () => {
+    const { subject, body } = welcomeMail(c, w, hyveup.phone);
+    void open(mailto(c.email!, subject, body));
+  };
+  return (
+    <View style={styles.welcome}>
+      <Text style={styles.small}>
+        Willkommens-Mail zu „{w.title}“, {eventWhen(w.date, w.start)}
+        {w.dealCode ? ', mit Hinweis für die Tür' : ''}
+      </Text>
+      <Button compact variant="outline" title="Willkommens-Mail schreiben" disabled={welcome.loading} onPress={write} />
+    </View>
+  );
+}
+
+function CompanyDetails({ company: c, busy, onStatus }: { company: AdminCompany; busy: boolean; onStatus: (status: VerificationStatus) => void }) {
+  return (
+    <>
       <View style={styles.cardHead}>
         <Text style={styles.cardTitle} numberOfLines={2}>
           {c.name}
@@ -318,8 +364,7 @@ function CompanyCard({ company: c, busy, onStatus }: { company: AdminCompany; bu
           <Button compact variant="outline" title={c.status === 'verified' ? 'Haken entfernen' : 'Wieder prüfen'} disabled={busy} onPress={() => onStatus('pending')} />
         ) : null}
       </View>
-      <Link label="Profil ansehen" onPress={() => router.push({ pathname: '/organizer/[id]', params: { id: c.organizerId } })} />
-    </View>
+    </>
   );
 }
 
@@ -467,6 +512,7 @@ const styles = StyleSheet.create({
   titleLink: { color: colors.primary, textDecorationLine: 'underline' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
   confirmBox: { gap: 4, flexBasis: '100%' },
+  welcome: { gap: 6, marginTop: 8, alignItems: 'flex-start' },
   deleteButton: { backgroundColor: '#D92D20' },
   pill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   pillText: { fontFamily: fonts.semibold, fontSize: 12 },
