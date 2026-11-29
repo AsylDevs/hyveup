@@ -21,21 +21,18 @@ organizers can read the offer and put themselves on the waitlist.
 | `round-5.md` | Round 5: the rest of list 2 (UniKult LMU, fastfood theater, Unterfahrt, three pottery studios, Kulturhaus Milbertshofen, Heppel & Ettlich, Studiobühne DM, three bars as visits); send plan 10–14 Dec after round 4 | Waits for the new hyveup.de sender |
 | `restart.md` | Restart from the hyveup.de mailbox: new signature, a follow-up that explains the new address, the order for the first three sending days, dated sentences re-checked on 27.11. | When the mailbox is set up (planned 2.12.2026) |
 
-## The offer (Phase 1, Nov 2026 – Jan 2027)
+## The offer (owner, 2026-11-20; one-pager updated 2026-11-29)
 
-1. **Free listing** on the map, with photos. Founding partners (the first 30) stay free until at
-   least the end of 2027 ("Gründungspartner: kostenlos bis mindestens Ende 2027").
-2. **A deal they choose** (free drink, 2-for-1, free entry before 23:00). The code only appears
-   after "Voucher sichern", so each claim is a guest hyve up brought.
-3. **We post for them:** the owner enters their first events from their Instagram posts, so the
-   organizer has zero work. This is the answer to "not another platform to maintain".
-4. **Numbers:** how often their events were saved and how many vouchers were claimed. Since
-   21.10.2026 organizers see these all-time numbers on their own company profile in the app
-   (live once "Nightly work" is merged). Until partners have their own accounts, or for weekly
-   numbers, the owner sends them by hand from the database.
+The main ask is **permission to post their events and materials on hyve up, free for 3 years**
+("3 Jahre kostenlos"). We enter the events ourselves from their website or Instagram; photos and
+videos are welcome but optional. **No deals or free drinks and no numbers or statistics promises**
+in any mail, DM or the one-pager: if a prepared mail in the round files still mentions a deal,
+voucher, "Freigetränk", "Gründungspartner bis Ende 2027" or numbers, the sending run rewrites that
+sentence before sending. `one-pager.pdf` says this since 2026-11-29 (rendered with
+`--sender partner@hyveup.de`).
 
-What we deliberately do **not** promise: guest numbers, ticketing, paid placements, a launch date
-in the stores. The pitch says "Wir starten richtig zum Sommersemester 2027".
+Older offer (Oct – 19 Nov 2026, kept for the replies to earlier mails): free listing until the end
+of 2027 for the first 30 founding partners, a deal of their choice, voucher numbers.
 
 ## Decisions for the owner before the first send
 

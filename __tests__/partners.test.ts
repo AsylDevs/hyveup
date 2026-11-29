@@ -6,7 +6,7 @@ import { createMockBackend } from '@/api/mock';
 import { createSupabaseBackend } from '@/api/supabase';
 import type { AdminPartnerWeek } from '@/api/types';
 import { ADMIN_ONLY, betaWeekRows } from '@/lib/admin';
-import { berlinDay, berlinWeek, inWeek, partnerLines, partnerMail, partnerShort, quietTwoWeeks, sortPartners, weekLabel, whatsappLink } from '@/lib/partners';
+import { berlinDay, berlinWeek, eventWhen, inWeek, organizerLink, partnerLines, partnerMail, partnerShort, quietTwoWeeks, sortPartners, weekLabel, welcomeMail, whatsappLink } from '@/lib/partners';
 import { events } from '@/data/events';
 
 const partner = (over: Partial<AdminPartnerWeek> = {}): AdminPartnerWeek => ({
@@ -251,5 +251,57 @@ describe('beta weeks', () => {
     expect(await api.admin.betaWeeks(6)).toEqual([
       { weekFrom: '2027-01-04', weekTo: '2027-01-10', peopleNew: 3, peopleTotal: 40, active: 5, returning: 2, saves: 12, vouchers: 3, views: 200, events: 8, organizersActive: 4, companiesVerified: 5, waitlist: 30 },
     ]);
+  });
+});
+
+describe('welcome mail', () => {
+  const company = { organizerId: 'o 1', name: 'Bar Neun', contactName: 'Kai Wirt', status: 'verified' as const };
+  const welcome = {
+    eventId: 'e1',
+    title: 'Neun Uhr Party',
+    date: '2026-12-04',
+    start: '22:00',
+    dealTitle: 'Freigetränk',
+    dealCode: 'HYVE9',
+    dealTerms: 'Bis 23 Uhr, ab 18',
+  };
+
+  it('formats the date with the weekday', () => {
+    expect(eventWhen('2026-12-04', '22:00')).toBe('Fr., 4.12.2026, 22:00 Uhr');
+    expect(eventWhen('2027-01-10')).toBe('So., 10.1.2027');
+    expect(organizerLink('o 1')).toBe('https://hyveup.de/organizer/o%201');
+  });
+
+  it('has the page, the verified sentence, the deal and the note for the door', () => {
+    const { subject, body } = welcomeMail(company, welcome, '+49 1521 0689361');
+    expect(subject).toBe('Bar Neun ist live auf hyve up');
+    expect(body.startsWith('Hallo Kai,\n\nIhre Seite ist online: https://hyveup.de/organizer/o%201 (Ihr Event: „Neun Uhr Party“, Fr., 4.12.2026, 22:00 Uhr).')).toBe(true);
+    expect(body).toContain('daher der lila Haken');
+    expect(body).toContain('zeigen Ihnen den Code HYVE9 auf dem Handy');
+    expect(body).toContain('Wie heißt Ihr Instagram-Konto?');
+    expect(body).toContain('Viele Grüße\nIhr hyve up Team\n\n---\nhyve up Deal: Freigetränk');
+    expect(body).toContain('Gilt: Bis 23 Uhr, ab 18. Einmal pro Person.');
+    expect(body).toContain('Fragen: hyve up Team, +49 1521 0689361');
+    expect(body).not.toContain('[');
+  });
+
+  it('leaves out the verified sentence and the deal parts when there are none', () => {
+    const { body } = welcomeMail(
+      { ...company, contactName: undefined, status: 'pending' },
+      { eventId: 'e1', title: 'Quiz', date: '2026-12-06', start: '19:30' },
+      '+49 1521 0689361',
+    );
+    expect(body.startsWith('Hallo Team von Bar Neun,')).toBe(true);
+    expect(body).not.toContain('lila Haken');
+    expect(body).not.toContain('Code');
+    expect(body).not.toContain('---');
+    expect(body.endsWith('Viele Grüße\nIhr hyve up Team')).toBe(true);
+  });
+
+  it('writes "Einmal pro Person" without terms and keeps a full stop once', () => {
+    const noTerms = welcomeMail(company, { ...welcome, dealTerms: undefined }, '0');
+    expect(noTerms.body).toContain('beim Event „Neun Uhr Party“ (Fr., 4.12.2026, 22:00 Uhr).\nEinmal pro Person.');
+    const dot = welcomeMail(company, { ...welcome, dealTerms: 'Nur Freitag.' }, '0');
+    expect(dot.body).toContain('Gilt: Nur Freitag. Einmal pro Person.');
   });
 });

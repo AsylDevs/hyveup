@@ -16,6 +16,7 @@ import http.server
 import os
 import sys
 import threading
+import urllib.parse
 
 from playwright.async_api import async_playwright
 
@@ -726,6 +727,30 @@ async def flow_admin(pg, base):
     await expect_text(pg, 'Verifiziert')
     org = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend')).organizers.find(o => o.name === 'Bar Neun')")
     assert org['verified'] is True, f'not verified: {org}'
+
+    # Once Bar Neun has an event, its card offers the welcome mail with the note for the door.
+    await pg.evaluate("""() => {
+      const data = JSON.parse(localStorage.getItem('hyveup-mock-backend'));
+      const o = data.organizers.find(o => o.name === 'Bar Neun');
+      const day = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+      data.events.push({ id: 'bar-neun-quiz', title: 'Neuner Quiz', tagline: 'Quiz', description: 'Quiz', category: 'party',
+        date: day, start: '20:00', end: '23:00', venue: 'Bar Neun', district: 'Altstadt', city: 'München',
+        address: o.address, coordinate: { latitude: 48.137, longitude: 11.575 }, prices: [{ label: 'Eintritt', amount: 0 }],
+        deal: { type: 'drink', title: 'Freigetränk', description: 'Ein Getränk', code: 'NEUN9', terms: 'Bis 21 Uhr' },
+        organizer: o, images: [], likes: 0, createdBy: data.accounts && Object.values(data.accounts).find(a => a.organizerId === o.id)?.id });
+      localStorage.setItem('hyveup-mock-backend', JSON.stringify(data));
+    }""")
+    await pg.reload()
+    await expect_text(pg, 'Willkommens-Mail zu „Neuner Quiz“', 15000)
+    await expect_text(pg, 'mit Hinweis für die Tür')
+    await pg.evaluate("() => { window.__opened = []; window.open = (url) => { window.__opened.push(String(url)); return null; }; }")
+    await pg.get_by_role('button', name='Willkommens-Mail schreiben', exact=True).click()
+    await pg.wait_for_function('() => window.__opened.length > 0', timeout=5000)
+    mail = urllib.parse.unquote(await pg.evaluate('() => window.__opened[0]'))
+    assert mail.startswith('mailto:hallo@bar-neun.de?subject=Bar Neun ist live auf hyve up'), mail[:120]
+    for part in ('https://hyveup.de/organizer/', 'lila Haken', 'den Code NEUN9', 'hyve up Deal: Freigetränk', 'Gilt: Bis 21 Uhr.'):
+        assert part in mail, f'welcome mail without {part!r}: {mail}'
+    await shot(pg, 'admin-welcome')
 
     await pg.get_by_role('button', name='Meldungen (1)', exact=True).click()
     await expect_text(pg, 'The Party')
