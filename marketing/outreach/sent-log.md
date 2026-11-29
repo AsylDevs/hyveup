@@ -20,18 +20,29 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-11-18 | dipinto di blu | kontakt@dipintodiblu.de | 1 | first | 1a1f09592a3e3bfe | declined 19.11. ("kein Interesse"), never contact again |
 | 2026-11-18 | LIA Galerie | info@art-li.com | 1 | first | 1a1f095a0fc08d73 | follow-up sent |
 | 2026-11-18 | Alte Utting | info@alte-utting.de | 2 | first | 1a1f092a52ba5a69 | follow-up sent |
-| 2026-11-18 | Silberfabrik | kontakt@silberfabrik.com | 2 | first | 1a1f092b8bd32ef2 | sent (follow-up due) |
-| 2026-11-18 | Entkorkte Kunst | team@support.drinkandpaint.de | 2 | first | 1a1f092dc9e0ff13 | sent (follow-up due) |
+| 2026-11-18 | Silberfabrik | kontakt@silberfabrik.com | 2 | first | 1a1f092b8bd32ef2 | follow-up sent |
+| 2026-11-18 | Entkorkte Kunst | team@support.drinkandpaint.de | 2 | first | 1a1f092dc9e0ff13 | follow-up sent |
 | 2026-11-18 | Jazzbar Vogler | info@jazzbar-vogler.com | 2 | first | 1a1f092f1528f08b | replied: auto-reply 18.11. (newsletter, one-man show), stop |
-| 2026-11-18 | Kongressbar | info@kongressbar.de | 2 | first | 1a1f09301ed7cea5 | sent (follow-up due) |
-| 2026-11-18 | Palais | info@palaisclub.de | 2 | first | 1a1f093149dd1c7d | sent (follow-up due) |
-| 2026-11-18 | Backstage | kontakt@backstage.eu | 2 | first | 1a1f09328e15aab4 | sent (follow-up due) |
+| 2026-11-18 | Kongressbar | info@kongressbar.de | 2 | first | 1a1f09301ed7cea5 | follow-up sent |
+| 2026-11-18 | Palais | info@palaisclub.de | 2 | first | 1a1f093149dd1c7d | follow-up sent |
+| 2026-11-18 | Backstage | kontakt@backstage.eu | 2 | first | 1a1f09328e15aab4 | follow-up sent |
 | 2026-11-26 | Feierwerk | kultur@feierwerk.de | 1 | follow-up | 1a1f095373ae45d8 | sent |
 | 2026-11-26 | Import/Export | office@import-export.cc | 1 | follow-up | 1a1f0954961496be | sent |
 | 2026-11-26 | Milla | info@milla-club.de | 1 | follow-up | 1a1f09559d6367ca | sent |
 | 2026-11-26 | Bahnwärter Thiel | info@bahnwaerterthiel.de | 1 | follow-up | 1a1f0956d18f983b | sent |
 | 2026-11-26 | LIA Galerie | info@art-li.com | 1 | follow-up | 1a1f095a0fc08d73 | sent |
 | 2026-11-26 | Alte Utting | info@alte-utting.de | 2 | follow-up | 1a1f092a52ba5a69 | sent |
+| 2026-11-29 | Silberfabrik | kontakt@silberfabrik.com | 2 | follow-up | 46220520432 | sent |
+| 2026-11-29 | Sing Circle | hello@singcircle.de | 4 | first | 46220547993 | sent |
+| 2026-11-29 | Entkorkte Kunst | team@support.drinkandpaint.de | 2 | follow-up | 46220795422 | sent |
+| 2026-11-29 | Kongressbar | info@kongressbar.de | 2 | follow-up | 46220890934 | sent |
+| 2026-11-29 | Palais | info@palaisclub.de | 2 | follow-up | 46221009023 | sent |
+| 2026-11-29 | Backstage | kontakt@backstage.eu | 2 | follow-up | 46221129138 | sent |
 
 Note (2026-11-26): the first mails' links show up in Gmail's plain text as google.com/url
 redirects (they were drafted in Gmail's web editor). The runs' own mails write links plainly.
+
+Note (2026-11-29): first sends from partner@hyveup.de (test mail to the owner first, sender confirmed).
+Start one workflow run at a time and wait for it: the workflow's concurrency group keeps only one
+waiting run, so four of six runs started together were cancelled (not sent) and were sent again
+one by one.

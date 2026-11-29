@@ -1,5 +1,15 @@
 # Neustart der Organizer-Mails vom hyveup.de-Postfach
 
+**Stand 29.11.2026 (growth run): Tag 1 ist verschickt**, vier Tage früher als geplant, über den
+Workflow „Outreach mail“: die fünf Nachfass-Mails (Silberfabrik, Entkorkte Kunst, Kongressbar,
+Palais, Backstage, mit einem Satz zum neuen Angebot: 3 Jahre kostenlos, wir tragen ein, Fotos
+optional) und statt Link & Bikini (Adresse aus der Cloud nicht lesbar) **Sing Circle** aus Runde 4
+(hello@singcircle.de, 10.12. im LEGAL Club) als Erstkontakt, mit dem neuen One-Pager. Ab jetzt
+gilt das Angebot vom 20.11.: Erlaubnis, ihre Events zu zeigen, 3 Jahre kostenlos, **keine Deals
+und keine Zahlen** – Sätze dazu in den Runden-Dateien vor dem Senden umschreiben. Nächster Lauf:
+Tag 2 (Adressen von ArtSpace, STROM, Rote Sonne, Link & Bikini auf deren Websites prüfen; ohne
+bestätigte Adresse weiter mit Runde 4 ab The Shamrock, ohne Sing Circle).
+
 Stand: 27.11.2026 (growth run). **Update 28.11.:** das Postfach steht. Absender für alle Organizer-Mails ist
 **partner@hyveup.de** (Runs: Workflow „Outreach mail“ über Brevo, siehe README; Owner: Gmail „Senden als“); kontakt@hyveup.de ist die öffentliche
 Adresse für Website, Impressum und Store. Beide leiten an asylbekbug@gmail.com weiter. Für den Owner: **nichts davon ist verschickt.** Seit 26.11. geht

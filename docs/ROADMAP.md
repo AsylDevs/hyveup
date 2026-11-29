@@ -917,6 +917,11 @@ posted or sent to third parties by the nightly runs.
   - [ ] Sundays 10 Jan – 7 Feb (growth run): the week's scorecard row in the report, from the live
         check's "Beta weeks" notice (or the owner reads Verwaltung → Zahlen).
 
+- [x] Outreach restart from partner@hyveup.de, day 1 (2026-11-29, growth run): one-pager rewritten
+      for the current offer (permission to post, 3 years free, no deals or numbers, photos
+      optional), test mail confirmed the sender, then five follow-ups (round 2) and one first
+      contact (Sing Circle). Next: day 2 of `marketing/outreach/restart.md`, at most 6 per run.
+
 ## Needs the owner
 
 - [x] **Set up the hyveup.de mailbox by Wed 2 Dec** (calendar 18:00, with Claude). Done 2026-11-28,
