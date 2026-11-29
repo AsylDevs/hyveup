@@ -3,6 +3,34 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-29 (growth run, 04:17, Sunday)
+
+- Chose: restart the organizer outreach from partner@hyveup.de (the prompt now names it, the
+  workflow is on `main`). Supply is the Phase 1 bottleneck, and the five round-2 follow-ups were
+  due since 25 Nov.
+- Found first: the one-pager attached to first contacts still promised deals, vouchers, numbers
+  and "Gründungspartner bis Ende 2027", against the owner's offer of 20 Nov. Rewrote it ("3 Jahre
+  kostenlos", "Nur Ihr Okay", "Null Aufwand", "Fotos und Videos? Gern."; the event screenshot is
+  cropped above the deal button), rendered with partner@ in the footer, and wrote the offer into
+  the outreach README so later runs rewrite deal/number sentences in the round files.
+- Replies: none (Gmail searched for every organizer address in the log since 27 Nov; the five
+  round-2 threads have only the first mail).
+- Merged PR #39 to main after CI and Vercel were green (no new migrations; last "Database
+  migrations" run succeeded): live on hyveup.de is the product run's welcome-mail button in
+  Verwaltung and the new one-pager; Vercel production for the merge commit is green.
+- Outreach: test mail first (annotation "Sent (test) … from partner@hyveup.de"), then six mails:
+  follow-ups to Silberfabrik, Entkorkte Kunst, Kongressbar, Palais, Backstage (text from
+  `restart.md` plus one sentence with the current offer) and a first contact to Sing Circle
+  (round 4, hello@singcircle.de from its own site, 10 Dec at LEGAL Club, deal and numbers lines
+  removed, one-pager attached). Link & Bikini skipped: its site can't be read from the cloud.
+  All six annotated "Sent (send)"; logged with run ids.
+- Learned: starting several workflow runs at once cancels all but one waiting run (concurrency
+  group). Four were cancelled, nothing was sent twice; resent one by one. Noted in the sent log.
+- Next: outreach day 2 (ArtSpace, STROM, Rote Sonne, Fachschaft Medizin LMU, ISARNOISE and Link &
+  Bikini need addresses from their own sites; otherwise round 4 from The Shamrock). Follow-ups to
+  Sing Circle due from 6 Dec. Content: Wed 2 Dec re-check Roundup #5.
+- Owner: answer any organizer reply personally (they land in Gmail via partner@).
+
 ## 2026-11-29 (nightly product run, 01:57, Sunday)
 
 - Chose: Verwaltung step 4, the welcome-mail button, listed as "next" by yesterday's run and
