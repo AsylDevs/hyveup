@@ -94,7 +94,10 @@ Still missing in the app (product roadmap):
 
 Each needs its own section in the Datenschutzerklärung *before* it goes live:
 
-- PostHog (analytics, EU Cloud) — needs consent (banner on the web), § 25 Abs. 1 TDDDG
+- PostHog (analytics, EU Cloud) — needs consent (banner on the web), § 25 Abs. 1 TDDDG. Not used
+  for now: since 2026-11-30 our own anonymous funnel in Supabase counts the steps (Datenschutz
+  section 5, "Nutzungsstatistik"; nothing stored on the device, so no consent banner). Worth a
+  line in the lawyer's check.
 - Sentry (error reporting) — legitimate interest, EU region
 - Push notifications (Expo / Apple / Google)
 - Google / Apple sign-in

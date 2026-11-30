@@ -225,6 +225,8 @@ def numbers(admin, now=None):
         ('vouchers claimed (7 days)', c('voucher_claims', f'claimed_at=gte.{week}')),
         ('waitlist confirmed', c('waitlist', 'confirmed_at=not.is.null')),
         ('app errors (24 hours)', c('client_errors', f'created_at=gte.{day}')),
+        ('visits (7 days)', c('app_steps', f'step=eq.app_open&created_at=gte.{week}')),
+        ('sign-ups started (7 days)', c('app_steps', f'step=eq.signup_start&created_at=gte.{week}')),
     ]
 
 

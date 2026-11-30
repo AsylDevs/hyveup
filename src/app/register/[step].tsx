@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -14,6 +14,7 @@ import { ArrowRight, Building2, Check, Navigation, Search, User } from '@/compon
 import { TextField } from '@/components/ui';
 import { eventImages } from '@/data/events';
 import { formatBirthday } from '@/lib/format';
+import { track } from '@/lib/track';
 import { useApp, type AccountType, type Draft } from '@/store/app';
 import { colors, fonts } from '@/theme';
 
@@ -50,6 +51,10 @@ export default function RegisterStep() {
   // keeps the right flow even though the draft isn't saved on the device.
   const type: AccountType = stepType[step as Step] ?? draft.type ?? 'user';
   const go = (s?: Step) => s && router.push({ pathname: '/register/[step]', params: { step: s } });
+  // The funnel: someone opened the sign-up (counted once per visit, whatever step they land on).
+  useEffect(() => {
+    if (step !== 'welcome') track('signup_start');
+  }, [step]);
   const advance = () => {
     if (draft.type !== type) update({ type });
     go(nextStep[type][step as Step]);

@@ -797,6 +797,11 @@ async def flow_admin(pg, base):
     await pg.get_by_role('button', name='Zahlen', exact=True).click()
     await expect_text(pg, 'Echte kommende Events')
     await expect_text(pg, 'Offene Meldungen')
+    # The anonymous funnel (browsers driven by a test aren't counted, so the rows exist with 0).
+    await expect_text(pg, 'Wege durch die App')
+    await expect_text(pg, 'Registrierung begonnen')
+    await pg.get_by_role('button', name='30 Tage', exact=True).click()
+    await expect_text(pg, 'Voucher gesichert')
     await expect_text(pg, 'Beta-Wochen')
     await expect_text(pg, 'Verifizierte Unternehmen')
     await axe_check(pg, 'Verwaltung, Zahlen')

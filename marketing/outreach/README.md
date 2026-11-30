@@ -8,6 +8,7 @@ organizers can read the offer and put themselves on the waitlist.
 | File | What | For |
 | --- | --- | --- |
 | `one-pager.pdf` (source `one-pager.html`) | One A4 page in German: what hyve up is, the offer, how it works, contact | Attach to e-mails, show on the phone, print for visits |
+| `one-pager-en.pdf` (source `one-pager-en.html`, `render.py --lang en`) | The same page in English (2026-11-30) | English mails and replies; the workflow attaches it with `inputs[one_pager_lang]=en` |
 | `first-10.md` | The first 10 e-mails written out in full, each with a November event, the channel, a deal idea and what to check first; a send plan for 2–6 Nov | Copy, check one line, send (from 28.10.2026) |
 | `next-10.md` | Round 2: ten more e-mails written out in full (Alte Utting, Silberfabrik, Link & Bikini, Entkorkte Kunst, Jazzbar Vogler, Kongressbar, Palais, Backstage, ISARNOISE, Fachschaft MPI), November events where found, a send plan for 9–13 Nov next to the round-1 follow-ups | Copy, check one line, send (from 9.11.2026) |
 | `round-3.md` | Round 3: the last ten of the list. Mails for ArtSpace, STROM, Rote Sonne, Neuraum, Harry Klein and two Fachschaften; the three bars as visits (30-second opener, mail for the day after); events for late Nov/Dec where found, a send plan for 23–27 Nov | Copy, check one line, send or walk in (from 23.11.2026) |

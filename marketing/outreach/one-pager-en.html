@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- One-pager for organizers (A4). Render to PDF: python3 marketing/outreach/render.py -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hyve up for organizers</title>
+<style>
+  @font-face { font-family: Rubik; font-weight: 400; src: url(../../node_modules/@expo-google-fonts/rubik/400Regular/Rubik_400Regular.ttf); }
+  @font-face { font-family: Rubik; font-weight: 500; src: url(../../node_modules/@expo-google-fonts/rubik/500Medium/Rubik_500Medium.ttf); }
+  @font-face { font-family: Rubik; font-weight: 700; src: url(../../node_modules/@expo-google-fonts/rubik/700Bold/Rubik_700Bold.ttf); }
+  @page { size: A4; margin: 0; }
+  :root { --p: #620CF6; --ink: #1b1530; --muted: #625b73; --soft: #f2ecff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { font-family: Rubik, sans-serif; color: var(--ink); width: 210mm; height: 297mm; overflow: hidden; font-size: 9.5pt; line-height: 1.4; }
+  header { background: var(--p); color: #fff; padding: 13mm 14mm 11mm; position: relative; }
+  .brand { display: flex; align-items: center; gap: 4mm; font-weight: 700; font-size: 15pt; letter-spacing: .2px; }
+  .brand img { height: 17mm; }
+  h1 { font-size: 23pt; line-height: 1.12; margin: 6mm 0 3mm; font-weight: 700; max-width: 105mm; }
+  header p { margin: 0; font-size: 11pt; max-width: 105mm; opacity: .92; }
+  .phones { position: absolute; right: 12mm; top: 11mm; display: flex; gap: 3mm; }
+  .phones img { width: 31mm; border-radius: 4mm; border: 1.2mm solid #fff; box-shadow: 0 2mm 6mm rgba(0,0,0,.25); }
+  .phones img:nth-child(2) { margin-top: 9mm; height: 60mm; object-fit: cover; object-position: top; }
+  main { padding: 8mm 14mm 0; }
+  h2 { font-size: 13pt; color: var(--p); margin: 0 0 3mm; }
+  .offer { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin-bottom: 6mm; }
+  .card { background: var(--soft); border-radius: 3mm; padding: 4mm 4.5mm; }
+  .card b { display: block; font-size: 11.5pt; margin-bottom: 1mm; }
+  .card span { color: var(--muted); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-bottom: 6mm; }
+  .step .n { width: 8mm; height: 8mm; border-radius: 50%; background: var(--p); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 2mm; }
+  .step b { display: block; margin-bottom: .8mm; }
+  .step span { color: var(--muted); }
+  .why { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-bottom: 6mm; }
+  .why ul { margin: 0; padding-left: 4.5mm; }
+  .why li { margin-bottom: 1.2mm; }
+  .quote { border-left: 1.2mm solid var(--p); padding: 1mm 0 1mm 4mm; font-size: 12pt; font-weight: 500; }
+  footer { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ink); color: #fff; padding: 7mm 14mm; display: flex; justify-content: space-between; align-items: center; }
+  footer .cta { font-size: 13pt; font-weight: 700; }
+  footer .cta small { display: block; font-weight: 400; font-size: 10pt; opacity: .8; }
+  footer .contact { text-align: right; font-size: 10.5pt; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="img/logo-white.png" alt="hyve up"></div>
+  <h1>More young guests for your events in Munich</h1>
+  <p>hyve up shows students and young professionals on a map what is on in Munich tonight.
+    We would like to show your events there, for free.</p>
+  <div class="phones">
+    <img src="img/app-list.jpg" alt="Event list">
+    <img src="img/app-event.jpg" alt="Event page">
+  </div>
+</header>
+
+<main>
+  <h2>Our offer</h2>
+  <div class="offer">
+    <div class="card"><b>Free for 3 years</b><span>Your events appear on the map and in the list, for three years, at no cost and with no contract.</span></div>
+    <div class="card"><b>Just your okay</b><span>All we ask is permission to show your events and announcements on hyve up. Nothing else.</span></div>
+    <div class="card"><b>Zero effort</b><span>We add your events ourselves, from your website or Instagram posts. You don’t have to maintain anything.</span></div>
+    <div class="card"><b>Photos and videos? Welcome.</b><span>If you have pictures or short clips, we show them too. Optional.</span></div>
+  </div>
+
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><b>You say “yes”</b><span>A short reply to our e-mail is enough. Or create a free account yourself.</span></div>
+    <div class="step"><div class="n">2</div><b>We add them</b><span>Party, quiz night, workshop: with place, time, price, a link to your tickets and pictures.</span></div>
+    <div class="step"><div class="n">3</div><b>Guests find you</b><span>Anyone wondering where to go tonight sees your event on the map and can save and share it.</span></div>
+  </div>
+
+  <div class="why">
+    <div>
+      <h2>Why hyve up</h2>
+      <ul>
+        <li><b>A map, not a feed:</b> what is on nearby tonight, at a glance.</li>
+        <li><b>For 18–30:</b> students and young professionals in Munich, many of them international.</li>
+        <li><b>Adds to what you already use:</b> Instagram, Resident Advisor or ticket shops stay as they are.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>When</h2>
+      <p style="margin:0 0 4mm">Live today at hyveup.de, and from January as an app for iPhone and Android, so your
+        events can go on right away. The big campaign follows at the start of the summer semester 2027.</p>
+      <div class="quote">“You post anyway. With us, it lands on the map.”</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="cta">Want in? Just reply.<small>Or create an account yourself: <b>hyveup.de/veranstalter</b></small></div>
+  <div class="contact">Assylbek Bugybay, founder<br><span id="sender">partner@hyveup.de</span> · +49 1521 0689361<br>hyveup.de/willkommen</div>
+</footer>
+</body>
+</html>

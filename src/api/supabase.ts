@@ -22,7 +22,7 @@ import {
   type OrganizerRow,
   type ProfileRow,
 } from '@/api/supabase-map';
-import { ApiError, type Backend, type DealClaim, type EventQuery, type EventStats, type NewEventInput, type NewFeedMedia, type NewPhoto, type Profile } from '@/api/types';
+import { ApiError, type Backend, type DealClaim, type FunnelStep, type EventQuery, type EventStats, type NewEventInput, type NewFeedMedia, type NewPhoto, type Profile } from '@/api/types';
 import { ADMIN_ONLY, REOPEN_TAKEN } from '@/lib/admin';
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
@@ -782,6 +782,11 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         return rows.map(adminPartnerFromRow);
       },
 
+      async funnel(days) {
+        const rows = (await adminRpc<{ step: FunnelStep; visits: number | string; web: number | string }[] | null>('admin_funnel', { p_days: days })) ?? [];
+        return rows.map((r) => ({ step: r.step, visits: Number(r.visits ?? 0), web: Number(r.web ?? 0) }));
+      },
+
       async betaWeeks(weeks) {
         const rows = (await adminRpc<AdminBetaRow[] | null>('admin_beta_weeks', { p_weeks: weeks })) ?? [];
         return rows.map(adminBetaFromRow);
@@ -790,6 +795,17 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
       async welcome(organizerId) {
         const rows = (await adminRpc<AdminWelcomeRow[] | null>('admin_company_welcome', { p_organizer: organizerId })) ?? [];
         return rows[0] ? adminWelcomeFromRow(rows[0]) : null;
+      },
+    },
+
+    funnel: {
+      async track(step, visit, platform) {
+        try {
+          // Anonymous: a random id for this visit, never who.
+          await supabase.rpc('track_app_step', { p_step: step, p_visit: visit, p_platform: platform });
+        } catch {
+          // Best effort (offline, or the migration is not live yet).
+        }
       },
     },
 

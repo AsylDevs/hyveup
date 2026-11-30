@@ -19,7 +19,10 @@ const OWNER = 'asylbekbug@gmail.com';
 const CONFIRM_PHRASE = 'send outreach';
 const ROOT = path.resolve(__dirname, '..', '..');
 const SENT_LOG = path.join(ROOT, 'marketing', 'outreach', 'sent-log.md');
-const ONE_PAGER = path.join(ROOT, 'marketing', 'outreach', 'one-pager.pdf');
+const ONE_PAGER = {
+  de: path.join(ROOT, 'marketing', 'outreach', 'one-pager.pdf'),
+  en: path.join(ROOT, 'marketing', 'outreach', 'one-pager-en.pdf'),
+};
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;
 
 /** Addresses the sent log marks as declined or replied (lower case). */
@@ -42,7 +45,8 @@ function isTum(address) {
 
 /**
  * Checks the input and builds the Brevo request body. Throws with a plain reason on refused input.
- * options: { mode, to, subject, body, attachOnePager, confirm }; deps: { sentLog, onePager }
+ * options: { mode, to, subject, body, attachOnePager, onePagerLang ('de' or 'en'), confirm };
+ * deps: { sentLog, onePager(lang) }
  */
 function buildMail(options, deps) {
   const mode = (options.mode || '').trim();
@@ -55,6 +59,8 @@ function buildMail(options, deps) {
   if (text.length < 40) throw new Error('body is empty or too short');
   if (isTum(to)) throw new Error(`${to} is a TUM address; TUM is not contacted until the owner lifts that`);
   if (blockedAddresses(deps.sentLog).has(to.toLowerCase())) throw new Error(`${to} declined or replied (sent log): never contacted automatically again`);
+  const lang = (options.onePagerLang || 'de').trim() || 'de';
+  if (!['de', 'en'].includes(lang)) throw new Error(`unknown one-pager language "${lang}" (de or en)`);
   if (mode === 'send' && (options.confirm || '').trim() !== CONFIRM_PHRASE) throw new Error(`for mode send, confirm must say "${CONFIRM_PHRASE}"`);
 
   const recipient = mode === 'test' ? OWNER : to;
@@ -66,7 +72,10 @@ function buildMail(options, deps) {
     textContent: mode === 'test' ? `(Test, would go to ${to})\n\n${text}` : text,
   };
   if (mode === 'send') mail.bcc = [{ email: SENDER.email }];
-  if (options.attachOnePager) mail.attachment = [{ name: 'hyve-up-one-pager.pdf', content: deps.onePager().toString('base64') }];
+  if (options.attachOnePager) {
+    const name = lang === 'en' ? 'hyve-up-one-pager-en.pdf' : 'hyve-up-one-pager.pdf';
+    mail.attachment = [{ name, content: deps.onePager(lang).toString('base64') }];
+  }
   return { mail, recipient };
 }
 
@@ -92,11 +101,12 @@ async function main(env) {
     subject: env.SUBJECT,
     body: env.BODY,
     attachOnePager: env.ATTACH === 'true',
+    onePagerLang: env.ONE_PAGER_LANG,
     confirm: env.CONFIRM,
   };
   const { mail, recipient } = buildMail(options, {
     sentLog: fs.readFileSync(SENT_LOG, 'utf8'),
-    onePager: () => fs.readFileSync(ONE_PAGER),
+    onePager: (lang) => fs.readFileSync(ONE_PAGER[lang]),
   });
   let id = '';
   if (env.BREVO_API_KEY) {

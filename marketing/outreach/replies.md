@@ -190,6 +190,50 @@ widersprechen. Bei Posts mit Partner-Deal "Werbung" kennzeichnen (`marketing/con
 
 ---
 
+## P. "I didn't understand your offer. What is expected? I see you start in 2027." (English)
+
+Erste echte Antwort, Sing Circle (Federico), 29.11.2026. Wer auf Englisch antwortet, bekommt die
+Antwort auf Englisch und `one-pager-en.pdf` statt der deutschen Seite. Kern: (1) nichts zu tun außer
+"Ja", (2) kostenlos, kein Haken, (3) die Website ist schon live, Apps ab Januar, "2027" ist nur der
+große Werbe-Start. Fertige Antwort für Sing Circle (vom Owner aus Gmail als partner@hyveup.de
+senden, im selben Verlauf, `one-pager-en.pdf` anhängen):
+
+```
+Hi Federico,
+
+thanks for asking, and sorry, my first mail was too short.
+
+hyve up is a free app and website for Munich that shows young people (mostly students and
+young professionals, many of them international) on a map what is on tonight. Your piano
+singalongs are exactly the kind of evening they look for and rarely find on the usual
+event sites.
+
+What we ask: only your permission to show your events on hyve up. That's all.
+
+What you have to do: nothing. We copy the date, place, price and ticket link from your
+website or Instagram and keep it up to date ourselves. If you send photos or a short video,
+we show them too, but that's optional.
+
+What it costs: nothing, for three years, no contract. You can ask us to take your events
+down at any time.
+
+About 2027: the website is already live at https://hyveup.de, and the iPhone and Android
+apps follow in January. 2027 is only when we start our big campaign at the universities
+(summer semester in April). So your evening on 10 December at LEGAL Club could go on the
+map this week.
+
+If that sounds good, a short "yes" is enough. I've attached a one-page overview in English.
+
+Best regards
+Assylbek Bugybay
+Founder, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+Kurzfassung für andere englische Antworten: denselben Text ohne den Satz zum Klavier-Singalong und
+ohne das Datum; statt dessen ein Satz zu ihrem Event.
+
 ## Das 10-Minuten-Telefonat
 
 Ziel: am Ende ein "Ja" zu einem ersten Event oder ein fester nächster Schritt. Nicht verkaufen,

@@ -11,6 +11,7 @@ import { AppState, Platform, StyleSheet, View } from 'react-native';
 
 import { LoadError } from '@/components/LoadError';
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { track } from '@/lib/track';
 import { reportError, useErrorReporting } from '@/lib/useErrorReporting';
 import { useReminders } from '@/lib/useReminders';
 import { startApp, useApp } from '@/store/app';
@@ -45,6 +46,10 @@ export default function RootLayout() {
   useReminders(loaded || !!error);
   // Uncaught errors go to the backend as anonymous reports (src/lib/errorReport.ts).
   useErrorReporting();
+  // The anonymous funnel (src/lib/funnel.ts): one "opened" per app start.
+  useEffect(() => {
+    track('app_open');
+  }, []);
 
   useEffect(() => {
     if (!loaded && !error) return;

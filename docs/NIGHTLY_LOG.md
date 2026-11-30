@@ -3,6 +3,54 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-30 (growth run, 04:17, Monday)
+
+- Chose: the first organizer reply. Sing Circle (Federico) answered yesterday's mail in English:
+  "I wasn't able to understand your offer and what is expected. I see you start in 2027." A
+  warm lead beats new cold mails, and the confusion came from our one-pager.
+- What changed: a ready English reply for the owner (`marketing/outreach/replies.md` §P: what we
+  ask, what they do (nothing), cost (nothing, 3 years), and that hyveup.de is live now and the
+  apps follow in January, so their 10 Dec evening can go on the map this week). An English
+  one-pager (`one-pager-en.pdf`, `render.py --lang en`), and the "Outreach mail" workflow can
+  attach it (`inputs[one_pager_lang]=en`, 2 new unit tests). Both one-pagers' "Wann/When" box now
+  says live today, apps from January, big campaign in April (it said only "start summer 2027").
+  Sent log: Sing Circle marked `replied: …`, so the workflow refuses further automatic mail there.
+- Outreach: nothing sent. No follow-ups are due (round 1 and 2 got theirs on 26 and 29 Nov), and
+  none of the day-2 organizers' websites (ArtSpace, STROM, Rote Sonne, Link & Bikini, The
+  Shamrock) could be opened from the cloud tonight, so no address was confirmed from their own
+  site. Searched Gmail for every logged organizer address since 28 Nov: only Sing Circle replied.
+- Decided myself (overrule if you like): English replies get English answers and the English
+  one-pager; the reply promises events can be taken down any time.
+- Checks: typecheck, lint, unit tests, database tests, social tests, web export, smoke (see PR
+  comment); both PDFs rendered and looked at.
+- Next: outreach day 2 again (addresses from the owner would unblock it); follow-ups for Sing
+  Circle are off (it replied). Content: Wed 2 Dec re-check Roundup #5.
+- Owner: answer Sing Circle with the draft (3 min, today). Optional: look up five Impressum
+  addresses so the runs can send day 2.
+
+## 2026-11-30 (nightly product run, 01:57, Monday)
+
+- Chose: the beta analytics ("where do people drop off?"), the last open product item that
+  doesn't wait for the owner. The login-button blocker for 14 Dec was already done (hidden since
+  17 Nov), and the quiet beta from 7 Jan needs this before the first real users arrive.
+- Decided myself (overrule if you like): our own anonymous funnel in Supabase instead of PostHog,
+  like the error reporter. No account for you, no new company in the Datenschutz, no cookie or
+  consent banner, because nothing is stored on the phone or in the browser.
+- What changed: the app counts eight steps, each once per visit: App geöffnet → Einführung
+  abgeschlossen → Event angesehen → Event gemerkt → Registrierung begonnen → Registriert →
+  Voucher gesichert, and Event erstellt for companies. Stored: step, platform, signed in or not,
+  a random visit id that lives only in memory. Never who. Your own team accounts and test
+  browsers (smoke test, the daily live check on hyveup.de) don't count. Verwaltung → Zahlen has a
+  new box "Wege durch die App" (7 or 30 days, with the share of opened apps); the live check's
+  "Live numbers" add visits and sign-ups started. Datenschutz section 5 has a "Nutzungsstatistik"
+  paragraph (Stand 30. November 2026). Migration `20261130010000_app_steps`.
+- Checks: typecheck, lint, 359 unit tests (5 new), 96 database tests (1 new), 18 social tests,
+  web export, smoke 22/22 (Zahlen shows the funnel and switches to 30 days); screenshot looked at.
+- Next: after the merge, open Verwaltung → Zahlen once to see the first counts. Product items left
+  mostly wait on you (Apple account, search field design) — the next run can pick the store
+  listing or a design-check item.
+- Owner: nothing new. Live with the next merge of "Nightly work".
+
 ## 2026-11-29 (growth run, 04:17, Sunday)
 
 - Chose: restart the organizer outreach from partner@hyveup.de (the prompt now names it, the

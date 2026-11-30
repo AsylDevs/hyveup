@@ -5,6 +5,7 @@ import {
   ApiError,
   type Backend,
   type ClientError,
+  type FunnelStep,
   type DealClaim,
   type EventQuery,
   type HiddenList,
@@ -20,6 +21,7 @@ import { eventImages, events as seedEvents, organizers as seedOrganizers, withou
 import { applyFilters } from '@/lib/filters';
 import { slug } from '@/lib/format';
 import { ADMIN_ONLY, REOPEN_TAKEN } from '@/lib/admin';
+import { FUNNEL_ORDER } from '@/lib/funnel';
 import { berlinDay, berlinWeek, inWeek } from '@/lib/partners';
 import { REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { rebaseSamples, upcoming } from '@/lib/upcoming';
@@ -182,6 +184,9 @@ function inBounds(event: HyveEvent, bounds: NonNullable<EventQuery['bounds']>) {
 
 /** Error reports the mock received (newest last, at most 20). */
 export const mockErrors: ClientError[] = [];
+
+/** Funnel steps the mock counted (in memory, like the error reports; at most 500). */
+export const mockSteps: { step: FunnelStep; visit: string; platform: ClientError['platform']; at: number }[] = [];
 
 export function createMockBackend(): Backend {
   let cache: MockData | null = null;
@@ -822,6 +827,16 @@ export function createMockBackend(): Backend {
         };
       },
 
+      async funnel(days) {
+        await requireAdmin();
+        const since = Date.now() - Math.min(Math.max(Math.round(days) || 7, 1), 90) * 86_400_000;
+        const recent = mockSteps.filter((s) => s.at >= since);
+        return FUNNEL_ORDER.map((step) => {
+          const rows = recent.filter((s) => s.step === step);
+          return { step, visits: rows.length, web: rows.filter((s) => s.platform === 'web').length };
+        });
+      },
+
       async betaWeeks(count) {
         const data = await requireAdmin();
         if (!Number.isInteger(count) || count < 1 || count > 26) throw new ApiError('So viele Wochen gibt es hier nicht.', 'not_allowed');
@@ -857,6 +872,21 @@ export function createMockBackend(): Backend {
             waitlist: 0,
           };
         });
+      },
+    },
+
+    funnel: {
+      async track(step, visit, platform) {
+        try {
+          if (!FUNNEL_ORDER.includes(step) || !visit) return;
+          // The team's own clicks are not counted (as on Supabase).
+          if ((await load()).session?.admin) return;
+          if (mockSteps.some((s) => s.visit === visit && s.step === step)) return;
+          mockSteps.push({ step, visit, platform, at: Date.now() });
+          if (mockSteps.length > 500) mockSteps.shift();
+        } catch {
+          // Counting is best effort.
+        }
       },
     },
 

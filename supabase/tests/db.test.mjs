@@ -1586,4 +1586,63 @@ describe('Verwaltung (admins)', () => {
     });
     assert.deepEqual(service, [{ saves }]);
   });
+
+  it('counts funnel steps once per visit, anonymously, without the team', async () => {
+    const step = (user, name, visit, platform = 'web') =>
+      as(user, 'select public.track_app_step($1, $2, $3)', [name, visit, platform]);
+    const v1 = '11111111-1111-4111-8111-111111111111';
+    const v2 = '22222222-2222-4222-8222-222222222222';
+    const v3 = '33333333-3333-4333-8333-333333333333';
+    await step(null, 'app_open', v1);
+    await step(null, 'app_open', v1); // repeat in the same visit
+    await step(null, 'event_open', v1);
+    await step(mia, 'app_open', v2, 'ios');
+    await step(mia, 'event_save', v2, 'ios');
+    await step(null, 'unknown_step', v1);
+    await step(null, 'app_open', null);
+    await step(admin, 'app_open', v3); // the team is not counted
+    await step(null, 'signup_start', v3, 'windows'); // unknown platform → web
+    const saved = (await db.query('select visit, step, platform, signed_in from public.app_steps order by id')).rows;
+    assert.deepEqual(
+      saved.map(({ step: s, platform, signed_in }) => [s, platform, signed_in]),
+      [
+        ['app_open', 'web', false],
+        ['event_open', 'web', false],
+        ['app_open', 'ios', true],
+        ['event_save', 'ios', true],
+        ['signup_start', 'web', false],
+      ],
+    );
+    const { rows: columns } = await db.query(
+      `select column_name from information_schema.columns where table_schema = 'public' and table_name = 'app_steps'`,
+    );
+    assert.equal(columns.some((c) => /user|email|ip|event/.test(c.column_name)), false);
+
+    // Closed to everyone but the service role; only the team reads the counts.
+    await fails(as(null, 'select * from public.app_steps'), PERMISSION_DENIED);
+    await fails(as(mia, 'select * from public.app_steps'), PERMISSION_DENIED);
+    await fails(as(mia, `insert into public.app_steps (visit, step, platform) values ('${v1}', 'event_save', 'web')`), PERMISSION_DENIED);
+    for (const user of [null, mia, unconfirmed]) {
+      await fails(as(user, 'select * from public.admin_funnel(7)'), PERMISSION_DENIED);
+    }
+    const funnel = await call(admin, 'select step, visits::int, web::int from public.admin_funnel(7)');
+    assert.deepEqual(funnel, [
+      { step: 'app_open', visits: 2, web: 1 },
+      { step: 'onboarding_done', visits: 0, web: 0 },
+      { step: 'event_open', visits: 1, web: 1 },
+      { step: 'event_save', visits: 1, web: 0 },
+      { step: 'signup_start', visits: 1, web: 1 },
+      { step: 'signup_done', visits: 0, web: 0 },
+      { step: 'voucher_claim', visits: 0, web: 0 },
+      { step: 'event_create', visits: 0, web: 0 },
+    ]);
+
+    // Old rows leave the count and are deleted with the next step.
+    await db.query(`update public.app_steps set created_at = now() - interval '10 days' where visit = $1`, [v1]);
+    assert.equal((await call(admin, 'select visits::int from public.admin_funnel(7) limit 1'))[0].visits, 1);
+    assert.equal((await call(admin, 'select visits::int from public.admin_funnel(30) limit 1'))[0].visits, 2);
+    await db.query(`update public.app_steps set created_at = now() - interval '181 days' where visit = $1`, [v1]);
+    await step(null, 'onboarding_done', v3);
+    assert.equal((await db.query('select count(*)::int as n from public.app_steps where visit = $1', [v1])).rows[0].n, 0);
+  });
 });
