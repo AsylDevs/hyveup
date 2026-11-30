@@ -232,6 +232,28 @@ export interface ErrorsApi {
   report(error: ClientError): Promise<void>;
 }
 
+/** A step of the anonymous funnel (`src/lib/funnel.ts`), counted once per visit. */
+export type FunnelStep =
+  | 'app_open'
+  | 'onboarding_done'
+  | 'event_open'
+  | 'event_save'
+  | 'signup_start'
+  | 'signup_done'
+  | 'voucher_claim'
+  | 'event_create';
+
+export interface FunnelApi {
+  /**
+   * Counts one step of this visit (a random id made at each app start, kept only in memory).
+   * Anonymous, never throws; the team's own accounts are not counted.
+   */
+  track(step: FunnelStep, visit: string, platform: ClientError['platform']): Promise<void>;
+}
+
+/** How many visits reached a step in the last days ("Verwaltung" → "Zahlen"). */
+export type AdminFunnelStep = { step: FunnelStep; visits: number; web: number };
+
 export type VerificationStatus = 'pending' | 'verified' | 'rejected';
 export type ReportStatus = 'open' | 'resolved' | 'rejected';
 
@@ -369,6 +391,8 @@ export interface AdminApi {
   betaWeeks(weeks: number): Promise<AdminBetaWeek[]>;
   /** The company's next event (or latest) with its deal code, for the welcome mail; null without events. */
   welcome(organizerId: string): Promise<AdminWelcome | null>;
+  /** Visits per funnel step in the last `days` days (1–90), every step in funnel order. */
+  funnel(days: number): Promise<AdminFunnelStep[]>;
 }
 
 export type Backend = {
@@ -381,6 +405,7 @@ export type Backend = {
   reports: ReportsApi;
   hidden: HiddenApi;
   errors: ErrorsApi;
+  funnel: FunnelApi;
   admin: AdminApi;
 };
 

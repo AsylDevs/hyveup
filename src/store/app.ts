@@ -9,6 +9,7 @@ import { events as sampleEvents, withoutDealCode, type HyveEvent } from '@/data/
 import { defaultFilters, type Filters } from '@/lib/filters';
 import { withoutHidden } from '@/lib/reports';
 import { isSample } from '@/lib/sample';
+import { track } from '@/lib/track';
 import { withTimeout } from '@/lib/withTimeout';
 
 export type { AccountType, Profile } from '@/api';
@@ -236,8 +237,14 @@ export const useApp = create<AppState>()(
           if (eventsStatus === 'error' || Date.now() - eventsLoadedAt >= EVENTS_STALE_MS) await get().loadEvents();
         },
 
-        finishOnboarding: () => set({ hasOnboarded: true }),
-        browseAsGuest: () => set({ hasOnboarded: true, guest: true }),
+        finishOnboarding: () => {
+          track('onboarding_done');
+          set({ hasOnboarded: true });
+        },
+        browseAsGuest: () => {
+          track('onboarding_done');
+          set({ hasOnboarded: true, guest: true });
+        },
         updateDraft: (patch) => set({ draft: { ...get().draft, ...patch } }),
 
         login: async (email, password) => {
@@ -268,6 +275,7 @@ export const useApp = create<AppState>()(
 
         verifySignUp: async (code) => {
           const profile = await api.auth.verifySignUp(get().draft.email ?? '', code);
+          track('signup_done');
           const saves = guestSaves();
           set({ profile, hasOnboarded: true, guest: false, liked: {}, likesCounted: {}, claims: {} });
           // A new account: take along what was saved and hidden on this device.
@@ -307,6 +315,7 @@ export const useApp = create<AppState>()(
         toggleLike: async (eventId) => {
           const liked = !get().liked[eventId];
           set({ liked: { ...get().liked, [eventId]: liked } });
+          if (liked) track('event_save');
           if (!get().profile) return;
           try {
             await api.likes.set(eventId, liked);
@@ -317,6 +326,7 @@ export const useApp = create<AppState>()(
 
         createEvent: async (input) => {
           const event = await api.events.create(input);
+          track('event_create');
           set({ events: [event, ...get().events.filter((e) => e.id !== event.id)] });
           return event;
         },
@@ -340,6 +350,7 @@ export const useApp = create<AppState>()(
 
         claimDeal: async (eventId) => {
           const claim = await api.deals.claim(eventId);
+          track('voucher_claim');
           set({ claims: { ...get().claims, [eventId]: claim } });
           return claim;
         },
@@ -529,6 +540,11 @@ const viewedThisStart = new Set<string>();
  */
 export function useCountView(event: Pick<HyveEvent, 'id' | 'createdBy'> | null | undefined) {
   const id = event && !isSample(event) ? event.id : undefined;
+  // The funnel counts every event page (samples too), once per visit.
+  const opened = !!event;
+  useEffect(() => {
+    if (opened) track('event_open');
+  }, [opened]);
   useEffect(() => {
     if (!id || viewedThisStart.has(id)) return;
     viewedThisStart.add(id);

@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import * as Clipboard from 'expo-clipboard';
 
-import { api, messageOf, type AdminBetaWeek, type AdminCompany, type AdminNumbers, type AdminPartnerWeek, type AdminReport, type ReportStatus, type VerificationStatus } from '@/api';
+import { api, messageOf, type AdminBetaWeek, type AdminFunnelStep, type AdminCompany, type AdminNumbers, type AdminPartnerWeek, type AdminReport, type ReportStatus, type VerificationStatus } from '@/api';
 import { LoadError } from '@/components/LoadError';
 import { Text } from '@/components/Text';
 import { BackButton, Button, Chip } from '@/components/ui';
@@ -22,6 +22,7 @@ import {
   verificationLabels,
 } from '@/lib/admin';
 import { company as hyveup } from '@/content/legal';
+import { funnelRows } from '@/lib/funnel';
 import { eventWhen, partnerLines, partnerMail, partnerShort, quietTwoWeeks, sortPartners, weekLabel, welcomeMail, whatsappLink } from '@/lib/partners';
 import { useApp } from '@/store/app';
 import { colors, fonts, radius } from '@/theme';
@@ -57,6 +58,7 @@ export default function VerwaltungScreen() {
   const [tab, setTab] = useState<Tab>('companies');
   const [openReports, setOpenReports] = useState(true);
   const [weeksBack, setWeeksBack] = useState(1);
+  const [funnelDays, setFunnelDays] = useState(7);
   const [version, setVersion] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -71,6 +73,10 @@ export default function VerwaltungScreen() {
   const beta = useLoad(
     () => (admin && tab === 'numbers' ? api.admin.betaWeeks(6) : Promise.resolve([])),
     `b${version}${admin}${tab === 'numbers'}`,
+  );
+  const funnel = useLoad(
+    () => (admin && tab === 'numbers' ? api.admin.funnel(funnelDays) : Promise.resolve([])),
+    `f${version}${funnelDays}${admin}${tab === 'numbers'}`,
   );
   const reports = useLoad(() => (admin ? api.admin.reports(openReports) : Promise.resolve([])), `r${version}${openReports}${admin}`);
 
@@ -214,6 +220,38 @@ export default function VerwaltungScreen() {
               </View>
             )}
           </State>
+        ) : null}
+
+        {tab === 'numbers' ? (
+          <>
+            <Text style={styles.sectionTitle} role="heading" aria-level={2}>
+              Wege durch die App
+            </Text>
+            <Text style={styles.hint}>
+              Wie viele Besuche jeden Schritt erreicht haben (je Besuch einmal gezählt, ohne das Team), in Klammern der Anteil der
+              geöffneten Apps. Anonym: nie wer, nichts auf dem Gerät gespeichert.
+            </Text>
+            <View style={styles.tabs}>
+              <Chip label="7 Tage" active={funnelDays === 7} onPress={() => setFunnelDays(7)} />
+              <Chip label="30 Tage" active={funnelDays === 30} onPress={() => setFunnelDays(30)} />
+            </View>
+            <State loaded={funnel} title="Wege durch die App konnten nicht geladen werden." onRetry={reload}>
+              {(steps: AdminFunnelStep[]) => (
+                <View style={styles.card}>
+                  {funnelRows(steps).map((row) => (
+                    <View key={row.label} style={styles.numberRow}>
+                      <Text style={styles.line}>{row.label}</Text>
+                      <Text style={styles.number}>{row.value}</Text>
+                    </View>
+                  ))}
+                  <Text style={styles.small}>
+                    Davon im Web: {(steps.find((x) => x.step === 'app_open')?.web ?? 0).toLocaleString('de-DE')} von{' '}
+                    {(steps.find((x) => x.step === 'app_open')?.visits ?? 0).toLocaleString('de-DE')} geöffneten Apps.
+                  </Text>
+                </View>
+              )}
+            </State>
+          </>
         ) : null}
 
         {tab === 'numbers' ? (

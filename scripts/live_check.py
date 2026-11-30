@@ -80,9 +80,12 @@ FUNCTIONS = {
     'admin_partner_numbers': {'p_weeks_back': 1},
     'admin_beta_weeks': {'p_weeks': 1},
     'admin_company_welcome': {'p_organizer': '00000000-0000-0000-0000-000000000000'},
+    'admin_funnel': {'p_days': 7},
     'beta_weeks': {'p_weeks': 1},
     # Open to visitors, but an empty message is dropped before anything is saved.
     'report_client_error': {'p_message': ''},
+    # Open to visitors, but an unknown step is dropped, so nothing is counted.
+    'track_app_step': {'p_step': 'live-check', 'p_visit': '00000000-0000-0000-0000-000000000000'},
     # Open to visitors, but an unknown event is ignored, so nothing is counted.
     'record_event_view': {'p_event': '00000000-0000-0000-0000-000000000000'},
 }

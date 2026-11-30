@@ -494,8 +494,23 @@ The app must keep working on mock data until the owner connects a Supabase proje
         page, the next event (or the latest) with weekday, the verified sentence only when verified,
         the deal paragraph and door note only with a deal, asks for the Instagram handle (none is
         stored), phone from `company.phone`, signed "Ihr hyve up Team". Unit tests and a smoke step.
-- [ ] Product analytics for the beta with PostHog EU Cloud (Frankfurt), with a consent banner on the
-      web. Then a read-only PostHog connector, so the runs can answer "where do people drop off?".
+- [ ] Product analytics for the beta: "where do people drop off?". Steps:
+  - [x] Our own anonymous funnel (2026-11-30), without PostHog. Decided myself (overrule if you
+        like), like the error reporter: no account for the owner, no new processor in the
+        Datenschutz, no consent banner, because nothing is stored on the device. The app counts
+        eight fixed steps, each once per visit: App geöffnet, Einführung abgeschlossen, Event
+        angesehen, Event gemerkt, Registrierung begonnen, Registriert, Voucher gesichert, Event
+        erstellt. Stored: step, platform, signed in or not, and a random visit id made at each app
+        start and kept only in memory. Never who: no user id, IP, device id or event id. The team's
+        own accounts and browsers driven by tests (`navigator.webdriver`: smoke test, the daily live
+        check on hyveup.de) are not counted. Migration `20261130010000_app_steps` (`track_app_step()`
+        for everyone, silent, at most 20,000 rows a day, kept 180 days; `admin_funnel(days)` for the
+        team; 1 database test), `src/lib/funnel.ts` + `src/lib/track.ts` (5 unit tests), Verwaltung →
+        Zahlen "Wege durch die App" (7 / 30 Tage, share of the opened apps), the live check's "Live
+        numbers" add visits and sign-ups started (7 days), Datenschutz section 5 says so (Stand 30.
+        November 2026). Live with the next merge (until then the calls fail silently).
+  - [ ] Later, if the eight steps are not enough: more steps (filter used, shared, map vs. list) or
+        PostHog EU with a consent banner.
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:
   - [x] Labels, roles and contrast (2026-11-05): every main screen and sheet passes axe-core's
         WCAG 2.1 A/AA check (before: 9 kinds of problems on 13 of 14 screens), and the smoke
