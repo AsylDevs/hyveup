@@ -3,6 +3,31 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-30 (growth run, 04:17, Monday)
+
+- Chose: the first organizer reply. Sing Circle (Federico) answered yesterday's mail in English:
+  "I wasn't able to understand your offer and what is expected. I see you start in 2027." A
+  warm lead beats new cold mails, and the confusion came from our one-pager.
+- What changed: a ready English reply for the owner (`marketing/outreach/replies.md` §P: what we
+  ask, what they do (nothing), cost (nothing, 3 years), and that hyveup.de is live now and the
+  apps follow in January, so their 10 Dec evening can go on the map this week). An English
+  one-pager (`one-pager-en.pdf`, `render.py --lang en`), and the "Outreach mail" workflow can
+  attach it (`inputs[one_pager_lang]=en`, 2 new unit tests). Both one-pagers' "Wann/When" box now
+  says live today, apps from January, big campaign in April (it said only "start summer 2027").
+  Sent log: Sing Circle marked `replied: …`, so the workflow refuses further automatic mail there.
+- Outreach: nothing sent. No follow-ups are due (round 1 and 2 got theirs on 26 and 29 Nov), and
+  none of the day-2 organizers' websites (ArtSpace, STROM, Rote Sonne, Link & Bikini, The
+  Shamrock) could be opened from the cloud tonight, so no address was confirmed from their own
+  site. Searched Gmail for every logged organizer address since 28 Nov: only Sing Circle replied.
+- Decided myself (overrule if you like): English replies get English answers and the English
+  one-pager; the reply promises events can be taken down any time.
+- Checks: typecheck, lint, unit tests, database tests, social tests, web export, smoke (see PR
+  comment); both PDFs rendered and looked at.
+- Next: outreach day 2 again (addresses from the owner would unblock it); follow-ups for Sing
+  Circle are off (it replied). Content: Wed 2 Dec re-check Roundup #5.
+- Owner: answer Sing Circle with the draft (3 min, today). Optional: look up five Impressum
+  addresses so the runs can send day 2.
+
 ## 2026-11-30 (nightly product run, 01:57, Monday)
 
 - Chose: the beta analytics ("where do people drop off?"), the last open product item that

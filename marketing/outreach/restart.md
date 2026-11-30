@@ -1,3 +1,11 @@
+**Stand 30.11.2026 (growth run): erste Antwort.** Sing Circle (Federico, auf Englisch) fragt, was
+genau wir wollen, und las aus dem One-Pager "Start 2027". Antwortentwurf: `replies.md` §P (der
+Owner sendet ihn selbst, mit `one-pager-en.pdf`). Beide One-Pager sagen jetzt bei "Wann": schon
+live auf hyveup.de, Apps ab Januar, großer Werbe-Start im April. Tag 2 ist **nicht** verschickt:
+keine der Websites (ArtSpace, STROM, Rote Sonne, Link & Bikini, The Shamrock) war aus der Cloud
+lesbar, also keine bestätigte Adresse. Nächster Lauf: wieder Tag 2 versuchen, oder der Owner
+schaut die Adressen nach und trägt sie hier ein (je 1 Minute im Impressum).
+
 # Neustart der Organizer-Mails vom hyveup.de-Postfach
 
 **Stand 29.11.2026 (growth run): Tag 1 ist verschickt**, vier Tage früher als geplant, über den

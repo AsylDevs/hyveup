@@ -33,7 +33,7 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-11-26 | LIA Galerie | info@art-li.com | 1 | follow-up | 1a1f095a0fc08d73 | sent |
 | 2026-11-26 | Alte Utting | info@alte-utting.de | 2 | follow-up | 1a1f092a52ba5a69 | sent |
 | 2026-11-29 | Silberfabrik | kontakt@silberfabrik.com | 2 | follow-up | 46220520432 | sent |
-| 2026-11-29 | Sing Circle | hello@singcircle.de | 4 | first | 46220547993 | sent |
+| 2026-11-29 | Sing Circle | hello@singcircle.de | 4 | first | 46220547993 | replied: 29.11. (Federico, English: "what is expected? I see you start in 2027"), owner answers; draft in replies.md §P |
 | 2026-11-29 | Entkorkte Kunst | team@support.drinkandpaint.de | 2 | follow-up | 46220795422 | sent |
 | 2026-11-29 | Kongressbar | info@kongressbar.de | 2 | follow-up | 46220890934 | sent |
 | 2026-11-29 | Palais | info@palaisclub.de | 2 | follow-up | 46221009023 | sent |

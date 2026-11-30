@@ -9,7 +9,7 @@ const log = `| Date | Organizer | Address | Round | Type | Gmail thread id | Sta
 | 2026-11-18 | Lost Weekend | lostweekendteam@gmail.com | 1 | first | x | replied: auto-reply, stop |
 | 2026-11-18 | dipinto di blu | kontakt@dipintodiblu.de | 1 | first | x | declined 19.11., never contact again |`;
 
-const deps = { sentLog: log, onePager: () => Buffer.from('%PDF-1.4 test') };
+const deps = { sentLog: log, onePager: (lang?: string) => Buffer.from(`%PDF-1.4 test ${lang}`) };
 const body = 'Hallo Team,\n\nkurze Frage zu euren Events in München.\n\nViele Grüße\nAssylbek\npartner@hyveup.de';
 const base = { mode: 'send', to: 'info@bar.de', subject: 'hyve up', body, confirm: CONFIRM_PHRASE };
 
@@ -28,6 +28,18 @@ describe('outreach mail', () => {
     const { mail } = buildMail({ ...base, attachOnePager: true }, deps);
     expect(mail.attachment[0].name).toBe('hyve-up-one-pager.pdf');
     expect(Buffer.from(mail.attachment[0].content, 'base64').toString()).toContain('%PDF');
+  });
+
+  it('attaches the English one-pager for English mails', () => {
+    const { mail } = buildMail({ ...base, attachOnePager: true, onePagerLang: 'en' }, deps);
+    expect(mail.attachment[0].name).toBe('hyve-up-one-pager-en.pdf');
+    expect(Buffer.from(mail.attachment[0].content, 'base64').toString()).toContain('test en');
+    expect(() => buildMail({ ...base, attachOnePager: true, onePagerLang: 'fr' }, deps)).toThrow(/de or en/);
+  });
+
+  it('refuses an organizer whose sent-log status is "replied: …"', () => {
+    const replied = '| 2026-11-29 | X | hello@singcircle.de | 4 | first | 1 | replied: 29.11. (asks what is expected) |';
+    expect(() => buildMail({ ...base, to: 'hello@singcircle.de' }, { ...deps, sentLog: replied })).toThrow(/replied/);
   });
 
   it('test mode goes to the owner only', () => {

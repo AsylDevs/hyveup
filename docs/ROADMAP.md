@@ -936,8 +936,24 @@ posted or sent to third parties by the nightly runs.
       for the current offer (permission to post, 3 years free, no deals or numbers, photos
       optional), test mail confirmed the sender, then five follow-ups (round 2) and one first
       contact (Sing Circle). Next: day 2 of `marketing/outreach/restart.md`, at most 6 per run.
+- [x] First organizer reply handled (2026-11-30, growth run): Sing Circle asked in English what
+      is expected and read "start in 2027" from the one-pager. Ready reply for the owner
+      (`replies.md` §P), an English one-pager (`one-pager-en.pdf`, the workflow attaches it with
+      `one_pager_lang=en`), and both one-pagers now say "live today on hyveup.de, apps from
+      January, big campaign in April". Decided myself: answer English replies in English.
+  - [ ] Outreach day 2 (ArtSpace, STROM, Rote Sonne, Link & Bikini, then round 4 from The
+        Shamrock): blocked on 30 Nov because no organizer website could be read from the cloud.
+        Next run tries again; if still blocked, the owner looks up the addresses (see "Needs the owner").
 
 ## Needs the owner
+
+- [ ] (2026-11-30) Answer Sing Circle (first organizer reply, in English): paste the draft from
+      `marketing/outreach/replies.md` §P in Gmail as partner@hyveup.de and attach
+      `marketing/outreach/one-pager-en.pdf`. 3 minutes, best today.
+- [ ] (2026-11-30) Optional, unblocks outreach: the runs can't open organizer websites from the
+      cloud. Look up the e-mail in the Impressum of artspace-muc.de, the STROM website,
+      rote-sonne.com, schmuckkurs-muenchen.de and shamrockmunich.de and add them to the top of
+      `marketing/outreach/restart.md` (or tell Claude in a session). 5 minutes.
 
 - [x] **Set up the hyveup.de mailbox by Wed 2 Dec** (calendar 18:00, with Claude). Done 2026-11-28,
       0 €: Forward Email (free, DNS only: MX `mx1`/`mx2.forwardemail.net`, TXT
