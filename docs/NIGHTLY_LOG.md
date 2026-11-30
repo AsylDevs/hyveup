@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-11-30 (nightly product run, 01:57, Monday)
+
+- Chose: the beta analytics ("where do people drop off?"), the last open product item that
+  doesn't wait for the owner. The login-button blocker for 14 Dec was already done (hidden since
+  17 Nov), and the quiet beta from 7 Jan needs this before the first real users arrive.
+- Decided myself (overrule if you like): our own anonymous funnel in Supabase instead of PostHog,
+  like the error reporter. No account for you, no new company in the Datenschutz, no cookie or
+  consent banner, because nothing is stored on the phone or in the browser.
+- What changed: the app counts eight steps, each once per visit: App geöffnet → Einführung
+  abgeschlossen → Event angesehen → Event gemerkt → Registrierung begonnen → Registriert →
+  Voucher gesichert, and Event erstellt for companies. Stored: step, platform, signed in or not,
+  a random visit id that lives only in memory. Never who. Your own team accounts and test
+  browsers (smoke test, the daily live check on hyveup.de) don't count. Verwaltung → Zahlen has a
+  new box "Wege durch die App" (7 or 30 days, with the share of opened apps); the live check's
+  "Live numbers" add visits and sign-ups started. Datenschutz section 5 has a "Nutzungsstatistik"
+  paragraph (Stand 30. November 2026). Migration `20261130010000_app_steps`.
+- Checks: typecheck, lint, 359 unit tests (5 new), 96 database tests (1 new), 18 social tests,
+  web export, smoke 22/22 (Zahlen shows the funnel and switches to 30 days); screenshot looked at.
+- Next: after the merge, open Verwaltung → Zahlen once to see the first counts. Product items left
+  mostly wait on you (Apple account, search field design) — the next run can pick the store
+  listing or a design-check item.
+- Owner: nothing new. Live with the next merge of "Nightly work".
+
 ## 2026-11-29 (growth run, 04:17, Sunday)
 
 - Chose: restart the organizer outreach from partner@hyveup.de (the prompt now names it, the
