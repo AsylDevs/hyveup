@@ -864,6 +864,9 @@ posted or sent to third parties by the nightly runs.
         `roundup.py`, queued with a hold. (2026-11-28)
   - [ ] Wed 2 Dec (growth run): re-check Roundup #5 (start times, sold out; swaps are in the
         queue file's hold), a partner event on card 1 if one exists, re-render, delete the hold.
+        Decided 1 Dec: if the Wed run can't open the listings either, it deletes the hold anyway
+        (cards show genres, the caption already says "Angaben ohne Gewähr, check kurz die Seite
+        der Location"), so the Thursday post doesn't silently drop.
   - [x] Roundup #6 "Noch 1 Woche Uni, dann Ferien. Das Wochenende davor: 5 Ideen" for Thu 10 Dec
         18:00, picked early: Sustain! (Rote Sonne), Megaloh, Umse & Lakmann (Backstage Halle),
         Mambo Kurt (STROM), viko & penglord (Ampere), Krampuslauf (free); from the mvp.de listing,
@@ -958,8 +961,14 @@ posted or sent to third parties by the nightly runs.
       (`replies.md` §P), an English one-pager (`one-pager-en.pdf`, the workflow attaches it with
       `one_pager_lang=en`), and both one-pagers now say "live today on hyveup.de, apps from
       January, big campaign in April". Decided myself: answer English replies in English.
+  - [x] "Ja" playbook for the current offer (2026-12-01, growth run): `onboarding.md` rewritten.
+        Default is now "we enter your events" in Verwaltung → Veranstalter (no account, no code),
+        reply to a yes and welcome mail in German and English, photo/video consent sentence only
+        when they send pictures, deals, door note and numbers only on request. Decided myself: a
+        written "Ja" is enough for dates, place, price and link; pictures need sentence C.
   - [ ] Outreach day 2 (ArtSpace, STROM, Rote Sonne, Link & Bikini, then round 4 from The
         Shamrock): blocked on 30 Nov because no organizer website could be read from the cloud.
+        Again blocked on 1 Dec (web pages can't be opened by the unattended run at all).
         Next run tries again; if still blocked, the owner looks up the addresses (see "Needs the owner").
 
 ## Needs the owner
@@ -967,6 +976,8 @@ posted or sent to third parties by the nightly runs.
 - [ ] (2026-11-30) Answer Sing Circle (first organizer reply, in English): paste the draft from
       `marketing/outreach/replies.md` §P in Gmail as partner@hyveup.de and attach
       `marketing/outreach/one-pager-en.pdf`. 3 minutes, best today.
+      Still open on 1 Dec (no answer in the thread yet). After his yes: `onboarding.md` A (English)
+      and D, so the 10 Dec evening is on the map in time.
 - [ ] (2026-11-30) Optional, unblocks outreach: the runs can't open organizer websites from the
       cloud. Look up the e-mail in the Impressum of artspace-muc.de, the STROM website,
       rote-sonne.com, schmuckkurs-muenchen.de and shamrockmunich.de and add them to the top of

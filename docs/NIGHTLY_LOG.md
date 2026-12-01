@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-01 (growth run, 04:17, Tuesday)
+
+- Chose: the "yes" playbook. The product run made it possible for the team to post events for
+  organizers without an account, but `onboarding.md` (what to do after a "Ja") still asked for
+  deals, an account with a code, and promised Monday numbers, against the offer of 20 Nov. With
+  Sing Circle waiting for an answer, the next yes should go from reply to map in one day.
+- What changed: `onboarding.md` rewritten: five steps (reply → Verwaltung → Veranstalter → event
+  → welcome mail → add new dates weekly), the reply to a yes and the welcome mail in German and
+  English, a short consent sentence only for photos/videos, step by step for the new Veranstalter
+  tab, own account only on request; deals, door note and numbers kept but marked "only on
+  request". Outreach README points to it.
+- Decided myself (overrule if you like): a written "Ja" is enough to list dates, place, price and
+  ticket link; photos and logos only after sentence C or when they send them. If the Wed run can't
+  open the listings for Roundup #5, it lifts the hold anyway (caption says "ohne Gewähr").
+- Outreach: nothing sent. No follow-up is due (all sent 26 and 29 Nov; Sing Circle replied), and
+  the run could not open any organizer website (web pages are refused for unattended runs), so
+  no new address could be confirmed from the organizer's own site. Gmail searched for every
+  logged organizer address since 29 Nov: no new reply; Sing Circle's question is still unanswered.
+- Checks: docs only (no app code changed).
+- Next: Wed 2 Dec re-check Roundup #5 and lift its hold; outreach day 2 once addresses are there.
+- Owner: answer Sing Circle (draft `replies.md` §P, 3 min) so their 10 Dec evening can go on
+  the map; then `onboarding.md` A and D. Optional: five Impressum addresses for day 2.
+
 ## 2026-12-01 (nightly product run, 01:57, Tuesday)
 
 - Chose: a way for the team to post events for organizers who said yes. Since 20 Nov the offer is

@@ -1,127 +1,164 @@
 # Partner-Onboarding: wenn ein Veranstalter "Ja" sagt
 
-Status: 26.10.2026 (growth run): ready to use. For the owner; nothing here has been sent to anyone.
-The outreach kit ends with "when someone says yes"; this file is what happens next, from the first
-reply to the weekly numbers. Templates are German ("Sie" for clubs and bars; for student groups
-switch to "ihr", as in `emails.md`). Fill the `[eckigen Klammern]`.
+Status: **1.12.2026 (growth run): neu gefasst** für das Angebot vom 20.11. (Erlaubnis, ihre Events
+zu zeigen, 3 Jahre kostenlos, keine Deals, keine Zahlen-Versprechen, Fotos optional) und für
+Verwaltung → **Veranstalter** (seit 1.12.: das Team trägt Events für Veranstalter ohne eigenes
+Konto ein). Für den Owner; nichts davon ist an jemanden geschickt. Vorlagen auf Deutsch ("Sie" für
+Clubs, Bars, Studios; "ihr" für Vereine und Fachschaften wie in `emails.md`) und auf Englisch für
+englische Antworten (wie Sing Circle). `[eckige Klammern]` ausfüllen.
 
-| Step | What | When |
+| Schritt | Was | Wann |
 | --- | --- | --- |
-| 1 | Reply to the "Ja" (template A) with the Steckbrief (B) and the consent sentence (C) | Same day |
-| 2 | Set up the company account (D): they do it in 3 minutes, or you do it with their code | When B and C are back |
-| 3 | Mark the account as verified, enter their events and the deal (E, F) | Same day |
-| 4 | Welcome e-mail with their link and the note for door staff (G, H) | When the first event is live |
-| 5 | Weekly numbers every Monday (I, query in `partner-numbers.sql`) | From the first full week |
+| 1 | Auf das "Ja" antworten (A): danke, was wir jetzt tun, eine Frage nach Fotos (optional) | Am selben Tag |
+| 2 | In der App: Verwaltung → Veranstalter → "Veranstalter anlegen", dann "Event eintragen" (D) | Am selben Tag |
+| 3 | Willkommens-Mail mit dem Link zu ihrer Seite (G) | Sobald das erste Event live ist |
+| 4 | Jede Woche: neue Termine von ihrer Website/Instagram nachtragen (E) | Montags, 10 Minuten |
+| 5 | Nur wenn sie fragen: eigenes Konto (D, Weg 2), Deal (F), Zahlen (I) | Auf Nachfrage |
 
-Set the status in the Partner-Tracker to "Zugesagt" at step 1 and "Live" at step 4.
+Im Partner-Tracker: "Zugesagt" bei Schritt 1, "Live" bei Schritt 3.
 
-## Decisions made for you (overrule if you like)
+## Entscheidungen, die ich getroffen habe (überstimmen jederzeit)
 
-- **Account:** each partner gets its own company account in its own name and e-mail, never a
-  shared hyve up account. Then the numbers on their profile are theirs, they accept the terms
-  themselves (or confirm them in writing, C), and they can take over any time with "Passwort
-  vergessen". Default is way 2 (you set it up), because "zero work" is the offer.
-- **Rights:** we only use photos and texts after the written "Ja, einverstanden" (C). Instagram
-  posts are not free to reuse just because they are public.
-- **Verification:** verify after checking their Impressum or website shows the same name and
-  address; that takes two minutes and is what the purple check promises.
-- **Numbers:** weekly, Monday, by e-mail (or WhatsApp if that's how they talk to you), only real
-  numbers from the database, also when they are small. No views: the app does not count them yet.
+- **Standard ist "wir tragen ein", ohne Konto.** Ein "Ja" per Mail reicht. Kein Konto, kein
+  Passwort, kein Code für den Veranstalter: das ist das "Null Aufwand" aus der Mail. Ein eigenes
+  Konto (Weg 2) nur, wenn sie selbst eintragen wollen.
+- **Das "Ja" ist die Erlaubnis.** Eine klare Antwort wie "Ja, gern" genügt für Termine, Ort, Preis
+  und Link (das sind Fakten von ihrer Seite). Für **Fotos, Logo und Videos** brauchen wir den Satz
+  C oder dass sie uns die Bilder selbst schicken; nichts von Instagram herunterladen, nur weil es
+  öffentlich ist. Ohne Fotos zeigt die App das Kategorie-Bild.
+- **Verifiziert ab dem ersten Event** (lila Haken): wir haben ihr Okay schriftlich und die
+  Adresse aus ihrem Impressum. Die App setzt das bei "Veranstalter anlegen" automatisch.
+- **Keine Deals, keine Zahlen von uns aus.** Bieten sie selbst einen Deal an, nehmen wir ihn (F).
+  Fragen sie nach Zahlen, schicken wir die echten (I), ohne etwas zu versprechen.
+- **Englische Antworten bekommen englische Mails** und `one-pager-en.pdf`.
 
 ---
 
 ## A. Antwort auf ein "Ja"
 
-**Betreff:** Willkommen als Gründungspartner bei hyve up
+**Betreff:** Re: [Betreff der ersten Mail] (im selben Verlauf antworten, von partner@hyveup.de)
 
+```
 Hallo [Vorname],
 
-super, dass [Name] dabei ist! Damit Sie keine Arbeit haben, stelle ich Ihre Events selbst ein.
-Dafür brauche ich einmalig ein paar Dinge, am einfachsten als Antwort auf diese Mail:
+danke, das freut mich sehr! Dann stellen wir [Name] heute noch auf die Karte:
+[Titel des nächsten Events] am [Datum] als Erstes, die weiteren Termine übernehmen wir von
+[Website / @handle] und halten sie aktuell. Sie müssen dafür nichts tun.
 
-1. Ihr Logo und 3–5 Fotos (Location, Stimmung; gern einfach die aus Ihrem Instagram)
-2. Ihre nächsten Termine (oder einfach: "nehmen Sie die Posts von @[handle]")
-3. Ihren Deal, z. B. ein Freigetränk bis 23 Uhr (Vorschläge unten)
-4. Eine Ansprechperson mit Telefonnummer für Rückfragen
+Sobald es online ist, schicke ich Ihnen den Link zu Ihrer Seite.
 
-Und ein kurzer Satz zur Bestätigung, den Sie einfach in Ihre Antwort kopieren:
+Eine Frage, ganz freiwillig: Haben Sie zwei, drei Fotos oder ein kurzes Video, die wir zeigen
+dürfen? Am einfachsten als Antwort auf diese Mail, gern mit einem Satz wie "Die Bilder dürfen Sie
+bei hyve up zeigen." Ohne Fotos geht es genauso.
 
-> [Satz C einfügen]
-
-Für Ihr Konto gibt es zwei Wege, Sie wählen:
-
-- **Ich richte es ein:** Sie bekommen gleich einen 6-stelligen Code von "hyve up
-  <noreply@hyveup.de>" an [E-Mail-Adresse] und schicken ihn mir (Antwort, SMS oder kurzer Anruf).
-  Den Rest mache ich.
-- **Sie richten es selbst ein (3 Minuten):** https://hyveup.de → "Neu hier? Registrieren!" → "Unternehmen".
-
-Als Gründungspartner bleibt das alles kostenlos, bis mindestens Ende 2027.
+Und falls ein Termin nicht stimmt oder Sie etwas nicht mehr drin haben möchten: kurze Mail, dann
+ändern oder löschen wir es am selben Tag.
 
 Viele Grüße
 Assylbek Bugybay
-hyve up · https://hyveup.de · +49 1521 0689361
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
 
----
+**English** (reply in the same thread):
 
-## B. Partner-Steckbrief (was wir pro Partner brauchen)
+```
+Hi [first name],
 
-Copy this into the tracker's notes or a note on your phone and tick it off. Everything maps 1:1 to
-fields in the app (Erstelle and Profil bearbeiten).
+thank you, that's great! We'll put [name] on the map today: [title of the next event] on
+[date] first, and we'll take your other dates from [website / @handle] and keep them up to
+date. There's nothing you need to do.
 
-**Konto (einmalig)**
+I'll send you the link to your page as soon as it's online.
 
+One question, completely optional: do you have two or three photos or a short video we may
+show? Easiest as a reply to this mail, ideally with a line like "You may show these pictures
+on hyve up." Without photos it works just as well.
+
+And if a date is wrong or you'd like something taken down: a short mail is enough, and we'll
+change or remove it the same day.
+
+Best regards
+Assylbek Bugybay
+Founder, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+## B. Partner-Steckbrief (für den Tracker)
+
+Copy into the tracker's notes and tick off.
+
+- [ ] Das "Ja" liegt schriftlich vor (Mail oder DM; Mail behalten, DM als Screenshot)
 - [ ] Name, wie er in der App stehen soll (max. 120 Zeichen)
-- [ ] Geschäftliche E-Mail-Adresse (wird das Login)
-- [ ] Telefonnummer und Adresse (öffentlich auf ihrer Veranstalterseite)
-- [ ] Logo (quadratisch wirkt am besten, wird auf 512 px zugeschnitten)
-- [ ] Impressum/Website geprüft: Name und Adresse stimmen → verifizieren
-- [ ] Bestätigung C liegt schriftlich vor (Mail oder DM, Screenshot in den Notizen)
+- [ ] E-Mail und Adresse aus ihrem Impressum (Adresse = Pin auf der Karte)
+- [ ] Woher die Termine kommen: Website-Seite oder @handle
+- [ ] Optional: Fotos/Video/Logo mit Satz C, Ansprechperson mit Telefon
+- [ ] Erstes Event live, Link zur Seite notiert, Mail G geschickt
+
+## C. Satz für Fotos und Videos (nur wenn sie Bilder schicken)
+
+Deutsch (für die Antwort vorschlagen, oder es reicht, dass sie die Bilder selbst mit "dürfen Sie
+zeigen" schicken):
+
+> Ja, hyve up darf unsere Events, die mitgeschickten Fotos und Videos und unser Logo in der App,
+> auf hyveup.de und in Posts von hyve up zeigen. Wir haben die Rechte an den Bildern, und
+> abgebildete Personen sind einverstanden.
+
+English:
+
+> Yes, hyve up may show our events, the photos and videos we sent and our logo in the app, on
+> hyveup.de and in hyve up's posts. We hold the rights to the pictures, and the people shown
+> have agreed.
+
+Why: without an account they never accept the Nutzungsbedingungen, so for pictures this sentence
+(or their own "you may show them") is what shows they agreed. Keep the mail. "Posts von hyve up"
+covers the Thursday roundups and Reels. Then we may also mention @[handle] in a post.
+
+## D. In der App eintragen
+
+**Weg 1: Wir tragen ein (Standard, ohne Konto, seit 1.12.2026)**
+
+1. https://hyveup.de mit dem Team-Konto öffnen → Profil → Verwaltung → Tab **Veranstalter**.
+2. "Veranstalter anlegen": Name, wie er in der App stehen soll; E-Mail (die aus ihrem Impressum,
+   nur für uns) und Adresse (aus dem Impressum, damit der Pin stimmt). Speichern öffnet gleich das
+   Erstelle-Formular für ihr erstes Event.
+3. Event ausfüllen (Tabelle unten), Fotos nur nach C, sonst ohne. "Veröffentlichen".
+4. Weitere Termine: Karte des Veranstalters → "Event eintragen". Wöchentliche Abende: ein Event
+   eintragen, dann "Kopieren" für die nächsten Daten (bleibt unter dem Veranstalter).
+5. Den Link zu ihrer Seite holen: das Event öffnen → auf den Namen des Veranstalters tippen → die
+   Adresse oben im Browser (`https://hyveup.de/organizer/<id>`) für Mail G kopieren.
+
+Gut zu wissen (Stand 1.12.): nur wer ein Event eingetragen hat, kann es ändern oder löschen, also
+möglichst immer mit demselben Team-Konto arbeiten. Name, Adresse oder Logo eines solchen
+Veranstalters lassen sich noch nicht ändern (kommt als nächster Produktschritt); bei einem
+Tippfehler im Namen lieber gleich neu anlegen, bevor ein Event daran hängt.
+
+**Weg 2: Eigenes Konto** (nur wenn sie selbst eintragen wollen; schicken Sie ihnen das)
+
+1. https://hyveup.de/veranstalter öffnen (oder die App, sobald sie im Store ist).
+2. Name der Organisation, Telefon und Adresse eintragen.
+3. E-Mail-Adresse und Passwort festlegen, den 6-stelligen Code aus der Mail eingeben. Fertig.
+
+Dann im Team-Konto: Verwaltung → Unternehmen → ihre Karte → "Verifizieren". Haben wir für sie schon
+unter Weg 1 Events eingetragen, bleiben die vorerst unter dem Eintrag ohne Konto (eine Übergabe an
+ihr Konto kommt als Produktschritt); bis dahin die künftigen Termine nur noch in ihrem Konto
+eintragen und unsere alten auslaufen lassen.
 
 **Pro Event**
 
 | App-Feld | Woher | Hinweis |
 | --- | --- | --- |
-| Titel | Name der Party / des Events | kurz, ohne Datum |
-| Beschreibung | Instagram-Caption, gekürzt | Line-up, Musik, Dresscode, Einlass ab |
-| Datum, Zeit | Post oder Website | Ende nach Mitternacht geht ("Endet am nächsten Tag") |
-| Zielgruppe + Preis | Abendkasse / VVK | z. B. "Studierende · 8 €", "Alle · frei" |
+| Titel | Name des Abends / Events | kurz, ohne Datum |
+| Beschreibung | ihre Website oder Caption, in eigenen Worten gekürzt | 2–4 Sätze: was ist besonders, Line-up, Einlass ab |
+| Datum, Zeit | Website oder Post | Ende nach Mitternacht geht ("Endet am nächsten Tag") |
+| Zielgruppe + Preis | Abendkasse / VVK | z. B. "Alle · 12 €", "Studierende · frei" |
 | Adresse | Website | aus den Vorschlägen wählen, damit der Pin stimmt |
-| Kategorie | | meist Party, Musik, Kultur, Kulinarik, Bildung oder Sport |
-| Website | Ticketlink oder Website | erscheint auf der Eventseite als Link (seit 26.11.); ohne https:// geht auch |
-| Fotos | ihre Fotos (nur nach C) | keine Fotos mit erkennbaren Minderjährigen |
-| Deal | Abschnitt F | |
-
-## C. Bestätigungssatz (Rechte und Nutzungsbedingungen)
-
-> Ja, hyve up darf in unserem Namen ein Veranstalterkonto für [Name] anlegen und unsere Events,
-> Fotos, Texte und unser Logo in der App und in Posts von hyve up zeigen. Wir haben die Rechte an
-> den Bildern, und abgebildete Personen sind einverstanden. Die Nutzungsbedingungen
-> (https://hyveup.de/info/nutzungsbedingungen) haben wir gelesen.
-
-Why: the Nutzungsbedingungen (section 4) make the organizer responsible for rights to images and
-for correct details. When you post for them, this sentence is what shows they agreed. Keep the
-reply. "Posts von hyve up" covers the Thursday roundups and Reels in `marketing/content/plan.md`.
-
-## D. Konto einrichten
-
-**Weg 1: Sie richten es selbst ein** (send them this)
-
-1. https://hyveup.de öffnen (oder die App, sobald sie im Store ist) → beim Login "Neu hier? Registrieren!".
-2. "Unternehmen" wählen, Name der Organisation, Telefon und Adresse eintragen.
-3. E-Mail-Adresse und Passwort festlegen, den 6-stelligen Code aus der Mail eingeben.
-4. Fertig. Ich schalte Ihr Konto frei und trage die ersten Events ein, wenn Sie möchten.
-
-**Weg 2: You set it up** (default)
-
-1. Open https://hyveup.de in a private browser window → "Neu hier? Registrieren!" → Unternehmen.
-2. Their name, phone, address; their e-mail; a strong password you keep in your password manager.
-3. They forward the code; enter it. Done: you are logged in as them.
-4. Profil → pencil → logo. Then enter their events (Erstelle) and log out.
-5. When they want to take over: "Passwort vergessen" with their e-mail, and the password is theirs.
-
-**Verify** (both ways): Supabase → Table Editor → `organizers` → their row →
-`verification_status` = `verified` → Save. The purple check appears on their page and events.
-Then send them a short "Ihr Konto ist verifiziert" (one line in G).
+| Kategorie | | Party, Musik, Kultur, Kulinarik, Bildung oder Sport |
+| Website | Ticketlink oder Website | erscheint auf der Eventseite als Link |
+| Fotos | nur nach C oder von ihnen geschickt | keine Fotos mit erkennbaren Minderjährigen |
+| Deal | leer lassen | nur wenn sie selbst einen anbieten (F) |
 
 ## E. Events eintragen: Faustregeln
 
@@ -129,9 +166,14 @@ Then send them a short "Ihr Konto ist verifiziert" (one line in G).
   venue. Recurring nights: one event per date.
 - Description: 2–4 sentences, what makes the night special first. No all-caps, no emoji walls.
 - Past events disappear by themselves; changed dates: open the event → pencil.
-- Prefer their own photos; the sample photos are only for demo events.
+- Prefer their own photos (after C); the sample photos are only for demo events.
+- Each Monday: open their website / Instagram once and add the next dates (10 minutes for all
+  partners together while there are few).
 
-## F. Deal-Vorschläge
+## F. Deal-Vorschläge (nur wenn der Partner selbst einen anbieten will)
+
+Seit 20.11. fragen wir nicht nach Deals. Bietet ein Partner von sich aus etwas an, hilft diese
+Tabelle beim Formulieren; dann gelten auch H und der Deal-Absatz in G.
 
 What works: small, easy for the door to check, a reason to come early.
 
@@ -151,38 +193,64 @@ What works: small, easy for the door to check, a reason to come early.
 
 ## G. Willkommens-Mail (wenn das erste Event live ist)
 
-**Betreff:** [Name] ist live auf hyve up
+In der App gibt es dafür einen Knopf nur bei Firmen mit eigenem Konto (Verwaltung → Unternehmen →
+"Willkommens-Mail schreiben"). Für Veranstalter aus Weg 1 diesen Text nehmen, im selben Verlauf:
 
+```
 Hallo [Vorname],
 
-Ihre Seite ist online: [https://hyveup.de/organizer/<id>] (Ihr erstes Event: [Titel, Datum]).
-[Ihr Konto ist außerdem verifiziert, daher der lila Haken.]
+[Name] ist jetzt auf hyve up: [https://hyveup.de/organizer/<id>]
+Als Erstes steht [Titel] am [Tag, Datum] drin, mit Link zu Ihren Tickets. Der lila Haken neben
+Ihrem Namen zeigt, dass die Einträge mit Ihrem Okay von uns kommen.
 
-So funktioniert der Deal an der Tür: Gäste tippen in der App auf "Voucher sichern" und zeigen
-Ihnen den Code [CODE] auf dem Handy. Ein Hinweis für Ihr Team ist unten angehängt, gern
-ausdrucken oder in die Team-Gruppe schicken.
+Neue Termine übernehmen wir jede Woche von [Website / @handle]. Wenn etwas nicht stimmt, reicht
+eine kurze Mail.
 
-Ab nächster Woche bekommen Sie montags eine kurze Mail mit Ihren Zahlen: wie oft Ihre Events
-gemerkt und wie viele Voucher gesichert wurden. Die Gesamtzahlen sehen Sie auch selbst in der App
-auf Ihrem Profil.
-
-Wenn wir Ihr Event in unseren Posts zeigen, markieren wir @[handle]. Über einen Repost oder eine
-Story mit "Freigetränk mit hyve up" freuen wir uns, Pflicht ist das nicht.
+Wenn Sie den Link teilen möchten, etwa in Ihrer Instagram-Story, freuen wir uns. Pflicht ist das
+nicht.
 
 Viele Grüße
 Assylbek
+```
 
-## H. Hinweis für das Team an der Tür / an der Bar
+**English:**
+
+```
+Hi [first name],
+
+[name] is now on hyve up: [https://hyveup.de/organizer/<id>]
+First up is [title] on [day, date], with a link to your tickets. The purple check next to your
+name shows that the listings come from us with your okay.
+
+We'll add new dates from [website / @handle] every week. If anything is wrong, a short mail is
+enough.
+
+If you'd like to share the link, for example in your Instagram story, we'd be glad. No
+obligation at all.
+
+Best regards
+Assylbek
+```
+
+Nur mit Deal (F) zusätzlich: "So funktioniert der Deal an der Tür: Gäste tippen in der App auf
+"Voucher sichern" und zeigen Ihnen den Code [CODE] auf dem Handy. Ein Hinweis für Ihr Team ist
+unten angehängt." und H anhängen.
+
+## H. Hinweis für das Team an der Tür / an der Bar (nur mit Deal)
 
 > **hyve up Deal: [Deal-Titel]**
 >
 > Gäste zeigen in der App hyve up den Code **[CODE]** beim Event "[Titel]".
 > Gilt: [Einlösbedingung]. Einmal pro Person.
 > Alkohol nur mit Altersnachweis wie sonst auch (Bier ab 16, Spirituosen ab 18).
-> Bitte kurz mitzählen (Strichliste reicht), dann wissen wir beide, was der Deal bringt.
 > Fragen: Assylbek, +49 1521 0689361
 
-## I. Wöchentliche Zahlen (montags)
+## I. Zahlen (nur auf Nachfrage)
+
+Seit 20.11. versprechen wir keine Zahlen und schicken keinen Montags-Bericht von uns aus. Fragt
+ein Partner, wie es läuft: die echten Zahlen, so klein sie sind. Für Firmen mit eigenem Konto hat
+Verwaltung → Partner die Mail fertig; für Veranstalter aus Weg 1 zeigt Verwaltung → Zahlen die
+Gesamtzahlen.
 
 How to get them: Supabase → SQL Editor → paste `partner-numbers.sql` → Run. One row per partner
 for last week (Mon–Sun): events that week, new "gemerkt", new vouchers, and the totals. It only
