@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 import { bundledImages } from '@/api/photo';
-import type { AdminBetaWeek, AdminCompany, AdminPartnerWeek, AdminWelcome, AdminReport, Profile, ReportReason, ReportStatus, VerificationStatus } from '@/api/types';
+import type { AdminBetaWeek, AdminCompany, AdminPartnerWeek, AdminTeamOrganizer, AdminWelcome, AdminReport, Profile, ReportReason, ReportStatus, VerificationStatus } from '@/api/types';
 import { termsVersion } from '@/content/legal';
 import { eventImages, type CategoryId, type Deal, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
 import { FEED_POSITION } from '@/lib/upload';
@@ -319,6 +319,31 @@ export function adminWelcomeFromRow(row: AdminWelcomeRow): AdminWelcome {
     dealTitle: row.deal_title || undefined,
     dealCode: row.deal_code || undefined,
     dealTerms: row.deal_terms || undefined,
+  };
+}
+
+/** A row of `admin_team_organizers()`. */
+export type AdminTeamOrganizerRow = {
+  organizer_id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  created_at: string | Date;
+  events: number | string;
+  upcoming_events: number | string;
+};
+
+export function adminTeamOrganizerFromRow(row: AdminTeamOrganizerRow): AdminTeamOrganizer {
+  return {
+    organizerId: row.organizer_id,
+    name: row.name,
+    email: row.email || undefined,
+    phone: row.phone || undefined,
+    address: row.address || undefined,
+    createdAt: new Date(row.created_at).toISOString(),
+    events: Number(row.events ?? 0),
+    upcomingEvents: Number(row.upcoming_events ?? 0),
   };
 }
 

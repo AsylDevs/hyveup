@@ -4,8 +4,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { createMockBackend } from '@/api/mock';
 import { createSupabaseBackend } from '@/api/supabase';
-import { ApiError, type AdminNumbers } from '@/api/types';
-import { ADMIN_ONLY, REOPEN_TAKEN, berlinDateTime, mailto, numberRows, overdue, reasonLabel, reportAnswer } from '@/lib/admin';
+import { ApiError, type AdminNumbers, type NewEventInput } from '@/api/types';
+import { ADMIN_ONLY, ORGANIZER_EXISTS, REOPEN_TAKEN, berlinDateTime, eventOrganizerId, teamOrganizerInput, mailto, numberRows, overdue, reasonLabel, reportAnswer } from '@/lib/admin';
 import { events } from '@/data/events';
 
 import { answerTemplates, companyMail, reportMail } from '../supabase/functions/report-notify/handler';
@@ -64,6 +64,62 @@ describe('Verwaltung helpers', () => {
       }
     }
     expect(mailto('a b@x.de', 'Hallo & so', 'Zeile\n2')).toBe('mailto:a%20b%40x.de?subject=Hallo%20%26%20so&body=Zeile%0A2');
+  });
+});
+
+describe('organizers without an account', () => {
+  it('cleans the new organizer and names the first problem', () => {
+    expect(teamOrganizerInput({ name: '  Sing   Circle ', email: ' Hello@SingCircle.de ', address: '' })).toEqual({
+      name: 'Sing Circle',
+      email: 'hello@singcircle.de',
+    });
+    expect(teamOrganizerInput({ name: ' ', email: '', address: '' })).toEqual({ error: 'Bitte gib den Namen des Veranstalters ein.' });
+    expect(teamOrganizerInput({ name: 'A', email: 'kein-at', address: '' })).toEqual({ error: 'Bitte prüf die E-Mail-Adresse.' });
+    expect(teamOrganizerInput({ name: 'A', email: '', address: 'LEGAL Club' })).toEqual({ name: 'A', address: 'LEGAL Club' });
+  });
+
+  it('picks the organizer a new event goes under', () => {
+    expect(eventOrganizerId({ organizerId: 'team-1' }, undefined)).toBe('team-1');
+    expect(eventOrganizerId({}, 'org-bar')).toBe('org-bar');
+    expect(eventOrganizerId({}, undefined)).toBeUndefined();
+    // A copy keeps the team organizer, but not a person's own name.
+    expect(eventOrganizerId({}, undefined, { organizer: { id: 'team-1' } })).toBe('team-1');
+    expect(eventOrganizerId({}, undefined, { organizer: { id: 'user:u1' } })).toBeUndefined();
+    expect(eventOrganizerId({}, 'org-bar', { organizer: { id: 'org-bar' } })).toBe('org-bar');
+  });
+
+  it('lets the team post for them on the mock', async () => {
+    await AsyncStorage.clear();
+    const api = createMockBackend();
+    const { id: _id, organizer: _o, likes: _l, images: _i, feed: _f, popular: _p, eventOfTheDay: _e, createdBy: _c, ...fields } = events[0];
+    const input: NewEventInput = { ...fields, title: 'Sing Circle Abend', date: '2099-12-10' };
+
+    await api.auth.signIn('emma@example.com', 'secret');
+    await expect(api.admin.createOrganizer({ name: 'Sing Circle' })).rejects.toThrow(ADMIN_ONLY);
+    await api.auth.signOut();
+
+    await api.auth.signIn('team@hyveup.de', 'secret');
+    const id = await api.admin.createOrganizer({ name: 'Sing Circle', email: 'hello@singcircle.de' });
+    await expect(api.admin.createOrganizer({ name: 'sing circle' })).rejects.toThrow(ORGANIZER_EXISTS);
+    const event = await api.events.create({ ...input, organizerId: id });
+    expect(event.organizer).toMatchObject({ id, name: 'Sing Circle', verified: true });
+    // Not under a sample organizer.
+    await expect(api.events.create({ ...input, organizerId: events[0].organizer.id })).rejects.toThrow(ADMIN_ONLY);
+    // A copy stays under Sing Circle; editing keeps it there.
+    const copy = await api.events.create({ ...input, date: '2099-12-17', copyMediaFrom: event.id });
+    expect(copy.organizer.id).toBe(id);
+    expect((await api.events.update(event.id, { ...input, title: 'Weihnachtssingen' })).organizer.id).toBe(id);
+    expect(await api.admin.teamOrganizers()).toEqual([
+      expect.objectContaining({ organizerId: id, name: 'Sing Circle', email: 'hello@singcircle.de', events: 2, upcomingEvents: 2 }),
+    ]);
+    expect((await api.organizers.get(id))?.name).toBe('Sing Circle');
+    expect((await api.events.list({ organizerId: id })).map((e) => e.id).sort()).toEqual([copy.id, event.id].sort());
+    // Not a company account.
+    expect((await api.admin.companies()).some((c) => c.organizerId === id)).toBe(false);
+    await api.auth.signOut();
+
+    await api.auth.signIn('emma@example.com', 'secret');
+    await expect(api.events.create({ ...input, organizerId: id })).rejects.toThrow(ADMIN_ONLY);
   });
 });
 
@@ -221,6 +277,21 @@ describe('Verwaltung on Supabase', () => {
     await api.admin.setVerification('o1', 'verified');
     expect(calls).toContainEqual(['admin_set_verification', { p_organizer: 'o1', p_status: 'verified' }]);
     expect(calls).toContainEqual(['admin_reports', { p_open: true }]);
+  });
+
+  it('lists and adds organizers without an account', async () => {
+    const { api, calls } = client({
+      admin_team_organizers: {
+        data: [{ organizer_id: 't1', name: 'Sing Circle', email: null, phone: null, address: 'LEGAL', created_at: '2026-12-01T01:00:00Z', events: '2', upcoming_events: 1 }],
+        error: null,
+      },
+      admin_create_organizer: { data: null, error: { code: '23505', message: 'organizer exists' } },
+    });
+    expect(await api.admin.teamOrganizers()).toEqual([
+      { organizerId: 't1', name: 'Sing Circle', email: undefined, phone: undefined, address: 'LEGAL', createdAt: '2026-12-01T01:00:00.000Z', events: 2, upcomingEvents: 1 },
+    ]);
+    await expect(api.admin.createOrganizer({ name: 'Sing Circle', email: 'a@b.de' })).rejects.toThrow(ORGANIZER_EXISTS);
+    expect(calls).toContainEqual(['admin_create_organizer', { p_name: 'Sing Circle', p_email: 'a@b.de', p_phone: null, p_address: null }]);
   });
 
   it('removes the files of a taken-down event', async () => {

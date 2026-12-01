@@ -808,6 +808,44 @@ async def flow_admin(pg, base):
     await shot(pg, 'admin-numbers')
 
 
+async def flow_team_organizer(pg, base):
+    # The team adds an organizer without an account and enters its event.
+    await login(pg, base, 'team@hyveup.de')
+    await pg.goto(base + '/verwaltung')
+    await pg.get_by_role('button', name='Veranstalter', exact=True).click()
+    await expect_text(pg, 'Noch keine Veranstalter ohne Konto.', 15000)
+    await click_text(pg, 'Anlegen und Event eintragen')
+    await expect_text(pg, 'Bitte gib den Namen des Veranstalters ein.')
+    await fill(pg, 'z. B. Sing Circle', 'Sing Circle')
+    await fill(pg, 'hello@beispiel.de', 'hello@singcircle.de')
+    await axe_check(pg, 'Verwaltung, Veranstalter')
+    await click_text(pg, 'Anlegen und Event eintragen')
+    await expect_path(pg, '/verwaltung-event/')
+    await expect_text(pg, 'Für „Sing Circle“', 15000)
+    await shot(pg, 'admin-team-event')
+    await fill(pg, 'Titel...', 'Sing Circle Abend')
+    await fill_schedule(pg, '19:30')
+    await fill_address(pg, 'Leopoldstraße 50')
+    await click_top(pg, 'div', 'Event eintragen')
+    await expect_path(pg, '/event/')
+    await expect_text(pg, 'Sing Circle Abend')
+    await expect_text(pg, 'Sing Circle')
+    # The team member who entered it can change it.
+    assert await pg.get_by_label('Event bearbeiten').count() > 0, 'no pencil on the team event'
+    data = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend'))")
+    event = next(e for e in data['events'] if e['title'] == 'Sing Circle Abend')
+    assert event['organizer']['name'] == 'Sing Circle' and event['organizer']['id'].startswith('team-'), event['organizer']
+    await pg.goto(base + '/verwaltung')
+    await pg.get_by_role('button', name='Veranstalter', exact=True).click()
+    await expect_text(pg, '1 Event, 1 kommend', 15000)
+    await expect_text(pg, 'hello@singcircle.de')
+    await shot(pg, 'admin-team-organizers')
+    # Its profile lists the event.
+    await click_text(pg, 'Profil ansehen')
+    await expect_path(pg, '/organizer/')
+    await expect_text(pg, 'Sing Circle Abend', 15000)
+
+
 async def flow_password_reset(pg, base):
     await pg.goto(base + '/login')
     await expect_text(pg, 'Passwort vergessen?', 15000)
@@ -1233,6 +1271,7 @@ FLOWS_ALL = [
     ('user sign-up', flow_user_signup),
     ('company sign-up', flow_company_signup),
     ('Verwaltung: the team verifies a company, decides a report and takes an event down', flow_admin),
+    ('Verwaltung: the team enters an event for an organizer without an account', flow_team_organizer),
     ('password reset', flow_password_reset),
     ('company demo login (info@club-n.de)', flow_company_demo),
     ('profile picture and company logo', flow_profile_photo),

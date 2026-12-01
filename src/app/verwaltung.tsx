@@ -5,10 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import * as Clipboard from 'expo-clipboard';
 
-import { api, messageOf, type AdminBetaWeek, type AdminFunnelStep, type AdminCompany, type AdminNumbers, type AdminPartnerWeek, type AdminReport, type ReportStatus, type VerificationStatus } from '@/api';
+import { api, messageOf, type AdminBetaWeek, type AdminFunnelStep, type AdminCompany, type AdminNumbers, type AdminPartnerWeek, type AdminReport, type AdminTeamOrganizer, type ReportStatus, type VerificationStatus } from '@/api';
 import { LoadError } from '@/components/LoadError';
 import { Text } from '@/components/Text';
-import { BackButton, Button, Chip } from '@/components/ui';
+import { BackButton, Button, Chip, TextField } from '@/components/ui';
 import {
   ADMIN_ONLY,
   berlinDateTime,
@@ -19,6 +19,7 @@ import {
   reasonLabel,
   reportAnswer,
   reportStatusLabels,
+  teamOrganizerInput,
   verificationLabels,
 } from '@/lib/admin';
 import { company as hyveup } from '@/content/legal';
@@ -27,7 +28,7 @@ import { eventWhen, partnerLines, partnerMail, partnerShort, quietTwoWeeks, sort
 import { useApp } from '@/store/app';
 import { colors, fonts, radius } from '@/theme';
 
-type Tab = 'companies' | 'reports' | 'partners' | 'numbers';
+type Tab = 'companies' | 'organizers' | 'reports' | 'partners' | 'numbers';
 
 type Loaded<T> = { data?: T; error?: string };
 
@@ -78,6 +79,10 @@ export default function VerwaltungScreen() {
     () => (admin && tab === 'numbers' ? api.admin.funnel(funnelDays) : Promise.resolve([])),
     `f${version}${funnelDays}${admin}${tab === 'numbers'}`,
   );
+  const teamOrganizers = useLoad(
+    () => (admin && tab === 'organizers' ? api.admin.teamOrganizers() : Promise.resolve([])),
+    `o${version}${admin}${tab === 'organizers'}`,
+  );
   const reports = useLoad(() => (admin ? api.admin.reports(openReports) : Promise.resolve([])), `r${version}${openReports}${admin}`);
 
   const act = (id: string, action: () => Promise<void>) => {
@@ -118,10 +123,11 @@ export default function VerwaltungScreen() {
         <Text style={styles.title} role="heading">
           Verwaltung
         </Text>
-        <Text style={styles.muted}>Nur für das hyve up Team sichtbar: neue Unternehmen prüfen, Meldungen entscheiden, Partnern ihre Woche schicken, Zahlen ansehen.</Text>
+        <Text style={styles.muted}>Nur für das hyve up Team sichtbar: neue Unternehmen prüfen, Events für Veranstalter ohne Konto eintragen, Meldungen entscheiden, Partnern ihre Woche schicken, Zahlen ansehen.</Text>
 
         <View style={styles.tabs}>
           <Chip label={pending ? `Unternehmen (${pending})` : 'Unternehmen'} active={tab === 'companies'} onPress={() => setTab('companies')} />
+          <Chip label="Veranstalter" active={tab === 'organizers'} onPress={() => setTab('organizers')} />
           <Chip label={openCount ? `Meldungen (${openCount})` : 'Meldungen'} active={tab === 'reports'} onPress={() => setTab('reports')} />
           <Chip label="Partner" active={tab === 'partners'} onPress={() => setTab('partners')} />
           <Chip label="Zahlen" active={tab === 'numbers'} onPress={() => setTab('numbers')} />
@@ -147,6 +153,20 @@ export default function VerwaltungScreen() {
               ))
             }
           </State>
+        ) : null}
+
+        {tab === 'organizers' ? (
+          <>
+            <Text style={styles.hint}>
+              Veranstalter ohne eigenes Konto, die uns erlaubt haben, ihre Events zu posten (das Angebot: 3 Jahre kostenlos). Wir tragen
+              die Events aus ihrer Website oder ihrem Instagram ein; sie erscheinen unter dem Namen des Veranstalters mit Haken. Ändern,
+              kopieren und löschen kann sie, wer sie eingetragen hat.
+            </Text>
+            <NewOrganizer onCreated={(id) => router.push({ pathname: '/verwaltung-event/[id]', params: { id } })} />
+            <State loaded={teamOrganizers} title="Veranstalter konnten nicht geladen werden." onRetry={reload} empty="Noch keine Veranstalter ohne Konto.">
+              {(list: AdminTeamOrganizer[]) => list.map((o) => <TeamOrganizerCard key={o.organizerId} organizer={o} />)}
+            </State>
+          </>
         ) : null}
 
         {tab === 'reports' ? (
@@ -403,6 +423,87 @@ function CompanyDetails({ company: c, busy, onStatus }: { company: AdminCompany;
         ) : null}
       </View>
     </>
+  );
+}
+
+/** "Veranstalter anlegen": name (required), e-mail and address (both optional). */
+function NewOrganizer({ onCreated }: { onCreated: (organizerId: string) => void }) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [address, setAddress] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submit = () => {
+    const input = teamOrganizerInput({ name, email, address });
+    if ('error' in input) {
+      setError(input.error);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    api.admin.createOrganizer(input).then(
+      (id) => {
+        setBusy(false);
+        setName('');
+        setEmail('');
+        setAddress('');
+        onCreated(id);
+      },
+      (e: unknown) => {
+        setBusy(false);
+        setError(messageOf(e));
+      },
+    );
+  };
+  return (
+    <View style={styles.card}>
+      <Text style={styles.cardTitle} role="heading" aria-level={2}>
+        Veranstalter anlegen
+      </Text>
+      <TextField label="Name" placeholder="z. B. Sing Circle" value={name} onChangeText={setName} maxLength={120} />
+      <TextField
+        label="E-Mail (optional)"
+        placeholder="hello@beispiel.de"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        maxLength={254}
+      />
+      <TextField label="Adresse (optional)" placeholder="Straße, München" value={address} onChangeText={setAddress} maxLength={200} />
+      {error ? (
+        <Text style={styles.error} accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : null}
+      <View style={styles.actions}>
+        <Button compact title="Anlegen und Event eintragen" loading={busy} onPress={submit} />
+      </View>
+    </View>
+  );
+}
+
+function TeamOrganizerCard({ organizer: o }: { organizer: AdminTeamOrganizer }) {
+  return (
+    <View style={styles.card} testID={`team-organizer-${o.organizerId}`}>
+      <View style={styles.cardHead}>
+        <Text style={styles.cardTitle} numberOfLines={2}>
+          {o.name}
+        </Text>
+        <Pill status="verified" label="Ohne Konto" />
+      </View>
+      {o.email ? <Link label={o.email} onPress={() => open(`mailto:${o.email}`)} /> : null}
+      {o.address ? <Text style={styles.line}>{o.address}</Text> : null}
+      <Text style={styles.small}>
+        Angelegt am {berlinDateTime(o.createdAt)} Uhr · {o.events === 1 ? '1 Event' : `${o.events} Events`}
+        {o.events ? `, ${o.upcomingEvents} kommend` : ''}
+      </Text>
+      <View style={styles.actions}>
+        <Button compact title="Event eintragen" onPress={() => router.push({ pathname: '/verwaltung-event/[id]', params: { id: o.organizerId } })} />
+      </View>
+      <Link label="Profil ansehen" onPress={() => router.push({ pathname: '/organizer/[id]', params: { id: o.organizerId } })} />
+    </View>
   );
 }
 
