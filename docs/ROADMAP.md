@@ -233,6 +233,23 @@ The app must keep working on mock data until the owner connects a Supabase proje
       Smoke test opens the link in a fresh page and signs up through it. No new screen, no
       migration. Next (growth run): use the link in the organizer mails and the one-pager.
 
+- [ ] Events for organizers without an account ("we post your events for you", the offer since
+      20 Nov), in steps:
+  - [x] Step 1 (2026-12-01): Verwaltung → "Veranstalter": the team adds an organizer without an
+        account (name, optional e-mail and address; verified, since the team has its okay in
+        writing) and enters its events with the Erstelle form ("Event eintragen",
+        `src/app/verwaltung-event/[id].tsx`). The events appear under the organizer's name with
+        the check, on the map, list, feed and its profile; whoever entered one can change, copy
+        (the copy stays under the organizer) and delete it. They count in the beta scorecard
+        (events, active organizers); other team events still don't. Not in Unternehmen or Partner
+        (no account, no Monday mail). Migration `20261201010000_team_organizers`
+        (`organizers.team_managed`, `admin_create_organizer()`, `admin_team_organizers()`, two
+        event policies: only the team, only under these organizers), 1 database test, 4 unit
+        tests, smoke flow, live check. Live with the next merge.
+  - [ ] Step 2: change an organizer's details and logo from its card; let any team member edit
+        the team's events (today only the one who entered it); hand an organizer over to its own
+        company account once it signs up (same e-mail).
+
 ## 6. Discovery
 
 - [ ] Search and filters run on the server; marker clustering on the map. Steps:

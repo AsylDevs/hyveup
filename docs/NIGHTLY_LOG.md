@@ -3,6 +3,33 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-01 (nightly product run, 01:57, Tuesday)
+
+- Chose: a way for the team to post events for organizers who said yes. Since 20 Nov the offer is
+  "permission to post, we enter your events from your website or Instagram", and Sing Circle's
+  10 Dec evening is meant to go on the map this week, but the app could only publish events under
+  a company account the organizer creates itself. That was the gap between a "yes" and an event
+  on the map (Phase 1 target: 40+ real events by 20 Dec).
+- What changed: Verwaltung has a new tab "Veranstalter". "Veranstalter anlegen" (name, optional
+  e-mail and address) adds an organizer without an account and opens the Erstelle form for it;
+  "Event eintragen" on its card adds more. The events show under the organizer's name with the
+  purple check everywhere (map, list, feed, its profile page). Whoever entered an event can
+  change, copy (weekly nights stay under the organizer) and delete it. These events count in
+  Verwaltung → Zahlen "Beta-Wochen". Migration `20261201010000_team_organizers`.
+- Decided myself (overrule if you like): such organizers are verified from the start (the team
+  has their okay in writing); they are not listed under Unternehmen or Partner (no account, no
+  Monday mail); only the person who entered an event can edit it for now.
+- Checks: typecheck, lint, 365 unit tests (4 new), 97 database tests (1 new: nobody but the team
+  can post under these organizers, and the team can't post under the sample or company
+  organizers), 18 social tests, web export, smoke 23/23 (new flow: add Sing Circle, enter an
+  event, see it on the event page and the organizer's profile); screenshots looked at.
+- Next: step 2 (edit an organizer's details and logo, any team member edits, hand over to the
+  organizer's own account when it signs up), or the next product item.
+- Owner: after the next merge of "Nightly work": Profil → Verwaltung → Veranstalter → "Sing
+  Circle" → enter the 10 Dec evening (once they have said yes). Optional: the Datenschutz says
+  how organizers' contact details are kept; worth a line in the legal review that the team now
+  enters some itself.
+
 ## 2026-11-30 (growth run, 04:17, Monday)
 
 - Chose: the first organizer reply. Sing Circle (Federico) answered yesterday's mail in English:
