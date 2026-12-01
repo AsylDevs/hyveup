@@ -20,7 +20,7 @@ import {
 import { eventImages, events as seedEvents, organizers as seedOrganizers, withoutDealCode, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
 import { applyFilters } from '@/lib/filters';
 import { slug } from '@/lib/format';
-import { ADMIN_ONLY, REOPEN_TAKEN } from '@/lib/admin';
+import { ADMIN_ONLY, eventOrganizerId, ORGANIZER_EXISTS, REOPEN_TAKEN } from '@/lib/admin';
 import { FUNNEL_ORDER } from '@/lib/funnel';
 import { berlinDay, berlinWeek, inWeek } from '@/lib/partners';
 import { REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
@@ -57,6 +57,8 @@ type MockData = {
   views: Record<string, string[]>;
   /** Verification set in "Verwaltung", by organizer id (companies that signed up start pending). */
   verification: Record<string, VerificationStatus>;
+  /** Organizers without an account that the team added ("Verwaltung" → "Veranstalter"), newest first, with when. */
+  teamOrganizers: (Organizer & { createdAt: string })[];
   /** Sample events the team removed in "Verwaltung" (the samples themselves are not saved). */
   removedSamples: string[];
 };
@@ -87,7 +89,7 @@ const WEEK_MS = 7 * 24 * 3600 * 1000;
 /** A time stamp from the last 7 days (an unknown one, e.g. a like saved before stamps existed, is not). */
 const withinWeek = (iso: string | undefined) => !!iso && Date.now() - Date.parse(iso) < WEEK_MS;
 
-const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, likedAt: {}, claims: {}, reports: [], hidden: {}, logos: {}, views: {}, verification: {}, removedSamples: [] });
+const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, likedAt: {}, claims: {}, reports: [], hidden: {}, logos: {}, views: {}, verification: {}, teamOrganizers: [], removedSamples: [] });
 
 /** The demo accounts' pictures that ship with the app. */
 const DEMO_PHOTOS: Record<string, string> = { 'demo-emma': 'bundled:avatar-emma', 'demo-n-club': 'bundled:club-n' };
@@ -235,7 +237,7 @@ export function createMockBackend(): Backend {
   const statusOf = (data: MockData, organizerId: string): VerificationStatus =>
     data.verification[organizerId] ?? (data.organizers.find((o) => o.id === organizerId)?.verified ? 'verified' : 'pending');
 
-  const allOrganizers = (data: MockData) => [...seedOrganizers, ...data.organizers];
+  const allOrganizers = (data: MockData): Organizer[] => [...seedOrganizers, ...data.organizers, ...data.teamOrganizers.map(({ createdAt: _at, ...o }) => o)];
   // The sample events always lie in the coming days (their January 2025 dates come from the design).
   const allEvents = (data: MockData) => {
     const removed = new Set(data.removedSamples);
@@ -447,12 +449,16 @@ export function createMockBackend(): Backend {
 
       async create(input: NewEventInput) {
         const { data, profile } = await requireSession();
-        const companyOrganizer = allOrganizers(data).find((o) => o.id === profile.organizerId);
-        const organizer: Organizer = companyOrganizer ?? { id: `user:${profile.id}`, name: profile.firstName || 'Hyver' };
         // The mock keeps the photo on the device (its local URI) instead of uploading it.
-        const { coverUri, coverData: _coverData, feed, copyMediaFrom, ...fields } = input;
+        const { coverUri, coverData: _coverData, feed, copyMediaFrom, organizerId: _organizer, ...fields } = input;
         // A copy of an own event takes its cover and feed item unless new ones were picked.
         const source = copyMediaFrom ? ownEvent(data, profile, copyMediaFrom) : undefined;
+        const hostId = eventOrganizerId(input, profile.organizerId, source);
+        const team = data.teamOrganizers.find((o) => o.id === hostId);
+        // Like the database: only the team publishes under its organizers, and nobody under others'.
+        if (hostId && hostId !== profile.organizerId && (!team || !profile.admin)) throw new ApiError(ADMIN_ONLY, 'not_allowed');
+        const companyOrganizer = allOrganizers(data).find((o) => o.id === hostId);
+        const organizer: Organizer = companyOrganizer ?? { id: `user:${profile.id}`, name: profile.firstName || 'Hyver' };
         const copiedFeed = source && feed === undefined ? source.feed : undefined;
         const event: HyveEvent = {
           ...fields,
@@ -471,7 +477,7 @@ export function createMockBackend(): Backend {
       async update(id, input) {
         const { data, profile } = await requireSession();
         const current = ownEvent(data, profile, id);
-        const { coverUri, coverData: _coverData, feed, copyMediaFrom: _copy, ...fields } = input;
+        const { coverUri, coverData: _coverData, feed, copyMediaFrom: _copy, organizerId: _organizer, ...fields } = input;
         const { feed: currentFeed, ...rest } = current;
         const nextFeed = feed === undefined ? currentFeed : feed ? feedOf(feed) : undefined;
         const event: HyveEvent = {
@@ -806,6 +812,42 @@ export function createMockBackend(): Backend {
             };
           })
           .sort((a, b) => Number(b.status === 'verified') - Number(a.status === 'verified') || a.name.localeCompare(b.name, 'de'));
+      },
+
+      async teamOrganizers() {
+        const data = await requireAdmin();
+        const today = berlinDay(Date.now());
+        return data.teamOrganizers.map(({ createdAt, ...o }) => {
+          const own = data.events.filter((e) => e.organizer.id === o.id);
+          return {
+            organizerId: o.id,
+            name: o.name,
+            email: o.email,
+            phone: o.phone,
+            address: o.address,
+            createdAt,
+            events: own.length,
+            upcomingEvents: own.filter((e) => e.date >= today).length,
+          };
+        });
+      },
+
+      async createOrganizer(input) {
+        const data = await requireAdmin();
+        const name = input.name.trim();
+        if (!name || name.length > 120) throw new ApiError('Bitte gib den Namen des Veranstalters ein.', 'unknown');
+        if (data.teamOrganizers.some((o) => o.name.toLowerCase() === name.toLowerCase())) throw new ApiError(ORGANIZER_EXISTS, 'not_allowed');
+        const organizer = {
+          id: `team-${slug(name) || 'veranstalter'}-${randomId()}`,
+          name,
+          ...(input.email?.trim() ? { email: input.email.trim().toLowerCase() } : {}),
+          ...(input.phone?.trim() ? { phone: input.phone.trim() } : {}),
+          ...(input.address?.trim() ? { address: input.address.trim() } : {}),
+          verified: true,
+          createdAt: new Date().toISOString(),
+        };
+        await save({ ...data, teamOrganizers: [organizer, ...data.teamOrganizers] });
+        return organizer.id;
       },
 
       async welcome(organizerId) {

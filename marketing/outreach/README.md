@@ -15,7 +15,7 @@ organizers can read the offer and put themselves on the waitlist.
 | `emails.md` | German templates: club, bar, student group, one follow-up, a short Instagram DM | Copy, personalise one sentence, send yourself |
 | Partner-Tracker ([private claude.ai page](https://claude.ai/artifact/2zUeRuABZBEaVeRCbgGbgU), source `tracker.html`) | The 30 organizers as cards: status, dates, channel, notes; flags follow-ups that are due | Keep track while sending, from 25.10.2026 |
 | `replies.md` | Fertige Antworten auf die häufigsten Rückfragen und Einwände (Nutzerzahlen, Kosten später, "wir sind schon bei Rausgegangen", Code an der Tür, Datenschutz …), ein Leitfaden für das 10-Minuten-Telefonat und für einen Besuch vor Ort | From the first reply (01.11.2026) |
-| `onboarding.md` (+ `partner-numbers.sql`) | After a "Ja": reply, what to collect, consent for photos, account setup, deal ideas, welcome mail, note for door staff, the Monday numbers mail and the query that fills it | From the first yes |
+| `onboarding.md` (+ `partner-numbers.sql`) | After a "Ja" (rewritten 1 Dec for the current offer): reply in German and English, entering their events in Verwaltung → Veranstalter without an account, photo consent, welcome mail (DE/EN); deals and numbers only on request | From the first yes |
 | `organizers.md` | 30 München organizers (clubs, bars, student groups, workshop studios) with priority, public website, one current event where it could be checked, a deal idea and a status column | Who to contact first, in which order |
 | `organizers-2.md` | List 2: 30 more organizers (bars with quiz/karaoke/open mic, comedy and culture spaces, workshops, student groups), ten with a dated December hook, a send plan for 30 Nov – 4 Dec and a personal first line for each | The backup if fewer than 5 of list 1 say yes by 30 Nov (from 30.11.2026) |
 | `round-4.md` | Round 4: list 2's first ten written out in full (four in English: Shamrock, Bake This, Medium Rare, ESN MESA) plus four student groups asking about January and the summer semester; send plan 30 Nov – 4 Dec | Copy, check one line, send (from 30.11.2026) |
@@ -67,7 +67,7 @@ of 2027 for the first 30 founding partners, a deal of their choice, voucher numb
    person.
 4. One follow-up after 5–7 days, then stop. Note every answer in the Partner-Tracker (set the status; the date fills
    itself). It shows which follow-ups are due.
-5. When someone says yes: follow `onboarding.md` (reply, consent, account, events, welcome mail,
+5. When someone says yes: follow `onboarding.md` (reply, enter events in Verwaltung → Veranstalter, welcome mail,
    weekly numbers).
 
 ## Legal (not legal advice)

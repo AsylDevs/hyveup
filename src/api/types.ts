@@ -75,6 +75,11 @@ export type NewEventInput = Omit<HyveEvent, 'id' | 'organizer' | 'likes' | 'imag
    * (null: none). Uploaded files are copied, so deleting either event leaves the other intact.
    */
   copyMediaFrom?: string;
+  /**
+   * Only for `create` by the hyve up team: publish under this organizer without an account
+   * (`AdminApi.createOrganizer`). A copy of such an event stays under the same organizer.
+   */
+  organizerId?: string;
 };
 
 export type MapBounds = { north: number; south: number; east: number; west: number };
@@ -313,6 +318,21 @@ export type AdminPartnerWeek = {
   vouchersTotal: number;
 };
 
+/** An organizer without an account whose events the team enters ("Verwaltung" → "Veranstalter"). */
+export type AdminTeamOrganizer = {
+  organizerId: string;
+  name: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  /** ISO time it was added. */
+  createdAt: string;
+  events: number;
+  upcomingEvents: number;
+};
+
+export type NewTeamOrganizer = { name: string; email?: string; phone?: string; address?: string };
+
 /** What the welcome mail to a new partner names: its next event (or latest) and the deal code. */
 export type AdminWelcome = {
   eventId: string;
@@ -393,6 +413,10 @@ export interface AdminApi {
   welcome(organizerId: string): Promise<AdminWelcome | null>;
   /** Visits per funnel step in the last `days` days (1–90), every step in funnel order. */
   funnel(days: number): Promise<AdminFunnelStep[]>;
+  /** Organizers without an account that the team posts for, newest first. */
+  teamOrganizers(): Promise<AdminTeamOrganizer[]>;
+  /** Adds such an organizer (verified, the team has its permission); returns its id. */
+  createOrganizer(input: NewTeamOrganizer): Promise<string>;
 }
 
 export type Backend = {

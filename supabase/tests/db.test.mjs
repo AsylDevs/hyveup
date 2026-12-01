@@ -1587,6 +1587,76 @@ describe('Verwaltung (admins)', () => {
     assert.deepEqual(service, [{ saves }]);
   });
 
+  it('lets the team publish events for organizers without an account', async () => {
+    for (const user of [null, mia, unconfirmed, bar]) {
+      await fails(as(user, 'select public.admin_create_organizer($1)', ['Sing Circle']), PERMISSION_DENIED);
+      await fails(as(user, 'select * from public.admin_team_organizers()'), PERMISSION_DENIED);
+    }
+    await fails(as(admin, 'select public.admin_create_organizer($1)', ['  ']), INVALID_PARAMETER);
+    const [{ id: sing }] = await call(admin, 'select public.admin_create_organizer($1, $2, $3, $4) as id', [
+      ' Sing Circle ',
+      ' Hello@SingCircle.de ',
+      '',
+      'LEGAL Club, München',
+    ]);
+    await fails(as(admin, 'select public.admin_create_organizer($1)', ['sing circle']), UNIQUE_VIOLATION);
+    const [org] = (await db.query('select * from public.organizers where id = $1', [sing])).rows;
+    assert.equal(org.name, 'Sing Circle');
+    assert.equal(org.email, 'hello@singcircle.de');
+    assert.equal(org.phone, null);
+    assert.equal(org.owner_id, null);
+    assert.equal(org.team_managed, true);
+    assert.equal(org.verification_status, 'verified');
+    // Not a company account: not in Unternehmen or Partner.
+    assert.ok(!(await call(admin, 'select organizer_id from public.admin_companies()')).some((c) => c.organizer_id === sing));
+    assert.ok(!(await call(admin, 'select organizer_id from public.admin_partner_numbers(0)')).some((r) => r.organizer_id === sing));
+
+    // Only the team publishes under it, and the team only under its own organizers.
+    await fails(createEvent(mia, { title: 'Fremd', organizer_id: sing }), PERMISSION_DENIED);
+    await fails(createEvent(bar, { title: 'Fremd', organizer_id: sing }), PERMISSION_DENIED);
+    await fails(createEvent(unconfirmed, { title: 'Fremd', organizer_id: sing }), PERMISSION_DENIED);
+    await fails(createEvent(admin, { title: 'Sample', organizer_id: SEED.clubN }), PERMISSION_DENIED);
+    await fails(createEvent(admin, { title: 'Bar', organizer_id: barOrganizer }), PERMISSION_DENIED);
+    const evening = await createEvent(admin, { title: 'Sing Circle Abend', organizer_id: sing, starts_on: '2099-12-10' });
+    const card = await cardOf(null, evening);
+    assert.equal(card.organizer_id, sing);
+    assert.equal(card.organizer_name, 'Sing Circle');
+    assert.equal(card.organizer_verified, true);
+
+    // The creator changes it; nobody else does, and it can't move to a sample organizer.
+    await as(admin, 'update public.events set title = $2 where id = $1', [evening, 'Sing Circle Weihnachtsabend']);
+    assert.equal((await cardOf(null, evening)).title, 'Sing Circle Weihnachtsabend');
+    await as(mia, 'update public.events set title = $2 where id = $1', [evening, 'Weg']);
+    assert.equal((await cardOf(null, evening)).title, 'Sing Circle Weihnachtsabend');
+    await fails(as(admin, 'update public.events set organizer_id = $2 where id = $1', [evening, SEED.clubN]), PERMISSION_DENIED);
+    // Nobody may flip the flag from the app.
+    await fails(as(admin, 'update public.organizers set team_managed = true where id = $1', [barOrganizer]), PERMISSION_DENIED);
+
+    const [listed] = (await call(admin, 'select * from public.admin_team_organizers()')).filter((o) => o.organizer_id === sing);
+    assert.equal(listed.name, 'Sing Circle');
+    assert.equal(listed.address, 'LEGAL Club, München');
+    assert.equal(listed.events, 1);
+    assert.equal(listed.upcoming_events, 1);
+
+    // The team's events for these organizers count in the scorecard (other team events don't).
+    await db.query(`update public.events set starts_on = (now() at time zone 'Europe/Berlin')::date where id = $1`, [evening]);
+    const before = await call(admin, 'select events, organizers_active from public.admin_beta_weeks(1)');
+    await createEvent(admin, { title: 'Privat', starts_on: (await db.query(`select (now() at time zone 'Europe/Berlin')::date::text as d`)).rows[0].d });
+    const after = await call(admin, 'select events, organizers_active from public.admin_beta_weeks(1)');
+    assert.deepEqual(after, before);
+    const [{ n }] = (
+      await db.query(
+        `select count(*)::int as n from public.events e join public.organizers o on o.id = e.organizer_id
+          where o.team_managed and e.starts_on = (now() at time zone 'Europe/Berlin')::date`,
+      )
+    ).rows;
+    assert.ok(n >= 1 && before[0].events >= n);
+
+    // The creator deletes it like any own event.
+    await as(admin, 'delete from public.events where id = $1', [evening]);
+    assert.equal(await cardOf(null, evening), undefined);
+  });
+
   it('counts funnel steps once per visit, anonymously, without the team', async () => {
     const step = (user, name, visit, platform = 'web') =>
       as(user, 'select public.track_app_step($1, $2, $3)', [name, visit, platform]);

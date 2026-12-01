@@ -1,4 +1,4 @@
-import type { AdminBetaWeek, AdminNumbers, AdminReport, ReportStatus, VerificationStatus } from '@/api/types';
+import type { AdminBetaWeek, AdminNumbers, AdminReport, NewTeamOrganizer, ReportStatus, VerificationStatus } from '@/api/types';
 import { reportReasons } from '@/lib/reports';
 
 /** "Verwaltung" (Profil, only for the hyve up team): texts and small helpers. */
@@ -101,4 +101,33 @@ export function reportAnswer(
 
 export function mailto(to: string, subject: string, body: string) {
   return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export const ORGANIZER_EXISTS = 'Diesen Veranstalter gibt es schon. Trag das Event unter dem bestehenden ein.';
+
+/**
+ * "Veranstalter anlegen" (organizers without an account, whose events the team enters): the
+ * cleaned input, or a German message for the first problem.
+ */
+export function teamOrganizerInput(raw: { name: string; email: string; address: string }): NewTeamOrganizer | { error: string } {
+  const name = raw.name.trim().replace(/\s+/g, ' ');
+  const email = raw.email.trim().toLowerCase();
+  const address = raw.address.trim();
+  if (!name) return { error: 'Bitte gib den Namen des Veranstalters ein.' };
+  if (name.length > 120) return { error: 'Der Name darf höchstens 120 Zeichen haben.' };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: 'Bitte prüf die E-Mail-Adresse.' };
+  if (address.length > 200) return { error: 'Die Adresse darf höchstens 200 Zeichen haben.' };
+  return { name, ...(email ? { email } : {}), ...(address ? { address } : {}) };
+}
+
+/**
+ * The organizer a new event goes under: the one the team picked, else (for a copy of a team event)
+ * the original's organizer, else the company's own organizer. `undefined` publishes under the
+ * person's own name.
+ */
+export function eventOrganizerId(input: { organizerId?: string }, profileOrganizerId: string | undefined, source?: { organizer: { id: string } }) {
+  if (input.organizerId) return input.organizerId;
+  const copied = source?.organizer.id;
+  if (copied && !copied.startsWith('user:') && copied !== profileOrganizerId) return copied;
+  return profileOrganizerId;
 }

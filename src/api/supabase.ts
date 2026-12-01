@@ -5,6 +5,7 @@ import {
   adminCompanyFromRow,
   adminBetaFromRow,
   adminPartnerFromRow,
+  adminTeamOrganizerFromRow,
   adminWelcomeFromRow,
   adminReportFromRow,
   eventFromCard,
@@ -16,6 +17,7 @@ import {
   type AdminCompanyRow,
   type AdminBetaRow,
   type AdminPartnerRow,
+  type AdminTeamOrganizerRow,
   type AdminWelcomeRow,
   type AdminReportRow,
   type EventCardRow,
@@ -23,7 +25,7 @@ import {
   type ProfileRow,
 } from '@/api/supabase-map';
 import { ApiError, type Backend, type DealClaim, type FunnelStep, type EventQuery, type EventStats, type NewEventInput, type NewFeedMedia, type NewPhoto, type Profile } from '@/api/types';
-import { ADMIN_ONLY, REOPEN_TAKEN } from '@/lib/admin';
+import { ADMIN_ONLY, eventOrganizerId, ORGANIZER_EXISTS, REOPEN_TAKEN } from '@/lib/admin';
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { readFileBytes } from '@/lib/readFile';
@@ -517,7 +519,7 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
           inserted = unwrap(
             await supabase
               .from('events')
-              .insert({ organizer_id: profile.organizerId ?? null, ...eventColumns(input) })
+              .insert({ organizer_id: eventOrganizerId(input, profile.organizerId, source ?? undefined) ?? null, ...eventColumns(input) })
               .select('id')
               .single(),
           ) as { id: string };
@@ -790,6 +792,26 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
       async betaWeeks(weeks) {
         const rows = (await adminRpc<AdminBetaRow[] | null>('admin_beta_weeks', { p_weeks: weeks })) ?? [];
         return rows.map(adminBetaFromRow);
+      },
+
+      async teamOrganizers() {
+        const rows = (await adminRpc<AdminTeamOrganizerRow[] | null>('admin_team_organizers')) ?? [];
+        return rows.map(adminTeamOrganizerFromRow);
+      },
+
+      async createOrganizer(input) {
+        try {
+          return await adminRpc<string>('admin_create_organizer', {
+            p_name: input.name,
+            p_email: input.email ?? null,
+            p_phone: input.phone ?? null,
+            p_address: input.address ?? null,
+          });
+        } catch (e) {
+          // adminRpc reads 23505 as a repeated report; here it is a name the team already added.
+          if (e instanceof ApiError && e.message === REOPEN_TAKEN) throw new ApiError(ORGANIZER_EXISTS, 'not_allowed');
+          throw e;
+        }
       },
 
       async welcome(organizerId) {

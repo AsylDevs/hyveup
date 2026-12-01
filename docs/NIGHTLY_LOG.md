@@ -3,6 +3,56 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-01 (growth run, 04:17, Tuesday)
+
+- Chose: the "yes" playbook. The product run made it possible for the team to post events for
+  organizers without an account, but `onboarding.md` (what to do after a "Ja") still asked for
+  deals, an account with a code, and promised Monday numbers, against the offer of 20 Nov. With
+  Sing Circle waiting for an answer, the next yes should go from reply to map in one day.
+- What changed: `onboarding.md` rewritten: five steps (reply → Verwaltung → Veranstalter → event
+  → welcome mail → add new dates weekly), the reply to a yes and the welcome mail in German and
+  English, a short consent sentence only for photos/videos, step by step for the new Veranstalter
+  tab, own account only on request; deals, door note and numbers kept but marked "only on
+  request". Outreach README points to it.
+- Decided myself (overrule if you like): a written "Ja" is enough to list dates, place, price and
+  ticket link; photos and logos only after sentence C or when they send them. If the Wed run can't
+  open the listings for Roundup #5, it lifts the hold anyway (caption says "ohne Gewähr").
+- Outreach: nothing sent. No follow-up is due (all sent 26 and 29 Nov; Sing Circle replied), and
+  the run could not open any organizer website (web pages are refused for unattended runs), so
+  no new address could be confirmed from the organizer's own site. Gmail searched for every
+  logged organizer address since 29 Nov: no new reply; Sing Circle's question is still unanswered.
+- Checks: docs only (no app code changed).
+- Next: Wed 2 Dec re-check Roundup #5 and lift its hold; outreach day 2 once addresses are there.
+- Owner: answer Sing Circle (draft `replies.md` §P, 3 min) so their 10 Dec evening can go on
+  the map; then `onboarding.md` A and D. Optional: five Impressum addresses for day 2.
+
+## 2026-12-01 (nightly product run, 01:57, Tuesday)
+
+- Chose: a way for the team to post events for organizers who said yes. Since 20 Nov the offer is
+  "permission to post, we enter your events from your website or Instagram", and Sing Circle's
+  10 Dec evening is meant to go on the map this week, but the app could only publish events under
+  a company account the organizer creates itself. That was the gap between a "yes" and an event
+  on the map (Phase 1 target: 40+ real events by 20 Dec).
+- What changed: Verwaltung has a new tab "Veranstalter". "Veranstalter anlegen" (name, optional
+  e-mail and address) adds an organizer without an account and opens the Erstelle form for it;
+  "Event eintragen" on its card adds more. The events show under the organizer's name with the
+  purple check everywhere (map, list, feed, its profile page). Whoever entered an event can
+  change, copy (weekly nights stay under the organizer) and delete it. These events count in
+  Verwaltung → Zahlen "Beta-Wochen". Migration `20261201010000_team_organizers`.
+- Decided myself (overrule if you like): such organizers are verified from the start (the team
+  has their okay in writing); they are not listed under Unternehmen or Partner (no account, no
+  Monday mail); only the person who entered an event can edit it for now.
+- Checks: typecheck, lint, 365 unit tests (4 new), 97 database tests (1 new: nobody but the team
+  can post under these organizers, and the team can't post under the sample or company
+  organizers), 18 social tests, web export, smoke 23/23 (new flow: add Sing Circle, enter an
+  event, see it on the event page and the organizer's profile); screenshots looked at.
+- Next: step 2 (edit an organizer's details and logo, any team member edits, hand over to the
+  organizer's own account when it signs up), or the next product item.
+- Owner: after the next merge of "Nightly work": Profil → Verwaltung → Veranstalter → "Sing
+  Circle" → enter the 10 Dec evening (once they have said yes). Optional: the Datenschutz says
+  how organizers' contact details are kept; worth a line in the legal review that the team now
+  enters some itself.
+
 ## 2026-11-30 (growth run, 04:17, Monday)
 
 - Chose: the first organizer reply. Sing Circle (Federico) answered yesterday's mail in English:
