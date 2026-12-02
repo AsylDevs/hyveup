@@ -3,6 +3,28 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-02 (growth run, 04:17, Wednesday)
+
+- Chose: the Wednesday re-check of Roundup #5, the Reel that posts Thu 3 Dec 18:00. It was the
+  one dated item due tonight, and without it the post would have kept its hold.
+- What changed: all five events checked on in-muenchen.de, mvp.de and muenchen.de: all still on,
+  none sold out or cancelled. Start times now on the cards and in the caption (HALLER Sa 20 Uhr,
+  Chloe Slater Sa 19:30, Ikokuya Sa 20:30 with J-Pop covers for 9 €, Tonic Walter So 20 Uhr,
+  Tollwood Sa/So from 11, free). No partner event yet for card 1. Re-rendered (21 s), frames
+  looked at, hold removed; social tests pass.
+- Outreach: nothing sent. No follow-up is due (every organizer has had its one follow-up; Sing
+  Circle replied). For new first contacts the run again could not open any organizer's own website
+  (Rote Sonne, Vereinsheim refused; searches only return listing sites), so no address could be
+  confirmed from the organizer's own Kontakt/Impressum page. Gmail searched for every logged
+  organizer address since 30 Nov: no new reply.
+- Checks: social queue tests; database tests run before the merge.
+- Next: Fri 4 Dec re-check post 13 ("Winter mit nur 10 €"); outreach day 2 as soon as addresses
+  are in `restart.md`.
+- Owner: answer Sing Circle (`replies.md` §P) if not done yet. To unblock outreach: look up the
+  e-mail on the Impressum page of ArtSpace, STROM, Rote Sonne, Link & Bikini and The Shamrock
+  (1 minute each) and paste them into the "Tag 2" line of `restart.md` or reply to the report;
+  the next run sends from partner@hyveup.de.
+
 ## 2026-12-02 (nightly product run, 01:57, Wednesday)
 
 - Chose: step 2a of "events for organizers without an account", next in yesterday's log. With
