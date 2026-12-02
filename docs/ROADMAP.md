@@ -246,9 +246,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
         (`organizers.team_managed`, `admin_create_organizer()`, `admin_team_organizers()`, two
         event policies: only the team, only under these organizers), 1 database test, 4 unit
         tests, smoke flow, live check. Live with the next merge.
-  - [ ] Step 2: change an organizer's details and logo from its card; let any team member edit
-        the team's events (today only the one who entered it); hand an organizer over to its own
-        company account once it signs up (same e-mail).
+  - [x] Step 2a (2026-12-02): "Angaben ändern" on an organizer's card in Verwaltung →
+        Veranstalter: any team member corrects name, e-mail and address (a typo in the name was
+        unfixable before); its events, map pins and profile show the new name at once. The name
+        stays unique among the team's organizers; sample and company organizers stay closed.
+        Migration `20261202010000_team_organizer_update` (`admin_update_organizer()`), database
+        test extended, 2 unit tests, smoke flow renames Sing Circle.
+  - [ ] Step 2b: the organizer's logo from its card; let any team member edit the team's events
+        (today only the one who entered it).
+  - [ ] Step 2c: hand an organizer over to its own company account once it signs up (same
+        e-mail).
 
 ## 6. Discovery
 

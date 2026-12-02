@@ -417,6 +417,8 @@ export interface AdminApi {
   teamOrganizers(): Promise<AdminTeamOrganizer[]>;
   /** Adds such an organizer (verified, the team has its permission); returns its id. */
   createOrganizer(input: NewTeamOrganizer): Promise<string>;
+  /** Corrects such an organizer's details (empty optional fields are cleared); its events show the new name. */
+  updateOrganizer(organizerId: string, input: NewTeamOrganizer): Promise<void>;
 }
 
 export type Backend = {

@@ -1652,6 +1652,30 @@ describe('Verwaltung (admins)', () => {
     ).rows;
     assert.ok(n >= 1 && before[0].events >= n);
 
+    // The team corrects the organizer's details; the event shows the new name.
+    const update = 'select public.admin_update_organizer($1, $2, $3, $4, $5)';
+    for (const user of [null, mia, unconfirmed, bar]) {
+      await fails(as(user, update, [sing, 'Weg', null, null, null]), PERMISSION_DENIED);
+    }
+    await fails(as(admin, update, [sing, ' ', null, null, null]), INVALID_PARAMETER);
+    await fails(as(admin, update, [SEED.clubN, 'Club N', null, null, null]), PERMISSION_DENIED);
+    await fails(as(admin, update, [barOrganizer, 'Bar', null, null, null]), PERMISSION_DENIED);
+    const [{ id: other }] = await call(admin, 'select public.admin_create_organizer($1) as id', ['Chorwerk']);
+    await fails(as(admin, update, [other, 'SING CIRCLE', null, null, null]), UNIQUE_VIOLATION);
+    await call(admin, update, [sing, ' Sing Circle München ', ' Team@SingCircle.de ', ' 089 123 ', '']);
+    const [changed] = (await db.query('select * from public.organizers where id = $1', [sing])).rows;
+    assert.equal(changed.name, 'Sing Circle München');
+    assert.equal(changed.email, 'team@singcircle.de');
+    assert.equal(changed.phone, '089 123');
+    assert.equal(changed.address, null);
+    assert.equal(changed.team_managed, true);
+    assert.equal(changed.verification_status, 'verified');
+    assert.equal((await cardOf(null, evening)).organizer_name, 'Sing Circle München');
+    // Its own name again (other letters' case) is fine.
+    await call(admin, update, [sing, 'sing circle münchen', null, null, null]);
+    const sample = (await db.query('select name from public.organizers where id = $1', [SEED.clubN])).rows[0].name;
+    assert.notEqual(sample, 'Club N');
+
     // The creator deletes it like any own event.
     await as(admin, 'delete from public.events where id = $1', [evening]);
     assert.equal(await cardOf(null, evening), undefined);

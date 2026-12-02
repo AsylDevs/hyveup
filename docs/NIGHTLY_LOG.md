@@ -3,6 +3,27 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-02 (nightly product run, 01:57, Wednesday)
+
+- Chose: step 2a of "events for organizers without an account", next in yesterday's log. With
+  Sing Circle about to go on the map, the team could add an organizer but never fix it: a typo
+  in its name, a changed e-mail or the venue would have stayed wrong on every event and the
+  profile. Small, and the owner uses it the first time an organizer says yes.
+- What changed: in Verwaltung → Veranstalter each card has "Angaben ändern" (name, e-mail,
+  address; Speichern / Abbrechen). Any team member can do it. Events, map and the organizer's
+  profile show the new name right away. Two team organizers can't share a name; sample
+  organizers and companies with their own account can't be changed this way. Migration
+  `20261202010000_team_organizer_update`.
+- Decided myself (overrule if you like): the button sits next to "Event eintragen" in the
+  outline style; the form opens inside the card. Clearing e-mail or address removes it.
+- Checks: typecheck, lint, 367 unit tests (2 new), 97 database tests (the organizer test now
+  also covers renaming: only the team, only its organizers, no duplicate names), 18 social
+  tests, web export, smoke 23/23 (renames Sing Circle and checks the event follows); screenshot
+  looked at.
+- Next: step 2b (logo, any team member edits the team's events) or 2c (hand over to the
+  organizer's own account when it signs up).
+- Owner: nothing new. Live with the next merge of "Nightly work".
+
 ## 2026-12-01 (growth run, 04:17, Tuesday)
 
 - Chose: the "yes" playbook. The product run made it possible for the team to post events for
