@@ -3,6 +3,49 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-02 (growth run, 04:17, Wednesday)
+
+- Chose: the Wednesday re-check of Roundup #5, the Reel that posts Thu 3 Dec 18:00. It was the
+  one dated item due tonight, and without it the post would have kept its hold.
+- What changed: all five events checked on in-muenchen.de, mvp.de and muenchen.de: all still on,
+  none sold out or cancelled. Start times now on the cards and in the caption (HALLER Sa 20 Uhr,
+  Chloe Slater Sa 19:30, Ikokuya Sa 20:30 with J-Pop covers for 9 €, Tonic Walter So 20 Uhr,
+  Tollwood Sa/So from 11, free). No partner event yet for card 1. Re-rendered (21 s), frames
+  looked at, hold removed; social tests pass.
+- Outreach: nothing sent. No follow-up is due (every organizer has had its one follow-up; Sing
+  Circle replied). For new first contacts the run again could not open any organizer's own website
+  (Rote Sonne, Vereinsheim refused; searches only return listing sites), so no address could be
+  confirmed from the organizer's own Kontakt/Impressum page. Gmail searched for every logged
+  organizer address since 30 Nov: no new reply.
+- Checks: social queue tests; database tests run before the merge.
+- Next: Fri 4 Dec re-check post 13 ("Winter mit nur 10 €"); outreach day 2 as soon as addresses
+  are in `restart.md`.
+- Owner: answer Sing Circle (`replies.md` §P) if not done yet. To unblock outreach: look up the
+  e-mail on the Impressum page of ArtSpace, STROM, Rote Sonne, Link & Bikini and The Shamrock
+  (1 minute each) and paste them into the "Tag 2" line of `restart.md` or reply to the report;
+  the next run sends from partner@hyveup.de.
+
+## 2026-12-02 (nightly product run, 01:57, Wednesday)
+
+- Chose: step 2a of "events for organizers without an account", next in yesterday's log. With
+  Sing Circle about to go on the map, the team could add an organizer but never fix it: a typo
+  in its name, a changed e-mail or the venue would have stayed wrong on every event and the
+  profile. Small, and the owner uses it the first time an organizer says yes.
+- What changed: in Verwaltung → Veranstalter each card has "Angaben ändern" (name, e-mail,
+  address; Speichern / Abbrechen). Any team member can do it. Events, map and the organizer's
+  profile show the new name right away. Two team organizers can't share a name; sample
+  organizers and companies with their own account can't be changed this way. Migration
+  `20261202010000_team_organizer_update`.
+- Decided myself (overrule if you like): the button sits next to "Event eintragen" in the
+  outline style; the form opens inside the card. Clearing e-mail or address removes it.
+- Checks: typecheck, lint, 367 unit tests (2 new), 97 database tests (the organizer test now
+  also covers renaming: only the team, only its organizers, no duplicate names), 18 social
+  tests, web export, smoke 23/23 (renames Sing Circle and checks the event follows); screenshot
+  looked at.
+- Next: step 2b (logo, any team member edits the team's events) or 2c (hand over to the
+  organizer's own account when it signs up).
+- Owner: nothing new. Live with the next merge of "Nightly work".
+
 ## 2026-12-01 (growth run, 04:17, Tuesday)
 
 - Chose: the "yes" playbook. The product run made it possible for the team to post events for

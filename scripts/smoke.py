@@ -840,6 +840,20 @@ async def flow_team_organizer(pg, base):
     await expect_text(pg, '1 Event, 1 kommend', 15000)
     await expect_text(pg, 'hello@singcircle.de')
     await shot(pg, 'admin-team-organizers')
+    # The team corrects its details; the event shows the new name.
+    card = pg.locator('[data-testid^="team-organizer-"] >> visible=true').first
+    await card.get_by_text('Angaben ändern', exact=True).click()
+    await expect_text(pg, '„Sing Circle“ ändern')
+    await card.locator('input[placeholder="z. B. Sing Circle"]').fill('Sing Circle München')
+    await card.locator('input[placeholder="Straße, München"]').fill('LEGAL Club, München')
+    await axe_check(pg, 'Verwaltung, Veranstalter ändern')
+    await shot(pg, 'admin-team-organizer-edit')
+    await card.get_by_text('Speichern', exact=True).click()
+    await expect_text(pg, 'LEGAL Club, München', 15000)
+    await expect_text(pg, 'Sing Circle München')
+    data = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend'))")
+    event = next(e for e in data['events'] if e['title'] == 'Sing Circle Abend')
+    assert event['organizer']['name'] == 'Sing Circle München', event['organizer']
     # Its profile lists the event.
     await click_text(pg, 'Profil ansehen')
     await expect_path(pg, '/organizer/')

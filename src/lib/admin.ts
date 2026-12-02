@@ -104,6 +104,7 @@ export function mailto(to: string, subject: string, body: string) {
 }
 
 export const ORGANIZER_EXISTS = 'Diesen Veranstalter gibt es schon. Trag das Event unter dem bestehenden ein.';
+export const ORGANIZER_NAME_TAKEN = 'Einen Veranstalter mit diesem Namen gibt es schon.';
 
 /**
  * "Veranstalter anlegen" (organizers without an account, whose events the team enters): the

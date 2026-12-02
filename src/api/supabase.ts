@@ -25,7 +25,7 @@ import {
   type ProfileRow,
 } from '@/api/supabase-map';
 import { ApiError, type Backend, type DealClaim, type FunnelStep, type EventQuery, type EventStats, type NewEventInput, type NewFeedMedia, type NewPhoto, type Profile } from '@/api/types';
-import { ADMIN_ONLY, eventOrganizerId, ORGANIZER_EXISTS, REOPEN_TAKEN } from '@/lib/admin';
+import { ADMIN_ONLY, eventOrganizerId, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN } from '@/lib/admin';
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { readFileBytes } from '@/lib/readFile';
@@ -810,6 +810,21 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         } catch (e) {
           // adminRpc reads 23505 as a repeated report; here it is a name the team already added.
           if (e instanceof ApiError && e.message === REOPEN_TAKEN) throw new ApiError(ORGANIZER_EXISTS, 'not_allowed');
+          throw e;
+        }
+      },
+
+      async updateOrganizer(organizerId, input) {
+        try {
+          await adminRpc<null>('admin_update_organizer', {
+            p_organizer: organizerId,
+            p_name: input.name,
+            p_email: input.email ?? null,
+            p_phone: input.phone ?? null,
+            p_address: input.address ?? null,
+          });
+        } catch (e) {
+          if (e instanceof ApiError && e.message === REOPEN_TAKEN) throw new ApiError(ORGANIZER_NAME_TAKEN, 'not_allowed');
           throw e;
         }
       },

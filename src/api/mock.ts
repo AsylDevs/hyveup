@@ -20,7 +20,7 @@ import {
 import { eventImages, events as seedEvents, organizers as seedOrganizers, withoutDealCode, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
 import { applyFilters } from '@/lib/filters';
 import { slug } from '@/lib/format';
-import { ADMIN_ONLY, eventOrganizerId, ORGANIZER_EXISTS, REOPEN_TAKEN } from '@/lib/admin';
+import { ADMIN_ONLY, eventOrganizerId, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN } from '@/lib/admin';
 import { FUNNEL_ORDER } from '@/lib/funnel';
 import { berlinDay, berlinWeek, inWeek } from '@/lib/partners';
 import { REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
@@ -848,6 +848,33 @@ export function createMockBackend(): Backend {
         };
         await save({ ...data, teamOrganizers: [organizer, ...data.teamOrganizers] });
         return organizer.id;
+      },
+
+      async updateOrganizer(organizerId, input) {
+        const data = await requireAdmin();
+        const current = data.teamOrganizers.find((o) => o.id === organizerId);
+        // Like the database: only the team's own organizers (samples and companies stay closed).
+        if (!current) throw new ApiError(ADMIN_ONLY, 'not_allowed');
+        const name = input.name.trim();
+        if (!name || name.length > 120) throw new ApiError('Bitte gib den Namen des Veranstalters ein.', 'unknown');
+        if (data.teamOrganizers.some((o) => o.id !== organizerId && o.name.toLowerCase() === name.toLowerCase())) {
+          throw new ApiError(ORGANIZER_NAME_TAKEN, 'not_allowed');
+        }
+        const { email: _e, phone: _p, address: _a, ...kept } = current;
+        const next = {
+          ...kept,
+          name,
+          ...(input.email?.trim() ? { email: input.email.trim().toLowerCase() } : {}),
+          ...(input.phone?.trim() ? { phone: input.phone.trim() } : {}),
+          ...(input.address?.trim() ? { address: input.address.trim() } : {}),
+        };
+        const { createdAt: _at, ...organizer } = next;
+        await save({
+          ...data,
+          teamOrganizers: data.teamOrganizers.map((o) => (o.id === organizerId ? next : o)),
+          // Events keep a copy of their organizer here; the database joins the current one.
+          events: data.events.map((e) => (e.organizer.id === organizerId ? { ...e, organizer: { ...organizer, ...(e.organizer.logo ? { logo: e.organizer.logo } : {}) } } : e)),
+        });
       },
 
       async welcome(organizerId) {

@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import * as Clipboard from 'expo-clipboard';
 
-import { api, messageOf, type AdminBetaWeek, type AdminFunnelStep, type AdminCompany, type AdminNumbers, type AdminPartnerWeek, type AdminReport, type AdminTeamOrganizer, type ReportStatus, type VerificationStatus } from '@/api';
+import { api, messageOf, type AdminBetaWeek, type AdminFunnelStep, type AdminCompany, type AdminNumbers, type AdminPartnerWeek, type AdminReport, type AdminTeamOrganizer, type NewTeamOrganizer, type ReportStatus, type VerificationStatus } from '@/api';
 import { LoadError } from '@/components/LoadError';
 import { Text } from '@/components/Text';
 import { BackButton, Button, Chip, TextField } from '@/components/ui';
@@ -159,12 +159,12 @@ export default function VerwaltungScreen() {
           <>
             <Text style={styles.hint}>
               Veranstalter ohne eigenes Konto, die uns erlaubt haben, ihre Events zu posten (das Angebot: 3 Jahre kostenlos). Wir tragen
-              die Events aus ihrer Website oder ihrem Instagram ein; sie erscheinen unter dem Namen des Veranstalters mit Haken. Ändern,
-              kopieren und löschen kann sie, wer sie eingetragen hat.
+              die Events aus ihrer Website oder ihrem Instagram ein; sie erscheinen unter dem Namen des Veranstalters mit Haken. Die Angaben
+              eines Veranstalters ändert jeder im Team; ein Event ändern, kopieren und löschen kann, wer es eingetragen hat.
             </Text>
             <NewOrganizer onCreated={(id) => router.push({ pathname: '/verwaltung-event/[id]', params: { id } })} />
             <State loaded={teamOrganizers} title="Veranstalter konnten nicht geladen werden." onRetry={reload} empty="Noch keine Veranstalter ohne Konto.">
-              {(list: AdminTeamOrganizer[]) => list.map((o) => <TeamOrganizerCard key={o.organizerId} organizer={o} />)}
+              {(list: AdminTeamOrganizer[]) => list.map((o) => <TeamOrganizerCard key={o.organizerId} organizer={o} onChanged={reload} />)}
             </State>
           </>
         ) : null}
@@ -426,11 +426,28 @@ function CompanyDetails({ company: c, busy, onStatus }: { company: AdminCompany;
   );
 }
 
-/** "Veranstalter anlegen": name (required), e-mail and address (both optional). */
-function NewOrganizer({ onCreated }: { onCreated: (organizerId: string) => void }) {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [address, setAddress] = useState('');
+type OrganizerFields = { name: string; email: string; address: string };
+
+/**
+ * Name (required), e-mail and address (both optional) of an organizer without an account: for
+ * "Veranstalter anlegen" and for "Angaben ändern" on its card.
+ */
+function OrganizerForm({
+  title,
+  initial,
+  submitLabel,
+  onSubmit,
+  onCancel,
+}: {
+  title: string;
+  initial: OrganizerFields;
+  submitLabel: string;
+  onSubmit: (input: NewTeamOrganizer) => Promise<void>;
+  onCancel?: () => void;
+}) {
+  const [name, setName] = useState(initial.name);
+  const [email, setEmail] = useState(initial.email);
+  const [address, setAddress] = useState(initial.address);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submit = () => {
@@ -441,13 +458,12 @@ function NewOrganizer({ onCreated }: { onCreated: (organizerId: string) => void 
     }
     setBusy(true);
     setError(null);
-    api.admin.createOrganizer(input).then(
-      (id) => {
+    onSubmit(input).then(
+      () => {
         setBusy(false);
-        setName('');
-        setEmail('');
-        setAddress('');
-        onCreated(id);
+        setName(initial.name);
+        setEmail(initial.email);
+        setAddress(initial.address);
       },
       (e: unknown) => {
         setBusy(false);
@@ -456,9 +472,9 @@ function NewOrganizer({ onCreated }: { onCreated: (organizerId: string) => void 
     );
   };
   return (
-    <View style={styles.card}>
+    <>
       <Text style={styles.cardTitle} role="heading" aria-level={2}>
-        Veranstalter anlegen
+        {title}
       </Text>
       <TextField label="Name" placeholder="z. B. Sing Circle" value={name} onChangeText={setName} maxLength={120} />
       <TextField
@@ -478,13 +494,51 @@ function NewOrganizer({ onCreated }: { onCreated: (organizerId: string) => void 
         </Text>
       ) : null}
       <View style={styles.actions}>
-        <Button compact title="Anlegen und Event eintragen" loading={busy} onPress={submit} />
+        <Button compact title={submitLabel} loading={busy} onPress={submit} />
+        {onCancel ? <Button compact variant="outline" title="Abbrechen" disabled={busy} onPress={onCancel} /> : null}
       </View>
+    </>
+  );
+}
+
+function NewOrganizer({ onCreated }: { onCreated: (organizerId: string) => void }) {
+  return (
+    <View style={styles.card}>
+      <OrganizerForm
+        title="Veranstalter anlegen"
+        initial={{ name: '', email: '', address: '' }}
+        submitLabel="Anlegen und Event eintragen"
+        onSubmit={(input) => api.admin.createOrganizer(input).then(onCreated)}
+      />
     </View>
   );
 }
 
-function TeamOrganizerCard({ organizer: o }: { organizer: AdminTeamOrganizer }) {
+function TeamOrganizerCard({ organizer: o, onChanged }: { organizer: AdminTeamOrganizer; onChanged: () => void }) {
+  const [editing, setEditing] = useState(false);
+  const save = async (input: NewTeamOrganizer) => {
+    // The phone isn't on the form (only the database knows it today), so it stays as it is.
+    await api.admin.updateOrganizer(o.organizerId, { ...input, ...(o.phone ? { phone: o.phone } : {}) });
+    // The map and lists show the new name right away, not only after the next refresh.
+    useApp.setState((s) => ({
+      events: s.events.map((e) => (e.organizer.id === o.organizerId ? { ...e, organizer: { ...e.organizer, name: input.name } } : e)),
+    }));
+    setEditing(false);
+    onChanged();
+  };
+  if (editing) {
+    return (
+      <View style={styles.card} testID={`team-organizer-${o.organizerId}`}>
+        <OrganizerForm
+          title={`„${o.name}“ ändern`}
+          initial={{ name: o.name, email: o.email ?? '', address: o.address ?? '' }}
+          submitLabel="Speichern"
+          onSubmit={save}
+          onCancel={() => setEditing(false)}
+        />
+      </View>
+    );
+  }
   return (
     <View style={styles.card} testID={`team-organizer-${o.organizerId}`}>
       <View style={styles.cardHead}>
@@ -501,6 +555,7 @@ function TeamOrganizerCard({ organizer: o }: { organizer: AdminTeamOrganizer }) 
       </Text>
       <View style={styles.actions}>
         <Button compact title="Event eintragen" onPress={() => router.push({ pathname: '/verwaltung-event/[id]', params: { id: o.organizerId } })} />
+        <Button compact variant="outline" title="Angaben ändern" onPress={() => setEditing(true)} />
       </View>
       <Link label="Profil ansehen" onPress={() => router.push({ pathname: '/organizer/[id]', params: { id: o.organizerId } })} />
     </View>

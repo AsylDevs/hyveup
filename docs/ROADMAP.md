@@ -246,9 +246,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
         (`organizers.team_managed`, `admin_create_organizer()`, `admin_team_organizers()`, two
         event policies: only the team, only under these organizers), 1 database test, 4 unit
         tests, smoke flow, live check. Live with the next merge.
-  - [ ] Step 2: change an organizer's details and logo from its card; let any team member edit
-        the team's events (today only the one who entered it); hand an organizer over to its own
-        company account once it signs up (same e-mail).
+  - [x] Step 2a (2026-12-02): "Angaben ändern" on an organizer's card in Verwaltung →
+        Veranstalter: any team member corrects name, e-mail and address (a typo in the name was
+        unfixable before); its events, map pins and profile show the new name at once. The name
+        stays unique among the team's organizers; sample and company organizers stay closed.
+        Migration `20261202010000_team_organizer_update` (`admin_update_organizer()`), database
+        test extended, 2 unit tests, smoke flow renames Sing Circle.
+  - [ ] Step 2b: the organizer's logo from its card; let any team member edit the team's events
+        (today only the one who entered it).
+  - [ ] Step 2c: hand an organizer over to its own company account once it signs up (same
+        e-mail).
 
 ## 6. Discovery
 
@@ -862,11 +869,15 @@ posted or sent to third parties by the nightly runs.
         early: HALLER (Backstage), Chloe Slater (Rote Sonne), Ikokuya (Feierwerk, ab 9 €), Tonic
         Walter (Muffathalle), Tollwood (free); from the mvp.de listing, 21 s, rendered by
         `roundup.py`, queued with a hold. (2026-11-28)
-  - [ ] Wed 2 Dec (growth run): re-check Roundup #5 (start times, sold out; swaps are in the
+  - [x] Wed 2 Dec (growth run): re-check Roundup #5 (start times, sold out; swaps are in the
         queue file's hold), a partner event on card 1 if one exists, re-render, delete the hold.
         Decided 1 Dec: if the Wed run can't open the listings either, it deletes the hold anyway
         (cards show genres, the caption already says "Angaben ohne Gewähr, check kurz die Seite
         der Location"), so the Thursday post doesn't silently drop.
+        (2026-12-02) All five still on, none sold out or cancelled (in-muenchen.de, mvp.de,
+        muenchen.de); start times added (HALLER 20, Chloe Slater 19:30, Ikokuya 20:30, Tonic
+        Walter 20, Tollwood Sa/So ab 11). No partner event yet. Re-rendered, hold removed; posts
+        Thu 3 Dec 18:00 only if "Nightly work" is merged into `main` before then.
   - [x] Roundup #6 "Noch 1 Woche Uni, dann Ferien. Das Wochenende davor: 5 Ideen" for Thu 10 Dec
         18:00, picked early: Sustain! (Rote Sonne), Megaloh, Umse & Lakmann (Backstage Halle),
         Mambo Kurt (STROM), viko & penglord (Ampere), Krampuslauf (free); from the mvp.de listing,
