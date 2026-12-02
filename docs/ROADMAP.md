@@ -869,11 +869,15 @@ posted or sent to third parties by the nightly runs.
         early: HALLER (Backstage), Chloe Slater (Rote Sonne), Ikokuya (Feierwerk, ab 9 €), Tonic
         Walter (Muffathalle), Tollwood (free); from the mvp.de listing, 21 s, rendered by
         `roundup.py`, queued with a hold. (2026-11-28)
-  - [ ] Wed 2 Dec (growth run): re-check Roundup #5 (start times, sold out; swaps are in the
+  - [x] Wed 2 Dec (growth run): re-check Roundup #5 (start times, sold out; swaps are in the
         queue file's hold), a partner event on card 1 if one exists, re-render, delete the hold.
         Decided 1 Dec: if the Wed run can't open the listings either, it deletes the hold anyway
         (cards show genres, the caption already says "Angaben ohne Gewähr, check kurz die Seite
         der Location"), so the Thursday post doesn't silently drop.
+        (2026-12-02) All five still on, none sold out or cancelled (in-muenchen.de, mvp.de,
+        muenchen.de); start times added (HALLER 20, Chloe Slater 19:30, Ikokuya 20:30, Tonic
+        Walter 20, Tollwood Sa/So ab 11). No partner event yet. Re-rendered, hold removed; posts
+        Thu 3 Dec 18:00 only if "Nightly work" is merged into `main` before then.
   - [x] Roundup #6 "Noch 1 Woche Uni, dann Ferien. Das Wochenende davor: 5 Ideen" for Thu 10 Dec
         18:00, picked early: Sustain! (Rote Sonne), Megaloh, Umse & Lakmann (Backstage Halle),
         Mambo Kurt (STROM), viko & penglord (Ampere), Krampuslauf (free); from the mvp.de listing,

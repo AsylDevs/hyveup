@@ -100,21 +100,22 @@ ROUNDUPS = {
     # Roundup #5 (post 12 of marketing/content/december.md), second Advent weekend 4–6 Dec.
     # Picked early on Sat 28 Nov (growth run) from the mvp.de concert listing (prices "ab", no
     # start times or sold-out flags there, so the cards show the genre); Tollwood from posts 5
-    # and 9 (24.11.–23.12., free). Re-check Wed 2 Dec: start times, sold out, a partner event.
+    # and 9 (24.11.–23.12., free). Re-checked Wed 2 Dec on in-muenchen.de, mvp.de and muenchen.de:
+    # all on, none sold out or cancelled; start times added; no partner event yet.
     '2026-12-03': {
         'photo': 'concert.jpg',
         'hook': ['2. Advent:', '5 Ideen, nur', 'eine davon', 'mit Glühwein'],
         'events': [
             ('SA 5.12.', 'HALLER', 'Backstage · Reitknechtstraße',
-             'Pop · live in München', 'ab 35 €', False),
+             '20 Uhr · Pop · live in München', 'ab 35 €', False),
             ('SA 5.12.', 'Chloe Slater', 'Rote Sonne · Maximiliansplatz',
-             'Indie-Rock · "Riot Youth"-Tour', 'ab 29 €', False),
+             '19:30 Uhr · Indie-Rock · "Riot Youth"', 'ab 29 €', False),
             ('SA 5.12.', 'Ikokuya', 'Feierwerk · Orangehouse',
-             'J-Abend in fremden Klangwelten', 'ab 9 €', False),
+             '20:30 Uhr · J-Pop-Covers live', 'ab 9 €', False),
             ('SO 6.12.', 'Tonic Walter', 'Muffathalle · Haidhausen',
-             'Electro · "II"-Tour', 'ab 39 €', False),
+             '20 Uhr · Electro · "II"-Tour', 'ab 39 €', False),
             ('FR – SO', 'Tollwood\nWinterfestival', 'Theresienwiese · U4/U5',
-             'die eine Idee mit Glühwein', 'Eintritt frei', True),
+             'Sa + So ab 11 Uhr · mit Glühwein', 'Eintritt frei', True),
         ],
     },
     # Roundup #6 (post 15 of marketing/content/december.md), picked early on 28 Nov from the
