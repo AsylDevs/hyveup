@@ -13,6 +13,7 @@ import { EyeOff } from '@/components/icons';
 import { BackButton, Button } from '@/components/ui';
 import { useApp, useEventStats, useOrganizer } from '@/store/app';
 import { colors, fonts } from '@/theme';
+import { canEditEvent } from '@/lib/editing';
 
 /**
  * Public organizer profile, opened from the organizer box on an event. A person's own page
@@ -84,8 +85,8 @@ export default function OrganizerScreen() {
         onBack={back}
         onReport={own ? undefined : () => setReportOpen(true)}
         stats={own ? stats : undefined}
-        onCopy={own ? (e) => router.push({ pathname: '/event-copy/[id]', params: { id: e.id } }) : undefined}
-        canCopy={(e) => e.createdBy === profile?.id}
+        onCopy={own || profile?.admin ? (e) => router.push({ pathname: '/event-copy/[id]', params: { id: e.id } }) : undefined}
+        canCopy={(e) => canEditEvent(e, profile)}
         you={person}
         empty={person ? { text: 'Du hast noch keine Events erstellt.', action: 'Event erstellen', onAction: () => router.navigate('/erstelle') } : undefined}
         bottomSpace={insets.bottom + 32}

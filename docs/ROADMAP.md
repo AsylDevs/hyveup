@@ -252,8 +252,18 @@ The app must keep working on mock data until the owner connects a Supabase proje
         stays unique among the team's organizers; sample and company organizers stay closed.
         Migration `20261202010000_team_organizer_update` (`admin_update_organizer()`), database
         test extended, 2 unit tests, smoke flow renames Sing Circle.
-  - [ ] Step 2b: the organizer's logo from its card; let any team member edit the team's events
-        (today only the one who entered it).
+  - [x] Step 2b (2026-12-03): every team member changes, copies and deletes the events the team
+        entered for its organizers (pencil on the event page, "Kopieren" on the organizer's
+        profile), with the voucher code and photos; before, only whoever entered an event could
+        fix it. A team member's private events, sample and company events stay with their creator;
+        `created_by` stays the first member. Migration `20261203010000_team_shared_events` (team
+        policies on events, media and deals; `deal_code()` for the team; `event_cards` gains
+        `organizer_team_managed`), 1 database test, 3 unit tests, smoke flow (a second team
+        login `team2@hyveup.de` renames Sing Circle's evening).
+  - [ ] Step 2b': the organizer's logo from its card in Verwaltung → Veranstalter.
+  - [ ] Later: the team's organizer events still belong to the team member who entered them, so
+        "Konto löschen" on that member's account would delete them (and their photos). Before a
+        team member leaves: move `created_by` to another member (a small admin function).
   - [ ] Step 2c: hand an organizer over to its own company account once it signs up (same
         e-mail).
 

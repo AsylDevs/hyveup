@@ -41,6 +41,8 @@ export type EventCardRow = {
   organizer_phone: string | null;
   organizer_email: string | null;
   organizer_address: string | null;
+  /** Missing in rows from before migration 20261203010000. */
+  organizer_team_managed?: boolean;
   deal: Deal | null;
   /** Ordered by position; `position` is missing in rows from before migration 20261022010000. */
   media: { kind: 'image' | 'video'; url: string; position?: number }[] | null;
@@ -107,6 +109,7 @@ export function organizerFromCard(row: EventCardRow, supabaseUrl: string): Organ
     address: orUndefined(row.organizer_address),
     verified: row.organizer_verified,
     logo: mediaSource(row.organizer_logo_url, supabaseUrl, 'logos'),
+    ...(row.organizer_team_managed ? { teamManaged: true } : {}),
   };
 }
 

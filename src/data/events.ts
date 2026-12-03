@@ -67,6 +67,11 @@ export type Organizer = {
   verified?: boolean;
   /** Round logo; organizers without one show their initials. */
   logo?: ImageSourcePropType;
+  /**
+   * Added by the hyve up team for an organizer without an account (Verwaltung → Veranstalter):
+   * every team member may change its events, not only the one who entered them.
+   */
+  teamManaged?: boolean;
 };
 
 /** The "Feed" item of an event: a picture (also shown in the event page's gallery) or a video. */

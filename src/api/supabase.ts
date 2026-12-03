@@ -323,11 +323,15 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
     if (paths.length) await supabase.storage.from('event-media').remove(paths).catch(() => undefined);
   }
 
-  /** The event if the signed-in person created it; otherwise a German "not yours" error. */
+  /**
+   * The event if the signed-in person created it or (as one of the team, which the view only
+   * marks for the team's organizers and the database checks again) may change it; otherwise a
+   * German "not yours" error.
+   */
   async function ownEvent(id: string, userId: string) {
     const event = await getEvent(id);
     if (!event) throw new ApiError('Dieses Event gibt es nicht mehr.', 'not_allowed');
-    if (event.createdBy !== userId) throw new ApiError('Nur wer das Event erstellt hat, kann es ändern.', 'not_allowed');
+    if (event.createdBy !== userId && !(event.organizer.teamManaged && (await isAdmin()))) throw new ApiError('Nur wer das Event erstellt hat, kann es ändern.', 'not_allowed');
     return event;
   }
 

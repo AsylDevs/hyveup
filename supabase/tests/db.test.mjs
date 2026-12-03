@@ -1681,6 +1681,62 @@ describe('Verwaltung (admins)', () => {
     assert.equal(await cardOf(null, evening), undefined);
   });
 
+  it('lets every team member change and delete the events of the team organizers', async () => {
+    await db.query(`insert into public.admins (email) values ('zweites-team@example.com')`);
+    const second = await signUp('zweites-team@example.com', { first_name: 'Zwei', last_name: 'T', username: 'zweites_team' });
+    await db.query('update auth.users set email_confirmed_at = now() where id = $1', [second]);
+    const [{ id: org }] = await call(admin, 'select public.admin_create_organizer($1) as id', ['Geteilter Abend']);
+    const shared = await createEvent(admin, { title: 'Geteilt', organizer_id: org, starts_on: '2099-12-11' });
+    await as(admin, `insert into public.deals (event_id, title, code) values ($1, 'Freigetränk', 'TEAM')`, [shared]);
+    const privat = await createEvent(admin, { title: 'Nur meins', starts_on: '2099-12-11' });
+
+    // The app sees which events are the team's (and the team sees the voucher code).
+    const card = await cardOf(second, shared);
+    assert.equal(card.organizer_team_managed, true);
+    assert.equal(card.deal.code, 'TEAM');
+    assert.equal((await cardOf(null, shared)).deal.code, undefined);
+    assert.equal((await cardOf(mia, shared)).deal.code, undefined);
+    assert.equal((await cardOf(null, privat)).organizer_team_managed, false);
+    assert.equal((await cardOf(null, SEED.theParty)).organizer_team_managed, false);
+
+    // The second team member changes it, its deal and media; it stays the first member's event.
+    await as(second, 'update public.events set title = $2 where id = $1', [shared, 'Geteilt, geändert']);
+    assert.equal((await cardOf(null, shared)).title, 'Geteilt, geändert');
+    assert.equal((await cardOf(null, shared)).created_by, admin);
+    await as(second, `update public.deals set code = 'TEAM2' where event_id = $1`, [shared]);
+    assert.equal((await cardOf(admin, shared)).deal.code, 'TEAM2');
+    await as(second, `insert into public.event_media (event_id, url, position) values ($1, $2, 0)`, [shared, `${second}/cover.jpg`]);
+    assert.equal((await cardOf(null, shared)).media.length, 1);
+    await as(second, 'delete from public.event_media where event_id = $1', [shared]);
+    assert.equal((await cardOf(null, shared)).media.length, 0);
+    await fails(as(second, 'update public.events set organizer_id = $2 where id = $1', [shared, SEED.clubN]), PERMISSION_DENIED);
+    await fails(as(second, 'update public.events set organizer_id = $2 where id = $1', [shared, barOrganizer]), PERMISSION_DENIED);
+
+    // Nobody else does: other people, companies, and the team on private, sample or company events.
+    for (const user of [mia, unconfirmed, bar, null]) {
+      await as(user, 'update public.events set title = $2 where id = $1', [shared, 'Weg']).catch(() => undefined);
+      await as(user, 'delete from public.events where id = $1', [shared]).catch(() => undefined);
+      await as(user, `update public.deals set code = 'WEG' where event_id = $1`, [shared]).catch(() => undefined);
+      await fails(as(user, `insert into public.event_media (event_id, url) values ($1, 'x.jpg')`, [shared]), PERMISSION_DENIED);
+    }
+    assert.equal((await cardOf(null, shared)).title, 'Geteilt, geändert');
+    assert.equal((await cardOf(admin, shared)).deal.code, 'TEAM2');
+    await as(second, 'update public.events set title = $2 where id = $1', [privat, 'Weg']);
+    await as(second, 'delete from public.events where id = $1', [privat]);
+    assert.equal((await cardOf(null, privat)).title, 'Nur meins');
+    assert.equal((await cardOf(second, privat)).organizer_team_managed, false);
+    await fails(as(second, `insert into public.event_media (event_id, url) values ($1, 'x.jpg')`, [privat]), PERMISSION_DENIED);
+    await fails(as(second, `insert into public.deals (event_id, title, code) values ($1, 'X', 'X')`, [privat]), PERMISSION_DENIED);
+    await as(second, 'delete from public.events where id = $1', [SEED.theParty]);
+    assert.ok(await cardOf(null, SEED.theParty));
+
+    // The second member deletes it; the deal goes with it.
+    await as(second, 'delete from public.events where id = $1', [shared]);
+    assert.equal(await cardOf(null, shared), undefined);
+    assert.equal((await db.query('select count(*)::int as n from public.deals where event_id = $1', [shared])).rows[0].n, 0);
+    await as(admin, 'delete from public.events where id = $1', [privat]);
+  });
+
   it('counts funnel steps once per visit, anonymously, without the team', async () => {
     const step = (user, name, visit, platform = 'web') =>
       as(user, 'select public.track_app_step($1, $2, $3)', [name, visit, platform]);

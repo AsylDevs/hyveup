@@ -81,7 +81,8 @@ type MockReport = ReportInput & {
  * The team in the demo: signing in with one of these addresses opens "Verwaltung" in Profil. On
  * Supabase the table `admins` decides.
  */
-export const MOCK_ADMIN_EMAILS = ['team@hyveup.de'];
+/** `team2@hyveup.de` is a second team member (to try what the team shares, like its organizers' events). */
+export const MOCK_ADMIN_EMAILS = ['team@hyveup.de', 'team2@hyveup.de'];
 const asAdmin = (profile: Profile): Profile =>
   MOCK_ADMIN_EMAILS.includes(profile.email.trim().toLowerCase()) ? { ...profile, admin: true } : profile;
 
@@ -113,7 +114,7 @@ const demoUser = (email: string): Profile => ({
 
 /** The demo team account (`MOCK_ADMIN_EMAILS`), apart from Emma so its reports and saves are its own. */
 const demoTeam = (email: string): Profile => ({
-  id: 'demo-team',
+  id: email === MOCK_ADMIN_EMAILS[0] ? 'demo-team' : `demo-team-${MOCK_ADMIN_EMAILS.indexOf(email) + 1}`,
   firstName: 'hyve up',
   lastName: 'Team',
   username: 'hyveup',
@@ -237,14 +238,22 @@ export function createMockBackend(): Backend {
   const statusOf = (data: MockData, organizerId: string): VerificationStatus =>
     data.verification[organizerId] ?? (data.organizers.find((o) => o.id === organizerId)?.verified ? 'verified' : 'pending');
 
-  const allOrganizers = (data: MockData): Organizer[] => [...seedOrganizers, ...data.organizers, ...data.teamOrganizers.map(({ createdAt: _at, ...o }) => o)];
+  const allOrganizers = (data: MockData): Organizer[] => [
+    ...seedOrganizers,
+    ...data.organizers,
+    // Saved before the flag existed: every team organizer is team-managed.
+    ...data.teamOrganizers.map(({ createdAt: _at, ...o }) => ({ ...o, teamManaged: true })),
+  ];
   // The sample events always lie in the coming days (their January 2025 dates come from the design).
   const allEvents = (data: MockData) => {
     const removed = new Set(data.removedSamples);
     return [...data.events, ...rebaseSamples(seedEvents).filter((e) => !removed.has(e.id))];
   };
 
-  /** An event the signed-in person created (only those can be changed), or a German error. */
+  /**
+   * An event the signed-in person may change: one they created, or (for the team) one of the
+   * team's organizers. Otherwise a German error.
+   */
   function ownEvent(data: MockData, profile: Profile, id: string): HyveEvent {
     const event = data.events.find((e) => e.id === id);
     if (!event) {
@@ -253,7 +262,8 @@ export function createMockBackend(): Backend {
     }
     // Events saved before `createdBy` existed belong to whoever hosts them.
     const owner = event.createdBy ?? (event.organizer.id === `user:${profile.id}` || event.organizer.id === profile.organizerId ? profile.id : null);
-    if (owner !== profile.id) throw new ApiError('Nur wer das Event erstellt hat, kann es ändern.', 'not_allowed');
+    const team = !!profile.admin && data.teamOrganizers.some((o) => o.id === event.organizer.id);
+    if (owner !== profile.id && !team) throw new ApiError('Nur wer das Event erstellt hat, kann es ändern.', 'not_allowed');
     return event;
   }
 
@@ -273,10 +283,17 @@ export function createMockBackend(): Backend {
    */
   function withVisibleCode(data: MockData, saved: HyveEvent): HyveEvent {
     const likes = saved.likes + Object.values(data.likes).filter((ids) => ids.includes(saved.id)).length;
-    const event = { ...saved, likes, ...(saved.organizer.id in data.logos ? { organizer: withLogo(data, saved.organizer) } : {}) };
+    const teamManaged = data.teamOrganizers.some((o) => o.id === saved.organizer.id);
+    const organizer = withLogo(data, teamManaged ? { ...saved.organizer, teamManaged: true } : saved.organizer);
+    const event = { ...saved, likes, organizer };
     if (!event.deal?.code) return event;
     const profile = data.session;
-    const owns = !!profile && (event.organizer.id === `user:${profile.id}` || (!!profile.organizerId && event.organizer.id === profile.organizerId));
+    const owns =
+      !!profile &&
+      (event.createdBy === profile.id ||
+        event.organizer.id === `user:${profile.id}` ||
+        (!!profile.organizerId && event.organizer.id === profile.organizerId) ||
+        (!!profile.admin && teamManaged));
     const claimed = !!profile && (data.claims[profile.id] ?? []).some((c) => c.eventId === event.id);
     return owns || claimed ? event : withoutDealCode(event);
   }
@@ -844,6 +861,7 @@ export function createMockBackend(): Backend {
           ...(input.phone?.trim() ? { phone: input.phone.trim() } : {}),
           ...(input.address?.trim() ? { address: input.address.trim() } : {}),
           verified: true,
+          teamManaged: true,
           createdAt: new Date().toISOString(),
         };
         await save({ ...data, teamOrganizers: [organizer, ...data.teamOrganizers] });
