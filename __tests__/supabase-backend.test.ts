@@ -613,6 +613,25 @@ describe('editing and deleting an event on Supabase', () => {
     await expect(api.events.remove(eventId)).rejects.toMatchObject({ code: 'not_allowed' });
     expect(calls.some(([name]) => name === 'update' || name === 'delete')).toBe(false);
   });
+
+  it("lets the team change another team member's event for a team organizer", async () => {
+    const teamTables = (managed: boolean) => ({
+      ...tables('someone-else'),
+      event_cards: { data: card({ id: eventId, created_by: 'someone-else', deal: null, organizer_team_managed: managed }), error: null },
+    });
+    // is_admin() answers true.
+    const team = fakeClient({ data: true, error: null }, session, {}, { tables: teamTables(true) });
+    const event = await createSupabaseBackend(URL, 'key', team.client).events.update(eventId, input);
+    expect(event.organizer.teamManaged).toBe(true);
+    expect(team.calls).toContainEqual(['rpc', 'is_admin', undefined]);
+    expect(team.calls).toContainEqual(['update', expect.objectContaining({ title: 'Fotoabend XL' })]);
+    // Not when the event isn't the team's, and not for someone outside the team.
+    const privat = fakeClient({ data: true, error: null }, session, {}, { tables: teamTables(false) });
+    await expect(createSupabaseBackend(URL, 'key', privat.client).events.remove(eventId)).rejects.toMatchObject({ code: 'not_allowed' });
+    const outsider = fakeClient({ data: false, error: null }, session, {}, { tables: teamTables(true) });
+    await expect(createSupabaseBackend(URL, 'key', outsider.client).events.remove(eventId)).rejects.toMatchObject({ code: 'not_allowed' });
+    expect(outsider.calls.some(([name]) => name === 'delete')).toBe(false);
+  });
 });
 
 describe('deleting the account on Supabase', () => {

@@ -7,6 +7,7 @@ import { createSupabaseBackend } from '@/api/supabase';
 import { ApiError, type AdminNumbers, type NewEventInput } from '@/api/types';
 import { ADMIN_ONLY, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN, berlinDateTime, eventOrganizerId, teamOrganizerInput, mailto, numberRows, overdue, reasonLabel, reportAnswer } from '@/lib/admin';
 import { events } from '@/data/events';
+import { canEditEvent } from '@/lib/editing';
 
 import { answerTemplates, companyMail, reportMail } from '../supabase/functions/report-notify/handler';
 
@@ -143,6 +144,53 @@ describe('organizers without an account', () => {
 
     await api.auth.signIn('emma@example.com', 'secret');
     await expect(api.admin.updateOrganizer(id, { name: 'Weg' })).rejects.toThrow(ADMIN_ONLY);
+  });
+
+  it('decides who may change an event', () => {
+    const team = { organizer: { id: 't1', name: 'Sing Circle', teamManaged: true }, createdBy: 'a' };
+    expect(canEditEvent(team, { id: 'a' })).toBe(true);
+    expect(canEditEvent(team, { id: 'b', admin: true })).toBe(true);
+    expect(canEditEvent(team, { id: 'b' })).toBe(false);
+    expect(canEditEvent(team, null)).toBe(false);
+    // A team member's private event, and the sample events, stay with their creator.
+    expect(canEditEvent({ organizer: { id: 'user:a', name: 'A' }, createdBy: 'a' }, { id: 'b', admin: true })).toBe(false);
+    expect(canEditEvent({ organizer: { id: 'n-club', name: 'Club N!' } }, { id: 'b', admin: true })).toBe(false);
+    expect(canEditEvent(undefined, { id: 'a' })).toBe(false);
+  });
+
+  it('lets every team member change the events of the team organizers on the mock', async () => {
+    await AsyncStorage.clear();
+    const api = createMockBackend();
+    const { id: _id, organizer: _o, likes: _l, images: _i, feed: _f, popular: _p, eventOfTheDay: _e, createdBy: _c, ...fields } = events[0];
+    const input: NewEventInput = { ...fields, title: 'Sing Circle Abend', date: '2099-12-10', deal: { type: 'drink', title: 'Ein Getränk', description: '', code: 'SING', terms: '' } };
+    await api.auth.signIn('team@hyveup.de', 'secret');
+    const id = await api.admin.createOrganizer({ name: 'Sing Circle' });
+    const shared = await api.events.create({ ...input, organizerId: id });
+    const privat = await api.events.create({ ...input, title: 'Nur meins', deal: undefined });
+    expect(shared.organizer.teamManaged).toBe(true);
+    await api.auth.signOut();
+
+    const second = await api.auth.signIn('team2@hyveup.de', 'secret');
+    expect(second.admin).toBe(true);
+    const seen = await api.events.get(shared.id);
+    expect(seen?.organizer.teamManaged).toBe(true);
+    expect(seen?.deal?.code).toBe('SING');
+    expect(canEditEvent(seen, second)).toBe(true);
+    const changed = await api.events.update(shared.id, { ...input, title: 'Weihnachtssingen' });
+    expect(changed).toMatchObject({ title: 'Weihnachtssingen', createdBy: shared.createdBy, organizer: { id } });
+    const copy = await api.events.create({ ...input, date: '2099-12-17', copyMediaFrom: shared.id });
+    expect(copy.organizer.id).toBe(id);
+    // Not the first member's private event.
+    expect(canEditEvent(await api.events.get(privat.id), second)).toBe(false);
+    await expect(api.events.update(privat.id, input)).rejects.toThrow('Nur wer das Event erstellt hat');
+    await expect(api.events.remove(privat.id)).rejects.toThrow('Nur wer das Event erstellt hat');
+    await api.events.remove(shared.id);
+    expect(await api.events.get(shared.id)).toBeNull();
+    await api.auth.signOut();
+
+    await api.auth.signIn('emma@example.com', 'secret');
+    expect((await api.events.get(copy.id))?.deal?.code).toBeUndefined();
+    await expect(api.events.update(copy.id, input)).rejects.toThrow('Nur wer das Event erstellt hat');
   });
 });
 

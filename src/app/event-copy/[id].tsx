@@ -12,6 +12,7 @@ import { createWeekly, type CreatedByDate } from '@/lib/repeat';
 import { nextWeekSameDay, weeklyDates } from '@/lib/schedule';
 import { fetchEvent, useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
+import { canEditEvent } from '@/lib/editing';
 
 /**
  * "Als neues Event kopieren" (from "Event bearbeiten"): the Erstelle form filled with an own event,
@@ -59,7 +60,7 @@ export default function EventCopy() {
     );
   }
 
-  if (event === undefined || !event || !profile || event.createdBy !== profile.id) {
+  if (event === undefined || !event || !profile || !canEditEvent(event, profile)) {
     return (
       <View style={[styles.missing, { paddingTop: insets.top + 16 }]}>
         <BackButton onPress={back} />

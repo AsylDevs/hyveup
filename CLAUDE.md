@@ -93,7 +93,7 @@ only imitates Supabase for the tests; never run it against a real project.
 - figma.com, map tiles and most websites are blocked from the cloud shell; npm and GitHub work.
 - Copy is German. Company-facing screens use "Sie", user-facing screens "du".
 - Demo logins (mock): any e-mail opens the user Emma; `info@club-n.de` opens the company Club N!;
-  `team@hyveup.de` opens the team account with Profil → Verwaltung (on Supabase the table `admins`
+  `team@hyveup.de` opens the team account with Profil → Verwaltung (`team2@hyveup.de` a second team member) (on Supabase the table `admins`
   decides, by confirmed e-mail address).
 
 ## Hosting (Vercel)

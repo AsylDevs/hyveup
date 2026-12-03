@@ -35,6 +35,7 @@ import { hasEnded } from '@/lib/upcoming';
 import { isOpenableWebsite, websiteLabel } from '@/lib/website';
 import { useApp, useCountView, useEvent } from '@/store/app';
 import { colors, fonts, radius } from '@/theme';
+import { canEditEvent } from '@/lib/editing';
 
 /** Event page from the final Figma frame: photo carousel, stacked facts, organizer, Informationen, Preis, Deal, Location. */
 export default function EventDetail() {
@@ -50,7 +51,7 @@ export default function EventDetail() {
   const blockedOrg = useApp((s) => !!event && !!s.blocked[event.organizer.id]);
   const hidden = useApp((s) => !!event && !!s.hidden[event.id]) || blockedOrg;
   const own = useApp((s) => !!event && !!s.profile && (s.profile.organizerId === event.organizer.id || `user:${s.profile.id}` === event.organizer.id));
-  const created = useApp((s) => !!event?.createdBy && s.profile?.id === event.createdBy);
+  const created = useApp((s) => canEditEvent(event, s.profile));
   const setHidden = useApp((s) => s.setHidden);
   const setBlocked = useApp((s) => s.setBlocked);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/karte'));

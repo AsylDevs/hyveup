@@ -11,6 +11,7 @@ import { Copy, Trash } from '@/components/icons';
 import { BackButton, Button } from '@/components/ui';
 import { fetchEvent, useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
+import { canEditEvent } from '@/lib/editing';
 
 /**
  * "Event bearbeiten": the Erstelle form filled with an own event, opened with the pencil on the
@@ -59,7 +60,7 @@ export default function EventEdit() {
     );
   }
 
-  if (event === undefined || !event || !profile || event.createdBy !== profile.id) {
+  if (event === undefined || !event || !profile || !canEditEvent(event, profile)) {
     return (
       <View style={[styles.missing, { paddingTop: insets.top + 16 }]}>
         <BackButton onPress={back} />

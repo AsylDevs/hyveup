@@ -3,6 +3,31 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-03 (nightly product run, 01:57, Thursday)
+
+- Chose: step 2b of "events for organizers without an account", the half that matters this week:
+  every team member can now fix the events the team entered for an organizer. With Sing Circle's
+  10 Dec evening about to go on the map and two people on the team posting, only whoever had
+  entered an event could change a wrong time or delete it. The logo half of step 2b is split off
+  as its own roadmap item.
+- What changed: the pencil ("Event bearbeiten") shows for every team member on events of the
+  team's organizers, with the voucher code and photos; "Kopieren" for those events on the
+  organizer's profile; deleting works too. A team member's private events, the sample events and
+  companies' events stay with their creator, and the event keeps the first member as its creator.
+  Migration `20261203010000_team_shared_events` (team rules for events, photos and deals; the
+  voucher code for the team; `event_cards.organizer_team_managed`). Demo: `team2@hyveup.de` is a
+  second team login on the mock.
+- Decided myself (overrule if you like): any team member may delete these events, like the
+  creator; no extra confirmation beyond the existing "Event löschen" question.
+- Checks: typecheck, lint, 370 unit tests (3 new), 98 database tests (1 new: a second team
+  member changes the event, its deal and media and deletes it; people, companies and the team on
+  private, sample or company events can't), 18 social tests, web export, smoke (a second team
+  login renames Sing Circle's evening).
+- Next: logo for team organizers (step 2b'), or step 2c (hand over to the organizer's own account
+  when it signs up). Noted in the roadmap: before a team member deletes their account, their
+  team events need to move to another member.
+- Owner: nothing new. Live with the next merge of "Nightly work".
+
 ## 2026-12-02 (growth run, 04:17, Wednesday)
 
 - Chose: the Wednesday re-check of Roundup #5, the Reel that posts Thu 3 Dec 18:00. It was the

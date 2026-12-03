@@ -858,6 +858,23 @@ async def flow_team_organizer(pg, base):
     await click_text(pg, 'Profil ansehen')
     await expect_path(pg, '/organizer/')
     await expect_text(pg, 'Sing Circle Abend', 15000)
+    # A second team member changes the event too (not only whoever entered it).
+    await pg.goto(base + '/profil')
+    await click_text(pg, 'Logout')
+    await expect_path(pg, '/login')
+    await login(pg, base, 'team2@hyveup.de')
+    await pg.goto(base + '/event/' + event['id'])
+    await expect_text(pg, 'Sing Circle Abend', 15000)
+    await pg.get_by_label('Event bearbeiten').click()
+    await expect_path(pg, '/event-edit/')
+    await expect_text(pg, 'Änderungen speichern', 15000)
+    await fill(pg, 'Titel...', 'Sing Circle Weihnachtsabend')
+    await click_top(pg, 'div', 'Änderungen speichern')
+    await expect_path(pg, '/event/')
+    await expect_text(pg, 'Sing Circle Weihnachtsabend', 15000)
+    data = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend'))")
+    changed = next(e for e in data['events'] if e['id'] == event['id'])
+    assert changed['title'] == 'Sing Circle Weihnachtsabend' and changed['createdBy'] == event['createdBy'], changed
 
 
 async def flow_password_reset(pg, base):
