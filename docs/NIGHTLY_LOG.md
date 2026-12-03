@@ -3,6 +3,27 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-03 (growth run, 04:17, Thursday)
+
+- Chose: outreach. Supply is the Phase 1 bottleneck (checkpoint Sun 20 Dec: 12 organizers live) and
+  outreach had stalled for three nights on addresses the cloud can't read (rounds 3 and 4; Rote
+  Sonne's site again refused tonight). Round 5 already had six addresses read on the organizers'
+  own websites on 28 Nov, so those went first.
+- What changed: six first contacts sent from partner@hyveup.de with the one-pager (UniKult LMU,
+  fastfood theater, Jazzclub Unterfahrt, Studio Babo, Kamishovka, Kulturhaus Milbertshofen), every
+  workflow annotation "Sent … from partner@hyveup.de". Texts rewritten for the 20 Nov offer (no
+  deals, codes or numbers; 3 years free; photos optional) and saved in `marketing/outreach/day-2.md`;
+  dates re-checked on in-muenchen.de. Sent log updated.
+- Merged "Nightly work" into `main` (PR #44): team members can now edit the team's organizer
+  events, the round-5 texts, and Roundup #5 (posts tonight 18:00). Database tests 98/98 tonight,
+  CI and Vercel green, the "Database migrations" run after the merge succeeded, production deploy
+  green.
+- Replies: Gmail searched for every logged organizer address since 1 Dec: none.
+- Next: Fri 4 Dec re-check post 13 ("Winter mit nur 10 €"); follow-ups for these six from Thu
+  10 Dec; rounds 3/4 still need addresses.
+- Owner: Sing Circle answer (`replies.md` §P) if not done; addresses for ArtSpace, STROM, Rote
+  Sonne, Link & Bikini, The Shamrock (Impressum, 1 minute each) into `restart.md`.
+
 ## 2026-12-03 (nightly product run, 01:57, Thursday)
 
 - Chose: step 2b of "events for organizers without an account", the half that matters this week:

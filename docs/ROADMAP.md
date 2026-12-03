@@ -991,6 +991,13 @@ posted or sent to third parties by the nightly runs.
         Shamrock): blocked on 30 Nov because no organizer website could be read from the cloud.
         Again blocked on 1 Dec (web pages can't be opened by the unattended run at all).
         Next run tries again; if still blocked, the owner looks up the addresses (see "Needs the owner").
+  - [x] Outreach day 2, round 5 moved ahead (2026-12-03, growth run): the six round-5 organizers
+        whose addresses were read on their own websites on 28 Nov got a first mail from
+        partner@hyveup.de with the one-pager: UniKult LMU, fastfood theater, Jazzclub Unterfahrt,
+        Studio Babo, Kamishovka, Kulturhaus Milbertshofen. Texts rewritten for the current offer
+        (`marketing/outreach/day-2.md`), dates re-checked (Improcup 23 Jan, Brettspielabend 18 Dec;
+        Uni-Ball without a date). Decided myself: confirmed addresses go first, rounds 3/4 wait for
+        the addresses. Follow-ups due from Thu 10 Dec.
 
 ## Needs the owner
 

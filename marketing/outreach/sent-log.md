@@ -38,6 +38,12 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-11-29 | Kongressbar | info@kongressbar.de | 2 | follow-up | 46220890934 | sent |
 | 2026-11-29 | Palais | info@palaisclub.de | 2 | follow-up | 46221009023 | sent |
 | 2026-11-29 | Backstage | kontakt@backstage.eu | 2 | follow-up | 46221129138 | sent |
+| 2026-12-03 | UniKult LMU | info@uni-kult.de | 5 | first | 47028615462 | sent |
+| 2026-12-03 | fastfood theater | office@fastfood-theater.de | 5 | first | 47028831249 | sent |
+| 2026-12-03 | Jazzclub Unterfahrt | info@unterfahrt.de | 5 | first | 47029035041 | sent |
+| 2026-12-03 | Studio Babo | hello@studiobabo.de | 5 | first | 47029215841 | sent |
+| 2026-12-03 | Kamishovka | info@kamishovka.com | 5 | first | 47029426661 | sent |
+| 2026-12-03 | Kulturhaus Milbertshofen | info@kulturhaus-milbertshofen.de | 5 | first | 47029633670 | sent |
 
 Note (2026-11-26): the first mails' links show up in Gmail's plain text as google.com/url
 redirects (they were drafted in Gmail's web editor). The runs' own mails write links plainly.
