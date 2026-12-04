@@ -4,6 +4,9 @@ import { reportReasons } from '@/lib/reports';
 /** "Verwaltung" (Profil, only for the hyve up team): texts and small helpers. */
 
 export const ADMIN_ONLY = 'Das ist nur für das hyve up Team.';
+/** "Konto löschen" for the last team member while the team still has events for organizers. */
+export const LAST_TEAM_MEMBER =
+  'Du bist das einzige Teammitglied. Deine Events für Veranstalter ohne Konto würden sonst mitgelöscht. Lösche sie zuerst in der Verwaltung oder nimm vorher ein weiteres Teammitglied auf.';
 export const REOPEN_TAKEN =
   'Diese Person hat dasselbe inzwischen noch einmal gemeldet. Die neuere Meldung ist offen.';
 

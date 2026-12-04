@@ -431,6 +431,10 @@ export function createMockBackend(): Backend {
         const { [profile.id]: _likes, ...likes } = data.likes;
         const { [profile.id]: _claims, ...claims } = data.claims;
         const { [profile.id]: _hidden, ...hidden } = data.hidden;
+        // Events entered for organizers without an account go to another team member, like on the
+        // server; on the device the other demo team login is always there to take them.
+        const team = new Set(data.teamOrganizers.map((o) => o.id));
+        const successor = demoTeam(MOCK_ADMIN_EMAILS.find((e) => e !== normalizeEmail(profile.email)) ?? MOCK_ADMIN_EMAILS[0]).id;
         await save({
           ...data,
           session: null,
@@ -441,7 +445,9 @@ export function createMockBackend(): Backend {
           // Sample organizers (Club N!) stay: they are part of the demo data.
           organizers: data.organizers.filter((o) => o.id !== profile.organizerId),
           logos: Object.fromEntries(Object.entries(data.logos).filter(([id]) => id !== profile.organizerId)),
-          events: data.events.filter((e) => !hostIds.has(e.organizer.id)),
+          events: data.events
+            .filter((e) => !hostIds.has(e.organizer.id))
+            .map((e) => (e.createdBy === profile.id && team.has(e.organizer.id) ? { ...e, createdBy: successor } : e)),
         });
       },
     },
