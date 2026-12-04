@@ -1014,15 +1014,19 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
-- [ ] (2026-11-30) Answer Sing Circle (first organizer reply, in English): paste the draft from
+- [x] (2026-11-30) Answer Sing Circle (first organizer reply, in English): paste the draft from
       `marketing/outreach/replies.md` §P in Gmail as partner@hyveup.de and attach
       `marketing/outreach/one-pager-en.pdf`. 3 minutes, best today.
       Still open on 1 Dec (no answer in the thread yet). After his yes: `onboarding.md` A (English)
       and D, so the 10 Dec evening is on the map in time.
-- [ ] (2026-11-30) Optional, unblocks outreach: the runs can't open organizer websites from the
+      Done 2026-12-04 18:48: §P sent from partner@hyveup.de in his thread with `one-pager-en.pdf`
+      (owner session). Next: wait for his yes, then onboarding A + D.
+- [x] (2026-11-30) Optional, unblocks outreach: the runs can't open organizer websites from the
       cloud. Look up the e-mail in the Impressum of artspace-muc.de, the STROM website,
       rote-sonne.com, schmuckkurs-muenchen.de and shamrockmunich.de and add them to the top of
       `marketing/outreach/restart.md` (or tell Claude in a session). 5 minutes.
+      Done 2026-12-04 (commit 766741c): four addresses in `restart.md`; schmuckkurs-muenchen.de
+      does not resolve, skipped.
 
 - [x] **Set up the hyveup.de mailbox by Wed 2 Dec** (calendar 18:00, with Claude). Done 2026-11-28,
       0 €: Forward Email (free, DNS only: MX `mx1`/`mx2.forwardemail.net`, TXT

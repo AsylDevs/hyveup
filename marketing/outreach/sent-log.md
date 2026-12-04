@@ -52,3 +52,5 @@ Note (2026-11-29): first sends from partner@hyveup.de (test mail to the owner fi
 Start one workflow run at a time and wait for it: the workflow's concurrency group keeps only one
 waiting run, so four of six runs started together were cancelled (not sent) and were sent again
 one by one.
+
+| 2026-12-04 18:48 | Sing Circle (hello@singcircle.de) | Antwort auf seine Rückfrage (replies.md §P, Englisch) + one-pager-en.pdf | Owner-Session, Gmail als partner@hyveup.de |
