@@ -1,3 +1,13 @@
+> **Owner-Entscheidung 04.12.2026: Jede Organizer-Mail fragt vor allem um Erlaubnis.**
+> Kern jeder Erstkontakt- und Nachfass-Mail ist eine Frage: *"Dürfen wir Ihre Events auf hyve up
+> zeigen?"* (englisch: *"May we show your events on hyve up?"*). Ein kurzes "Ja" per Antwort reicht;
+> wir tragen alles selbst ein, kostenlos, jederzeit widerrufbar. Nichts anderes wird verlangt:
+> keine Konto-Anmeldung, keine Deals, keine Zahlen, Fotos nur optional. Deshalb fällt die Zeile
+> "Wer gleich loslegen möchte: https://hyveup.de/veranstalter (Konto in 2 Minuten …)" aus allen
+> Vorlagen weg (Runden-Dateien, `day-2.md`, `emails.md`, diese Datei): vor dem Senden streichen.
+> Die Frage steht früh in der Mail (spätestens im zweiten Absatz) und als letzter Satz noch einmal.
+> Anmeldung (`onboarding.md`) erst anbieten, wenn der Organizer selbst fragt oder Ja gesagt hat.
+
 # Organizer outreach kit
 
 Status: 18.10.2026 (growth run): ready to send. For the owner; nothing here has been sent to anyone.

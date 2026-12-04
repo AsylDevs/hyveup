@@ -1014,6 +1014,11 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
+- [x] (2026-12-04, owner decision) Outreach is permission-first: every organizer mail mainly asks
+      "May we show your events on hyve up?"; a short yes is enough, nothing else asked (no account,
+      no deals, no numbers). Drop the "Konto in 2 Minuten" line from all templates before sending.
+      Details at the top of `marketing/outreach/restart.md`. Don't list this under "Needs you".
+
 - [x] (2026-11-30) Answer Sing Circle (first organizer reply, in English): paste the draft from
       `marketing/outreach/replies.md` §P in Gmail as partner@hyveup.de and attach
       `marketing/outreach/one-pager-en.pdf`. 3 minutes, best today.
