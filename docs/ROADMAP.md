@@ -998,8 +998,11 @@ posted or sent to third parties by the nightly runs.
         reply to a yes and welcome mail in German and English, photo/video consent sentence only
         when they send pictures, deals, door note and numbers only on request. Decided myself: a
         written "Ja" is enough for dates, place, price and link; pictures need sentence C.
-  - [ ] Outreach day 2 (ArtSpace, STROM, Rote Sonne, Link & Bikini, then round 4 from The
-        Shamrock): blocked on 30 Nov because no organizer website could be read from the cloud.
+  - [x] Outreach day 2 (ArtSpace, STROM, Rote Sonne, Link & Bikini, then round 4 from The
+        Shamrock): done 2026-12-04 (growth run, evening) with the owner's Impressum addresses: four
+        permission-first first contacts from partner@hyveup.de with the one-pager (ArtSpace, STROM,
+        Rote Sonne, The Shamrock in English), texts in `marketing/outreach/day-3.md`. Link & Bikini
+        skipped (domain does not resolve). Follow-ups due from Fri 11 Dec. Earlier: blocked on 30 Nov because no organizer website could be read from the cloud.
         Again blocked on 1 Dec (web pages can't be opened by the unattended run at all).
         Next run tries again; if still blocked, the owner looks up the addresses (see "Needs the owner").
         Again blocked on 4 Dec (Impressum pages of Heppel & Ettlich, The Shamrock and Rote Sonne
@@ -1011,6 +1014,9 @@ posted or sent to third parties by the nightly runs.
         (`marketing/outreach/day-2.md`), dates re-checked (Improcup 23 Jan, Brettspielabend 18 Dec;
         Uni-Ball without a date). Decided myself: confirmed addresses go first, rounds 3/4 wait for
         the addresses. Follow-ups due from Thu 10 Dec.
+  - [ ] Outreach day 3: Neuraum, Harry Klein, then round 4 from Substanz (restart.md §2/§4),
+        permission-first. Needs addresses from the organizers' own sites (the cloud usually can't
+        open them); ISARNOISE and Fachschaft Medizin LMU still without a confirmed address.
 
 ## Needs the owner
 

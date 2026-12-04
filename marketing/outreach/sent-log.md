@@ -44,6 +44,10 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-03 | Studio Babo | hello@studiobabo.de | 5 | first | 47029215841 | sent |
 | 2026-12-03 | Kamishovka | info@kamishovka.com | 5 | first | 47029426661 | sent |
 | 2026-12-03 | Kulturhaus Milbertshofen | info@kulturhaus-milbertshofen.de | 5 | first | 47029633670 | sent |
+| 2026-12-04 | ArtSpace | info@artspace-muc.de | 3 | first | 47422160806 | sent |
+| 2026-12-04 | STROM | office@strom-muc.com | 3 | first | 47422411951 | sent |
+| 2026-12-04 | Rote Sonne | info@rote-sonne.com | 3 | first | 47422724248 | sent |
+| 2026-12-04 | The Shamrock | Mickdubcrayxyz@aol.com | 4 | first | 47422995562 | sent (English, one-pager-en) |
 
 Note (2026-11-26): the first mails' links show up in Gmail's plain text as google.com/url
 redirects (they were drafted in Gmail's web editor). The runs' own mails write links plainly.

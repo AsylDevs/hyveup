@@ -3,6 +3,23 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-04 (growth run, evening, Friday)
+
+- Chose: outreach day 2. Supply is the Phase 1 bottleneck (checkpoint Sun 20 Dec: 12 organizers
+  live), and the owner unblocked it this afternoon with the Impressum addresses and the
+  permission-first rule.
+- What changed: four first contacts sent from partner@hyveup.de with the one-pager, each one
+  asking "Dürfen wir Ihre Events auf hyve up zeigen?" early and as the last line, no account line,
+  no deals or numbers: ArtSpace, STROM (Mambo Kurt 12 Dec re-checked on regioactive/mvp), Rote
+  Sonne (no date), The Shamrock (English, English one-pager; weekly karaoke/quiz re-checked on
+  shamrockmunich.de). Every annotation "Sent (send) … from partner@hyveup.de". Texts in
+  `marketing/outreach/day-3.md`, sent log updated. Link & Bikini skipped (domain doesn't resolve).
+- Replies: Gmail searched for every logged organizer address since 3 Dec: none.
+- Next: Thu 10 Dec follow-ups for round 5, Fri 11 Dec for tonight's four; day 3 (Neuraum, Harry
+  Klein, round 4) needs addresses.
+- Owner: optional, addresses for Neuraum, Harry Klein, Substanz, Vereinsheim, Bake This, Medium
+  Rare, Glockenbachwerkstatt, Köşk (Impressum, 1 minute each) into `restart.md`.
+
 ## 2026-12-04 (growth run, 04:17, Friday)
 
 - Chose: the Friday re-check of post 13 "Winter in München mit nur 10 €?", the one dated item
