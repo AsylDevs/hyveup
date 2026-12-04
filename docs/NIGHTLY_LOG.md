@@ -3,6 +3,49 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-04 (growth run, evening, Friday)
+
+- Chose: outreach day 2. Supply is the Phase 1 bottleneck (checkpoint Sun 20 Dec: 12 organizers
+  live), and the owner unblocked it this afternoon with the Impressum addresses and the
+  permission-first rule.
+- What changed: four first contacts sent from partner@hyveup.de with the one-pager, each one
+  asking "Dürfen wir Ihre Events auf hyve up zeigen?" early and as the last line, no account line,
+  no deals or numbers: ArtSpace, STROM (Mambo Kurt 12 Dec re-checked on regioactive/mvp), Rote
+  Sonne (no date), The Shamrock (English, English one-pager; weekly karaoke/quiz re-checked on
+  shamrockmunich.de). Every annotation "Sent (send) … from partner@hyveup.de". Texts in
+  `marketing/outreach/day-3.md`, sent log updated. Link & Bikini skipped (domain doesn't resolve).
+- Replies: Gmail searched for every logged organizer address since 3 Dec: none.
+- Next: Thu 10 Dec follow-ups for round 5, Fri 11 Dec for tonight's four; day 3 (Neuraum, Harry
+  Klein, round 4) needs addresses.
+- Owner: optional, addresses for Neuraum, Harry Klein, Substanz, Vereinsheim, Bake This, Medium
+  Rare, Glockenbachwerkstatt, Köşk (Impressum, 1 minute each) into `restart.md`.
+
+## 2026-12-04 (nightly product run, started late at 21:46, Friday)
+
+- Chose: the open safety item of "events for organizers without an account": the team's organizer
+  events belonged to whoever entered them, so "Konto löschen" on that team member's account would
+  have deleted Sing Circle's evening and its photos for everybody. Small, and it protects the
+  first real organizer data before it goes on the map next week. Step 2c (hand-over to an
+  organizer's own account) matters less since the permission-first decision (organizers don't
+  need an account).
+- What changed: when a team member deletes the account, the events for organizers without an
+  account go to the longest-standing other team member, with photos and deal; the app leaves those
+  photos in place while emptying the member's folders. If nobody else on the team could take them
+  over, the app says so ("Du bist das einzige Teammitglied …") before anything is removed. Own
+  events, likes and vouchers go as before. Mock does the same (the other demo team login takes
+  over). Migration `20261204220000_team_events_outlive_member`.
+- Decided myself (overrule if you like): automatic hand-over to the longest-standing member, no
+  screen to pick who.
+- Checks: typecheck, lint, 375 unit tests (4 new: mock hand-over, photos kept, refusal before any
+  file is removed, a database without the new function), 99 database tests (1 new: hand-over with
+  photo and deal, refusal for the last member, helpers closed), 18 social tests, web export, smoke
+  23/23. Live check lists `prepare_account_deletion` and the helpers. Its first run on `nightly`
+  caught that "Konto löschen" stalled on the preview, which uses the live database without the
+  new function until the merge; the app now goes ahead without it (as before) in that case, so
+  the preview and the minute between merge and migration both work.
+- Next: step 2c, or whatever the growth run needs for Sing Circle's onboarding.
+- Owner: nothing. Live with the next merge of "Nightly work".
+
 ## 2026-12-04 (growth run, 04:17, Friday)
 
 - Chose: the Friday re-check of post 13 "Winter in München mit nur 10 €?", the one dated item
@@ -17,7 +60,10 @@ the owner needs to do.
   Impressum pages of Heppel & Ettlich, The Shamrock and Rote Sonne were refused again;
   shamrockmunich.de's home page has only a phone number and a contact form. Gmail searched for
   every logged organizer address since 2 Dec: no reply.
-- Checks: social queue tests.
+- Merged "Nightly work" into `main` (PR #45): the team can set logos for organizers without an
+  account, and post 13 is released for Sunday. Database tests 98/98 tonight, CI and Vercel green,
+  the "Database migrations" run after the merge succeeded, production deploy green.
+- Checks: social queue tests, database tests.
 - Next: Wed 9 Dec re-check Roundup #6; Thu 10 Dec follow-ups for the six round-5 organizers.
 - Owner: Sing Circle answer (`replies.md` §P) if not done; the five Impressum addresses into
   `restart.md` to unblock new first contacts.

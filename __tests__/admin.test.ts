@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createMockBackend } from '@/api/mock';
 import { createSupabaseBackend } from '@/api/supabase';
 import { ApiError, type AdminNumbers, type NewEventInput } from '@/api/types';
-import { ADMIN_ONLY, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN, berlinDateTime, eventOrganizerId, teamOrganizerInput, mailto, numberRows, overdue, reasonLabel, reportAnswer } from '@/lib/admin';
+import { ADMIN_ONLY, LAST_TEAM_MEMBER, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN, berlinDateTime, eventOrganizerId, teamOrganizerInput, mailto, numberRows, overdue, reasonLabel, reportAnswer } from '@/lib/admin';
 import { events } from '@/data/events';
 import { canEditEvent } from '@/lib/editing';
 
@@ -204,6 +204,26 @@ describe('organizers without an account', () => {
     await api.auth.signIn('emma@example.com', 'secret');
     expect((await api.events.get(copy.id))?.deal?.code).toBeUndefined();
     await expect(api.events.update(copy.id, input)).rejects.toThrow('Nur wer das Event erstellt hat');
+  });
+
+  it("keeps the team's organizer events when the member who entered them deletes the account", async () => {
+    await AsyncStorage.clear();
+    const api = createMockBackend();
+    const { id: _id, organizer: _o, likes: _l, images: _i, feed: _f, popular: _p, eventOfTheDay: _e, createdBy: _c, ...fields } = events[0];
+    const input: NewEventInput = { ...fields, title: 'Sing Circle Abend', date: '2099-12-10' };
+    await api.auth.signIn('team@hyveup.de', 'secret');
+    const id = await api.admin.createOrganizer({ name: 'Sing Circle' });
+    const shared = await api.events.create({ ...input, organizerId: id });
+    const privat = await api.events.create({ ...input, title: 'Nur meins' });
+    await api.auth.deleteAccount();
+
+    expect(await api.events.get(privat.id)).toBeNull();
+    const kept = await api.events.get(shared.id);
+    expect(kept).toMatchObject({ title: 'Sing Circle Abend', organizer: { id } });
+    expect(kept?.createdBy).not.toBe(shared.createdBy);
+    const second = await api.auth.signIn('team2@hyveup.de', 'secret');
+    expect(kept?.createdBy).toBe(second.id);
+    expect(canEditEvent(kept, second)).toBe(true);
   });
 });
 
@@ -442,6 +462,61 @@ describe('Verwaltung on Supabase', () => {
     // Only uploaded files; a remote link is not ours to delete.
     expect(removed).toEqual([['event-media', ['u1/cover.jpg', 'u1/feed.mp4']]]);
     expect((await api.admin.reports(false))[0]).toMatchObject({ targetName: 'Fake', targetGone: true });
+  });
+
+  /** A client for "Konto löschen": every bucket holds the given files of u1. */
+  function deletingClient(answers: Record<string, Answer>, files: Record<string, string[]>) {
+    const calls: string[] = [];
+    const removed: [string, string[]][] = [];
+    const fake = {
+      rpc: async (name: string) => {
+        calls.push(name);
+        return answers[name] ?? { data: null, error: null };
+      },
+      auth: {
+        getSession: async () => ({ data: { session: { user: { id: 'u1', email: 'asylbekbug@gmail.com' } } }, error: null }),
+        signOut: async () => ({ error: null }),
+      },
+      storage: {
+        from: (bucket: string) => ({
+          list: async () => ({ data: (files[bucket] ?? []).map((name) => ({ id: name, name })), error: null }),
+          remove: async (paths: string[]) => {
+            removed.push([bucket, paths]);
+            return { data: [], error: null };
+          },
+        }),
+      },
+    };
+    return { api: createSupabaseBackend('https://abc.supabase.co', 'key', fake as unknown as SupabaseClient), calls, removed };
+  }
+
+  it("keeps the photos of the team's organizer events when a member deletes the account", async () => {
+    const { api, calls, removed } = deletingClient(
+      { prepare_account_deletion: { data: ['u1/cover-team.jpg', { url: 'u1/feed-team.mp4' }], error: null } },
+      { 'event-media': ['cover-team.jpg', 'cover-own.jpg', 'feed-team.mp4'], avatars: ['me.jpg'] },
+    );
+    await api.auth.deleteAccount();
+    expect(calls).toEqual(['prepare_account_deletion', 'delete_my_account']);
+    expect(removed).toEqual([
+      ['event-media', ['u1/cover-own.jpg']],
+      ['avatars', ['u1/me.jpg']],
+    ]);
+  });
+
+  it('still deletes the account on a database without the hand-over yet', async () => {
+    const missing = { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } };
+    const { api, calls, removed } = deletingClient({ prepare_account_deletion: missing }, { avatars: ['me.jpg'] });
+    await api.auth.deleteAccount();
+    expect(calls).toEqual(['prepare_account_deletion', 'delete_my_account']);
+    expect(removed).toEqual([['avatars', ['u1/me.jpg']]]);
+  });
+
+  it('refuses the last team member before any file is removed', async () => {
+    const refused = { data: null, error: { code: '55000', message: 'last team member with organizer events' } };
+    const { api, calls, removed } = deletingClient({ prepare_account_deletion: refused }, { 'event-media': ['cover-team.jpg'] });
+    await expect(api.auth.deleteAccount()).rejects.toThrow(LAST_TEAM_MEMBER);
+    expect(calls).toEqual(['prepare_account_deletion']);
+    expect(removed).toEqual([]);
   });
 });
 

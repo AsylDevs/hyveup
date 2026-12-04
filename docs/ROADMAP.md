@@ -268,9 +268,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
         (`admin_set_organizer_logo()`, three storage policies for the team folder,
         `admin_team_organizers()` returns `logo_url`), database test extended, 1 unit test plus
         mock checks, smoke flow uploads Sing Circle's logo.
-  - [ ] Later: the team's organizer events still belong to the team member who entered them, so
-        "Konto löschen" on that member's account would delete them (and their photos). Before a
-        team member leaves: move `created_by` to another member (a small admin function).
+  - [x] Team events outlive the member who entered them (2026-12-04, evening): "Konto löschen" on
+        a team member's account hands the events for organizers without an account (with photos
+        and deal) to the longest-standing other team member instead of deleting them; the app
+        leaves their photos in place while it empties the member's folders. When nobody else on
+        the team could take them over, "Konto löschen" says so (German message) before anything
+        is removed. The member's own events go as before. Migration
+        `20261204220000_team_events_outlive_member` (`prepare_account_deletion()`,
+        `delete_my_account()` replaced, two internal helpers), 1 database test, 3 unit tests,
+        live check lists the new functions. Decided myself (overrule if you like): automatic
+        hand-over to the longest-standing member, no extra screen to pick who.
   - [ ] Step 2c: hand an organizer over to its own company account once it signs up (same
         e-mail).
 
@@ -998,8 +1005,11 @@ posted or sent to third parties by the nightly runs.
         reply to a yes and welcome mail in German and English, photo/video consent sentence only
         when they send pictures, deals, door note and numbers only on request. Decided myself: a
         written "Ja" is enough for dates, place, price and link; pictures need sentence C.
-  - [ ] Outreach day 2 (ArtSpace, STROM, Rote Sonne, Link & Bikini, then round 4 from The
-        Shamrock): blocked on 30 Nov because no organizer website could be read from the cloud.
+  - [x] Outreach day 2 (ArtSpace, STROM, Rote Sonne, Link & Bikini, then round 4 from The
+        Shamrock): done 2026-12-04 (growth run, evening) with the owner's Impressum addresses: four
+        permission-first first contacts from partner@hyveup.de with the one-pager (ArtSpace, STROM,
+        Rote Sonne, The Shamrock in English), texts in `marketing/outreach/day-3.md`. Link & Bikini
+        skipped (domain does not resolve). Follow-ups due from Fri 11 Dec. Earlier: blocked on 30 Nov because no organizer website could be read from the cloud.
         Again blocked on 1 Dec (web pages can't be opened by the unattended run at all).
         Next run tries again; if still blocked, the owner looks up the addresses (see "Needs the owner").
         Again blocked on 4 Dec (Impressum pages of Heppel & Ettlich, The Shamrock and Rote Sonne
@@ -1011,18 +1021,30 @@ posted or sent to third parties by the nightly runs.
         (`marketing/outreach/day-2.md`), dates re-checked (Improcup 23 Jan, Brettspielabend 18 Dec;
         Uni-Ball without a date). Decided myself: confirmed addresses go first, rounds 3/4 wait for
         the addresses. Follow-ups due from Thu 10 Dec.
+  - [ ] Outreach day 3: Neuraum, Harry Klein, then round 4 from Substanz (restart.md §2/§4),
+        permission-first. Needs addresses from the organizers' own sites (the cloud usually can't
+        open them); ISARNOISE and Fachschaft Medizin LMU still without a confirmed address.
 
 ## Needs the owner
 
-- [ ] (2026-11-30) Answer Sing Circle (first organizer reply, in English): paste the draft from
+- [x] (2026-12-04, owner decision) Outreach is permission-first: every organizer mail mainly asks
+      "May we show your events on hyve up?"; a short yes is enough, nothing else asked (no account,
+      no deals, no numbers). Drop the "Konto in 2 Minuten" line from all templates before sending.
+      Details at the top of `marketing/outreach/restart.md`. Don't list this under "Needs you".
+
+- [x] (2026-11-30) Answer Sing Circle (first organizer reply, in English): paste the draft from
       `marketing/outreach/replies.md` §P in Gmail as partner@hyveup.de and attach
       `marketing/outreach/one-pager-en.pdf`. 3 minutes, best today.
       Still open on 1 Dec (no answer in the thread yet). After his yes: `onboarding.md` A (English)
       and D, so the 10 Dec evening is on the map in time.
-- [ ] (2026-11-30) Optional, unblocks outreach: the runs can't open organizer websites from the
+      Done 2026-12-04 18:48: §P sent from partner@hyveup.de in his thread with `one-pager-en.pdf`
+      (owner session). Next: wait for his yes, then onboarding A + D.
+- [x] (2026-11-30) Optional, unblocks outreach: the runs can't open organizer websites from the
       cloud. Look up the e-mail in the Impressum of artspace-muc.de, the STROM website,
       rote-sonne.com, schmuckkurs-muenchen.de and shamrockmunich.de and add them to the top of
       `marketing/outreach/restart.md` (or tell Claude in a session). 5 minutes.
+      Done 2026-12-04 (commit 766741c): four addresses in `restart.md`; schmuckkurs-muenchen.de
+      does not resolve, skipped.
 
 - [x] **Set up the hyveup.de mailbox by Wed 2 Dec** (calendar 18:00, with Claude). Done 2026-11-28,
       0 €: Forward Email (free, DNS only: MX `mx1`/`mx2.forwardemail.net`, TXT

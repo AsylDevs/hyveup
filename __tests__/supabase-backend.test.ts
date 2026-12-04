@@ -647,6 +647,7 @@ describe('deleting the account on Supabase', () => {
     const api = createSupabaseBackend(URL, 'key', client);
     await api.auth.deleteAccount();
     expect(calls).toEqual([
+      ['rpc', 'prepare_account_deletion', undefined],
       ['remove', 'event-media', ['u1/cover.jpg', 'u1/e1/clip.mp4']],
       ['remove', 'logos', ['u1/logo.png']],
       ['rpc', 'delete_my_account', undefined],

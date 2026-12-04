@@ -1766,6 +1766,57 @@ describe('Verwaltung (admins)', () => {
     await as(admin, 'delete from public.events where id = $1', [privat]);
   });
 
+  it('hands the team organizer events to another team member when one deletes the account', async () => {
+    await db.query(`insert into public.admins (email) values ('geht-bald@example.com')`);
+    const leaving = await signUp('geht-bald@example.com', { first_name: 'Geht', last_name: 'B', username: 'geht_bald' });
+    await db.query('update auth.users set email_confirmed_at = now() where id = $1', [leaving]);
+    const [{ id: org }] = await call(admin, 'select public.admin_create_organizer($1) as id', ['Abschiedschor']);
+    const evening = await createEvent(leaving, { title: 'Bleibt', organizer_id: org, starts_on: '2099-12-12' });
+    const own = await createEvent(leaving, { title: 'Nur meins', starts_on: '2099-12-12' });
+    await as(leaving, 'insert into public.event_media (event_id, url, position) values ($1, $2, 0)', [evening, `${leaving}/cover-team.jpg`]);
+    await as(leaving, 'insert into public.event_media (event_id, url, position) values ($1, $2, 0)', [own, `${leaving}/cover-own.jpg`]);
+    await as(leaving, `insert into public.deals (event_id, title, code) values ($1, 'Freigetränk', 'BLEIBT')`, [evening]);
+
+    // The app keeps only the team event's files when it empties the folders.
+    const keep = async (user) => (await rows(user, 'select url from public.prepare_account_deletion() as url')).map((r) => r.url);
+    assert.deepEqual(await keep(leaving), [`${leaving}/cover-team.jpg`]);
+    assert.deepEqual(await keep(mia), []);
+    await fails(as(null, 'select public.prepare_account_deletion()'), PERMISSION_DENIED);
+
+    // Nobody left on the team to take over: refused before anything is deleted.
+    const others = (await db.query(`delete from public.admins where email <> 'geht-bald@example.com' returning email`)).rows;
+    try {
+      await fails(as(leaving, 'select public.prepare_account_deletion()'), '55000');
+      await fails(as(leaving, 'select public.delete_my_account()'), '55000');
+    } finally {
+      for (const { email } of others) await db.query('insert into public.admins (email) values ($1)', [email]);
+    }
+    assert.equal((await db.query('select count(*)::int as n from auth.users where id = $1', [leaving])).rows[0].n, 1);
+
+    await rows(leaving, 'select public.delete_my_account()');
+    assert.equal((await db.query('select count(*)::int as n from auth.users where id = $1', [leaving])).rows[0].n, 0);
+    // The organizer's event stays, with its photo and deal, now under the longest-standing member.
+    const card = await cardOf(admin, evening);
+    assert.equal(card.title, 'Bleibt');
+    assert.equal(card.created_by, admin);
+    assert.deepEqual(card.media.map((m) => m.url), [`${leaving}/cover-team.jpg`]);
+    assert.equal(card.deal.code, 'BLEIBT');
+    // The member's own event goes as before.
+    assert.equal(await cardOf(null, own), undefined);
+    // The new creator changes and deletes it like any own event.
+    await as(admin, 'update public.events set title = $2 where id = $1', [evening, 'Bleibt, geändert']);
+    assert.equal((await cardOf(null, evening)).title, 'Bleibt, geändert');
+
+    // The helpers are not callable from the app.
+    for (const fn of ['public.team_successor(uuid)', 'public.has_team_organizer_events(uuid)']) {
+      for (const role of ['anon', 'authenticated']) {
+        const [{ ok }] = (await db.query(`select has_function_privilege($1, $2, 'execute') as ok`, [role, fn])).rows;
+        assert.equal(ok, false, `${role} ${fn}`);
+      }
+    }
+    await as(admin, 'delete from public.events where id = $1', [evening]);
+  });
+
   it('counts funnel steps once per visit, anonymously, without the team', async () => {
     const step = (user, name, visit, platform = 'web') =>
       as(user, 'select public.track_app_step($1, $2, $3)', [name, visit, platform]);

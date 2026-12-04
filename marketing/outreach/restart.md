@@ -1,3 +1,24 @@
+> **Owner-Entscheidung 04.12.2026: Jede Organizer-Mail fragt vor allem um Erlaubnis.**
+> Kern jeder Erstkontakt- und Nachfass-Mail ist eine Frage: *"Dürfen wir Ihre Events auf hyve up
+> zeigen?"* (englisch: *"May we show your events on hyve up?"*). Ein kurzes "Ja" per Antwort reicht;
+> wir tragen alles selbst ein, kostenlos, jederzeit widerrufbar. Nichts anderes wird verlangt:
+> keine Konto-Anmeldung, keine Deals, keine Zahlen, Fotos nur optional. Deshalb fällt die Zeile
+> "Wer gleich loslegen möchte: https://hyveup.de/veranstalter (Konto in 2 Minuten …)" aus allen
+> Vorlagen weg (Runden-Dateien, `day-2.md`, `emails.md`, diese Datei): vor dem Senden streichen.
+> Die Frage steht früh in der Mail (spätestens im zweiten Absatz) und als letzter Satz noch einmal.
+> Anmeldung (`onboarding.md`) erst anbieten, wenn der Organizer selbst fragt oder Ja gesagt hat.
+
+**Stand 04.12.2026 (Owner-Session): Impressum-Adressen nachgeschaut** (je auf der Impressum-Seite,
+04.12. gelesen). Damit kann Tag 2 laufen:
+
+| Organizer | Adresse | Quelle |
+|---|---|---|
+| ArtSpace | info@artspace-muc.de | https://artspace-muc.de/impressum |
+| STROM | office@strom-muc.com (Domain **.com**, Website .de) | https://strom-muc.de/impressum |
+| Rote Sonne | info@rote-sonne.com | https://rote-sonne.com/impressum |
+| The Shamrock | Mickdubcrayxyz@aol.com (privat wirkende AOL-Adresse von Michael Cray; Kontaktseite hat nur Formular + 089 331 081) | https://shamrockmunich.de/impressum |
+| Schmuckkurs München | keine: schmuckkurs-muenchen.de löst nicht auf (DNS), überspringen | – |
+
 **Stand 30.11.2026 (growth run): erste Antwort.** Sing Circle (Federico, auf Englisch) fragt, was
 genau wir wollen, und las aus dem One-Pager "Start 2027". Antwortentwurf: `replies.md` §P (der
 Owner sendet ihn selbst, mit `one-pager-en.pdf`). Beide One-Pager sagen jetzt bei "Wann": schon
