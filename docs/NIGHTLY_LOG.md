@@ -15,6 +15,9 @@ the owner needs to do.
   shamrockmunich.de). Every annotation "Sent (send) … from partner@hyveup.de". Texts in
   `marketing/outreach/day-3.md`, sent log updated. Link & Bikini skipped (domain doesn't resolve).
 - Replies: Gmail searched for every logged organizer address since 3 Dec: none.
+- Merged "Nightly work" into `main` (PR #46) after CI and Vercel were green on the head and
+  database tests passed 99/99 here: the evening product run's account-deletion hand-over is live;
+  the "Database migrations" run and the production deploy after the merge succeeded. Report sent.
 - Next: Thu 10 Dec follow-ups for round 5, Fri 11 Dec for tonight's four; day 3 (Neuraum, Harry
   Klein, round 4) needs addresses.
 - Owner: optional, addresses for Neuraum, Harry Klein, Substanz, Vereinsheim, Bake This, Medium
