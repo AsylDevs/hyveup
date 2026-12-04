@@ -854,6 +854,15 @@ async def flow_team_organizer(pg, base):
     data = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend'))")
     event = next(e for e in data['events'] if e['title'] == 'Sing Circle Abend')
     assert event['organizer']['name'] == 'Sing Circle München', event['organizer']
+    # The team sets its logo from the card; it is saved for the organizer and shows on its profile.
+    async with pg.expect_file_chooser() as chooser:
+        await card.locator('[aria-label="Logo hinzufügen"]').first.click()
+    await (await chooser.value).set_files(os.path.join(REPO, 'assets/images/events/concert.jpg'))
+    await pg.wait_for_function(JPEG_IMG, timeout=10000)
+    await expect_text(pg, 'Logo ändern')
+    await shot(pg, 'admin-team-organizer-logo')
+    data = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend'))")
+    assert (data['logos'].get(event['organizer']['id']) or '').startswith('data:image/jpeg'), data['logos']
     # Its profile lists the event.
     await click_text(pg, 'Profil ansehen')
     await expect_path(pg, '/organizer/')

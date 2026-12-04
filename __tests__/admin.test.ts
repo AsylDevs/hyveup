@@ -144,6 +144,19 @@ describe('organizers without an account', () => {
 
     await api.auth.signIn('emma@example.com', 'secret');
     await expect(api.admin.updateOrganizer(id, { name: 'Weg' })).rejects.toThrow(ADMIN_ONLY);
+    await expect(api.admin.setOrganizerLogo(id, null)).rejects.toThrow(ADMIN_ONLY);
+    await api.auth.signOut();
+
+    // The team sets its logo: the event and the profile show it, the list too; then removes it.
+    await api.auth.signIn('team2@hyveup.de', 'secret');
+    await expect(api.admin.setOrganizerLogo(events[0].organizer.id, null)).rejects.toThrow(ADMIN_ONLY);
+    const logo = await api.admin.setOrganizerLogo(id, { uri: 'x', data: 'AAAA' });
+    expect(logo).toBe('data:image/jpeg;base64,AAAA');
+    expect((await api.events.get(event.id))?.organizer.logo).toEqual({ uri: logo });
+    expect((await api.organizers.get(id))?.logo).toEqual({ uri: logo });
+    expect((await api.admin.teamOrganizers()).find((o) => o.organizerId === id)?.logo).toBe(logo);
+    expect(await api.admin.setOrganizerLogo(id, null)).toBeNull();
+    expect((await api.events.get(event.id))?.organizer.logo).toBeUndefined();
   });
 
   it('decides who may change an event', () => {
@@ -287,6 +300,7 @@ describe('Verwaltung on Supabase', () => {
   function client(answers: Record<string, Answer>) {
     const calls: unknown[][] = [];
     const removed: [string, string[]][] = [];
+    const uploaded: [string, string][] = [];
     const fake = {
       rpc: async (name: string, params: unknown) => {
         calls.push([name, params]);
@@ -295,6 +309,10 @@ describe('Verwaltung on Supabase', () => {
       auth: { getSession: async () => ({ data: { session: { user: { id: 'u1', email: 'asylbekbug@gmail.com' } } }, error: null }) },
       storage: {
         from: (bucket: string) => ({
+          upload: async (path: string) => {
+            uploaded.push([bucket, path]);
+            return { data: { path }, error: null };
+          },
           remove: async (paths: string[]) => {
             removed.push([bucket, paths]);
             return { data: [], error: null };
@@ -302,7 +320,7 @@ describe('Verwaltung on Supabase', () => {
         }),
       },
     };
-    return { api: createSupabaseBackend('https://abc.supabase.co', 'key', fake as unknown as SupabaseClient), calls, removed };
+    return { api: createSupabaseBackend('https://abc.supabase.co', 'key', fake as unknown as SupabaseClient), calls, removed, uploaded };
   }
 
   it('maps the rows and the refusals', async () => {
@@ -353,13 +371,28 @@ describe('Verwaltung on Supabase', () => {
   it('lists and adds organizers without an account', async () => {
     const { api, calls } = client({
       admin_team_organizers: {
-        data: [{ organizer_id: 't1', name: 'Sing Circle', email: null, phone: null, address: 'LEGAL', created_at: '2026-12-01T01:00:00Z', events: '2', upcoming_events: 1 }],
+        data: [
+          { organizer_id: 't1', name: 'Sing Circle', email: null, phone: null, address: 'LEGAL', created_at: '2026-12-01T01:00:00Z', events: '2', upcoming_events: 1 },
+          { organizer_id: 't2', name: 'Chorwerk', email: null, phone: null, address: null, logo_url: 'team/t2/logo-1.jpg', created_at: '2026-12-01T01:00:00Z', events: 0, upcoming_events: 0 },
+        ],
         error: null,
       },
       admin_create_organizer: { data: null, error: { code: '23505', message: 'organizer exists' } },
     });
     expect(await api.admin.teamOrganizers()).toEqual([
-      { organizerId: 't1', name: 'Sing Circle', email: undefined, phone: undefined, address: 'LEGAL', createdAt: '2026-12-01T01:00:00.000Z', events: 2, upcomingEvents: 1 },
+      // Before migration 20261204010000 the rows have no logo_url.
+      { organizerId: 't1', name: 'Sing Circle', email: undefined, phone: undefined, address: 'LEGAL', logo: null, createdAt: '2026-12-01T01:00:00.000Z', events: 2, upcomingEvents: 1 },
+      {
+        organizerId: 't2',
+        name: 'Chorwerk',
+        email: undefined,
+        phone: undefined,
+        address: undefined,
+        logo: 'https://abc.supabase.co/storage/v1/object/public/logos/team/t2/logo-1.jpg',
+        createdAt: '2026-12-01T01:00:00.000Z',
+        events: 0,
+        upcomingEvents: 0,
+      },
     ]);
     await expect(api.admin.createOrganizer({ name: 'Sing Circle', email: 'a@b.de' })).rejects.toThrow(ORGANIZER_EXISTS);
     expect(calls).toContainEqual(['admin_create_organizer', { p_name: 'Sing Circle', p_email: 'a@b.de', p_phone: null, p_address: null }]);
@@ -371,6 +404,29 @@ describe('Verwaltung on Supabase', () => {
     expect(calls).toContainEqual(['admin_update_organizer', { p_organizer: 't1', p_name: 'Sing Circle', p_email: null, p_phone: null, p_address: 'LEGAL' }]);
     const taken = client({ admin_update_organizer: { data: null, error: { code: '23505', message: 'organizer exists' } } });
     await expect(taken.api.admin.updateOrganizer('t1', { name: 'Chorwerk' })).rejects.toThrow(ORGANIZER_NAME_TAKEN);
+  });
+
+  it('sets the logo of an organizer without an account in the team folder', async () => {
+    const { api, calls, removed, uploaded } = client({ admin_set_organizer_logo: { data: 'team/t1/logo-old.jpg', error: null } });
+    const logo = await api.admin.setOrganizerLogo('t1', { uri: 'x', data: 'AAAA' });
+    expect(uploaded).toHaveLength(1);
+    const [[bucket, path]] = uploaded;
+    expect(bucket).toBe('logos');
+    expect(path).toMatch(/^team\/t1\/logo-[a-z0-9]+-[a-z0-9]{6}\.jpg$/);
+    expect(calls).toContainEqual(['admin_set_organizer_logo', { p_organizer: 't1', p_path: path }]);
+    expect(removed).toEqual([['logos', ['team/t1/logo-old.jpg']]]);
+    expect(logo).toBe(`https://abc.supabase.co/storage/v1/object/public/logos/${path}`);
+
+    // Refused: the uploaded file goes again; removing sends null and uploads nothing.
+    const refused = client({ admin_set_organizer_logo: { data: null, error: { code: '42501', message: 'not a team organizer' } } });
+    await expect(refused.api.admin.setOrganizerLogo('n-club', { uri: 'x', data: 'AAAA' })).rejects.toThrow(ADMIN_ONLY);
+    expect(refused.removed).toEqual([['logos', [refused.uploaded[0][1]]]]);
+    const cleared = client({ admin_set_organizer_logo: { data: 'u9/logo-company.jpg', error: null } });
+    expect(await cleared.api.admin.setOrganizerLogo('t1', null)).toBeNull();
+    expect(cleared.uploaded).toEqual([]);
+    expect(cleared.calls).toContainEqual(['admin_set_organizer_logo', { p_organizer: 't1', p_path: null }]);
+    // Only files in the team folder are deleted.
+    expect(cleared.removed).toEqual([]);
   });
 
   it('removes the files of a taken-down event', async () => {

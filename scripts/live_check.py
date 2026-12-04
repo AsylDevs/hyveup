@@ -84,6 +84,7 @@ FUNCTIONS = {
     'admin_team_organizers': {},
     'admin_create_organizer': {'p_name': 'live-check'},
     'admin_update_organizer': {'p_organizer': '00000000-0000-0000-0000-000000000000', 'p_name': 'live-check'},
+    'admin_set_organizer_logo': {'p_organizer': '00000000-0000-0000-0000-000000000000', 'p_path': None},
     'beta_weeks': {'p_weeks': 1},
     # Open to visitors, but an empty message is dropped before anything is saved.
     'report_client_error': {'p_message': ''},

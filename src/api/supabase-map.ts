@@ -332,18 +332,21 @@ export type AdminTeamOrganizerRow = {
   email: string | null;
   phone: string | null;
   address: string | null;
+  /** Missing before migration 20261204010000. */
+  logo_url?: string | null;
   created_at: string | Date;
   events: number | string;
   upcoming_events: number | string;
 };
 
-export function adminTeamOrganizerFromRow(row: AdminTeamOrganizerRow): AdminTeamOrganizer {
+export function adminTeamOrganizerFromRow(row: AdminTeamOrganizerRow, supabaseUrl: string): AdminTeamOrganizer {
   return {
     organizerId: row.organizer_id,
     name: row.name,
     email: row.email || undefined,
     phone: row.phone || undefined,
     address: row.address || undefined,
+    logo: storageUrl(row.logo_url, supabaseUrl, 'logos') ?? null,
     createdAt: new Date(row.created_at).toISOString(),
     events: Number(row.events ?? 0),
     upcomingEvents: Number(row.upcoming_events ?? 0),

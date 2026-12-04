@@ -14,6 +14,7 @@ import {
   organizerFromRow,
   profileFromRows,
   signUpMetadata,
+  storageUrl,
   type AdminCompanyRow,
   type AdminBetaRow,
   type AdminPartnerRow,
@@ -800,7 +801,7 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
 
       async teamOrganizers() {
         const rows = (await adminRpc<AdminTeamOrganizerRow[] | null>('admin_team_organizers')) ?? [];
-        return rows.map(adminTeamOrganizerFromRow);
+        return rows.map((row) => adminTeamOrganizerFromRow(row, url));
       },
 
       async createOrganizer(input) {
@@ -831,6 +832,33 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
           if (e instanceof ApiError && e.message === REOPEN_TAKEN) throw new ApiError(ORGANIZER_NAME_TAKEN, 'not_allowed');
           throw e;
         }
+      },
+
+      async setOrganizerLogo(organizerId, photo) {
+        await requireUser();
+        let path: string | null = null;
+        if (photo) {
+          // In the organizer's team folder, so every team member can replace it later.
+          path = photoPath(`team/${organizerId}`, 'logo');
+          let bytes: Uint8Array;
+          try {
+            bytes = base64ToBytes(photo.data);
+          } catch {
+            throw new ApiError('Das Bild konnte nicht verarbeitet werden. Bitte wähle ein anderes.', 'unknown');
+          }
+          const { error } = await supabase.storage.from('logos').upload(path, bytes, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+          if (error) throw new ApiError('Das Logo konnte nicht hochgeladen werden. Bitte prüfe deine Verbindung und versuche es noch einmal.', 'network');
+        }
+        let old: string | null;
+        try {
+          old = await adminRpc<string | null>('admin_set_organizer_logo', { p_organizer: organizerId, p_path: path });
+        } catch (e) {
+          if (path) await supabase.storage.from('logos').remove([path]).catch(() => undefined);
+          throw e;
+        }
+        // Only files in the team folder; a leftover is not worth failing over.
+        if (isUploadedPath(old) && old !== path && old.startsWith('team/')) await supabase.storage.from('logos').remove([old]).catch(() => undefined);
+        return storageUrl(path, url, 'logos') ?? null;
       },
 
       async welcome(organizerId) {

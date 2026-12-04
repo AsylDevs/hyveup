@@ -3,6 +3,72 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-04 (growth run, 04:17, Friday)
+
+- Chose: the Friday re-check of post 13 "Winter in München mit nur 10 €?", the one dated item
+  due tonight; without it the Reel would keep its hold and not post on Sunday.
+- What changed: all five cards checked on muenchen.de and still right: Eiszauber 10:30–13 Uhr 8 €
+  (until 10 Jan, rental extra), Tollwood grounds free until 23 Dec, Adventsmusik vom
+  Rathausbalkon So–Do 17:15 (free), Krampuslauf So 13 Dec 15–17 Uhr (free, not cancelled). No snow
+  confirmed for Sunday, so card 5 stays Schlosspark Nymphenburg. No re-render needed; hold
+  removed. Posts Sun 6 Dec 19:00 once "Nightly work" is merged.
+- Outreach: nothing sent. No follow-up is due (the six round-5 mails are due from Thu 10 Dec,
+  everyone else has had their one follow-up). New first contacts still need addresses: the
+  Impressum pages of Heppel & Ettlich, The Shamrock and Rote Sonne were refused again;
+  shamrockmunich.de's home page has only a phone number and a contact form. Gmail searched for
+  every logged organizer address since 2 Dec: no reply.
+- Checks: social queue tests.
+- Next: Wed 9 Dec re-check Roundup #6; Thu 10 Dec follow-ups for the six round-5 organizers.
+- Owner: Sing Circle answer (`replies.md` §P) if not done; the five Impressum addresses into
+  `restart.md` to unblock new first contacts.
+
+## 2026-12-04 (nightly product run, 01:57, Friday)
+
+- Chose: step 2b' of "events for organizers without an account": the organizer's logo. Next in
+  yesterday's log and small; Sing Circle's 10 Dec evening goes on the map next week and would
+  otherwise show grey initials on its pin, card and profile, while every company with an account
+  can show its logo.
+- What changed: in Verwaltung → Veranstalter each card shows the organizer's logo circle (initials
+  until there is one); tap it to pick a picture (cropped square, scaled down, saved at once),
+  "Entfernen" removes it. Pins, event cards and the profile show it right away. Any team member can
+  set or replace it. Stored in a shared team folder of the logo storage, so it survives a team
+  member deleting their account. The intro text on that tab now says every team member changes
+  details, logo and events (it still said only whoever entered an event could change it).
+  Migration `20261204010000_team_organizer_logo`.
+- Decided myself (overrule if you like): the team folder rather than the uploading member's own
+  folder, so logos never vanish with a member's account.
+- Checks: typecheck, lint, 371 unit tests (1 new: upload into the team folder, old file deleted,
+  refusals clean up; mock: event and profile show the logo), 98 database tests (team organizer test
+  extended: only the team uploads into and deletes from the team folder, only uploaded files in
+  that organizer's folder can be linked, a second team member replaces the logo), 18 social tests,
+  web export, smoke 23/23 (the team uploads Sing Circle's logo from its card), live check lists the
+  new function.
+- Next: step 2c (hand an organizer over to its own company account when it signs up with the same
+  e-mail), or the small admin function that moves a leaving team member's organizer events to
+  another member.
+- Owner: nothing new. Live with the next merge of "Nightly work".
+
+## 2026-12-03 (growth run, 04:17, Thursday)
+
+- Chose: outreach. Supply is the Phase 1 bottleneck (checkpoint Sun 20 Dec: 12 organizers live) and
+  outreach had stalled for three nights on addresses the cloud can't read (rounds 3 and 4; Rote
+  Sonne's site again refused tonight). Round 5 already had six addresses read on the organizers'
+  own websites on 28 Nov, so those went first.
+- What changed: six first contacts sent from partner@hyveup.de with the one-pager (UniKult LMU,
+  fastfood theater, Jazzclub Unterfahrt, Studio Babo, Kamishovka, Kulturhaus Milbertshofen), every
+  workflow annotation "Sent … from partner@hyveup.de". Texts rewritten for the 20 Nov offer (no
+  deals, codes or numbers; 3 years free; photos optional) and saved in `marketing/outreach/day-2.md`;
+  dates re-checked on in-muenchen.de. Sent log updated.
+- Merged "Nightly work" into `main` (PR #44): team members can now edit the team's organizer
+  events, the round-5 texts, and Roundup #5 (posts tonight 18:00). Database tests 98/98 tonight,
+  CI and Vercel green, the "Database migrations" run after the merge succeeded, production deploy
+  green.
+- Replies: Gmail searched for every logged organizer address since 1 Dec: none.
+- Next: Fri 4 Dec re-check post 13 ("Winter mit nur 10 €"); follow-ups for these six from Thu
+  10 Dec; rounds 3/4 still need addresses.
+- Owner: Sing Circle answer (`replies.md` §P) if not done; addresses for ArtSpace, STROM, Rote
+  Sonne, Link & Bikini, The Shamrock (Impressum, 1 minute each) into `restart.md`.
+
 ## 2026-12-03 (nightly product run, 01:57, Thursday)
 
 - Chose: step 2b of "events for organizers without an account", the half that matters this week:

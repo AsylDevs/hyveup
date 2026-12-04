@@ -260,7 +260,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
         policies on events, media and deals; `deal_code()` for the team; `event_cards` gains
         `organizer_team_managed`), 1 database test, 3 unit tests, smoke flow (a second team
         login `team2@hyveup.de` renames Sing Circle's evening).
-  - [ ] Step 2b': the organizer's logo from its card in Verwaltung → Veranstalter.
+  - [x] Step 2b' (2026-12-04): the organizer's logo from its card in Verwaltung → Veranstalter
+        (tap the circle; "Entfernen" takes it away). Any team member sets or replaces it; its map
+        pins, cards and profile show it at once. The file lives in `logos/team/<organizer>/`, not in
+        a member's own folder, so another member can replace it and "Konto löschen" on a member's
+        account never takes it with it. Migration `20261204010000_team_organizer_logo`
+        (`admin_set_organizer_logo()`, three storage policies for the team folder,
+        `admin_team_organizers()` returns `logo_url`), database test extended, 1 unit test plus
+        mock checks, smoke flow uploads Sing Circle's logo.
   - [ ] Later: the team's organizer events still belong to the team member who entered them, so
         "Konto löschen" on that member's account would delete them (and their photos). Before a
         team member leaves: move `created_by` to another member (a small admin function).
@@ -873,8 +880,12 @@ posted or sent to third parties by the nightly runs.
         morning slot 8 €, Tollwood, Adventsmusik vom Rathausbalkon, Krampuslauf Sun 13 Dec,
         Schlosspark Nymphenburg; checked on muenchen.de, 21 s, rendered by `roundup.py`, queued with
         a hold. (2026-11-17) Week 5 now has a ready Reel next to Roundup #5.
-  - [ ] Fri 4 Dec (growth run): re-check post 13 (Eiszauber price, Adventsmusik, Krampuslauf,
+  - [x] Fri 4 Dec (growth run): re-check post 13 (Eiszauber price, Adventsmusik, Krampuslauf,
         snow: "Rodeln am Olympiaberg" as card 5), re-render if needed, delete the hold.
+        (2026-12-04) All five unchanged on muenchen.de (Eiszauber 10:30–13 Uhr 8 €, Tollwood free
+        until 23 Dec, Adventsmusik So–Do 17:15, Krampuslauf So 13 Dec 15 Uhr, free); no snow
+        confirmed, so card 5 stays Schlosspark. No re-render; hold removed. Posts Sun 6 Dec 19:00
+        if "Nightly work" is merged into `main` before then.
   - [x] Roundup #5 "2. Advent: 5 Ideen, nur eine davon mit Glühwein" for Thu 3 Dec 18:00, picked
         early: HALLER (Backstage), Chloe Slater (Rote Sonne), Ikokuya (Feierwerk, ab 9 €), Tonic
         Walter (Muffathalle), Tollwood (free); from the mvp.de listing, 21 s, rendered by
@@ -991,6 +1002,15 @@ posted or sent to third parties by the nightly runs.
         Shamrock): blocked on 30 Nov because no organizer website could be read from the cloud.
         Again blocked on 1 Dec (web pages can't be opened by the unattended run at all).
         Next run tries again; if still blocked, the owner looks up the addresses (see "Needs the owner").
+        Again blocked on 4 Dec (Impressum pages of Heppel & Ettlich, The Shamrock and Rote Sonne
+        refused; shamrockmunich.de's home page shows only phone 089 331 081 and a contact form).
+  - [x] Outreach day 2, round 5 moved ahead (2026-12-03, growth run): the six round-5 organizers
+        whose addresses were read on their own websites on 28 Nov got a first mail from
+        partner@hyveup.de with the one-pager: UniKult LMU, fastfood theater, Jazzclub Unterfahrt,
+        Studio Babo, Kamishovka, Kulturhaus Milbertshofen. Texts rewritten for the current offer
+        (`marketing/outreach/day-2.md`), dates re-checked (Improcup 23 Jan, Brettspielabend 18 Dec;
+        Uni-Ball without a date). Decided myself: confirmed addresses go first, rounds 3/4 wait for
+        the addresses. Follow-ups due from Thu 10 Dec.
 
 ## Needs the owner
 

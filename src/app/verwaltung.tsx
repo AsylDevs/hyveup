@@ -7,6 +7,8 @@ import * as Clipboard from 'expo-clipboard';
 
 import { api, messageOf, type AdminBetaWeek, type AdminFunnelStep, type AdminCompany, type AdminNumbers, type AdminPartnerWeek, type AdminReport, type AdminTeamOrganizer, type NewTeamOrganizer, type ReportStatus, type VerificationStatus } from '@/api';
 import { LoadError } from '@/components/LoadError';
+import { OrgAvatar } from '@/components/Organizer';
+import { usePhotoPicker } from '@/components/PhotoPicker';
 import { Text } from '@/components/Text';
 import { BackButton, Button, Chip, TextField } from '@/components/ui';
 import {
@@ -22,6 +24,7 @@ import {
   teamOrganizerInput,
   verificationLabels,
 } from '@/lib/admin';
+import { photoSource } from '@/api/photo';
 import { company as hyveup } from '@/content/legal';
 import { funnelRows } from '@/lib/funnel';
 import { eventWhen, partnerLines, partnerMail, partnerShort, quietTwoWeeks, sortPartners, weekLabel, welcomeMail, whatsappLink } from '@/lib/partners';
@@ -159,8 +162,8 @@ export default function VerwaltungScreen() {
           <>
             <Text style={styles.hint}>
               Veranstalter ohne eigenes Konto, die uns erlaubt haben, ihre Events zu posten (das Angebot: 3 Jahre kostenlos). Wir tragen
-              die Events aus ihrer Website oder ihrem Instagram ein; sie erscheinen unter dem Namen des Veranstalters mit Haken. Die Angaben
-              eines Veranstalters ändert jeder im Team; ein Event ändern, kopieren und löschen kann, wer es eingetragen hat.
+              die Events aus ihrer Website oder ihrem Instagram ein; sie erscheinen unter dem Namen des Veranstalters mit Haken. Angaben, Logo
+              und Events eines Veranstalters ändert jeder im Team (das Logo: Kreis antippen, am besten ein quadratisches Bild).
             </Text>
             <NewOrganizer onCreated={(id) => router.push({ pathname: '/verwaltung-event/[id]', params: { id } })} />
             <State loaded={teamOrganizers} title="Veranstalter konnten nicht geladen werden." onRetry={reload} empty="Noch keine Veranstalter ohne Konto.">
@@ -516,6 +519,26 @@ function NewOrganizer({ onCreated }: { onCreated: (organizerId: string) => void 
 
 function TeamOrganizerCard({ organizer: o, onChanged }: { organizer: AdminTeamOrganizer; onChanged: () => void }) {
   const [editing, setEditing] = useState(false);
+  const [logo, setLogo] = useState(o.logo ?? null);
+  const picker = usePhotoPicker({
+    photo: logo,
+    noun: 'Logo',
+    size: 64,
+    placeholder: <OrgAvatar name={o.name} size={64} label={`Logo ${o.name}`} />,
+    onSave: async (photo) => {
+      const next = await api.admin.setOrganizerLogo(o.organizerId, photo);
+      setLogo(next);
+      // Its pins, cards and profile show the new logo right away.
+      const source = photoSource(next);
+      useApp.setState((s) => ({
+        events: s.events.map((e) => {
+          if (e.organizer.id !== o.organizerId) return e;
+          const { logo: _old, ...rest } = e.organizer;
+          return { ...e, organizer: source ? { ...rest, logo: source } : rest };
+        }),
+      }));
+    },
+  });
   const save = async (input: NewTeamOrganizer) => {
     // The phone isn't on the form (only the database knows it today), so it stays as it is.
     await api.admin.updateOrganizer(o.organizerId, { ...input, ...(o.phone ? { phone: o.phone } : {}) });
@@ -546,6 +569,10 @@ function TeamOrganizerCard({ organizer: o, onChanged }: { organizer: AdminTeamOr
           {o.name}
         </Text>
         <Pill status="verified" label="Ohne Konto" />
+      </View>
+      <View style={styles.logoRow}>
+        {picker.circle}
+        {picker.footer}
       </View>
       {o.email ? <Link label={o.email} onPress={() => open(`mailto:${o.email}`)} /> : null}
       {o.address ? <Text style={styles.line}>{o.address}</Text> : null}
@@ -697,6 +724,7 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: 16, gap: 6, backgroundColor: colors.white },
   cardLate: { borderColor: '#D92D20' },
   cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  logoRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   cardTitle: { fontFamily: fonts.medium, fontSize: 16, color: colors.text, flexShrink: 1 },
   kind: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 0.4, color: colors.textMuted, flexShrink: 1 },
   line: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.text, flexShrink: 1 },
