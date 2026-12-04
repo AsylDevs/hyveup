@@ -3,6 +3,32 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-04 (nightly product run, 01:57, Friday)
+
+- Chose: step 2b' of "events for organizers without an account": the organizer's logo. Next in
+  yesterday's log and small; Sing Circle's 10 Dec evening goes on the map next week and would
+  otherwise show grey initials on its pin, card and profile, while every company with an account
+  can show its logo.
+- What changed: in Verwaltung → Veranstalter each card shows the organizer's logo circle (initials
+  until there is one); tap it to pick a picture (cropped square, scaled down, saved at once),
+  "Entfernen" removes it. Pins, event cards and the profile show it right away. Any team member can
+  set or replace it. Stored in a shared team folder of the logo storage, so it survives a team
+  member deleting their account. The intro text on that tab now says every team member changes
+  details, logo and events (it still said only whoever entered an event could change it).
+  Migration `20261204010000_team_organizer_logo`.
+- Decided myself (overrule if you like): the team folder rather than the uploading member's own
+  folder, so logos never vanish with a member's account.
+- Checks: typecheck, lint, 371 unit tests (1 new: upload into the team folder, old file deleted,
+  refusals clean up; mock: event and profile show the logo), 98 database tests (team organizer test
+  extended: only the team uploads into and deletes from the team folder, only uploaded files in
+  that organizer's folder can be linked, a second team member replaces the logo), 18 social tests,
+  web export, smoke 23/23 (the team uploads Sing Circle's logo from its card), live check lists the
+  new function.
+- Next: step 2c (hand an organizer over to its own company account when it signs up with the same
+  e-mail), or the small admin function that moves a leaving team member's organizer events to
+  another member.
+- Owner: nothing new. Live with the next merge of "Nightly work".
+
 ## 2026-12-03 (growth run, 04:17, Thursday)
 
 - Chose: outreach. Supply is the Phase 1 bottleneck (checkpoint Sun 20 Dec: 12 organizers live) and

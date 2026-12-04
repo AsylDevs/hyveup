@@ -260,7 +260,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
         policies on events, media and deals; `deal_code()` for the team; `event_cards` gains
         `organizer_team_managed`), 1 database test, 3 unit tests, smoke flow (a second team
         login `team2@hyveup.de` renames Sing Circle's evening).
-  - [ ] Step 2b': the organizer's logo from its card in Verwaltung → Veranstalter.
+  - [x] Step 2b' (2026-12-04): the organizer's logo from its card in Verwaltung → Veranstalter
+        (tap the circle; "Entfernen" takes it away). Any team member sets or replaces it; its map
+        pins, cards and profile show it at once. The file lives in `logos/team/<organizer>/`, not in
+        a member's own folder, so another member can replace it and "Konto löschen" on a member's
+        account never takes it with it. Migration `20261204010000_team_organizer_logo`
+        (`admin_set_organizer_logo()`, three storage policies for the team folder,
+        `admin_team_organizers()` returns `logo_url`), database test extended, 1 unit test plus
+        mock checks, smoke flow uploads Sing Circle's logo.
   - [ ] Later: the team's organizer events still belong to the team member who entered them, so
         "Konto löschen" on that member's account would delete them (and their photos). Before a
         team member leaves: move `created_by` to another member (a small admin function).

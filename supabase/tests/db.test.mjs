@@ -1676,6 +1676,35 @@ describe('Verwaltung (admins)', () => {
     const sample = (await db.query('select name from public.organizers where id = $1', [SEED.clubN])).rows[0].name;
     assert.notEqual(sample, 'Club N');
 
+    // The team sets its logo: uploaded into team/<organizer>/ in `logos`, then linked.
+    const logo = `team/${sing}/logo-1.jpg`;
+    const setLogo = 'select public.admin_set_organizer_logo($1, $2) as old';
+    for (const user of [mia, unconfirmed, bar]) {
+      await fails(as(user, 'insert into storage.objects (bucket_id, name) values ($1, $2)', ['logos', `team/${sing}/x.jpg`]), PERMISSION_DENIED);
+      await fails(as(user, setLogo, [sing, null]), PERMISSION_DENIED);
+    }
+    await as(admin, 'insert into storage.objects (bucket_id, name) values ($1, $2)', ['logos', logo]);
+    // Only an uploaded file in this organizer's team folder, only for team organizers.
+    await fails(as(admin, setLogo, [sing, `team/${sing}/fehlt.jpg`]), INVALID_PARAMETER);
+    await fails(as(admin, setLogo, [other, logo]), INVALID_PARAMETER);
+    await fails(as(admin, setLogo, [sing, `team/${sing}/../${other}/logo-1.jpg`]), INVALID_PARAMETER);
+    await fails(as(admin, setLogo, [SEED.clubN, null]), PERMISSION_DENIED);
+    await fails(as(admin, setLogo, [barOrganizer, null]), PERMISSION_DENIED);
+    assert.deepEqual(await call(admin, setLogo, [sing, logo]), [{ old: null }]);
+    assert.equal((await cardOf(null, evening)).organizer_logo_url, logo);
+    assert.equal((await call(admin, 'select logo_url from public.admin_team_organizers() where organizer_id = $1', [sing]))[0].logo_url, logo);
+    // A second team member replaces it and deletes the old file; others can't touch the folder.
+    await db.query(`insert into public.admins (email) values ('logo-team@example.com')`);
+    const second = await signUp('logo-team@example.com', { first_name: 'L', last_name: 'T', username: 'logo_team' });
+    await db.query('update auth.users set email_confirmed_at = now() where id = $1', [second]);
+    await as(second, 'insert into storage.objects (bucket_id, name) values ($1, $2)', ['logos', `team/${sing}/logo-2.jpg`]);
+    assert.deepEqual(await call(second, setLogo, [sing, `team/${sing}/logo-2.jpg`]), [{ old: logo }]);
+    assert.equal(await affected(mia, 'delete from storage.objects where name = $1', [logo]), 0);
+    assert.equal(await affected(second, 'delete from storage.objects where name = $1', [logo]), 1);
+    assert.equal(await affected(second, 'delete from storage.objects where name = $1', [`${mia}/me.jpg`]), 0);
+    assert.deepEqual(await call(admin, setLogo, [sing, null]), [{ old: `team/${sing}/logo-2.jpg` }]);
+    assert.equal((await cardOf(null, evening)).organizer_logo_url, null);
+
     // The creator deletes it like any own event.
     await as(admin, 'delete from public.events where id = $1', [evening]);
     assert.equal(await cardOf(null, evening), undefined);

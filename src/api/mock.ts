@@ -842,6 +842,7 @@ export function createMockBackend(): Backend {
             email: o.email,
             phone: o.phone,
             address: o.address,
+            logo: data.logos[o.id] ?? null,
             createdAt,
             events: own.length,
             upcomingEvents: own.filter((e) => e.date >= today).length,
@@ -893,6 +894,15 @@ export function createMockBackend(): Backend {
           // Events keep a copy of their organizer here; the database joins the current one.
           events: data.events.map((e) => (e.organizer.id === organizerId ? { ...e, organizer: { ...organizer, ...(e.organizer.logo ? { logo: e.organizer.logo } : {}) } } : e)),
         });
+      },
+
+      async setOrganizerLogo(organizerId, photo) {
+        const data = await requireAdmin();
+        // Like the database: only the team's own organizers.
+        if (!data.teamOrganizers.some((o) => o.id === organizerId)) throw new ApiError(ADMIN_ONLY, 'not_allowed');
+        const value = photo ? `data:image/jpeg;base64,${photo.data}` : null;
+        await save({ ...data, logos: { ...data.logos, [organizerId]: value } });
+        return value;
       },
 
       async welcome(organizerId) {

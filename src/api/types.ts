@@ -325,6 +325,8 @@ export type AdminTeamOrganizer = {
   email?: string;
   phone?: string;
   address?: string;
+  /** Its logo like `Profile.photo` (show with `photoSource`); null or missing: initials. */
+  logo?: string | null;
   /** ISO time it was added. */
   createdAt: string;
   events: number;
@@ -419,6 +421,11 @@ export interface AdminApi {
   createOrganizer(input: NewTeamOrganizer): Promise<string>;
   /** Corrects such an organizer's details (empty optional fields are cleared); its events show the new name. */
   updateOrganizer(organizerId: string, input: NewTeamOrganizer): Promise<void>;
+  /**
+   * Sets such an organizer's logo (already cropped square, `preparePhoto`); null removes it. Its
+   * events and profile show it at once. Returns the new logo like `AdminTeamOrganizer.logo`.
+   */
+  setOrganizerLogo(organizerId: string, photo: NewPhoto | null): Promise<string | null>;
 }
 
 export type Backend = {
