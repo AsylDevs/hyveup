@@ -1,3 +1,14 @@
+**Stand 04.12.2026 (Owner-Session): Impressum-Adressen nachgeschaut** (je auf der Impressum-Seite,
+04.12. gelesen). Damit kann Tag 2 laufen:
+
+| Organizer | Adresse | Quelle |
+|---|---|---|
+| ArtSpace | info@artspace-muc.de | https://artspace-muc.de/impressum |
+| STROM | office@strom-muc.com (Domain **.com**, Website .de) | https://strom-muc.de/impressum |
+| Rote Sonne | info@rote-sonne.com | https://rote-sonne.com/impressum |
+| The Shamrock | Mickdubcrayxyz@aol.com (privat wirkende AOL-Adresse von Michael Cray; Kontaktseite hat nur Formular + 089 331 081) | https://shamrockmunich.de/impressum |
+| Schmuckkurs München | keine: schmuckkurs-muenchen.de löst nicht auf (DNS), überspringen | – |
+
 **Stand 30.11.2026 (growth run): erste Antwort.** Sing Circle (Federico, auf Englisch) fragt, was
 genau wir wollen, und las aus dem One-Pager "Start 2027". Antwortentwurf: `replies.md` §P (der
 Owner sendet ihn selbst, mit `one-pager-en.pdf`). Beide One-Pager sagen jetzt bei "Wann": schon
