@@ -456,8 +456,12 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         // another team member. Refused here, before any file is touched, when nobody could take
         // them over.
         const kept = await supabase.rpc('prepare_account_deletion');
-        if ((kept.error as { code?: string } | null)?.code === '55000') throw new ApiError(LAST_TEAM_MEMBER, 'not_allowed');
-        const keep = new Set(uploadedPaths(((unwrap(kept) ?? []) as (string | { url: string })[]).map((u) => (typeof u === 'string' ? u : u.url))));
+        const keptCode = (kept.error as { code?: string } | null)?.code;
+        if (keptCode === '55000') throw new ApiError(LAST_TEAM_MEMBER, 'not_allowed');
+        // A database without the function yet (a preview before the migration is live) has no
+        // such hand-over either: nothing to keep.
+        const keptRows = keptCode === 'PGRST202' ? [] : ((unwrap(kept) ?? []) as (string | { url: string })[]);
+        const keep = new Set(uploadedPaths(keptRows.map((u) => (typeof u === 'string' ? u : u.url))));
         // Files first: the database may not delete storage objects, and once the account is gone
         // nobody could remove them any more. A failure here stops before anything else is lost.
         for (const bucket of UPLOAD_BUCKETS) {

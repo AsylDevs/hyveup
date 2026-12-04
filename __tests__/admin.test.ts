@@ -503,6 +503,14 @@ describe('Verwaltung on Supabase', () => {
     ]);
   });
 
+  it('still deletes the account on a database without the hand-over yet', async () => {
+    const missing = { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } };
+    const { api, calls, removed } = deletingClient({ prepare_account_deletion: missing }, { avatars: ['me.jpg'] });
+    await api.auth.deleteAccount();
+    expect(calls).toEqual(['prepare_account_deletion', 'delete_my_account']);
+    expect(removed).toEqual([['avatars', ['u1/me.jpg']]]);
+  });
+
   it('refuses the last team member before any file is removed', async () => {
     const refused = { data: null, error: { code: '55000', message: 'last team member with organizer events' } };
     const { api, calls, removed } = deletingClient({ prepare_account_deletion: refused }, { 'event-media': ['cover-team.jpg'] });

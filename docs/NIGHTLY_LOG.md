@@ -36,10 +36,13 @@ the owner needs to do.
   over). Migration `20261204220000_team_events_outlive_member`.
 - Decided myself (overrule if you like): automatic hand-over to the longest-standing member, no
   screen to pick who.
-- Checks: typecheck, lint, 374 unit tests (3 new: mock hand-over, photos kept, refusal before any
-  file is removed), 99 database tests (1 new: hand-over with photo and deal, refusal for the last
-  member, helpers closed), 18 social tests, web export, smoke 23/23. Live check lists
-  `prepare_account_deletion` and the helpers.
+- Checks: typecheck, lint, 375 unit tests (4 new: mock hand-over, photos kept, refusal before any
+  file is removed, a database without the new function), 99 database tests (1 new: hand-over with
+  photo and deal, refusal for the last member, helpers closed), 18 social tests, web export, smoke
+  23/23. Live check lists `prepare_account_deletion` and the helpers. Its first run on `nightly`
+  caught that "Konto löschen" stalled on the preview, which uses the live database without the
+  new function until the merge; the app now goes ahead without it (as before) in that case, so
+  the preview and the minute between merge and migration both work.
 - Next: step 2c, or whatever the growth run needs for Sing Circle's onboarding.
 - Owner: nothing. Live with the next merge of "Nightly work".
 
