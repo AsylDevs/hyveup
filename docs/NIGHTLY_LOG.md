@@ -17,7 +17,10 @@ the owner needs to do.
   Impressum pages of Heppel & Ettlich, The Shamrock and Rote Sonne were refused again;
   shamrockmunich.de's home page has only a phone number and a contact form. Gmail searched for
   every logged organizer address since 2 Dec: no reply.
-- Checks: social queue tests.
+- Merged "Nightly work" into `main` (PR #45): the team can set logos for organizers without an
+  account, and post 13 is released for Sunday. Database tests 98/98 tonight, CI and Vercel green,
+  the "Database migrations" run after the merge succeeded, production deploy green.
+- Checks: social queue tests, database tests.
 - Next: Wed 9 Dec re-check Roundup #6; Thu 10 Dec follow-ups for the six round-5 organizers.
 - Owner: Sing Circle answer (`replies.md` §P) if not done; the five Impressum addresses into
   `restart.md` to unblock new first contacts.
