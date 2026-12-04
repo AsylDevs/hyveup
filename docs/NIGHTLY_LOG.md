@@ -20,6 +20,29 @@ the owner needs to do.
 - Owner: optional, addresses for Neuraum, Harry Klein, Substanz, Vereinsheim, Bake This, Medium
   Rare, Glockenbachwerkstatt, Köşk (Impressum, 1 minute each) into `restart.md`.
 
+## 2026-12-04 (nightly product run, started late at 21:46, Friday)
+
+- Chose: the open safety item of "events for organizers without an account": the team's organizer
+  events belonged to whoever entered them, so "Konto löschen" on that team member's account would
+  have deleted Sing Circle's evening and its photos for everybody. Small, and it protects the
+  first real organizer data before it goes on the map next week. Step 2c (hand-over to an
+  organizer's own account) matters less since the permission-first decision (organizers don't
+  need an account).
+- What changed: when a team member deletes the account, the events for organizers without an
+  account go to the longest-standing other team member, with photos and deal; the app leaves those
+  photos in place while emptying the member's folders. If nobody else on the team could take them
+  over, the app says so ("Du bist das einzige Teammitglied …") before anything is removed. Own
+  events, likes and vouchers go as before. Mock does the same (the other demo team login takes
+  over). Migration `20261204220000_team_events_outlive_member`.
+- Decided myself (overrule if you like): automatic hand-over to the longest-standing member, no
+  screen to pick who.
+- Checks: typecheck, lint, 374 unit tests (3 new: mock hand-over, photos kept, refusal before any
+  file is removed), 99 database tests (1 new: hand-over with photo and deal, refusal for the last
+  member, helpers closed), 18 social tests, web export, smoke 23/23. Live check lists
+  `prepare_account_deletion` and the helpers.
+- Next: step 2c, or whatever the growth run needs for Sing Circle's onboarding.
+- Owner: nothing. Live with the next merge of "Nightly work".
+
 ## 2026-12-04 (growth run, 04:17, Friday)
 
 - Chose: the Friday re-check of post 13 "Winter in München mit nur 10 €?", the one dated item

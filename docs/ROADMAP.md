@@ -268,9 +268,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
         (`admin_set_organizer_logo()`, three storage policies for the team folder,
         `admin_team_organizers()` returns `logo_url`), database test extended, 1 unit test plus
         mock checks, smoke flow uploads Sing Circle's logo.
-  - [ ] Later: the team's organizer events still belong to the team member who entered them, so
-        "Konto löschen" on that member's account would delete them (and their photos). Before a
-        team member leaves: move `created_by` to another member (a small admin function).
+  - [x] Team events outlive the member who entered them (2026-12-04, evening): "Konto löschen" on
+        a team member's account hands the events for organizers without an account (with photos
+        and deal) to the longest-standing other team member instead of deleting them; the app
+        leaves their photos in place while it empties the member's folders. When nobody else on
+        the team could take them over, "Konto löschen" says so (German message) before anything
+        is removed. The member's own events go as before. Migration
+        `20261204220000_team_events_outlive_member` (`prepare_account_deletion()`,
+        `delete_my_account()` replaced, two internal helpers), 1 database test, 3 unit tests,
+        live check lists the new functions. Decided myself (overrule if you like): automatic
+        hand-over to the longest-standing member, no extra screen to pick who.
   - [ ] Step 2c: hand an organizer over to its own company account once it signs up (same
         e-mail).
 

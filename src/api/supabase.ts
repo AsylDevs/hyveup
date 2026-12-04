@@ -26,7 +26,7 @@ import {
   type ProfileRow,
 } from '@/api/supabase-map';
 import { ApiError, type Backend, type DealClaim, type FunnelStep, type EventQuery, type EventStats, type NewEventInput, type NewFeedMedia, type NewPhoto, type Profile } from '@/api/types';
-import { ADMIN_ONLY, eventOrganizerId, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN } from '@/lib/admin';
+import { ADMIN_ONLY, eventOrganizerId, LAST_TEAM_MEMBER, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN } from '@/lib/admin';
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { readFileBytes } from '@/lib/readFile';
@@ -452,15 +452,23 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
 
       async deleteAccount() {
         const user = await requireUser();
+        // The photos of events entered for organizers without an account stay: those events go to
+        // another team member. Refused here, before any file is touched, when nobody could take
+        // them over.
+        const kept = await supabase.rpc('prepare_account_deletion');
+        if ((kept.error as { code?: string } | null)?.code === '55000') throw new ApiError(LAST_TEAM_MEMBER, 'not_allowed');
+        const keep = new Set(uploadedPaths(((unwrap(kept) ?? []) as (string | { url: string })[]).map((u) => (typeof u === 'string' ? u : u.url))));
         // Files first: the database may not delete storage objects, and once the account is gone
         // nobody could remove them any more. A failure here stops before anything else is lost.
         for (const bucket of UPLOAD_BUCKETS) {
-          const files = await filesIn(bucket, user.id);
+          const files = (await filesIn(bucket, user.id)).filter((f) => bucket !== 'event-media' || !keep.has(f));
           for (let i = 0; i < files.length; i += PAGE) {
             unwrap(await supabase.storage.from(bucket).remove(files.slice(i, i + PAGE)));
           }
         }
-        unwrap(await supabase.rpc('delete_my_account'));
+        const deleted = await supabase.rpc('delete_my_account');
+        if ((deleted.error as { code?: string } | null)?.code === '55000') throw new ApiError(LAST_TEAM_MEMBER, 'not_allowed');
+        unwrap(deleted);
         // The session no longer exists on the server; just forget it on the device.
         await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
       },

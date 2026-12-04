@@ -57,6 +57,10 @@ FUNCTIONS = {
     'claim_voucher': {'p_event_id': PARTY_ID},
     'report_content': {'p_target_type': 'event', 'p_target_id': PARTY_ID, 'p_reason': 'live-check'},
     'delete_my_account': {},
+    'prepare_account_deletion': {},
+    # Internal helpers of the two above: not callable from the app at all.
+    'team_successor': {'p_user': '00000000-0000-0000-0000-000000000000'},
+    'has_team_organizer_events': {'p_user': '00000000-0000-0000-0000-000000000000'},
     'waitlist_request': {'p_email': 'x', 'p_role': 'x', 'p_organization': 'x', 'p_consent_version': 'x'},
     'claim_report_notifications': {},
     'release_report_notifications': {'p_ids': []},
