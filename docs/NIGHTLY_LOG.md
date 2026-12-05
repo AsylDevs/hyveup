@@ -3,6 +3,34 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-05 (nightly product run, 01:57, Saturday)
+
+- Chose: step 2c of "events for organizers without an account", the last open step and a
+  Saturday-sized item. With the permission-first outreach the team now posts for organizers
+  without an account; the first ones that later sign up as a company (the one-pager and every
+  mail point to /veranstalter) would have found an empty profile next to the team's one with all
+  their events, and the team would have had to delete and re-enter everything.
+- What changed: Verwaltung → Veranstalter now shows on an organizer's card when a company account
+  has signed up with its e-mail address ("Hat jetzt ein eigenes Unternehmenskonto: …"). "An Konto
+  übergeben" (or, without a match, "An ein Unternehmenskonto übergeben" with an e-mail to type)
+  asks once more and hands it over: same profile and links, verified, the company's own name and
+  details; its events, photos, deals and vouchers become the company's, and what the company had
+  posted before moves under the same profile. The card then leaves Veranstalter and the company
+  appears under Unternehmen. Migration `20261205010000_team_organizer_handover`.
+- Decided myself (overrule if you like): the team decides each hand-over (nothing moves by itself
+  at sign-up); the company's own name wins; it can't be undone in the app.
+- Fixed on the way (would have bitten after a hand-over): a team member's "Konto löschen" would
+  have deleted the photos of events that now belong to a company, and the company couldn't copy
+  an event whose photos the team uploaded.
+- Checks: typecheck, lint, 377 unit tests (2 new: mock and Supabase hand-over), 100 database tests
+  (1 new: match only for confirmed company accounts, only the team, only team organizers; events,
+  report, block, logo and details move; the company edits and copies, the team can't any more; the
+  member keeps the photo files), 18 social tests, web export, smoke 23/23 (Sing Circle signs up
+  through /veranstalter, the second team login hands it over, the company edits its event).
+- Next: with this the "we post for you" feature is complete. Next product candidates: native crash
+  reporting with the store builds, or the search field once the design question is answered.
+- Owner: nothing. Live with the next merge of "Nightly work".
+
 ## 2026-12-04 (growth run, evening, Friday)
 
 - Chose: outreach day 2. Supply is the Phase 1 bottleneck (checkpoint Sun 20 Dec: 12 organizers

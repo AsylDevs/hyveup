@@ -20,7 +20,7 @@ import {
 import { eventImages, events as seedEvents, organizers as seedOrganizers, withoutDealCode, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
 import { applyFilters } from '@/lib/filters';
 import { slug } from '@/lib/format';
-import { ADMIN_ONLY, eventOrganizerId, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN } from '@/lib/admin';
+import { ADMIN_ONLY, eventOrganizerId, NO_COMPANY_ACCOUNT, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN } from '@/lib/admin';
 import { FUNNEL_ORDER } from '@/lib/funnel';
 import { berlinDay, berlinWeek, inWeek } from '@/lib/partners';
 import { REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
@@ -840,9 +840,16 @@ export function createMockBackend(): Backend {
       async teamOrganizers() {
         const data = await requireAdmin();
         const today = berlinDay(Date.now());
+        const companies = Object.values(data.accounts).filter((a) => a.type === 'company' && a.organizerId);
         return data.teamOrganizers.map(({ createdAt, ...o }) => {
           const own = data.events.filter((e) => e.organizer.id === o.id);
+          // Mock accounts only exist once their code was entered, so they count as confirmed.
+          const match = o.email ? companies.find((a) => normalizeEmail(a.email) === o.email) : undefined;
+          const matchOrganizer = match && data.organizers.find((c) => c.id === match.organizerId);
           return {
+            ...(match && matchOrganizer
+              ? { account: { organizerId: matchOrganizer.id, name: matchOrganizer.name, email: normalizeEmail(match.email) } }
+              : {}),
             organizerId: o.id,
             name: o.name,
             email: o.email,
@@ -909,6 +916,53 @@ export function createMockBackend(): Backend {
         const value = photo ? `data:image/jpeg;base64,${photo.data}` : null;
         await save({ ...data, logos: { ...data.logos, [organizerId]: value } });
         return value;
+      },
+
+      async handOverOrganizer(organizerId, email) {
+        const data = await requireAdmin();
+        const team = data.teamOrganizers.find((o) => o.id === organizerId);
+        if (!team) throw new ApiError(ADMIN_ONLY, 'not_allowed');
+        const address = normalizeEmail(email);
+        const account = data.accounts[address];
+        const own = account?.type === 'company' ? data.organizers.find((o) => o.id === account.organizerId) : undefined;
+        if (!account || !own || MOCK_ADMIN_EMAILS.includes(address)) throw new ApiError(NO_COMPANY_ACCOUNT, 'not_allowed');
+        // Like the database: the team organizer keeps its id and becomes the company's, verified,
+        // with the company's own details where it has them.
+        const merged: Organizer = {
+          id: team.id,
+          name: own.name.trim() || team.name,
+          ...((own.email ?? team.email) ? { email: own.email ?? team.email } : {}),
+          ...((own.phone ?? team.phone) ? { phone: own.phone ?? team.phone } : {}),
+          ...((own.address ?? team.address) ? { address: own.address ?? team.address } : {}),
+          verified: true,
+        };
+        const logos = { ...data.logos };
+        if (logos[own.id]) logos[team.id] = logos[own.id];
+        delete logos[own.id];
+        const { [own.id]: _status, ...verification } = data.verification;
+        const company: Profile = { ...account, organizerId: team.id, orgName: merged.name };
+        const moved = (id: string) => (id === own.id ? team.id : id);
+        await save({
+          ...data,
+          accounts: { ...data.accounts, [address]: company },
+          session: data.session?.id === company.id ? company : data.session,
+          organizers: data.organizers.map((o) => (o.id === own.id ? merged : o)),
+          teamOrganizers: data.teamOrganizers.filter((o) => o.id !== team.id),
+          logos,
+          verification: { ...verification, [team.id]: 'verified' },
+          // Events keep a copy of their organizer; the team's ones become the company's own.
+          events: data.events.map((e) =>
+            e.organizer.id === team.id
+              ? { ...e, organizer: { ...merged, ...(e.organizer.logo ? { logo: e.organizer.logo } : {}) }, createdBy: company.id }
+              : e.organizer.id === own.id
+                ? { ...e, organizer: { ...merged, ...(e.organizer.logo ? { logo: e.organizer.logo } : {}) } }
+                : e,
+          ),
+          reports: data.reports.map((r) => (r.target === 'organizer' && r.id === own.id ? { ...r, id: team.id } : r)),
+          hidden: Object.fromEntries(
+            Object.entries(data.hidden).map(([who, list]) => [who, { ...list, organizers: [...new Set(list.organizers.map(moved))] }]),
+          ),
+        });
       },
 
       async welcome(organizerId) {

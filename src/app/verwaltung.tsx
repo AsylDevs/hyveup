@@ -163,7 +163,8 @@ export default function VerwaltungScreen() {
             <Text style={styles.hint}>
               Veranstalter ohne eigenes Konto, die uns erlaubt haben, ihre Events zu posten (das Angebot: 3 Jahre kostenlos). Wir tragen
               die Events aus ihrer Website oder ihrem Instagram ein; sie erscheinen unter dem Namen des Veranstalters mit Haken. Angaben, Logo
-              und Events eines Veranstalters ändert jeder im Team (das Logo: Kreis antippen, am besten ein quadratisches Bild).
+              und Events eines Veranstalters ändert jeder im Team (das Logo: Kreis antippen, am besten ein quadratisches Bild). Registriert sich ein
+              Veranstalter später als Unternehmen, übergeben wir ihm Profil und Events („An Konto übergeben“).
             </Text>
             <NewOrganizer onCreated={(id) => router.push({ pathname: '/verwaltung-event/[id]', params: { id } })} />
             <State loaded={teamOrganizers} title="Veranstalter konnten nicht geladen werden." onRetry={reload} empty="Noch keine Veranstalter ohne Konto.">
@@ -580,11 +581,89 @@ function TeamOrganizerCard({ organizer: o, onChanged }: { organizer: AdminTeamOr
         Angelegt am {berlinDateTime(o.createdAt)} Uhr · {o.events === 1 ? '1 Event' : `${o.events} Events`}
         {o.events ? `, ${o.upcomingEvents} kommend` : ''}
       </Text>
+      {o.account ? (
+        <View style={styles.notice}>
+          <Text style={styles.line}>
+            Hat jetzt ein eigenes Unternehmenskonto: {o.account.name} ({o.account.email}). Übergib den Veranstalter, damit er seine
+            Events selbst verwaltet.
+          </Text>
+        </View>
+      ) : null}
       <View style={styles.actions}>
         <Button compact title="Event eintragen" onPress={() => router.push({ pathname: '/verwaltung-event/[id]', params: { id: o.organizerId } })} />
         <Button compact variant="outline" title="Angaben ändern" onPress={() => setEditing(true)} />
       </View>
+      <HandOver organizer={o} onDone={onChanged} />
       <Link label="Profil ansehen" onPress={() => router.push({ pathname: '/organizer/[id]', params: { id: o.organizerId } })} />
+    </View>
+  );
+}
+
+/**
+ * "An Konto übergeben": hands the organizer over to its own company account (the one with its
+ * e-mail address, or another address the team types), after one more question.
+ */
+function HandOver({ organizer: o, onDone }: { organizer: AdminTeamOrganizer; onDone: () => void }) {
+  const [showing, setShowing] = useState(false);
+  const [email, setEmail] = useState(o.account?.email ?? o.email ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const address = email.trim().toLowerCase();
+  const submit = () => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      setError('Bitte gib die E-Mail-Adresse des Unternehmenskontos ein.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    api.admin.handOverOrganizer(o.organizerId, address).then(
+      () => {
+        setBusy(false);
+        setShowing(false);
+        // Pencil, names and checks on the map and lists follow the new owner.
+        void useApp.getState().refreshEvents();
+        onDone();
+      },
+      (e: unknown) => {
+        setBusy(false);
+        setError(messageOf(e));
+      },
+    );
+  };
+  if (!showing) {
+    return o.account ? (
+      <View style={styles.actions}>
+        <Button compact title="An Konto übergeben" onPress={() => setShowing(true)} />
+      </View>
+    ) : (
+      <Link label="An ein Unternehmenskonto übergeben" onPress={() => setShowing(true)} />
+    );
+  }
+  return (
+    <View style={styles.confirmBox}>
+      <TextField
+        label="E-Mail des Unternehmenskontos"
+        placeholder="hello@beispiel.de"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        maxLength={254}
+      />
+      <Text style={styles.line}>
+        „{o.name}“ wirklich übergeben? Profil, Logo und alle Events gehören dann dem Unternehmen, mit Haken. Das Team kann die Events
+        danach nicht mehr ändern. Das lässt sich hier nicht rückgängig machen.
+      </Text>
+      {error ? (
+        <Text style={styles.error} accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : null}
+      <View style={styles.actions}>
+        <Button compact title="Übergeben" loading={busy} onPress={submit} />
+        <Button compact variant="outline" title="Abbrechen" disabled={busy} onPress={() => setShowing(false)} />
+      </View>
     </View>
   );
 }
@@ -734,6 +813,7 @@ const styles = StyleSheet.create({
   titleLink: { color: colors.primary, textDecorationLine: 'underline' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
   confirmBox: { gap: 4, flexBasis: '100%' },
+  notice: { backgroundColor: colors.primarySoft, borderRadius: radius.sm, padding: 12, marginTop: 4 },
   welcome: { gap: 6, marginTop: 8, alignItems: 'flex-start' },
   deleteButton: { backgroundColor: '#D92D20' },
   pill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },

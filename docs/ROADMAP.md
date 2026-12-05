@@ -233,8 +233,8 @@ The app must keep working on mock data until the owner connects a Supabase proje
       Smoke test opens the link in a fresh page and signs up through it. No new screen, no
       migration. Next (growth run): use the link in the organizer mails and the one-pager.
 
-- [ ] Events for organizers without an account ("we post your events for you", the offer since
-      20 Nov), in steps:
+- [x] Events for organizers without an account ("we post your events for you", the offer since
+      20 Nov), in steps (all done 2026-12-05):
   - [x] Step 1 (2026-12-01): Verwaltung → "Veranstalter": the team adds an organizer without an
         account (name, optional e-mail and address; verified, since the team has its okay in
         writing) and enters its events with the Erstelle form ("Event eintragen",
@@ -278,8 +278,27 @@ The app must keep working on mock data until the owner connects a Supabase proje
         `delete_my_account()` replaced, two internal helpers), 1 database test, 3 unit tests,
         live check lists the new functions. Decided myself (overrule if you like): automatic
         hand-over to the longest-standing member, no extra screen to pick who.
-  - [ ] Step 2c: hand an organizer over to its own company account once it signs up (same
-        e-mail).
+  - [x] Step 2c (2026-12-05): hand an organizer over to its own company account once it signs
+        up. Verwaltung → Veranstalter shows "Hat jetzt ein eigenes Unternehmenskonto: <Name>
+        (<E-Mail>)" on the card when a company confirmed its sign-up with the organizer's e-mail,
+        and "An Konto übergeben" (without a match: "An ein Unternehmenskonto übergeben" with the
+        e-mail to type) asks once more, then hands it over: the organizer keeps its id (shared
+        links, reports, blocks) and becomes the company's, verified, with the company's own name,
+        contact details and logo where it has them (else the team's); the company's events, reports
+        and blocks from its sign-up organizer move along and that empty organizer goes; the team's
+        events for it become the company's own (photos, deal, vouchers), so the company changes,
+        copies and deletes them and the team no longer can. The company may read the photos the
+        team uploaded (needed to copy them), and a team member's "Konto löschen" keeps files that
+        now belong to someone else's event. Migration `20261205010000_team_organizer_handover`
+        (`admin_hand_over_organizer()`, `admin_team_organizers()` names the matching account, one
+        storage policy, `prepare_account_deletion()` replaced, internal helper
+        `company_account_by_email()`), 1 database test, 2 unit tests, smoke flow (Sing Circle signs
+        up through /veranstalter, a team member hands it over, the company edits the event), live
+        check lists the new functions. Decided myself (overrule if you like): the team decides
+        (nothing happens automatically at sign-up, so a typo in an e-mail never moves events), the
+        company's own name wins, the hand-over can't be undone in the app. Left as is: photos the
+        team uploaded stay in its folders, so when the company later replaces or deletes them the
+        old file stays behind in storage (harmless, a few hundred kB each).
 
 ## 6. Discovery
 
@@ -1265,6 +1284,9 @@ posted or sent to third parties by the nightly runs.
       Added 2026-11-27 (product run): "In Kalender eintragen" on the event page, a purple
       underlined link with a calendar-plus icon under the date, place and time (the Website
       link's style); hidden once the event is over.
+      Added 2026-12-05: the hand-over on a Veranstalter card in Verwaltung, a soft-purple box
+      ("Hat jetzt ein eigenes Unternehmenskonto …"), a purple "An Konto übergeben" button and the
+      usual inline confirmation with the e-mail field.
       Added 2026-11-28: "Verwaltung" (team only), built from the Profil list, chips and outline
       buttons: white cards with a 1 pt grey border, a status pill (soft purple "Wartet"/"Offen",
       purple "Verifiziert"/"Entfernt", grey "Abgelehnt"/"Bleibt online"), purple underlined links.

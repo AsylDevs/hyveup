@@ -884,6 +884,59 @@ async def flow_team_organizer(pg, base):
     data = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend'))")
     changed = next(e for e in data['events'] if e['id'] == event['id'])
     assert changed['title'] == 'Sing Circle Weihnachtsabend' and changed['createdBy'] == event['createdBy'], changed
+    # Sing Circle signs up as a company with the same address; the team hands the organizer over.
+    await pg.goto(base + '/profil')
+    await click_text(pg, 'Logout')
+    await expect_path(pg, '/login')
+    await pg.goto(base + '/veranstalter')
+    await expect_path(pg, '/register/contact', 15000)
+    await fill(pg, 'Name der Veranstaltungsorganisation', 'Sing Circle e.V.')
+    await fill(pg, 'Telefonnummer', '089 765432')
+    await fill(pg, 'Adresse', 'Leopoldstraße 50, 80802 München')
+    await click_text(pg, 'Weiter')
+    await fill(pg, 'E-Mail', 'hello@singcircle.de')
+    await fill(pg, 'Passwort', 'supersecret')
+    await fill(pg, 'Passwort wiederholen', 'supersecret')
+    await click_text(pg, 'Weiter')
+    await pg.get_by_label('Bestätigungscode eingeben').click()
+    await pg.keyboard.type('123456')
+    await click_text(pg, 'Bestätigen')
+    await expect_text(pg, 'Vielen Dank für Ihre Registrierung!')
+    await click_text(pg, 'Alles klar!')
+    await click_text(pg, 'Los geht’s!')
+    await expect_path(pg, '/karte')
+    await pg.goto(base + '/profil')
+    await click_text(pg, 'Logout')
+    await expect_path(pg, '/login')
+    await login(pg, base, 'team2@hyveup.de')
+    await pg.goto(base + '/verwaltung')
+    await pg.get_by_role('button', name='Veranstalter', exact=True).click()
+    await expect_text(pg, 'Hat jetzt ein eigenes Unternehmenskonto: Sing Circle e.V. (hello@singcircle.de)', 15000)
+    card = pg.locator('[data-testid^="team-organizer-"] >> visible=true').first
+    await card.get_by_text('An Konto übergeben', exact=True).click()
+    await expect_text(pg, '„Sing Circle München“ wirklich übergeben?')
+    await axe_check(pg, 'Verwaltung, Veranstalter übergeben')
+    await shot(pg, 'admin-team-organizer-handover')
+    await card.get_by_text('Übergeben', exact=True).click()
+    await expect_text(pg, 'Noch keine Veranstalter ohne Konto.', 15000)
+    data = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend'))")
+    handed = next(e for e in data['events'] if e['id'] == event['id'])
+    company = data['accounts']['hello@singcircle.de']
+    assert handed['createdBy'] == company['id'] and company['organizerId'] == event['organizer']['id'], (handed, company)
+    assert handed['organizer']['name'] == 'Sing Circle e.V.', handed['organizer']
+    # The team no longer gets the pencil; the company does, and finds the event on its Profil.
+    await pg.goto(base + '/event/' + event['id'])
+    await expect_text(pg, 'Sing Circle Weihnachtsabend', 15000)
+    assert await pg.get_by_label('Event bearbeiten').count() == 0, 'team still has the pencil after the hand-over'
+    await pg.goto(base + '/profil')
+    await click_text(pg, 'Logout')
+    await expect_path(pg, '/login')
+    await login(pg, base, 'hello@singcircle.de')
+    await pg.goto(base + '/profil')
+    await expect_text(pg, 'Sing Circle Weihnachtsabend', 15000)
+    await pg.goto(base + '/event/' + event['id'])
+    await expect_text(pg, 'Sing Circle Weihnachtsabend', 15000)
+    assert await pg.get_by_label('Event bearbeiten').count() > 0, 'no pencil for the company after the hand-over'
 
 
 async def flow_password_reset(pg, base):
