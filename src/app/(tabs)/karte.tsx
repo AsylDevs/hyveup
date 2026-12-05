@@ -63,7 +63,7 @@ export default function KarteScreen() {
 
   const search = (
     <SearchBar
-      value={filters.city || 'München'}
+      value={filters.query ? `„${filters.query}“` : filters.city || 'München'}
       onPress={() => setFilterOpen(true)}
       trailingIcon={mode === 'map' ? Menu : MapPinOnMap}
       trailingLabel={mode === 'map' ? 'Listenansicht' : 'Kartenansicht'}

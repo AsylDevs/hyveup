@@ -315,8 +315,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
         instead); from zoom 17 nothing merges. The bubble gets the white ring when it holds the
         selected event. Pure JS (`src/lib/cluster.ts`, 7 unit tests), no new native library, so
         no new development build. On the demo map two Schwabing events now show as "2".
-  - [ ] Text search on the server, once there is a search field (the search bar opens the
-        filter sheet today; a text field needs a design decision, see "Needs the owner").
+  - [x] Text search (2026-12-05, step 1 of 2): the filter sheet (opened from the search pill)
+        has a "Suche" field on top ("Event, Ort oder Veranstalter"). Every word must appear in the
+        event's title, tagline, place, district, address, organizer or category; case, accents
+        and "ß" don't matter ("cafe" finds "Café"). It combines with the other filters, the pill
+        shows the words („olympiapark“), no results get the usual "Keine Events für diese
+        Filter." with "Filter zurücksetzen", and a search is not kept after a restart. Runs on the
+        device over the loaded events (map, list, Entdecke), so no migration. `src/lib/filters.ts`
+        (3 unit tests), smoke flow. Decided myself (overrule if you like): the field's place in
+        the filter sheet rather than typing into the pill itself (design check list).
+  - [ ] Step 2, once there are several hundred events: the same search on the server
+        (`events_in_view` / `event_cards`).
 - [x] Events that are over leave the lists, and the demo never looks old (2026-11-03). Steps:
   - [x] On the device (2026-11-01): the sample events (January 2025 in the design) move together
         so the earliest is today (gaps kept: today, tomorrow, the day after), so the demo on
@@ -1288,6 +1297,8 @@ posted or sent to third parties by the nightly runs.
       Added 2026-11-27 (product run): "In Kalender eintragen" on the event page, a purple
       underlined link with a calendar-plus icon under the date, place and time (the Website
       link's style); hidden once the event is over.
+      Added 2026-12-05 (second run): a "Suche" field at the top of the filter sheet, same style
+      as the Locations field with a search icon; the pill shows the search in „…“.
       Added 2026-12-05: the hand-over on a Veranstalter card in Verwaltung, a soft-purple box
       ("Hat jetzt ein eigenes Unternehmenskonto …"), a purple "An Konto übergeben" button and the
       usual inline confirmation with the e-mail field.

@@ -523,6 +523,30 @@ async def flow_empty_filters(pg, base):
     await expect_text(pg, 'Heute')
     await pg.get_by_label('Kartenansicht').click()
     await expect_text(pg, 'The Party')
+    # Text search: the pill shows the words; a search without results offers the reset too.
+    await click_top(pg, '[aria-label="Suche: München"]')
+    await expect_text(pg, 'Categories')
+    await pg.wait_for_timeout(600)
+    await click_top(pg, 'input[placeholder="Event, Ort oder Veranstalter"]')
+    await pg.keyboard.type('olympiapark')
+    await pg.keyboard.press('Enter')
+    await expect_text(pg, 'The Concert')
+    await pg.wait_for_selector('[aria-label="Suche: „olympiapark“"] >> visible=true', timeout=8000)
+    await pg.get_by_label('Listenansicht').click()
+    await expect_text(pg, 'The Concert')
+    assert await pg.locator('text=The Party >> visible=true').count() == 0, 'search kept The Party'
+    await shot(pg, 'list-search')
+    await click_top(pg, '[aria-label="Suche: „olympiapark“"]')
+    await pg.wait_for_timeout(600)
+    await click_top(pg, 'input[placeholder="Event, Ort oder Veranstalter"]')
+    await pg.keyboard.press('Control+A')
+    await pg.keyboard.type('gibt es nicht')
+    await click_top(pg, 'div', 'Apply')
+    await expect_text(pg, 'Keine Events für diese Filter.')
+    await pg.wait_for_timeout(600)  # the sheet slides out
+    await shot(pg, 'list-search-empty')
+    await click_top(pg, 'div', 'Filter zurücksetzen')
+    await expect_text(pg, 'The Party')
 
 
 async def flow_report(pg, base):

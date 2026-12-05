@@ -369,7 +369,8 @@ export const useApp = create<AppState>()(
         hasOnboarded,
         guest,
         profile,
-        filters,
+        // A search is for now: after a restart the map shows everything again.
+        filters: { ...filters, query: '' },
         liked,
         claims,
         hidden,

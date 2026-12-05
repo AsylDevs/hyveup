@@ -3,6 +3,24 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-05 (product run restarted by the owner, ~10:50, Saturday)
+
+- Chose: text search, on the owner's "start again" (the hand-over was already done). Real
+  organizer events are starting to arrive, and the search pill looked like a search but only
+  opened the filters; "find Rote Sonne / Olympiapark / Jazz" is the first thing a guest tries.
+  Contained (no migration), so it fits before the weekly limit resets at 12:00.
+- What changed: "Suche" field at the top of the filter sheet; every typed word must match the
+  title, tagline, place, district, address, organizer or category (case, accents and ß ignored);
+  combines with category, date and price; the pill shows the words; not kept after a restart.
+  Works on the map, the list and Entdecke, on mock and live data.
+- Decided myself (overrule if you like): the field in the filter sheet instead of typing into the
+  pill; search on the device (server search later, once there are hundreds of events).
+- Checks: typecheck, lint, 381 unit tests (3 new), 100 database tests, 18 social tests, web export,
+  smoke 23/23 (search "olympiapark", list shows only The Concert, a search without results resets).
+- Report: none sent for this run (the Saturday report went out twice already); it goes into
+  Sunday's growth report.
+- Owner: nothing. Live with the next merge of "Nightly work".
+
 ## 2026-12-05 (second firing of the product run, 10:45, Saturday)
 
 - Chose: no new code. Tonight's Saturday item was already finished and pushed by the 01:57 run
