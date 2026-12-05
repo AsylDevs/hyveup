@@ -108,6 +108,8 @@ export function mailto(to: string, subject: string, body: string) {
 
 export const ORGANIZER_EXISTS = 'Diesen Veranstalter gibt es schon. Trag das Event unter dem bestehenden ein.';
 export const ORGANIZER_NAME_TAKEN = 'Einen Veranstalter mit diesem Namen gibt es schon.';
+export const NO_COMPANY_ACCOUNT =
+  'Mit dieser E-Mail-Adresse gibt es kein bestätigtes Unternehmenskonto. Der Veranstalter muss sich zuerst als Unternehmen registrieren.';
 
 /**
  * "Veranstalter anlegen" (organizers without an account, whose events the team enters): the

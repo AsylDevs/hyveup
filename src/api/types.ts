@@ -331,6 +331,11 @@ export type AdminTeamOrganizer = {
   createdAt: string;
   events: number;
   upcomingEvents: number;
+  /**
+   * A company account that signed up with this organizer's e-mail address (confirmed): time to
+   * hand the organizer over to it (`AdminApi.handOverOrganizer`).
+   */
+  account?: { organizerId: string; name: string; email: string };
 };
 
 export type NewTeamOrganizer = { name: string; email?: string; phone?: string; address?: string };
@@ -426,6 +431,13 @@ export interface AdminApi {
    * events and profile show it at once. Returns the new logo like `AdminTeamOrganizer.logo`.
    */
   setOrganizerLogo(organizerId: string, photo: NewPhoto | null): Promise<string | null>;
+  /**
+   * Hands such an organizer over to the company account with this (confirmed) login e-mail: the
+   * organizer keeps its id and becomes the company's (verified), the company's events move under
+   * it, and the events the team entered become the company's own; the team can no longer change
+   * them. Refused (German message) when there is no such company account.
+   */
+  handOverOrganizer(organizerId: string, email: string): Promise<void>;
 }
 
 export type Backend = {

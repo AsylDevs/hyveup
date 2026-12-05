@@ -337,6 +337,10 @@ export type AdminTeamOrganizerRow = {
   created_at: string | Date;
   events: number | string;
   upcoming_events: number | string;
+  /** A company account with the organizer's e-mail; missing before migration 20261205010000. */
+  account_organizer_id?: string | null;
+  account_name?: string | null;
+  account_email?: string | null;
 };
 
 export function adminTeamOrganizerFromRow(row: AdminTeamOrganizerRow, supabaseUrl: string): AdminTeamOrganizer {
@@ -350,6 +354,9 @@ export function adminTeamOrganizerFromRow(row: AdminTeamOrganizerRow, supabaseUr
     createdAt: new Date(row.created_at).toISOString(),
     events: Number(row.events ?? 0),
     upcomingEvents: Number(row.upcoming_events ?? 0),
+    ...(row.account_organizer_id
+      ? { account: { organizerId: row.account_organizer_id, name: row.account_name ?? '', email: row.account_email ?? '' } }
+      : {}),
   };
 }
 

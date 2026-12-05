@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createMockBackend } from '@/api/mock';
 import { createSupabaseBackend } from '@/api/supabase';
 import { ApiError, type AdminNumbers, type NewEventInput } from '@/api/types';
-import { ADMIN_ONLY, LAST_TEAM_MEMBER, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN, berlinDateTime, eventOrganizerId, teamOrganizerInput, mailto, numberRows, overdue, reasonLabel, reportAnswer } from '@/lib/admin';
+import { ADMIN_ONLY, LAST_TEAM_MEMBER, NO_COMPANY_ACCOUNT, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN, berlinDateTime, eventOrganizerId, teamOrganizerInput, mailto, numberRows, overdue, reasonLabel, reportAnswer } from '@/lib/admin';
 import { events } from '@/data/events';
 import { canEditEvent } from '@/lib/editing';
 
@@ -227,6 +227,68 @@ describe('organizers without an account', () => {
   });
 });
 
+describe('handing an organizer over to its own company account', () => {
+  it('works on the mock', async () => {
+    await AsyncStorage.clear();
+    const api = createMockBackend();
+    const { id: _id, organizer: _o, likes: _l, images: _i, feed: _f, popular: _p, eventOfTheDay: _e, createdBy: _c, ...fields } = events[0];
+    const input: NewEventInput = { ...fields, title: 'Sing Circle Abend', date: '2099-12-10', deal: { type: 'drink', title: 'Ein Getränk', description: '', code: 'SING', terms: '' } };
+    await api.auth.signIn('team@hyveup.de', 'secret');
+    const id = await api.admin.createOrganizer({ name: 'Sing Circle', email: 'hello@singcircle.de' });
+    await api.admin.setOrganizerLogo(id, { uri: 'x', data: 'AAAA' });
+    const evening = await api.events.create({ ...input, organizerId: id });
+    expect((await api.admin.teamOrganizers())[0].account).toBeUndefined();
+    await expect(api.admin.handOverOrganizer(id, 'hello@singcircle.de')).rejects.toThrow(NO_COMPANY_ACCOUNT);
+    await api.auth.signOut();
+
+    // Sing Circle signs up as a company with the same address and posts an event of its own.
+    await api.auth.signUp({ email: 'Hello@SingCircle.de', password: 'supersecret', type: 'company', orgName: 'Sing Circle München', phone: '089 1' });
+    const company = await api.auth.verifySignUp('hello@singcircle.de', '123456');
+    const ownEvent = await api.events.create({ ...input, title: 'Eigenes Konzert', deal: undefined });
+    expect(ownEvent.organizer.id).toBe(company.organizerId);
+    await expect(api.admin.handOverOrganizer(id, 'hello@singcircle.de')).rejects.toThrow(ADMIN_ONLY);
+    await api.auth.signOut();
+
+    await api.auth.signIn('emma@example.com', 'secret');
+    await api.hidden.set('organizer', company.organizerId!, true);
+    await api.auth.signOut();
+
+    await api.auth.signIn('team2@hyveup.de', 'secret');
+    const [listed] = await api.admin.teamOrganizers();
+    expect(listed.account).toEqual({ organizerId: company.organizerId, name: 'Sing Circle München', email: 'hello@singcircle.de' });
+    await expect(api.admin.handOverOrganizer(id, 'emma@example.com')).rejects.toThrow(NO_COMPANY_ACCOUNT);
+    await expect(api.admin.handOverOrganizer(events[0].organizer.id, 'hello@singcircle.de')).rejects.toThrow(ADMIN_ONLY);
+    await api.admin.handOverOrganizer(id, ' HELLO@singcircle.de ');
+    expect(await api.admin.teamOrganizers()).toEqual([]);
+    expect((await api.admin.companies()).find((c) => c.organizerId === id)).toMatchObject({ name: 'Sing Circle München', status: 'verified' });
+    expect((await api.admin.companies()).some((c) => c.organizerId === company.organizerId)).toBe(false);
+    // The team can no longer change the event and no longer sees the code.
+    const seen = await api.events.get(evening.id);
+    expect(seen?.organizer).toMatchObject({ id, name: 'Sing Circle München', verified: true });
+    expect(seen?.organizer.teamManaged).toBeFalsy();
+    expect(seen?.deal?.code).toBeUndefined();
+    await expect(api.events.update(evening.id, input)).rejects.toThrow('Nur wer das Event erstellt hat');
+    await expect(api.admin.handOverOrganizer(id, 'hello@singcircle.de')).rejects.toThrow(ADMIN_ONLY);
+    await api.auth.signOut();
+
+    // The company finds everything under its organizer and manages it.
+    const back = await api.auth.signIn('hello@singcircle.de', 'supersecret');
+    expect(back.organizerId).toBe(id);
+    expect((await api.events.list({ organizerId: id })).map((e) => e.id).sort()).toEqual([evening.id, ownEvent.id].sort());
+    expect((await api.events.get(ownEvent.id))?.organizer.id).toBe(id);
+    expect((await api.events.get(evening.id))?.deal?.code).toBe('SING');
+    expect((await api.organizers.get(id))?.logo).toEqual({ uri: 'data:image/jpeg;base64,AAAA' });
+    expect(canEditEvent(await api.events.get(evening.id), back)).toBe(true);
+    expect((await api.events.update(evening.id, { ...input, title: 'Weihnachtssingen' })).title).toBe('Weihnachtssingen');
+    await api.auth.signOut();
+
+    // Emma's block moved along.
+    await api.auth.signIn('emma@example.com', 'secret');
+    expect((await api.hidden.list()).organizers).toEqual([id]);
+  });
+
+});
+
 describe('Verwaltung on the mock', () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
@@ -424,6 +486,37 @@ describe('Verwaltung on Supabase', () => {
     expect(calls).toContainEqual(['admin_update_organizer', { p_organizer: 't1', p_name: 'Sing Circle', p_email: null, p_phone: null, p_address: 'LEGAL' }]);
     const taken = client({ admin_update_organizer: { data: null, error: { code: '23505', message: 'organizer exists' } } });
     await expect(taken.api.admin.updateOrganizer('t1', { name: 'Chorwerk' })).rejects.toThrow(ORGANIZER_NAME_TAKEN);
+  });
+
+  it('hands an organizer over to its company account', async () => {
+    const { api, calls } = client({
+      admin_team_organizers: {
+        data: [
+          {
+            organizer_id: 't1',
+            name: 'Sing Circle',
+            email: 'hello@singcircle.de',
+            phone: null,
+            address: null,
+            logo_url: null,
+            created_at: '2026-12-01T01:00:00Z',
+            events: 1,
+            upcoming_events: 1,
+            account_organizer_id: 'o9',
+            account_name: 'Sing Circle München',
+            account_email: 'hello@singcircle.de',
+          },
+        ],
+        error: null,
+      },
+    });
+    expect((await api.admin.teamOrganizers())[0].account).toEqual({ organizerId: 'o9', name: 'Sing Circle München', email: 'hello@singcircle.de' });
+    await api.admin.handOverOrganizer('t1', ' Hello@SingCircle.de ');
+    expect(calls).toContainEqual(['admin_hand_over_organizer', { p_organizer: 't1', p_email: 'hello@singcircle.de' }]);
+    const missing = client({ admin_hand_over_organizer: { data: null, error: { code: 'P0002', message: 'no company account' } } });
+    await expect(missing.api.admin.handOverOrganizer('t1', 'x@y.de')).rejects.toThrow(NO_COMPANY_ACCOUNT);
+    const refused = client({ admin_hand_over_organizer: { data: null, error: { code: '42501', message: 'not a team organizer' } } });
+    await expect(refused.api.admin.handOverOrganizer('n-club', 'x@y.de')).rejects.toThrow(ADMIN_ONLY);
   });
 
   it('sets the logo of an organizer without an account in the team folder', async () => {

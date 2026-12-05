@@ -1817,6 +1817,102 @@ describe('Verwaltung (admins)', () => {
     await as(admin, 'delete from public.events where id = $1', [evening]);
   });
 
+  it('hands a team organizer over to its own company account', async () => {
+    const [{ id: org }] = await call(admin, 'select public.admin_create_organizer($1, $2) as id', ['Übergabe Chor', 'chor@uebergabe.de']);
+    const logo = `team/${org}/logo.jpg`;
+    await as(admin, 'insert into storage.objects (bucket_id, name) values ($1, $2)', ['logos', logo]);
+    await call(admin, 'select public.admin_set_organizer_logo($1, $2)', [org, logo]);
+    const evening = await createEvent(admin, { title: 'Chorabend', organizer_id: org, starts_on: '2099-12-13' });
+    const cover = `${admin}/chor-cover.jpg`;
+    await as(admin, 'insert into storage.objects (bucket_id, name) values ($1, $2)', ['event-media', cover]);
+    await as(admin, 'insert into public.event_media (event_id, url, position) values ($1, $2, 0)', [evening, cover]);
+    await as(admin, `insert into public.deals (event_id, title, code) values ($1, 'Freigetränk', 'CHOR')`, [evening]);
+    const listed = async () => (await call(admin, 'select * from public.admin_team_organizers() where organizer_id = $1', [org]))[0];
+    assert.equal((await listed()).account_organizer_id, null);
+
+    // The organizer signs up as a company with the same address; nothing happens until it is confirmed.
+    const company = await signUp('Chor@Uebergabe.de', { account_type: 'company', org_name: 'Übergabe Chor e.V.', phone: '089 77' });
+    const [{ id: own }] = (await db.query('select id from public.organizers where owner_id = $1', [company])).rows;
+    assert.equal((await listed()).account_organizer_id, null);
+    const handOver = 'select public.admin_hand_over_organizer($1, $2) as id';
+    await fails(as(admin, handOver, [org, 'chor@uebergabe.de']), NO_DATA_FOUND);
+    await db.query('update auth.users set email_confirmed_at = now() where id = $1', [company]);
+    const match = await listed();
+    assert.equal(match.account_organizer_id, own);
+    // The owner e-mail about the new company names the team organizer it matches.
+    const mailed = await db.transaction(async (tx) => {
+      await tx.exec('set local role service_role');
+      return (await tx.query('select * from public.claim_company_notifications(100)')).rows;
+    });
+    assert.equal(mailed.find((c) => c.organizer_id === own)?.team_organizer_name, 'Übergabe Chor');
+    assert.ok(mailed.filter((c) => c.organizer_id !== own).every((c) => c.team_organizer_name === null));
+    assert.equal(match.account_name, 'Übergabe Chor e.V.');
+    assert.equal(match.account_email, 'chor@uebergabe.de');
+
+    // Before the hand-over, the company posted an event of its own, and someone blocked it.
+    const ownEvent = await createEvent(company, { title: 'Eigenes Konzert', organizer_id: own, starts_on: '2099-12-14' });
+    await as(mia, `insert into public.hidden_content (target_type, target_id) values ('organizer', $1)`, [own]);
+    await rows(mia, `select public.report_content('organizer', $1, 'other')`, [own]);
+    const [{ id: report }] = (await db.query(`select id from public.reports where target_type = 'organizer' and target_id = $1`, [own])).rows;
+
+    // Only the team, only team organizers, only confirmed company accounts.
+    for (const user of [null, mia, bar, company]) {
+      await fails(as(user, handOver, [org, 'chor@uebergabe.de']), PERMISSION_DENIED);
+    }
+    await fails(as(admin, handOver, [SEED.clubN, 'chor@uebergabe.de']), PERMISSION_DENIED);
+    await fails(as(admin, handOver, [barOrganizer, 'chor@uebergabe.de']), PERMISSION_DENIED);
+    await fails(as(admin, handOver, [org, 'mia-admin@example.com']), NO_DATA_FOUND);
+    await fails(as(admin, handOver, [org, 'nirgends@example.com']), NO_DATA_FOUND);
+
+    assert.deepEqual(await call(admin, handOver, [org, ' CHOR@uebergabe.de ']), [{ id: org }]);
+    const [after] = (await db.query('select * from public.organizers where id = $1', [org])).rows;
+    assert.equal(after.owner_id, company);
+    assert.equal(after.team_managed, false);
+    assert.equal(after.verification_status, 'verified');
+    assert.equal(after.name, 'Übergabe Chor e.V.');
+    assert.equal(after.email, 'chor@uebergabe.de');
+    assert.equal(after.phone, '089 77');
+    assert.equal(after.logo_url, logo);
+    // The sign-up organizer is gone; its event, report and block moved along.
+    assert.equal((await db.query('select count(*)::int as n from public.organizers where id = $1', [own])).rows[0].n, 0);
+    assert.equal((await cardOf(null, ownEvent)).organizer_id, org);
+    assert.equal((await db.query('select target_id from public.reports where id = $1', [report])).rows[0].target_id, org);
+    assert.deepEqual(
+      (await rows(mia, `select target_id from public.hidden_content where target_type = 'organizer'`)).map((r) => r.target_id),
+      [org],
+    );
+    // No longer in Veranstalter, now in Unternehmen.
+    assert.equal(await listed(), undefined);
+    assert.ok((await call(admin, 'select organizer_id from public.admin_companies()')).some((c) => c.organizer_id === org));
+    await fails(as(admin, handOver, [org, 'chor@uebergabe.de']), PERMISSION_DENIED);
+
+    // The company owns the team's event now: changes it, sees its code, copies its photo, deletes it.
+    const card = await cardOf(company, evening);
+    assert.equal(card.created_by, company);
+    assert.equal(card.organizer_team_managed, false);
+    assert.equal(card.organizer_name, 'Übergabe Chor e.V.');
+    assert.equal(card.deal.code, 'CHOR');
+    await as(company, 'update public.events set title = $2 where id = $1', [evening, 'Chorabend, neu']);
+    assert.equal((await cardOf(null, evening)).title, 'Chorabend, neu');
+    assert.equal((await rows(company, 'select name from storage.objects where name = $1', [cover])).length, 1);
+    assert.equal((await rows(mia, 'select name from storage.objects where name = $1', [cover])).length, 0);
+    // The team no longer can.
+    await as(admin, 'update public.events set title = $2 where id = $1', [evening, 'Weg']);
+    assert.equal((await cardOf(null, evening)).title, 'Chorabend, neu');
+    assert.equal((await cardOf(admin, evening)).deal.code, undefined);
+
+    // The team member who uploaded the photo keeps it when deleting the account.
+    const keep = (await rows(admin, 'select url from public.prepare_account_deletion() as url')).map((r) => r.url);
+    assert.ok(keep.includes(cover));
+
+    await as(company, 'delete from public.events where id = any($1)', [[evening, ownEvent]]);
+    assert.equal(await cardOf(null, evening), undefined);
+    for (const role of ['anon', 'authenticated']) {
+      const [{ ok }] = (await db.query(`select has_function_privilege($1, 'public.company_account_by_email(text)', 'execute') as ok`, [role])).rows;
+      assert.equal(ok, false, role);
+    }
+  });
+
   it('counts funnel steps once per visit, anonymously, without the team', async () => {
     const step = (user, name, visit, platform = 'web') =>
       as(user, 'select public.track_app_step($1, $2, $3)', [name, visit, platform]);

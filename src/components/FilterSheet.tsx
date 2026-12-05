@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { BottomSheet } from '@/components/BottomSheet';
 import { RangeSlider } from '@/components/RangeSlider';
-import { CalendarDays, MapPin } from '@/components/icons';
+import { CalendarDays, MapPin, Search } from '@/components/icons';
 import { Button, Chip, Label, TextField } from '@/components/ui';
 import { categories, formatDate, type CategoryId, type HyveEvent } from '@/data/events';
 import { PRICE_MAX, lowestPrice, type Filters } from '@/lib/filters';
@@ -47,9 +47,28 @@ function FilterContent({ onClose }: { onClose: () => void }) {
     setDraft({ ...draft, categories: has ? draft.categories.filter((c) => c !== id) : [...draft.categories, id] });
   };
 
+  const apply = () => {
+    setFilters({ ...draft, query: draft.query.trim() });
+    onClose();
+  };
+
   return (
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <Text style={styles.title}>Filter</Text>
+
+        <Label style={styles.label}>Suche</Label>
+        <TextField
+          value={draft.query}
+          onChangeText={(query) => setDraft({ ...draft, query })}
+          placeholder="Event, Ort oder Veranstalter"
+          accessibilityLabel="Suche nach Event, Ort oder Veranstalter"
+          autoCorrect={false}
+          returnKeyType="search"
+          maxLength={80}
+          onSubmitEditing={apply}
+          trailing={<Search size={18} color={colors.text} />}
+          style={{ fontSize: 13 }}
+        />
 
         <Label style={styles.label}>Locations</Label>
         <TextField
@@ -91,14 +110,7 @@ function FilterContent({ onClose }: { onClose: () => void }) {
         </View>
         <RangeSlider min={0} max={PRICE_MAX} value={draft.price} onChange={(price) => setDraft({ ...draft, price })} histogram={histogram} />
 
-        <Button
-          title="Apply"
-          style={{ marginTop: 24 }}
-          onPress={() => {
-            setFilters(draft);
-            onClose();
-          }}
-        />
+        <Button title="Apply" style={{ marginTop: 24 }} onPress={apply} />
     </ScrollView>
   );
 }

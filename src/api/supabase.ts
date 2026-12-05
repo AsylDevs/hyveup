@@ -26,7 +26,7 @@ import {
   type ProfileRow,
 } from '@/api/supabase-map';
 import { ApiError, type Backend, type DealClaim, type FunnelStep, type EventQuery, type EventStats, type NewEventInput, type NewFeedMedia, type NewPhoto, type Profile } from '@/api/types';
-import { ADMIN_ONLY, eventOrganizerId, LAST_TEAM_MEMBER, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN } from '@/lib/admin';
+import { ADMIN_ONLY, eventOrganizerId, LAST_TEAM_MEMBER, NO_COMPANY_ACCOUNT, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN } from '@/lib/admin';
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { readFileBytes } from '@/lib/readFile';
@@ -149,13 +149,14 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
   }
 
   /** Calls a team-only function; its refusals become German messages. */
+  const ADMIN_GONE = 'Das gibt es nicht mehr. Bitte lade die Liste neu.';
   async function adminRpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
     await requireUser();
     const { data, error } = await supabase.rpc(fn, args);
     if (!error) return data as T;
     const code = (error as { code?: string }).code;
     if (code === '42501') throw new ApiError(ADMIN_ONLY, 'not_allowed');
-    if (code === 'P0002') throw new ApiError('Das gibt es nicht mehr. Bitte lade die Liste neu.', 'not_allowed');
+    if (code === 'P0002') throw new ApiError(ADMIN_GONE, 'not_allowed');
     if (code === '23505') throw new ApiError(REOPEN_TAKEN, 'not_allowed');
     throw toApiError(error);
   }
@@ -871,6 +872,16 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         // Only files in the team folder; a leftover is not worth failing over.
         if (isUploadedPath(old) && old !== path && old.startsWith('team/')) await supabase.storage.from('logos').remove([old]).catch(() => undefined);
         return storageUrl(path, url, 'logos') ?? null;
+      },
+
+      async handOverOrganizer(organizerId, email) {
+        try {
+          await adminRpc<string>('admin_hand_over_organizer', { p_organizer: organizerId, p_email: email.trim().toLowerCase() });
+        } catch (e) {
+          // adminRpc reads P0002 as "gone"; here it means no confirmed company account has this address.
+          if (e instanceof ApiError && e.message === ADMIN_GONE) throw new ApiError(NO_COMPANY_ACCOUNT, 'not_allowed');
+          throw e;
+        }
       },
 
       async welcome(organizerId) {

@@ -61,6 +61,7 @@ FUNCTIONS = {
     # Internal helpers of the two above: not callable from the app at all.
     'team_successor': {'p_user': '00000000-0000-0000-0000-000000000000'},
     'has_team_organizer_events': {'p_user': '00000000-0000-0000-0000-000000000000'},
+    'company_account_by_email': {'p_email': 'live-check@hyveup.de'},
     'waitlist_request': {'p_email': 'x', 'p_role': 'x', 'p_organization': 'x', 'p_consent_version': 'x'},
     'claim_report_notifications': {},
     'release_report_notifications': {'p_ids': []},
@@ -89,6 +90,7 @@ FUNCTIONS = {
     'admin_create_organizer': {'p_name': 'live-check'},
     'admin_update_organizer': {'p_organizer': '00000000-0000-0000-0000-000000000000', 'p_name': 'live-check'},
     'admin_set_organizer_logo': {'p_organizer': '00000000-0000-0000-0000-000000000000', 'p_path': None},
+    'admin_hand_over_organizer': {'p_organizer': '00000000-0000-0000-0000-000000000000', 'p_email': 'live-check@hyveup.de'},
     'beta_weeks': {'p_weeks': 1},
     # Open to visitors, but an empty message is dropped before anything is saved.
     'report_client_error': {'p_message': ''},

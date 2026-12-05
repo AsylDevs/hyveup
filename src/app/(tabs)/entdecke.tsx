@@ -74,7 +74,7 @@ export default function EntdeckeScreen() {
         </View>
       ) : null}
       <View style={[styles.search, { top: insets.top + 12 }]} pointerEvents="box-none">
-        <SearchBar value={filters.city || 'München'} onPress={() => router.navigate('/karte')} />
+        <SearchBar value={filters.query ? `„${filters.query}“` : filters.city || 'München'} onPress={() => router.navigate('/karte')} />
       </View>
     </View>
   );

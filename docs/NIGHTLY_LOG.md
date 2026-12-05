@@ -3,6 +3,108 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-05 (product run, manual fire 10:46 by the owner, Saturday)
+
+- Chose: step 1 of native crash reporting. Every other open product item waits on the owner
+  (search field design, Apple account, OAuth, heart on the event page) or can't be tested from
+  the cloud (draggable map pin). The Play closed test runs on real phones now, and the iOS build
+  follows for TestFlight; until now a crash in native code or an out-of-memory end left no trace.
+- What changed: iOS/Android release builds keep a small note on the device (open on screen or
+  not, last screen, version). A start that finds the app was still "open on screen" sends one
+  anonymous fatal report through the existing reporter: "App unerwartet beendet (beim Start …)" or
+  "(im Vordergrund …)", with that screen, version and how long the session ran at least. Closing
+  from the app switcher, development reloads, the web and JS crashes already reported aren't
+  counted. No new library, no migration; reaches phones with the next build. Datenschutz
+  sections 5 and 10 say so (Stand 5. Dezember 2026).
+- Decided myself (overrule if you like): that device note counts as strictly necessary
+  (§ 25 Abs. 2 Nr. 2 TDDDG, like the login), so no consent; added to the lawyer's check list in
+  `marketing/legal/README.md`, and it can be switched off in one place.
+- Checks: typecheck, lint, 386 unit tests (8 new), 100 database tests, 18 social tests, web
+  export, smoke 23/23. Merged the growth run's outreach day 4 (marketing only) before pushing.
+- Next: read crash reports in Verwaltung/SQL once testers run the next Android build; step 2
+  (native stack traces) only if they show crashes we can't explain.
+- Owner: nothing new.
+## 2026-12-05 (product run restarted by the owner, ~10:50, Saturday)
+
+- Chose: text search, on the owner's "start again" (the hand-over was already done). Real
+  organizer events are starting to arrive, and the search pill looked like a search but only
+  opened the filters; "find Rote Sonne / Olympiapark / Jazz" is the first thing a guest tries.
+  Contained (no migration), so it fits before the weekly limit resets at 12:00.
+- What changed: "Suche" field at the top of the filter sheet; every typed word must match the
+  title, tagline, place, district, address, organizer or category (case, accents and ß ignored);
+  combines with category, date and price; the pill shows the words; not kept after a restart.
+  Works on the map, the list and Entdecke, on mock and live data.
+- Decided myself (overrule if you like): the field in the filter sheet instead of typing into the
+  pill; search on the device (server search later, once there are hundreds of events).
+- Checks: typecheck, lint, 381 unit tests (3 new), 100 database tests, 18 social tests, web export,
+  smoke 23/23 (search "olympiapark", list shows only The Concert, a search without results resets).
+- Report: none sent for this run (the Saturday report went out twice already); it goes into
+  Sunday's growth report.
+- Owner: nothing. Live with the next merge of "Nightly work".
+
+## 2026-12-05 (second firing of the product run, 10:45, Saturday)
+
+- Chose: no new code. Tonight's Saturday item was already finished and pushed by the 01:57 run
+  (entry below), and at 10:45 a second big item would eat into the owner's daytime 5-hour window.
+- Checked: PR #47 "Nightly work" open; head `7acee49` has CI (check, live) and the Vercel preview
+  green. The 01:57 entry doesn't record a Saturday report, so this run sent it (both addresses).
+- Next: Sunday 01:57 product run; candidates as below (native crash reporting with the store
+  builds, the search field once the design question is answered), otherwise outreach support.
+- Owner: nothing new.
+
+## 2026-12-05 (growth run, manual Saturday run by the owner, ~10:45)
+
+- Chose: outreach day 3. Supply is the Phase 1 bottleneck (checkpoint Sun 20 Dec: 12 organizers
+  live) and day 3 was the next growth item; no follow-up is due before Thu 10 Dec. Stayed in
+  `marketing/` and `docs/` because the product run was on the branch at the same time.
+- What changed: this time the cloud could read four organizers' own websites, so four
+  permission-first first contacts went out from partner@hyveup.de with the one-pager: Neuraum,
+  Harry Klein, Substanz, Glockenbachwerkstatt. Every annotation "Sent (send) … from
+  partner@hyveup.de". Dates re-checked on their sites today: Substanz Munich Music Quiz Tue 15 Dec
+  (no pub-quiz date after 2 Dec on its own site, so the quiz isn't named); ambioSonics Mon 14 Dec
+  and Mon 11 Jan, free entry; Neuraum and Harry Klein without a date. Texts and address sources in
+  `marketing/outreach/day-4.md`, sent log updated.
+- Replies: Gmail searched for every logged organizer address since 4 Dec: none.
+- Not merged here: the product run's second firing this morning handles "Nightly work" and has
+  already sent today's report; this run adds only marketing texts and the log, so it leaves the
+  merge to the next run. (Outreach runs from `main`'s workflow, which is unchanged.)
+- Next: Thu 10 Dec follow-ups for round 5, Fri 11 Dec for the 4 Dec four, Sat 12 Dec for today's
+  four; Wed 9 Dec re-check Roundup #6; rest of round 4 once addresses are known.
+- Owner: optional, Impressum addresses for Vereinsheim, Bake This, Medium Rare, Köşk (1 minute
+  each) into `restart.md`.
+
+## 2026-12-05 (nightly product run, 01:57, Saturday)
+
+- Chose: step 2c of "events for organizers without an account", the last open step and a
+  Saturday-sized item. With the permission-first outreach the team now posts for organizers
+  without an account; the first ones that later sign up as a company (the one-pager and every
+  mail point to /veranstalter) would have found an empty profile next to the team's one with all
+  their events, and the team would have had to delete and re-enter everything.
+- What changed: Verwaltung → Veranstalter now shows on an organizer's card when a company account
+  has signed up with its e-mail address ("Hat jetzt ein eigenes Unternehmenskonto: …"). "An Konto
+  übergeben" (or, without a match, "An ein Unternehmenskonto übergeben" with an e-mail to type)
+  asks once more and hands it over: same profile and links, verified, the company's own name and
+  details; its events, photos, deals and vouchers become the company's, and what the company had
+  posted before moves under the same profile. The card then leaves Veranstalter and the company
+  appears under Unternehmen. Migration `20261205010000_team_organizer_handover`.
+- Decided myself (overrule if you like): the team decides each hand-over (nothing moves by itself
+  at sign-up); the company's own name wins; it can't be undone in the app.
+- Fixed on the way (would have bitten after a hand-over): a team member's "Konto löschen" would
+  have deleted the photos of events that now belong to a company, and the company couldn't copy
+  an event whose photos the team uploaded.
+- Checks: typecheck, lint, 377 unit tests (2 new: mock and Supabase hand-over), 100 database tests
+  (1 new: match only for confirmed company accounts, only the team, only team organizers; events,
+  report, block, logo and details move; the company edits and copies, the team can't any more; the
+  member keeps the photo files), 18 social tests, web export, smoke 23/23 (Sing Circle signs up
+  through /veranstalter, the second team login hands it over, the company edits its event).
+- Second step, same night: the owner e-mail about a new company account now says when it matches
+  an organizer the team posts for ("Passt zu „Sing Circle“ … bitte „An Konto übergeben“"), so the
+  hand-over isn't missed. Migration `20261205020000_company_notification_team_match`, 1 unit test,
+  database test extended; all checks again green (378 unit, 100 database, smoke 23/23).
+- Next: with this the "we post for you" feature is complete. Next product candidates: native crash
+  reporting with the store builds, or the search field once the design question is answered.
+- Owner: nothing. Live with the next merge of "Nightly work".
+
 ## 2026-12-04 (growth run, evening, Friday)
 
 - Chose: outreach day 2. Supply is the Phase 1 bottleneck (checkpoint Sun 20 Dec: 12 organizers
@@ -15,6 +117,9 @@ the owner needs to do.
   shamrockmunich.de). Every annotation "Sent (send) … from partner@hyveup.de". Texts in
   `marketing/outreach/day-3.md`, sent log updated. Link & Bikini skipped (domain doesn't resolve).
 - Replies: Gmail searched for every logged organizer address since 3 Dec: none.
+- Merged "Nightly work" into `main` (PR #46) after CI and Vercel were green on the head and
+  database tests passed 99/99 here: the evening product run's account-deletion hand-over is live;
+  the "Database migrations" run and the production deploy after the merge succeeded. Report sent.
 - Next: Thu 10 Dec follow-ups for round 5, Fri 11 Dec for tonight's four; day 3 (Neuraum, Harry
   Klein, round 4) needs addresses.
 - Owner: optional, addresses for Neuraum, Harry Klein, Substanz, Vereinsheim, Bake This, Medium

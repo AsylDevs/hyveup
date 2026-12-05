@@ -233,8 +233,8 @@ The app must keep working on mock data until the owner connects a Supabase proje
       Smoke test opens the link in a fresh page and signs up through it. No new screen, no
       migration. Next (growth run): use the link in the organizer mails and the one-pager.
 
-- [ ] Events for organizers without an account ("we post your events for you", the offer since
-      20 Nov), in steps:
+- [x] Events for organizers without an account ("we post your events for you", the offer since
+      20 Nov), in steps (all done 2026-12-05):
   - [x] Step 1 (2026-12-01): Verwaltung → "Veranstalter": the team adds an organizer without an
         account (name, optional e-mail and address; verified, since the team has its okay in
         writing) and enters its events with the Erstelle form ("Event eintragen",
@@ -278,8 +278,31 @@ The app must keep working on mock data until the owner connects a Supabase proje
         `delete_my_account()` replaced, two internal helpers), 1 database test, 3 unit tests,
         live check lists the new functions. Decided myself (overrule if you like): automatic
         hand-over to the longest-standing member, no extra screen to pick who.
-  - [ ] Step 2c: hand an organizer over to its own company account once it signs up (same
-        e-mail).
+  - [x] Step 2c (2026-12-05): hand an organizer over to its own company account once it signs
+        up. Verwaltung → Veranstalter shows "Hat jetzt ein eigenes Unternehmenskonto: <Name>
+        (<E-Mail>)" on the card when a company confirmed its sign-up with the organizer's e-mail,
+        and "An Konto übergeben" (without a match: "An ein Unternehmenskonto übergeben" with the
+        e-mail to type) asks once more, then hands it over: the organizer keeps its id (shared
+        links, reports, blocks) and becomes the company's, verified, with the company's own name,
+        contact details and logo where it has them (else the team's); the company's events, reports
+        and blocks from its sign-up organizer move along and that empty organizer goes; the team's
+        events for it become the company's own (photos, deal, vouchers), so the company changes,
+        copies and deletes them and the team no longer can. The company may read the photos the
+        team uploaded (needed to copy them), and a team member's "Konto löschen" keeps files that
+        now belong to someone else's event. Migration `20261205010000_team_organizer_handover`
+        (`admin_hand_over_organizer()`, `admin_team_organizers()` names the matching account, one
+        storage policy, `prepare_account_deletion()` replaced, internal helper
+        `company_account_by_email()`), 1 database test, 2 unit tests, smoke flow (Sing Circle signs
+        up through /veranstalter, a team member hands it over, the company edits the event), live
+        check lists the new functions. Decided myself (overrule if you like): the team decides
+        (nothing happens automatically at sign-up, so a typo in an e-mail never moves events), the
+        company's own name wins, the hand-over can't be undone in the app. Left as is: photos the
+        team uploaded stay in its folders, so when the company later replaces or deletes them the
+        old file stays behind in storage (harmless, a few hundred kB each).
+        Same night: the owner e-mail "[hyve up] Neues Unternehmenskonto: …" says "Passt zu „<Name>“
+        … „An Konto übergeben“" when the company signed up with the e-mail of an organizer the team
+        posts for, so it gets handed over instead of verified as a second, empty profile (migration
+        `20261205020000_company_notification_team_match`, 1 unit test, database test extended).
 
 ## 6. Discovery
 
@@ -292,8 +315,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
         instead); from zoom 17 nothing merges. The bubble gets the white ring when it holds the
         selected event. Pure JS (`src/lib/cluster.ts`, 7 unit tests), no new native library, so
         no new development build. On the demo map two Schwabing events now show as "2".
-  - [ ] Text search on the server, once there is a search field (the search bar opens the
-        filter sheet today; a text field needs a design decision, see "Needs the owner").
+  - [x] Text search (2026-12-05, step 1 of 2): the filter sheet (opened from the search pill)
+        has a "Suche" field on top ("Event, Ort oder Veranstalter"). Every word must appear in the
+        event's title, tagline, place, district, address, organizer or category; case, accents
+        and "ß" don't matter ("cafe" finds "Café"). It combines with the other filters, the pill
+        shows the words („olympiapark“), no results get the usual "Keine Events für diese
+        Filter." with "Filter zurücksetzen", and a search is not kept after a restart. Runs on the
+        device over the loaded events (map, list, Entdecke), so no migration. `src/lib/filters.ts`
+        (3 unit tests), smoke flow. Decided myself (overrule if you like): the field's place in
+        the filter sheet rather than typing into the pill itself (design check list).
+  - [ ] Step 2, once there are several hundred events: the same search on the server
+        (`events_in_view` / `event_cards`).
 - [x] Events that are over leave the lists, and the demo never looks old (2026-11-03). Steps:
   - [x] On the device (2026-11-01): the sample events (January 2025 in the design) move together
         so the earliest is today (gaps kept: today, tomorrow, the day after), so the demo on
@@ -503,7 +535,20 @@ The app must keep working on mock data until the owner connects a Supabase proje
         `scripts/live_check.py` (with the four other missing ones); a unit test now fails when a migration
         adds a callable function the live check doesn't call. (2026-11-27)
   - [ ] Later, with the store builds: Sentry (or the same reporter) for native crashes, which a
-        JS handler can't catch.
+        JS handler can't catch. Steps:
+    - [x] Step 1 (2026-12-05): notice them with the same reporter. iOS/Android release builds keep
+          a small note on the device ("open on screen" / "in the background", last screen,
+          version, `src/lib/crashMarker.ts`, 8 unit tests); a start that finds "open on screen"
+          sends one fatal report "App unerwartet beendet (beim Start | im Vordergrund, nativ oder
+          Speicher)" with that screen, version and how long the session ran at least. Closing
+          from the app switcher goes through the background, so it isn't counted; a JS crash
+          already reported isn't counted twice; development reloads and the web are left out.
+          No new library, no migration (reaches phones with the next build). Datenschutz
+          sections 5 and 10 say so (Stand 5. Dezember 2026); a line for the lawyer's check in
+          `marketing/legal/README.md`. Decided myself (overrule if you like): device storage
+          counted as strictly necessary (§ 25 Abs. 2 Nr. 2 TDDDG), like the login.
+    - [ ] Step 2, only if step 1 shows native crashes we can't explain: native stack traces
+          (Sentry EU or `expo-updates`' crash info), with a Datenschutz section and a new build.
 - [x] "Verwaltung" for the team (2026-11-28, all four steps done 2026-11-29), in steps:
   - [x] Step 1 (2026-11-28): Profil → Verwaltung, only for accounts whose confirmed e-mail is in
         the new table `admins` (seeded: asylbekbug@gmail.com, nisa.cekmeci@gmail.com; more with
@@ -1021,9 +1066,15 @@ posted or sent to third parties by the nightly runs.
         (`marketing/outreach/day-2.md`), dates re-checked (Improcup 23 Jan, Brettspielabend 18 Dec;
         Uni-Ball without a date). Decided myself: confirmed addresses go first, rounds 3/4 wait for
         the addresses. Follow-ups due from Thu 10 Dec.
-  - [ ] Outreach day 3: Neuraum, Harry Klein, then round 4 from Substanz (restart.md §2/§4),
-        permission-first. Needs addresses from the organizers' own sites (the cloud usually can't
-        open them); ISARNOISE and Fachschaft Medizin LMU still without a confirmed address.
+  - [x] Outreach day 3: Neuraum, Harry Klein, then round 4 from Substanz (restart.md §2/§4),
+        permission-first. Done 2026-12-05 (growth run, manual Saturday run): addresses read on
+        the organizers' own sites this time; four first contacts from partner@hyveup.de with the
+        one-pager: Neuraum, Harry Klein, Substanz (Munich Music Quiz 15 Dec), Glockenbachwerkstatt
+        (ambioSonics 14 Dec, 11 Jan). Texts in `marketing/outreach/day-4.md`. Follow-ups from Sat 12 Dec.
+  - [ ] Outreach day 4: rest of round 4 (Vereinsheim, Bake This, Medium Rare, Köşk, Montuno,
+        StuVe HM, Fachschaft Jura LMU, ESN MESA; not tu film). Needs addresses: vereinsheim.net,
+        Bake This and Köşk sites didn't open from the cloud on 5 Dec, Medium Rare only on Meetup.
+        ISARNOISE and Fachschaft Medizin LMU still without a confirmed address.
 
 ## Needs the owner
 
@@ -1265,6 +1316,11 @@ posted or sent to third parties by the nightly runs.
       Added 2026-11-27 (product run): "In Kalender eintragen" on the event page, a purple
       underlined link with a calendar-plus icon under the date, place and time (the Website
       link's style); hidden once the event is over.
+      Added 2026-12-05 (second run): a "Suche" field at the top of the filter sheet, same style
+      as the Locations field with a search icon; the pill shows the search in „…“.
+      Added 2026-12-05: the hand-over on a Veranstalter card in Verwaltung, a soft-purple box
+      ("Hat jetzt ein eigenes Unternehmenskonto …"), a purple "An Konto übergeben" button and the
+      usual inline confirmation with the e-mail field.
       Added 2026-11-28: "Verwaltung" (team only), built from the Profil list, chips and outline
       buttons: white cards with a 1 pt grey border, a status pill (soft purple "Wartet"/"Offen",
       purple "Verifiziert"/"Entfernt", grey "Abgelehnt"/"Bleibt online"), purple underlined links.

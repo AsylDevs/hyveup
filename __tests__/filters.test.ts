@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { events } from '@/data/events';
-import { PRICE_MAX, applyFilters, defaultFilters, lowestPrice, type Filters } from '@/lib/filters';
+import { PRICE_MAX, applyFilters, defaultFilters, foldText, lowestPrice, matchesSearch, searchWords, type Filters } from '@/lib/filters';
 
 const withFilters = (patch: Partial<Filters>) => applyFilters(events, { ...defaultFilters, ...patch });
 
@@ -44,5 +44,33 @@ describe('applyFilters', () => {
 describe('lowestPrice', () => {
   it('is 0 for events without prices', () => {
     expect(lowestPrice({ prices: [] })).toBe(0);
+  });
+});
+
+describe('text search', () => {
+  it('folds case, accents and ß', () => {
+    expect(foldText('Café Straße ÜBER')).toBe('cafe strasse uber');
+    expect(searchWords('  Club,  n!  ')).toEqual(['club', 'n!']);
+    expect(searchWords(undefined)).toEqual([]);
+  });
+
+  it('finds events by title, place, organizer and category, every word', () => {
+    const ids = (query: string) => withFilters({ query }).map((e) => e.id);
+    expect(ids('')).toHaveLength(events.length);
+    expect(ids('the party')).toContain('the-party');
+    expect(ids('OLYMPIAPARK')).toEqual(['the-concert']);
+    expect(ids('club n')).toEqual(expect.arrayContaining(['the-party']));
+    expect(ids('party olympiapark')).toEqual([]);
+    expect(ids('gibt es nicht')).toEqual([]);
+    // Combined with the other filters.
+    expect(withFilters({ query: 'the party', categories: ['bildung'] })).toEqual([]);
+  });
+
+  it('matches the category label and the organizer name', () => {
+    const event = { title: 'Abend', category: 'musik' as const, organizer: { name: 'Sing Circle' } };
+    expect(matchesSearch(event, searchWords('musik'))).toBe(true);
+    expect(matchesSearch(event, searchWords('sing circle'))).toBe(true);
+    expect(matchesSearch(event, searchWords('café'))).toBe(false);
+    expect(matchesSearch({ title: 'Café Kosmos', category: 'kultur' as const }, searchWords('cafe'))).toBe(true);
   });
 });

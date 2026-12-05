@@ -200,5 +200,13 @@ describe('company e-mails', () => {
     const none = companyMail(company({ email: null, contact_name: null, phone: null }), { to: ['o@x.de'], appUrl: 'https://hyveup.de', dashboardUrl: 'x' });
     expect(none.html).not.toContain('Willkommen schreiben</a>');
     expect(none.text).toContain('Telefon: (keine)');
+    expect(mail.text).not.toContain('An Konto übergeben');
+  });
+
+  it('says when the company matches an organizer the team posts for', () => {
+    const mail = companyMail(company({ team_organizer_name: 'Sing <Circle>' }), { to: ['o@x.de'], appUrl: 'https://hyveup.de', dashboardUrl: 'x' });
+    expect(mail.text).toContain('Passt zu „Sing <Circle>“');
+    expect(mail.text).toContain('„An Konto übergeben“');
+    expect(mail.html).toContain('Passt zu „Sing &lt;Circle&gt;“');
   });
 });
