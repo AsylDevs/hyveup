@@ -3,6 +3,28 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-05 (product run, manual fire 10:46 by the owner, Saturday)
+
+- Chose: step 1 of native crash reporting. Every other open product item waits on the owner
+  (search field design, Apple account, OAuth, heart on the event page) or can't be tested from
+  the cloud (draggable map pin). The Play closed test runs on real phones now, and the iOS build
+  follows for TestFlight; until now a crash in native code or an out-of-memory end left no trace.
+- What changed: iOS/Android release builds keep a small note on the device (open on screen or
+  not, last screen, version). A start that finds the app was still "open on screen" sends one
+  anonymous fatal report through the existing reporter: "App unerwartet beendet (beim Start …)" or
+  "(im Vordergrund …)", with that screen, version and how long the session ran at least. Closing
+  from the app switcher, development reloads, the web and JS crashes already reported aren't
+  counted. No new library, no migration; reaches phones with the next build. Datenschutz
+  sections 5 and 10 say so (Stand 5. Dezember 2026).
+- Decided myself (overrule if you like): that device note counts as strictly necessary
+  (§ 25 Abs. 2 Nr. 2 TDDDG, like the login), so no consent; added to the lawyer's check list in
+  `marketing/legal/README.md`, and it can be switched off in one place.
+- Checks: typecheck, lint, 386 unit tests (8 new), 100 database tests, 18 social tests, web
+  export, smoke 23/23. Merged the growth run's outreach day 4 (marketing only) before pushing.
+- Next: read crash reports in Verwaltung/SQL once testers run the next Android build; step 2
+  (native stack traces) only if they show crashes we can't explain.
+- Owner: nothing new.
+
 ## 2026-12-05 (second firing of the product run, 10:45, Saturday)
 
 - Chose: no new code. Tonight's Saturday item was already finished and pushed by the 01:57 run
