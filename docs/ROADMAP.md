@@ -299,6 +299,10 @@ The app must keep working on mock data until the owner connects a Supabase proje
         company's own name wins, the hand-over can't be undone in the app. Left as is: photos the
         team uploaded stay in its folders, so when the company later replaces or deletes them the
         old file stays behind in storage (harmless, a few hundred kB each).
+        Same night: the owner e-mail "[hyve up] Neues Unternehmenskonto: …" says "Passt zu „<Name>“
+        … „An Konto übergeben“" when the company signed up with the e-mail of an organizer the team
+        posts for, so it gets handed over instead of verified as a second, empty profile (migration
+        `20261205020000_company_notification_team_match`, 1 unit test, database test extended).
 
 ## 6. Discovery
 

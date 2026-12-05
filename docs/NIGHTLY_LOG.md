@@ -27,6 +27,10 @@ the owner needs to do.
   report, block, logo and details move; the company edits and copies, the team can't any more; the
   member keeps the photo files), 18 social tests, web export, smoke 23/23 (Sing Circle signs up
   through /veranstalter, the second team login hands it over, the company edits its event).
+- Second step, same night: the owner e-mail about a new company account now says when it matches
+  an organizer the team posts for ("Passt zu „Sing Circle“ … bitte „An Konto übergeben“"), so the
+  hand-over isn't missed. Migration `20261205020000_company_notification_team_match`, 1 unit test,
+  database test extended; all checks again green (378 unit, 100 database, smoke 23/23).
 - Next: with this the "we post for you" feature is complete. Next product candidates: native crash
   reporting with the store builds, or the search field once the design question is answered.
 - Owner: nothing. Live with the next merge of "Nightly work".

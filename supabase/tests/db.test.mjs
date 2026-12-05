@@ -1839,6 +1839,13 @@ describe('Verwaltung (admins)', () => {
     await db.query('update auth.users set email_confirmed_at = now() where id = $1', [company]);
     const match = await listed();
     assert.equal(match.account_organizer_id, own);
+    // The owner e-mail about the new company names the team organizer it matches.
+    const mailed = await db.transaction(async (tx) => {
+      await tx.exec('set local role service_role');
+      return (await tx.query('select * from public.claim_company_notifications(100)')).rows;
+    });
+    assert.equal(mailed.find((c) => c.organizer_id === own)?.team_organizer_name, 'Übergabe Chor');
+    assert.ok(mailed.filter((c) => c.organizer_id !== own).every((c) => c.team_organizer_name === null));
     assert.equal(match.account_name, 'Übergabe Chor e.V.');
     assert.equal(match.account_email, 'chor@uebergabe.de');
 

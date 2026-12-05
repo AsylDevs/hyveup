@@ -32,6 +32,8 @@ export type PendingCompany = {
   email: string | null;
   contact_name: string | null;
   created_at: string;
+  /** An organizer the team posts for with this company's e-mail address (missing before 20261205020000). */
+  team_organizer_name?: string | null;
 };
 
 export type Deps = {
@@ -296,6 +298,10 @@ export function companyMail(company: PendingCompany, deps: Pick<Deps, 'to' | 'ap
     subject: 'Willkommen bei hyve up',
     body: `${hello}\n\nvielen Dank für Ihre Registrierung bei hyve up! Wir prüfen Ihre Angaben und schalten den lila Haken für ${company.name} in der Regel innerhalb eines Tages frei. Ihre Events können Sie schon jetzt unter „Erstelle“ veröffentlichen.\n\nGibt es einen Deal, den Sie unseren Gästen anbieten möchten (z. B. ein Freigetränk)? Antworten Sie einfach auf diese E-Mail.\n\nViele Grüße\nIhr hyve up Team`,
   };
+  const team = company.team_organizer_name?.trim();
+  const handOver = team
+    ? `Passt zu „${team}“, einem Veranstalter, für den wir schon Events eintragen (gleiche E-Mail-Adresse). Bitte nicht einzeln verifizieren, sondern in der App unter Profil → Verwaltung → Veranstalter „An Konto übergeben“ tippen: Profil und Events gehören dann dem Unternehmen, mit Haken.`
+    : null;
   const steps = [
     '1. Angaben prüfen: Impressum der Website oder Google-Eintrag, stimmen Name und Adresse?',
     '2. In der App unter Profil → Verwaltung "Verifizieren" tippen (oder im Supabase-Dashboard, Tabelle organizers, "verification_status" auf verified setzen).',
@@ -304,6 +310,7 @@ export function companyMail(company: PendingCompany, deps: Pick<Deps, 'to' | 'ap
   const text = [
     'Ein neues Unternehmen hat sich bei hyve up registriert und wartet auf die Verifizierung.',
     '',
+    ...(handOver ? [handOver, ''] : []),
     ...rows.map(([k, v]) => `${k}: ${v}`),
     '',
     `Profil ansehen: ${link}`,
@@ -328,7 +335,9 @@ export function companyMail(company: PendingCompany, deps: Pick<Deps, 'to' | 'ap
 <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;padding:28px">
 <p style="margin:0 0 4px;font-size:13px;color:#620CF6;font-weight:700">NEUES UNTERNEHMENSKONTO</p>
 <h1 style="margin:0 0 8px;font-size:22px">${escapeHtml(company.name)}</h1>
-<p style="margin:0 0 20px;color:#6e6e73">Wartet auf die Verifizierung (lila Haken).</p>
+<p style="margin:0 0 20px;color:#6e6e73">Wartet auf die Verifizierung (lila Haken).</p>${
+    handOver ? `\n<p style="margin:0 0 20px;padding:12px 16px;border-radius:12px;background:#F1EBFE;color:#1d1d1f">${escapeHtml(handOver)}</p>` : ''
+  }
 <table style="width:100%;border-collapse:collapse;margin:0 0 20px;font-size:15px">
 ${rows
   .map(
