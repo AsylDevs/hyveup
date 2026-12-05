@@ -3,6 +3,27 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-05 (product run, manual fire 10:46 by the owner, Saturday)
+
+- Chose: step 1 of native crash reporting. Every other open product item waits on the owner
+  (search field design, Apple account, OAuth, heart on the event page) or can't be tested from
+  the cloud (draggable map pin). The Play closed test runs on real phones now, and the iOS build
+  follows for TestFlight; until now a crash in native code or an out-of-memory end left no trace.
+- What changed: iOS/Android release builds keep a small note on the device (open on screen or
+  not, last screen, version). A start that finds the app was still "open on screen" sends one
+  anonymous fatal report through the existing reporter: "App unerwartet beendet (beim Start …)" or
+  "(im Vordergrund …)", with that screen, version and how long the session ran at least. Closing
+  from the app switcher, development reloads, the web and JS crashes already reported aren't
+  counted. No new library, no migration; reaches phones with the next build. Datenschutz
+  sections 5 and 10 say so (Stand 5. Dezember 2026).
+- Decided myself (overrule if you like): that device note counts as strictly necessary
+  (§ 25 Abs. 2 Nr. 2 TDDDG, like the login), so no consent; added to the lawyer's check list in
+  `marketing/legal/README.md`, and it can be switched off in one place.
+- Checks: typecheck, lint, 386 unit tests (8 new), 100 database tests, 18 social tests, web
+  export, smoke 23/23. Merged the growth run's outreach day 4 (marketing only) before pushing.
+- Next: read crash reports in Verwaltung/SQL once testers run the next Android build; step 2
+  (native stack traces) only if they show crashes we can't explain.
+- Owner: nothing new.
 ## 2026-12-05 (product run restarted by the owner, ~10:50, Saturday)
 
 - Chose: text search, on the owner's "start again" (the hand-over was already done). Real
@@ -30,6 +51,27 @@ the owner needs to do.
 - Next: Sunday 01:57 product run; candidates as below (native crash reporting with the store
   builds, the search field once the design question is answered), otherwise outreach support.
 - Owner: nothing new.
+
+## 2026-12-05 (growth run, manual Saturday run by the owner, ~10:45)
+
+- Chose: outreach day 3. Supply is the Phase 1 bottleneck (checkpoint Sun 20 Dec: 12 organizers
+  live) and day 3 was the next growth item; no follow-up is due before Thu 10 Dec. Stayed in
+  `marketing/` and `docs/` because the product run was on the branch at the same time.
+- What changed: this time the cloud could read four organizers' own websites, so four
+  permission-first first contacts went out from partner@hyveup.de with the one-pager: Neuraum,
+  Harry Klein, Substanz, Glockenbachwerkstatt. Every annotation "Sent (send) … from
+  partner@hyveup.de". Dates re-checked on their sites today: Substanz Munich Music Quiz Tue 15 Dec
+  (no pub-quiz date after 2 Dec on its own site, so the quiz isn't named); ambioSonics Mon 14 Dec
+  and Mon 11 Jan, free entry; Neuraum and Harry Klein without a date. Texts and address sources in
+  `marketing/outreach/day-4.md`, sent log updated.
+- Replies: Gmail searched for every logged organizer address since 4 Dec: none.
+- Not merged here: the product run's second firing this morning handles "Nightly work" and has
+  already sent today's report; this run adds only marketing texts and the log, so it leaves the
+  merge to the next run. (Outreach runs from `main`'s workflow, which is unchanged.)
+- Next: Thu 10 Dec follow-ups for round 5, Fri 11 Dec for the 4 Dec four, Sat 12 Dec for today's
+  four; Wed 9 Dec re-check Roundup #6; rest of round 4 once addresses are known.
+- Owner: optional, Impressum addresses for Vereinsheim, Bake This, Medium Rare, Köşk (1 minute
+  each) into `restart.md`.
 
 ## 2026-12-05 (nightly product run, 01:57, Saturday)
 

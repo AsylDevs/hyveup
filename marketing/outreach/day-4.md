@@ -85,7 +85,7 @@ Hallo Substanz-Team,
 
 ich bin Assylbek, Gründer von hyve up: eine App aus München, die jungen Leuten (18–30) auf einer Karte zeigt, was heute Abend los ist. Die Web-Version ist auf hyveup.de live, die Apps kommen im Januar.
 
-Meine Frage: Dürfen wir Ihre Abende auf hyve up zeigen? Das Munich Music Quiz am Dienstag, Bingo oder Karaoke unter der Woche sind genau das, was Studis suchen, die mit Freunden raus wollen, aber nicht in den Club, zum Beispiel das Music Quiz am 15. Dezember.
+Meine Frage: Dürfen wir Ihre Abende auf hyve up zeigen? Das Munich Music Quiz am Dienstag (zum Beispiel am 15. Dezember), Bingo oder Karaoke unter der Woche sind genau das, was Studis suchen, die mit Freunden raus wollen, aber nicht in den Club.
 
 - Kostenlos, für 3 Jahre.
 - Sie müssen nichts tun: wir tragen die Termine selbst aus Ihrem Programm ein, mit dem Link zum Reservieren.

@@ -535,7 +535,20 @@ The app must keep working on mock data until the owner connects a Supabase proje
         `scripts/live_check.py` (with the four other missing ones); a unit test now fails when a migration
         adds a callable function the live check doesn't call. (2026-11-27)
   - [ ] Later, with the store builds: Sentry (or the same reporter) for native crashes, which a
-        JS handler can't catch.
+        JS handler can't catch. Steps:
+    - [x] Step 1 (2026-12-05): notice them with the same reporter. iOS/Android release builds keep
+          a small note on the device ("open on screen" / "in the background", last screen,
+          version, `src/lib/crashMarker.ts`, 8 unit tests); a start that finds "open on screen"
+          sends one fatal report "App unerwartet beendet (beim Start | im Vordergrund, nativ oder
+          Speicher)" with that screen, version and how long the session ran at least. Closing
+          from the app switcher goes through the background, so it isn't counted; a JS crash
+          already reported isn't counted twice; development reloads and the web are left out.
+          No new library, no migration (reaches phones with the next build). Datenschutz
+          sections 5 and 10 say so (Stand 5. Dezember 2026); a line for the lawyer's check in
+          `marketing/legal/README.md`. Decided myself (overrule if you like): device storage
+          counted as strictly necessary (§ 25 Abs. 2 Nr. 2 TDDDG), like the login.
+    - [ ] Step 2, only if step 1 shows native crashes we can't explain: native stack traces
+          (Sentry EU or `expo-updates`' crash info), with a Datenschutz section and a new build.
 - [x] "Verwaltung" for the team (2026-11-28, all four steps done 2026-11-29), in steps:
   - [x] Step 1 (2026-11-28): Profil → Verwaltung, only for accounts whose confirmed e-mail is in
         the new table `admins` (seeded: asylbekbug@gmail.com, nisa.cekmeci@gmail.com; more with
@@ -1053,9 +1066,15 @@ posted or sent to third parties by the nightly runs.
         (`marketing/outreach/day-2.md`), dates re-checked (Improcup 23 Jan, Brettspielabend 18 Dec;
         Uni-Ball without a date). Decided myself: confirmed addresses go first, rounds 3/4 wait for
         the addresses. Follow-ups due from Thu 10 Dec.
-  - [ ] Outreach day 3: Neuraum, Harry Klein, then round 4 from Substanz (restart.md §2/§4),
-        permission-first. Needs addresses from the organizers' own sites (the cloud usually can't
-        open them); ISARNOISE and Fachschaft Medizin LMU still without a confirmed address.
+  - [x] Outreach day 3: Neuraum, Harry Klein, then round 4 from Substanz (restart.md §2/§4),
+        permission-first. Done 2026-12-05 (growth run, manual Saturday run): addresses read on
+        the organizers' own sites this time; four first contacts from partner@hyveup.de with the
+        one-pager: Neuraum, Harry Klein, Substanz (Munich Music Quiz 15 Dec), Glockenbachwerkstatt
+        (ambioSonics 14 Dec, 11 Jan). Texts in `marketing/outreach/day-4.md`. Follow-ups from Sat 12 Dec.
+  - [ ] Outreach day 4: rest of round 4 (Vereinsheim, Bake This, Medium Rare, Köşk, Montuno,
+        StuVe HM, Fachschaft Jura LMU, ESN MESA; not tu film). Needs addresses: vereinsheim.net,
+        Bake This and Köşk sites didn't open from the cloud on 5 Dec, Medium Rare only on Meetup.
+        ISARNOISE and Fachschaft Medizin LMU still without a confirmed address.
 
 ## Needs the owner
 

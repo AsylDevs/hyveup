@@ -98,7 +98,12 @@ Each needs its own section in the Datenschutzerklärung *before* it goes live:
   for now: since 2026-11-30 our own anonymous funnel in Supabase counts the steps (Datenschutz
   section 5, "Nutzungsstatistik"; nothing stored on the device, so no consent banner). Worth a
   line in the lawyer's check.
-- Sentry (error reporting) — legitimate interest, EU region
+- Sentry (error reporting) — legitimate interest, EU region. Not used for now: our own anonymous
+  reporter (Datenschutz section 5, "Fehlerberichte"). Since 2026-12-05 the iOS/Android app keeps a
+  small note on the device (open on screen or not, last screen, version) to notice a native crash
+  at the next start; section 10 counts it as strictly necessary for a working app (§ 25 Abs. 2
+  Nr. 2 TDDDG). Worth a line in the lawyer's check; if the lawyer disagrees, it can be switched
+  off in one place (`sessionNote` in `src/lib/useErrorReporting.ts`).
 - Push notifications (Expo / Apple / Google)
 - Google / Apple sign-in
 - Waitlist form on the landing page
