@@ -13,6 +13,27 @@ the owner needs to do.
   builds, the search field once the design question is answered), otherwise outreach support.
 - Owner: nothing new.
 
+## 2026-12-05 (growth run, manual Saturday run by the owner, ~10:45)
+
+- Chose: outreach day 3. Supply is the Phase 1 bottleneck (checkpoint Sun 20 Dec: 12 organizers
+  live) and day 3 was the next growth item; no follow-up is due before Thu 10 Dec. Stayed in
+  `marketing/` and `docs/` because the product run was on the branch at the same time.
+- What changed: this time the cloud could read four organizers' own websites, so four
+  permission-first first contacts went out from partner@hyveup.de with the one-pager: Neuraum,
+  Harry Klein, Substanz, Glockenbachwerkstatt. Every annotation "Sent (send) … from
+  partner@hyveup.de". Dates re-checked on their sites today: Substanz Munich Music Quiz Tue 15 Dec
+  (no pub-quiz date after 2 Dec on its own site, so the quiz isn't named); ambioSonics Mon 14 Dec
+  and Mon 11 Jan, free entry; Neuraum and Harry Klein without a date. Texts and address sources in
+  `marketing/outreach/day-4.md`, sent log updated.
+- Replies: Gmail searched for every logged organizer address since 4 Dec: none.
+- Not merged here: the product run's second firing this morning handles "Nightly work" and has
+  already sent today's report; this run adds only marketing texts and the log, so it leaves the
+  merge to the next run. (Outreach runs from `main`'s workflow, which is unchanged.)
+- Next: Thu 10 Dec follow-ups for round 5, Fri 11 Dec for the 4 Dec four, Sat 12 Dec for today's
+  four; Wed 9 Dec re-check Roundup #6; rest of round 4 once addresses are known.
+- Owner: optional, Impressum addresses for Vereinsheim, Bake This, Medium Rare, Köşk (1 minute
+  each) into `restart.md`.
+
 ## 2026-12-05 (nightly product run, 01:57, Saturday)
 
 - Chose: step 2c of "events for organizers without an account", the last open step and a

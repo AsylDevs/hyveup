@@ -1044,9 +1044,15 @@ posted or sent to third parties by the nightly runs.
         (`marketing/outreach/day-2.md`), dates re-checked (Improcup 23 Jan, Brettspielabend 18 Dec;
         Uni-Ball without a date). Decided myself: confirmed addresses go first, rounds 3/4 wait for
         the addresses. Follow-ups due from Thu 10 Dec.
-  - [ ] Outreach day 3: Neuraum, Harry Klein, then round 4 from Substanz (restart.md §2/§4),
-        permission-first. Needs addresses from the organizers' own sites (the cloud usually can't
-        open them); ISARNOISE and Fachschaft Medizin LMU still without a confirmed address.
+  - [x] Outreach day 3: Neuraum, Harry Klein, then round 4 from Substanz (restart.md §2/§4),
+        permission-first. Done 2026-12-05 (growth run, manual Saturday run): addresses read on
+        the organizers' own sites this time; four first contacts from partner@hyveup.de with the
+        one-pager: Neuraum, Harry Klein, Substanz (Munich Music Quiz 15 Dec), Glockenbachwerkstatt
+        (ambioSonics 14 Dec, 11 Jan). Texts in `marketing/outreach/day-4.md`. Follow-ups from Sat 12 Dec.
+  - [ ] Outreach day 4: rest of round 4 (Vereinsheim, Bake This, Medium Rare, Köşk, Montuno,
+        StuVe HM, Fachschaft Jura LMU, ESN MESA; not tu film). Needs addresses: vereinsheim.net,
+        Bake This and Köşk sites didn't open from the cloud on 5 Dec, Medium Rare only on Meetup.
+        ISARNOISE and Fachschaft Medizin LMU still without a confirmed address.
 
 ## Needs the owner
 
