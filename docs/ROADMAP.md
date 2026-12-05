@@ -526,7 +526,20 @@ The app must keep working on mock data until the owner connects a Supabase proje
         `scripts/live_check.py` (with the four other missing ones); a unit test now fails when a migration
         adds a callable function the live check doesn't call. (2026-11-27)
   - [ ] Later, with the store builds: Sentry (or the same reporter) for native crashes, which a
-        JS handler can't catch.
+        JS handler can't catch. Steps:
+    - [x] Step 1 (2026-12-05): notice them with the same reporter. iOS/Android release builds keep
+          a small note on the device ("open on screen" / "in the background", last screen,
+          version, `src/lib/crashMarker.ts`, 8 unit tests); a start that finds "open on screen"
+          sends one fatal report "App unerwartet beendet (beim Start | im Vordergrund, nativ oder
+          Speicher)" with that screen, version and how long the session ran at least. Closing
+          from the app switcher goes through the background, so it isn't counted; a JS crash
+          already reported isn't counted twice; development reloads and the web are left out.
+          No new library, no migration (reaches phones with the next build). Datenschutz
+          sections 5 and 10 say so (Stand 5. Dezember 2026); a line for the lawyer's check in
+          `marketing/legal/README.md`. Decided myself (overrule if you like): device storage
+          counted as strictly necessary (§ 25 Abs. 2 Nr. 2 TDDDG), like the login.
+    - [ ] Step 2, only if step 1 shows native crashes we can't explain: native stack traces
+          (Sentry EU or `expo-updates`' crash info), with a Datenschutz section and a new build.
 - [x] "Verwaltung" for the team (2026-11-28, all four steps done 2026-11-29), in steps:
   - [x] Step 1 (2026-11-28): Profil → Verwaltung, only for accounts whose confirmed e-mail is in
         the new table `admins` (seeded: asylbekbug@gmail.com, nisa.cekmeci@gmail.com; more with
