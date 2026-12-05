@@ -3,6 +3,16 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-05 (second firing of the product run, 10:45, Saturday)
+
+- Chose: no new code. Tonight's Saturday item was already finished and pushed by the 01:57 run
+  (entry below), and at 10:45 a second big item would eat into the owner's daytime 5-hour window.
+- Checked: PR #47 "Nightly work" open; head `7acee49` has CI (check, live) and the Vercel preview
+  green. The 01:57 entry doesn't record a Saturday report, so this run sent it (both addresses).
+- Next: Sunday 01:57 product run; candidates as below (native crash reporting with the store
+  builds, the search field once the design question is answered), otherwise outreach support.
+- Owner: nothing new.
+
 ## 2026-12-05 (nightly product run, 01:57, Saturday)
 
 - Chose: step 2c of "events for organizers without an account", the last open step and a
