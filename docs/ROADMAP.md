@@ -1080,10 +1080,16 @@ posted or sent to third parties by the nightly runs.
         the organizers' own sites this time; four first contacts from partner@hyveup.de with the
         one-pager: Neuraum, Harry Klein, Substanz (Munich Music Quiz 15 Dec), Glockenbachwerkstatt
         (ambioSonics 14 Dec, 11 Jan). Texts in `marketing/outreach/day-4.md`. Follow-ups from Sat 12 Dec.
-  - [ ] Outreach day 4: rest of round 4 (Vereinsheim, Bake This, Medium Rare, Köşk, Montuno,
-        StuVe HM, Fachschaft Jura LMU, ESN MESA; not tu film). Needs addresses: vereinsheim.net,
-        Bake This and Köşk sites didn't open from the cloud on 5 Dec, Medium Rare only on Meetup.
-        ISARNOISE and Fachschaft Medizin LMU still without a confirmed address.
+  - [x] Outreach day 4 (first half of the rest of round 4): done 2026-12-06 (growth run). The
+        organizers' own Impressum pages opened when found through a search limited to their
+        domains (`allowed_domains`), so four permission-first first contacts went out from
+        partner@hyveup.de with the one-pager: Bake This (English), Montuno Club (English), Köşk
+        (KJR address), StuVe HM (role address). No dates named. Texts in
+        `marketing/outreach/day-5.md`. Follow-ups from Sun 13 Dec.
+  - [ ] Outreach day 5: Fachschaft Jura LMU (fachschaftjuramuenchen.de), ESN MESA, Vereinsheim
+        (vereinsheim.net/impressum answers with an error), Medium Rare (only Meetup); not tu film.
+        Tip: WebSearch with `allowed_domains` set to the organizer's domain, then WebFetch the
+        Impressum URL it returns. ISARNOISE and Fachschaft Medizin LMU still without an address.
 
 ## Needs the owner
 

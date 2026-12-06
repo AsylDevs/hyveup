@@ -3,6 +3,23 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-06 (growth run, 04:17, Sunday)
+
+- Chose: outreach day 4, the rest of round 4. Supply is still the Phase 1 bottleneck (checkpoint
+  Sun 20 Dec: 12 organizers live) and no follow-up is due before Thu 10 Dec.
+- What changed: found a way to read organizers' own sites from the cloud again (search limited to
+  their domain, then open the Impressum URL the search returns). Four permission-first first
+  contacts from partner@hyveup.de with the one-pager: Bake This (English), Montuno Club (English),
+  Köşk (koesk@kjr-m.de), StuVe HM (vorstand-stuve@hm.edu). Every annotation "Sent (send) … from
+  partner@hyveup.de". No dates named (Bake This show nearly sold out, Köşk Teesalons end 15 Dec,
+  Montuno's schedule shows no dates). Texts and sources in `marketing/outreach/day-5.md`, sent log
+  updated. Vereinsheim's Impressum still answers with an error.
+- Replies: Gmail searched for every logged organizer address since 5 Dec: none.
+- Next: Thu 10 Dec follow-ups for round 5, Fri 11 Dec for the 4 Dec four, Sat 12 Dec for the
+  5 Dec four, Sun 13 Dec for tonight's four; Wed 9 Dec re-check Roundup #6; outreach day 5
+  (Fachschaft Jura LMU, ESN MESA, Vereinsheim, Medium Rare).
+- Owner: nothing new.
+
 ## 2026-12-06 (nightly product run, 01:57, Sunday)
 
 - Chose: split the sign-up in the anonymous funnel. Every other open product item still waits on
