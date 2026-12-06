@@ -22,6 +22,9 @@ the owner needs to do.
   web export, smoke 23/23.
 - Couldn't check: the live numbers themselves; the Supabase connector in this session only sees
   another project ("qnav-intel"), not hyve-up. The daily live check still reports them.
+- CI: on the push run the smoke test's Verwaltung flow timed out once on a click (the PR run of
+  the same commit and three local runs passed, so flaky); its failure screenshot then couldn't be
+  uploaded because the name had a colon. Fixed the screenshot name in `scripts/smoke.py`.
 - Next: after the merge, read the funnel in Verwaltung for a week; if the code step is the leak,
   look at the code e-mail (sender, spam score, resend). Otherwise outreach support.
 - Owner: nothing. Live with the next merge of "Nightly work".

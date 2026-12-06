@@ -14,6 +14,7 @@ import datetime
 import functools
 import http.server
 import os
+import re
 import sys
 import threading
 import urllib.parse
@@ -1423,7 +1424,7 @@ async def main():
                 failures.append(name)
                 print(f'FAIL  {name}: {str(e).splitlines()[0][:300]}')
                 if SHOTS:
-                    await shot(pg, 'FAIL-' + name.split()[0])
+                    await shot(pg, 'FAIL-' + re.sub(r'[^A-Za-z0-9_-]+', '', name.split()[0]))  # no ':' (artifact upload refuses it)
             finally:
                 await pg.close()
         await browser.close()
