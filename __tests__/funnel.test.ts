@@ -1,4 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -44,6 +47,8 @@ describe('funnel helpers', () => {
       'Event angesehen',
       'Event gemerkt',
       'Registrierung begonnen',
+      'Daten eingegeben',
+      'Code angefordert',
       'Registriert',
       'Voucher gesichert',
       'Event erstellt',
@@ -103,5 +108,22 @@ describe('funnel on Supabase', () => {
       },
     } as unknown as SupabaseClient);
     await expect(failing.funnel.track('app_open', 'v1', 'web')).resolves.toBeUndefined();
+  });
+});
+
+describe('funnel steps in the database', () => {
+  it('the newest migration allows exactly the app’s steps, in the same order', () => {
+    const dir = join(__dirname, '..', 'supabase', 'migrations');
+    const newest = readdirSync(dir)
+      .filter((f) => f.endsWith('.sql'))
+      .sort()
+      .map((f) => readFileSync(join(dir, f), 'utf8'))
+      .filter((sql) => sql.includes('function public.admin_funnel'))
+      .pop();
+    expect(newest).toBeDefined();
+    // Every list of steps in that migration (check constraint, track_app_step, admin_funnel).
+    const lists = [...newest!.matchAll(/'app_open'[^)\]]*'event_create'/g)].map((m) => [...m[0].matchAll(/'([a-z_]+)'/g)].map((s) => s[1]));
+    expect(lists.length).toBeGreaterThanOrEqual(3);
+    for (const list of lists) expect(list).toEqual(FUNNEL_ORDER);
   });
 });

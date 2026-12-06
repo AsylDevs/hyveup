@@ -602,7 +602,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
         Zahlen "Wege durch die App" (7 / 30 Tage, share of the opened apps), the live check's "Live
         numbers" add visits and sign-ups started (7 days), Datenschutz section 5 says so (Stand 30.
         November 2026). Live with the next merge (until then the calls fail silently).
-  - [ ] Later, if the eight steps are not enough: more steps (filter used, shared, map vs. list) or
+  - [x] The sign-up in parts (2026-12-06). The first beta week had 4 visits that started a
+        sign-up and 1 that finished, and the funnel couldn't say where the other three stopped.
+        Two steps in between: "Daten eingegeben" (personal or company details filled in) and
+        "Code angefordert" (e-mail and password accepted, code mail sent). If many reach "Code
+        angefordert" but not "Registriert", the code mail is the problem (spam folder, Brevo);
+        if they stop before "Daten eingegeben", it's the form. Same rules as before (once per
+        visit, anonymous, team not counted). Migration `20261206010000_funnel_signup_steps`
+        (database test extended), a unit test keeps the app's list and the database's list the
+        same, Datenschutz section 5 lists the two steps (Stand 6. Dezember 2026).
+  - [ ] Later, if the steps are not enough: more steps (filter used, shared, map vs. list) or
         PostHog EU with a consent banner.
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:
   - [x] Labels, roles and contrast (2026-11-05): every main screen and sheet passes axe-core's
@@ -1071,10 +1080,16 @@ posted or sent to third parties by the nightly runs.
         the organizers' own sites this time; four first contacts from partner@hyveup.de with the
         one-pager: Neuraum, Harry Klein, Substanz (Munich Music Quiz 15 Dec), Glockenbachwerkstatt
         (ambioSonics 14 Dec, 11 Jan). Texts in `marketing/outreach/day-4.md`. Follow-ups from Sat 12 Dec.
-  - [ ] Outreach day 4: rest of round 4 (Vereinsheim, Bake This, Medium Rare, Köşk, Montuno,
-        StuVe HM, Fachschaft Jura LMU, ESN MESA; not tu film). Needs addresses: vereinsheim.net,
-        Bake This and Köşk sites didn't open from the cloud on 5 Dec, Medium Rare only on Meetup.
-        ISARNOISE and Fachschaft Medizin LMU still without a confirmed address.
+  - [x] Outreach day 4 (first half of the rest of round 4): done 2026-12-06 (growth run). The
+        organizers' own Impressum pages opened when found through a search limited to their
+        domains (`allowed_domains`), so four permission-first first contacts went out from
+        partner@hyveup.de with the one-pager: Bake This (English), Montuno Club (English), Köşk
+        (KJR address), StuVe HM (role address). No dates named. Texts in
+        `marketing/outreach/day-5.md`. Follow-ups from Sun 13 Dec.
+  - [ ] Outreach day 5: Fachschaft Jura LMU (fachschaftjuramuenchen.de), ESN MESA, Vereinsheim
+        (vereinsheim.net/impressum answers with an error), Medium Rare (only Meetup); not tu film.
+        Tip: WebSearch with `allowed_domains` set to the organizer's domain, then WebFetch the
+        Impressum URL it returns. ISARNOISE and Fachschaft Medizin LMU still without an address.
 
 ## Needs the owner
 

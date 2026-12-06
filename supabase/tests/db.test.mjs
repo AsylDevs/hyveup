@@ -1928,6 +1928,7 @@ describe('Verwaltung (admins)', () => {
     await step(null, 'app_open', null);
     await step(admin, 'app_open', v3); // the team is not counted
     await step(null, 'signup_start', v3, 'windows'); // unknown platform → web
+    await step(null, 'signup_details', v2, 'android'); // the sign-up's parts count too
     const saved = (await db.query('select visit, step, platform, signed_in from public.app_steps order by id')).rows;
     assert.deepEqual(
       saved.map(({ step: s, platform, signed_in }) => [s, platform, signed_in]),
@@ -1937,6 +1938,7 @@ describe('Verwaltung (admins)', () => {
         ['app_open', 'ios', true],
         ['event_save', 'ios', true],
         ['signup_start', 'web', false],
+        ['signup_details', 'android', false],
       ],
     );
     const { rows: columns } = await db.query(
@@ -1958,6 +1960,8 @@ describe('Verwaltung (admins)', () => {
       { step: 'event_open', visits: 1, web: 1 },
       { step: 'event_save', visits: 1, web: 0 },
       { step: 'signup_start', visits: 1, web: 1 },
+      { step: 'signup_details', visits: 1, web: 0 },
+      { step: 'signup_code_sent', visits: 0, web: 0 },
       { step: 'signup_done', visits: 0, web: 0 },
       { step: 'voucher_claim', visits: 0, web: 0 },
       { step: 'event_create', visits: 0, web: 0 },

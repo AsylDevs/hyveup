@@ -3,6 +3,49 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-06 (growth run, 04:17, Sunday)
+
+- Chose: outreach day 4, the rest of round 4. Supply is still the Phase 1 bottleneck (checkpoint
+  Sun 20 Dec: 12 organizers live) and no follow-up is due before Thu 10 Dec.
+- What changed: found a way to read organizers' own sites from the cloud again (search limited to
+  their domain, then open the Impressum URL the search returns). Four permission-first first
+  contacts from partner@hyveup.de with the one-pager: Bake This (English), Montuno Club (English),
+  Köşk (koesk@kjr-m.de), StuVe HM (vorstand-stuve@hm.edu). Every annotation "Sent (send) … from
+  partner@hyveup.de". No dates named (Bake This show nearly sold out, Köşk Teesalons end 15 Dec,
+  Montuno's schedule shows no dates). Texts and sources in `marketing/outreach/day-5.md`, sent log
+  updated. Vereinsheim's Impressum still answers with an error.
+- Replies: Gmail searched for every logged organizer address since 5 Dec: none.
+- Next: Thu 10 Dec follow-ups for round 5, Fri 11 Dec for the 4 Dec four, Sat 12 Dec for the
+  5 Dec four, Sun 13 Dec for tonight's four; Wed 9 Dec re-check Roundup #6; outreach day 5
+  (Fachschaft Jura LMU, ESN MESA, Vereinsheim, Medium Rare).
+- Owner: nothing new.
+
+## 2026-12-06 (nightly product run, 01:57, Sunday)
+
+- Chose: split the sign-up in the anonymous funnel. Every other open product item still waits on
+  the owner (search field design, Apple account, OAuth) or on real data (server search, native
+  stack traces). The live check's numbers for the first beta week show 30 visits, 4 sign-ups
+  started and only 1 new person, and nothing told us whether the other three gave up at the
+  form or never got the code e-mail. With the Play testers and the 7 Jan public release coming,
+  a broken code mail would silently cost every new user, so this is worth knowing now.
+- What changed: two new funnel steps between "Registrierung begonnen" and "Registriert":
+  "Daten eingegeben" and "Code angefordert", shown in Verwaltung → Zahlen → "Wege durch die App".
+  Migration `20261206010000_funnel_signup_steps`; Datenschutz section 5 lists the two steps
+  (Stand 6. Dezember 2026). Nothing else in the app changes.
+- How to read it: many at "Code angefordert" but few at "Registriert" means the code e-mail
+  (spam folder, Brevo); people stopping before "Daten eingegeben" means the form.
+- Checks: typecheck, lint, 390 unit tests (1 new: the app's step list and the database's must
+  match; the label test updated), 100 database tests (funnel test extended), 18 social tests,
+  web export, smoke 23/23.
+- Couldn't check: the live numbers themselves; the Supabase connector in this session only sees
+  another project ("qnav-intel"), not hyve-up. The daily live check still reports them.
+- CI: on the push run the smoke test's Verwaltung flow timed out once on a click (the PR run of
+  the same commit and three local runs passed, so flaky); its failure screenshot then couldn't be
+  uploaded because the name had a colon. Fixed the screenshot name in `scripts/smoke.py`.
+- Next: after the merge, read the funnel in Verwaltung for a week; if the code step is the leak,
+  look at the code e-mail (sender, spam score, resend). Otherwise outreach support.
+- Owner: nothing. Live with the next merge of "Nightly work".
+
 ## 2026-12-05 (product run, manual fire 10:46 by the owner, Saturday)
 
 - Chose: step 1 of native crash reporting. Every other open product item waits on the owner

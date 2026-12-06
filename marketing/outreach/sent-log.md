@@ -52,6 +52,10 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-05 | Harry Klein | info@harrykleinclub.de | 3 | first | 47506317352 | sent |
 | 2026-12-05 | Substanz | info@substanz-club.com | 4 | first | 47506422612 | sent |
 | 2026-12-05 | Glockenbachwerkstatt | info@glockenbachwerkstatt.de | 4 | first | 47506540424 | sent |
+| 2026-12-06 | Bake This | info@bakethis.de | 4 | first | 47603108368 | sent (English, one-pager-en) |
+| 2026-12-06 | Montuno Club | alex@montuno.club | 4 | first | 47603237663 | sent (English, one-pager-en) |
+| 2026-12-06 | Köşk | koesk@kjr-m.de | 4 | first | 47603327062 | sent |
+| 2026-12-06 | StuVe HM | vorstand-stuve@hm.edu | 4 | first | 47603436598 | sent |
 
 Note (2026-11-26): the first mails' links show up in Gmail's plain text as google.com/url
 redirects (they were drafted in Gmail's web editor). The runs' own mails write links plainly.
