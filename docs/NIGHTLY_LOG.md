@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-06 (nightly product run, 01:57, Sunday)
+
+- Chose: split the sign-up in the anonymous funnel. Every other open product item still waits on
+  the owner (search field design, Apple account, OAuth) or on real data (server search, native
+  stack traces). The live check's numbers for the first beta week show 30 visits, 4 sign-ups
+  started and only 1 new person, and nothing told us whether the other three gave up at the
+  form or never got the code e-mail. With the Play testers and the 7 Jan public release coming,
+  a broken code mail would silently cost every new user, so this is worth knowing now.
+- What changed: two new funnel steps between "Registrierung begonnen" and "Registriert":
+  "Daten eingegeben" and "Code angefordert", shown in Verwaltung → Zahlen → "Wege durch die App".
+  Migration `20261206010000_funnel_signup_steps`; Datenschutz section 5 lists the two steps
+  (Stand 6. Dezember 2026). Nothing else in the app changes.
+- How to read it: many at "Code angefordert" but few at "Registriert" means the code e-mail
+  (spam folder, Brevo); people stopping before "Daten eingegeben" means the form.
+- Checks: typecheck, lint, 390 unit tests (1 new: the app's step list and the database's must
+  match; the label test updated), 100 database tests (funnel test extended), 18 social tests,
+  web export, smoke 23/23.
+- Couldn't check: the live numbers themselves; the Supabase connector in this session only sees
+  another project ("qnav-intel"), not hyve-up. The daily live check still reports them.
+- Next: after the merge, read the funnel in Verwaltung for a week; if the code step is the leak,
+  look at the code e-mail (sender, spam score, resend). Otherwise outreach support.
+- Owner: nothing. Live with the next merge of "Nightly work".
+
 ## 2026-12-05 (product run, manual fire 10:46 by the owner, Saturday)
 
 - Chose: step 1 of native crash reporting. Every other open product item waits on the owner

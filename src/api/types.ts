@@ -244,6 +244,8 @@ export type FunnelStep =
   | 'event_open'
   | 'event_save'
   | 'signup_start'
+  | 'signup_details'
+  | 'signup_code_sent'
   | 'signup_done'
   | 'voucher_claim'
   | 'event_create';

@@ -602,7 +602,16 @@ The app must keep working on mock data until the owner connects a Supabase proje
         Zahlen "Wege durch die App" (7 / 30 Tage, share of the opened apps), the live check's "Live
         numbers" add visits and sign-ups started (7 days), Datenschutz section 5 says so (Stand 30.
         November 2026). Live with the next merge (until then the calls fail silently).
-  - [ ] Later, if the eight steps are not enough: more steps (filter used, shared, map vs. list) or
+  - [x] The sign-up in parts (2026-12-06). The first beta week had 4 visits that started a
+        sign-up and 1 that finished, and the funnel couldn't say where the other three stopped.
+        Two steps in between: "Daten eingegeben" (personal or company details filled in) and
+        "Code angefordert" (e-mail and password accepted, code mail sent). If many reach "Code
+        angefordert" but not "Registriert", the code mail is the problem (spam folder, Brevo);
+        if they stop before "Daten eingegeben", it's the form. Same rules as before (once per
+        visit, anonymous, team not counted). Migration `20261206010000_funnel_signup_steps`
+        (database test extended), a unit test keeps the app's list and the database's list the
+        same, Datenschutz section 5 lists the two steps (Stand 6. Dezember 2026).
+  - [ ] Later, if the steps are not enough: more steps (filter used, shared, map vs. list) or
         PostHog EU with a consent banner.
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:
   - [x] Labels, roles and contrast (2026-11-05): every main screen and sheet passes axe-core's

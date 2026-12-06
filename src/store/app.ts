@@ -266,6 +266,7 @@ export const useApp = create<AppState>()(
         signUp: async (email, password) => {
           const draft = { ...get().draft, email: email.trim() };
           await api.auth.signUp({ ...draft, email: draft.email, password, type: draft.type ?? 'user' });
+          track('signup_code_sent');
           set({ draft });
         },
 

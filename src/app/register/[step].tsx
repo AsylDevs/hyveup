@@ -57,6 +57,8 @@ export default function RegisterStep() {
   }, [step]);
   const advance = () => {
     if (draft.type !== type) update({ type });
+    // The funnel splits the sign-up: details filled in, then the code sent (in the store's signUp).
+    if (step === 'personal' || step === 'contact') track('signup_details');
     go(nextStep[type][step as Step]);
   };
 
