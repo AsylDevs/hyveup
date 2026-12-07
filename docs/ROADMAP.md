@@ -1102,10 +1102,17 @@ posted or sent to third parties by the nightly runs.
         partner@hyveup.de with the one-pager: Bake This (English), Montuno Club (English), Köşk
         (KJR address), StuVe HM (role address). No dates named. Texts in
         `marketing/outreach/day-5.md`. Follow-ups from Sun 13 Dec.
-  - [ ] Outreach day 5: Fachschaft Jura LMU (fachschaftjuramuenchen.de), ESN MESA, Vereinsheim
-        (vereinsheim.net/impressum answers with an error), Medium Rare (only Meetup); not tu film.
-        Tip: WebSearch with `allowed_domains` set to the organizer's domain, then WebFetch the
-        Impressum URL it returns. ISARNOISE and Fachschaft Medizin LMU still without an address.
+  - [x] Outreach day 5: done 2026-12-07 (growth run). Two permission-first first contacts from
+        partner@hyveup.de with the one-pager: Fachschaft Jura LMU (fachschaft@jura.uni-muenchen.de,
+        from their Satirius booklet) and Fachschaft Medizin LMU (info@fachschaft-medizin.de, LMU
+        page). Texts in `marketing/outreach/day-6.md`. Follow-ups from Mon 14 Dec.
+  - [ ] First yes: Bake This (6 Dec) is happy in principle and asks three questions; the owner
+        sends the drafted answer (`replies.md` §Q), then the team adds their shows with the
+        yesticket links.
+  - [ ] Still without an address (tried again 7 Dec): Vereinsheim and Heppel & Ettlich (their
+        Impressum/Kontakt pages answer with an error from the cloud: owner looks them up, 1 min
+        each), ESN MESA (Instagram-DM nötig), Medium Rare (Meetup only), ISARNOISE (Instagram-DM
+        nötig). Next mails: due follow-ups from Thu 10 Dec; new organizers need a round 6.
 
 ## Needs the owner
 
