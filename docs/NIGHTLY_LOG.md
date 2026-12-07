@@ -18,7 +18,7 @@ the owner needs to do.
   years with no hidden costs, removal at any time, link to their yesticket.de page. Draft answer
   in `marketing/outreach/replies.md` §Q; logged as replied (no further automatic mails).
 - Next: Thu 10 Dec follow-ups for round 5 (UniKult, fastfood theater, Unterfahrt, Studio Babo,
-  Kamishovka, Kulturhaus Milbertshofen); Fri 11 Dec for the 4 Dec three (ArtSpace, STROM, Rote
+  Kamishovka, Kulturhaus Milbertshofen); Fri 11 Dec for the 4 Dec four (ArtSpace, STROM, Rote
   Sonne, The Shamrock); round 6 of new organizers is needed (prepared rounds are nearly used up).
 - Owner: answer Bake This (draft §Q, 2 min); look up the e-mail address of Vereinsheim and
   Heppel & Ettlich on their Impressum pages (1 min each).
