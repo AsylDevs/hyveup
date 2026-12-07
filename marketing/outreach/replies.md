@@ -234,6 +234,43 @@ https://hyveup.de
 Kurzfassung für andere englische Antworten: denselben Text ohne den Satz zum Klavier-Singalong und
 ohne das Datum; statt dessen ein Satz zu ihrem Event.
 
+## Q. "Happy in principle. Free for 3 years with no hidden costs? Removal any time? Link to our ticket page?" (English)
+
+Bake This (Jodi Pfleghar), 6.12.2026, 17:32: im Prinzip ein Ja, mit drei Bedingungen. Entwurf vom
+growth run (7.12.), vom Owner aus Gmail als partner@hyveup.de im selben Verlauf senden, nichts
+anhängen. **Vorher prüfen (Owner):** Punkt 1 sagt zu, dass es nach 3 Jahren nicht automatisch
+kostenpflichtig wird; das passt zum Angebot vom 20.11., ist aber eine Zusage in deinem Namen.
+
+```
+Hi Jodi,
+
+thank you, that's great news! Yes to all three:
+
+1. Free for three years for Bake This, with no hidden costs. Nothing turns into a paid service
+   automatically. If we ever offer paid extras, you would only get them if you actively choose
+   them.
+2. Yes, you can ask us to remove your listings, photos or videos at any time. A short e-mail to
+   this address is enough, and we take them down right away.
+3. Yes, every show links directly to your official ticket page on yesticket.de. If you prefer a
+   different link for a particular show, just tell us.
+
+We'll add your upcoming shows from your website and yesticket this week, and I'll send you the
+links once they are online so you can check them. If there's a show you'd rather not have
+listed, let me know.
+
+Thanks again, and see you at one of the shows!
+
+Best,
+Assylbek Bugybay
+Founder, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+Danach: Shows im Admin eintragen (Verwaltung → Veranstalter → Event eintragen, "Von Website
+übernehmen" mit dem yesticket-Link probieren), Ticket-Link = yesticket-Seite der Show, keine Fotos
+ohne ihr Okay.
+
 ## Das 10-Minuten-Telefonat
 
 Ziel: am Ende ein "Ja" zu einem ersten Event oder ein fester nächster Schritt. Nicht verkaufen,
