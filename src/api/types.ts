@@ -340,6 +340,28 @@ export type AdminTeamOrganizer = {
   account?: { organizerId: string; name: string; email: string };
 };
 
+/**
+ * An event read from an organizer's web page ("Von Website übernehmen", `AdminApi.importEvent`):
+ * whatever the page says, for the form to fill in. `partial` when the page had no schema.org event
+ * data, only its title and description; `cancelled` when it says the event is cancelled.
+ */
+export type EventDraft = {
+  title: string;
+  description: string;
+  /** "2026-12-19", in München. */
+  date: string | null;
+  /** "22:00" */
+  start: string | null;
+  end: string | null;
+  venue: string;
+  address: string;
+  prices: { label: string; amount: number }[];
+  website: string;
+  category: CategoryId | null;
+  cancelled: boolean;
+  partial: boolean;
+};
+
 export type NewTeamOrganizer = { name: string; email?: string; phone?: string; address?: string };
 
 /** What the welcome mail to a new partner names: its next event (or latest) and the deal code. */
@@ -440,6 +462,11 @@ export interface AdminApi {
    * them. Refused (German message) when there is no such company account.
    */
   handOverOrganizer(organizerId: string, email: string): Promise<void>;
+  /**
+   * Reads an organizer's event page (schema.org event data, else its link preview) for the
+   * "Event eintragen" form; saves nothing. Refused (German message) for pages that can't be read.
+   */
+  importEvent(url: string): Promise<EventDraft>;
 }
 
 export type Backend = {

@@ -304,6 +304,22 @@ The app must keep working on mock data until the owner connects a Supabase proje
         posts for, so it gets handed over instead of verified as a second, empty profile (migration
         `20261205020000_company_notification_team_match`, 1 unit test, database test extended).
 
+- [x] "Von Website übernehmen" in the team's "Event eintragen" (2026-12-07). With the yeses from
+      outreach, the team types every organizer event by hand; most event pages carry title, date,
+      times, place and prices as schema.org event data (what Google's event results read). A
+      link field above the title fills the form from the page; nothing is saved until "Event
+      eintragen", and a line says what to check (no event data: only title and description;
+      cancelled; date already over; no time or address). Photos are not taken over (pictures need
+      the organizer's sentence C). New Vercel function `api/event-import.js` (logic in
+      `api/_event-import.js`): only for team accounts (checked with `admin_team_organizers()`
+      before anything is fetched), only public http(s) addresses (private networks refused, also
+      after redirects), 6 s, 2 MB, returns only the event fields. The demo (mock) gives one example
+      for every link. 14 unit tests, smoke step, live check "event import … team only". No
+      migration. Decided myself (overrule if you like): team only (not for companies yet), the
+      link field's place on top of the form (design check list).
+  - [ ] Later, if it helps: the same for companies' Erstelle, and an Instagram post link (Instagram
+        pages have no event data; would need the caption).
+
 ## 6. Discovery
 
 - [ ] Search and filters run on the server; marker clustering on the map. Steps:
@@ -1331,6 +1347,9 @@ posted or sent to third parties by the nightly runs.
       Added 2026-11-27 (product run): "In Kalender eintragen" on the event page, a purple
       underlined link with a calendar-plus icon under the date, place and time (the Website
       link's style); hidden once the event is over.
+      Added 2026-12-07: "Von Website übernehmen" on top of the team's "Event eintragen" form, a
+      filled field "Link zur Event-Seite" with an outline "Übernehmen" button and a muted line
+      below after a tap.
       Added 2026-12-05 (second run): a "Suche" field at the top of the filter sheet, same style
       as the Locations field with a search icon; the pill shows the search in „…“.
       Added 2026-12-05: the hand-over on a Veranstalter card in Verwaltung, a soft-purple box

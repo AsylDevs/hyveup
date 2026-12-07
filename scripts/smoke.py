@@ -848,6 +848,13 @@ async def flow_team_organizer(pg, base):
     await expect_path(pg, '/verwaltung-event/')
     await expect_text(pg, 'Für „Sing Circle“', 15000)
     await shot(pg, 'admin-team-event')
+    # "Von Website übernehmen" fills in the form (the demo gives one example for every link).
+    await fill(pg, 'Link zur Event-Seite', 'singcircle.de/abend')
+    await click_top(pg, 'div', 'Übernehmen')
+    await expect_text(pg, 'Übernommen. Bitte alles prüfen, bevor du speicherst.', 15000)
+    title_value = await pg.locator('input[placeholder="Titel..."] >> visible=true').first.input_value()
+    assert title_value == 'Winterjazz im Keller', title_value
+    await axe_check(pg, 'Event eintragen, übernommen')
     await fill(pg, 'Titel...', 'Sing Circle Abend')
     await fill_schedule(pg, '19:30')
     await fill_address(pg, 'Leopoldstraße 50')

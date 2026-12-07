@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 
 import {
@@ -25,7 +26,7 @@ import {
   type OrganizerRow,
   type ProfileRow,
 } from '@/api/supabase-map';
-import { ApiError, type Backend, type DealClaim, type FunnelStep, type EventQuery, type EventStats, type NewEventInput, type NewFeedMedia, type NewPhoto, type Profile } from '@/api/types';
+import { ApiError, type Backend, type EventDraft, type DealClaim, type FunnelStep, type EventQuery, type EventStats, type NewEventInput, type NewFeedMedia, type NewPhoto, type Profile } from '@/api/types';
 import { ADMIN_ONLY, eventOrganizerId, LAST_TEAM_MEMBER, NO_COMPANY_ACCOUNT, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN } from '@/lib/admin';
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
@@ -98,6 +99,8 @@ type CopiedMedia = { cover?: string; feed?: { url: string; kind: 'image' | 'vide
 
 export const UPLOAD_BUCKETS = ['event-media', 'avatars', 'logos'] as const;
 const PAGE = 1000;
+/** Where `api/event-import.js` runs: the same site on the web (hyveup.de, previews), hyveup.de in the apps. */
+const IMPORT_BASE = Platform.OS === 'web' ? '' : 'https://hyveup.de';
 
 export function createSupabaseBackend(url: string, anonKey: string, client?: SupabaseClient): Backend {
   const supabase =
@@ -882,6 +885,28 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
           if (e instanceof ApiError && e.message === ADMIN_GONE) throw new ApiError(NO_COMPANY_ACCOUNT, 'not_allowed');
           throw e;
         }
+      },
+
+      async importEvent(link) {
+        await requireUser();
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+        if (!token) throw new ApiError('Bitte melde dich zuerst an.', 'not_signed_in');
+        let res: Response;
+        try {
+          res = await fetch(`${IMPORT_BASE}/api/event-import`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ url: link }),
+          });
+        } catch {
+          throw new ApiError('Keine Verbindung. Bitte versuch es gleich noch einmal.', 'network');
+        }
+        const body = (await res.json().catch(() => null)) as (EventDraft & { error?: string }) | null;
+        if (!res.ok || !body || body.error) {
+          throw new ApiError(body?.error ?? 'Das hat nicht geklappt. Bitte trag das Event von Hand ein.', res.status === 403 ? 'not_allowed' : 'unknown');
+        }
+        return body;
       },
 
       async welcome(organizerId) {

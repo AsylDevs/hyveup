@@ -125,6 +125,10 @@ covers the Thursday roundups and Reels. Then we may also mention @[handle] in a 
    nur für uns) und Adresse (aus dem Impressum, damit der Pin stimmt). Speichern öffnet gleich das
    Erstelle-Formular für ihr erstes Event.
 3. Event ausfüllen (Tabelle unten), Fotos nur nach C, sonst ohne. "Veröffentlichen".
+   Schneller (seit 7.12.2026): den Link zur Event-Seite auf ihrer Website in "Von Website
+   übernehmen" einfügen → "Übernehmen" füllt Titel, Beschreibung, Datum, Zeit, Adresse, Preise und
+   Website aus, wenn die Seite Event-Daten hat. Alles prüfen, Adresse aus der Liste wählen, dann
+   speichern. Fotos werden nie übernommen.
 4. Weitere Termine: Karte des Veranstalters → "Event eintragen". Wöchentliche Abende: ein Event
    eintragen, dann "Kopieren" für die nächsten Daten (bleibt unter dem Veranstalter).
 5. Den Link zu ihrer Seite holen: das Event öffnen → auf den Namen des Veranstalters tippen → die

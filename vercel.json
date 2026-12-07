@@ -85,6 +85,9 @@
   "functions": {
     "api/event-preview.js": {
       "maxDuration": 10
+    },
+    "api/event-import.js": {
+      "maxDuration": 15
     }
   }
 }
