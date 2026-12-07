@@ -25,6 +25,7 @@ import { FUNNEL_ORDER } from '@/lib/funnel';
 import { berlinDay, berlinWeek, inWeek } from '@/lib/partners';
 import { REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { rebaseSamples, upcoming } from '@/lib/upcoming';
+import { isoDay } from '@/lib/schedule';
 
 /**
  * Backend stand-in that runs on the device: sample events and organizers plus whatever people create,
@@ -916,6 +917,30 @@ export function createMockBackend(): Backend {
         const value = photo ? `data:image/jpeg;base64,${photo.data}` : null;
         await save({ ...data, logos: { ...data.logos, [organizerId]: value } });
         return value;
+      },
+
+      async importEvent(link) {
+        await requireAdmin();
+        const text = link.trim();
+        if (!text) throw new ApiError('Bitte füge den Link zur Event-Seite ein.', 'unknown');
+        if (!/^(https?:\/\/)?[^\s/]+\.[^\s/]+/i.test(text)) throw new ApiError('Das ist kein gültiger Link.', 'unknown');
+        // The demo can't open web pages: every link gives the same example, a week from today.
+        const day = new Date();
+        day.setDate(day.getDate() + 7);
+        return {
+          title: 'Winterjazz im Keller',
+          description: 'Live-Jazz mit der Hausband, danach offene Jam-Session.',
+          date: isoDay(day),
+          start: '20:00',
+          end: '23:00',
+          venue: 'Club N!',
+          address: 'Leopoldstraße 82, 80802 München',
+          prices: [{ label: 'Abendkasse', amount: 8 }],
+          website: /^https?:\/\//i.test(text) ? text : `https://${text}`,
+          category: 'musik',
+          cancelled: false,
+          partial: false,
+        };
       },
 
       async handOverOrganizer(organizerId, email) {

@@ -1,0 +1,424 @@
+// "Von Website übernehmen" for the team's "Event eintragen" form (Verwaltung → Veranstalter).
+//
+// The team enters events for organizers without an account, with their okay, from the
+// organizer's own website. Typing title, date, times, place and prices by hand takes minutes per
+// event; most event pages carry them as schema.org `Event` data (JSON-LD, the data Google shows
+// in its event results). This reads one page and returns those fields as a draft for the form.
+// Nothing is saved here: the team member checks the draft and saves it like a typed event.
+//
+// Only the team may use it (checked with Supabase: `admin_team_organizers()` refuses everyone
+// else), only public http(s) addresses are fetched (no private networks, at most 3 redirects,
+// 6 seconds, 2 MB), and only the event fields go back, never the page itself. Photos are not
+// taken over: the playbook asks organizers for pictures separately (`marketing/outreach/onboarding.md`).
+//
+// Plain CommonJS like `_event-preview.js`; tested in __tests__/event-import.test.ts.
+
+const dns = require('node:dns').promises;
+const net = require('node:net');
+
+const DEFAULT_SUPABASE_URL = 'https://cgdslqefwhxfoqtcrktp.supabase.co';
+const DEFAULT_SUPABASE_KEY = 'sb_publishable_AiY_nsJ1HhNORSghCeOlKg_ZkQWzUWh';
+
+const MAX_BYTES = 2 * 1024 * 1024;
+const MAX_REDIRECTS = 3;
+const TIMEOUT_MS = 6000;
+const MAX_DESCRIPTION = 1500;
+
+class ImportError extends Error {
+  constructor(message, status = 422) {
+    super(message);
+    this.status = status;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Address checks
+
+/** True for addresses that must never be fetched: loopback, private, link-local, CGNAT, multicast… */
+function isPrivateAddress(address) {
+  if (net.isIPv4(address)) {
+    const [a, b] = address.split('.').map(Number);
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 192 && b === 0) ||
+      (a === 198 && (b === 18 || b === 19)) ||
+      a >= 224
+    );
+  }
+  if (net.isIPv6(address)) {
+    const lower = address.toLowerCase();
+    const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+    if (mapped) return isPrivateAddress(mapped[1]);
+    return (
+      lower === '::' ||
+      lower === '::1' ||
+      lower.startsWith('fc') ||
+      lower.startsWith('fd') ||
+      lower.startsWith('fe8') ||
+      lower.startsWith('fe9') ||
+      lower.startsWith('fea') ||
+      lower.startsWith('feb') ||
+      lower.startsWith('ff') ||
+      lower.startsWith('64:ff9b') ||
+      lower.startsWith('::ffff:')
+    );
+  }
+  return true;
+}
+
+/** The URL to fetch, or an ImportError with the German message for the form. */
+function checkUrl(raw) {
+  let text = typeof raw === 'string' ? raw.trim() : '';
+  if (!text) throw new ImportError('Bitte füge den Link zur Event-Seite ein.', 400);
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = `https://${text}`;
+  let url;
+  try {
+    url = new URL(text);
+  } catch {
+    throw new ImportError('Das ist kein gültiger Link.', 400);
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new ImportError('Bitte einen Link mit http:// oder https://.', 400);
+  if (url.username || url.password) throw new ImportError('Das ist kein gültiger Link.', 400);
+  if (url.port && url.port !== '80' && url.port !== '443') throw new ImportError('Diese Seite können wir nicht öffnen.', 400);
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  if (!host.includes('.') || host.endsWith('.local') || host.endsWith('.internal') || host === 'localhost') {
+    throw new ImportError('Diese Seite können wir nicht öffnen.', 400);
+  }
+  if (net.isIP(host) && isPrivateAddress(host)) throw new ImportError('Diese Seite können wir nicht öffnen.', 400);
+  url.hash = '';
+  return url;
+}
+
+async function assertPublicHost(url, lookup) {
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  if (net.isIP(host)) {
+    if (isPrivateAddress(host)) throw new ImportError('Diese Seite können wir nicht öffnen.', 400);
+    return;
+  }
+  let addresses;
+  try {
+    addresses = await lookup(host, { all: true });
+  } catch {
+    throw new ImportError('Diese Seite gibt es nicht. Stimmt der Link?');
+  }
+  if (!addresses.length || addresses.some((a) => isPrivateAddress(a.address))) {
+    throw new ImportError('Diese Seite können wir nicht öffnen.', 400);
+  }
+}
+
+/** Fetches the page's HTML (redirects followed by hand, each target checked again). */
+async function fetchPage(start, options = {}) {
+  const fetchImpl = options.fetch || fetch;
+  const lookup = options.lookup || dns.lookup;
+  let url = start;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    await assertPublicHost(url, lookup);
+    let res;
+    try {
+      res = await fetchImpl(url.toString(), {
+        redirect: 'manual',
+        headers: {
+          Accept: 'text/html,application/xhtml+xml',
+          'Accept-Language': 'de-DE,de;q=0.9,en;q=0.8',
+          'User-Agent': 'Mozilla/5.0 (compatible; hyveup-event-import/1.0; +https://hyveup.de)',
+        },
+        signal: AbortSignal.timeout(options.timeoutMs ?? TIMEOUT_MS),
+      });
+    } catch {
+      throw new ImportError('Die Seite hat nicht geantwortet. Bitte versuch es gleich noch einmal.', 502);
+    }
+    if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
+      url = checkUrl(new URL(res.headers.get('location'), url).toString());
+      continue;
+    }
+    if (!res.ok) throw new ImportError(`Die Seite hat mit Fehler ${res.status} geantwortet.`, 502);
+    const type = res.headers.get('content-type') || '';
+    if (type && !/html|xml/i.test(type)) throw new ImportError('Unter diesem Link liegt keine Webseite.');
+    return { html: await readLimited(res), url };
+  }
+  throw new ImportError('Die Seite leitet zu oft weiter.', 502);
+}
+
+async function readLimited(res) {
+  if (!res.body || typeof res.body.getReader !== 'function') {
+    const text = await res.text();
+    return text.slice(0, MAX_BYTES);
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.length;
+    if (size >= MAX_BYTES) {
+      await reader.cancel().catch(() => {});
+      break;
+    }
+  }
+  return Buffer.concat(chunks.map((c) => Buffer.from(c))).toString('utf8');
+}
+
+// ---------------------------------------------------------------------------------------------
+// Parsing
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', auml: 'ä', ouml: 'ö', uuml: 'ü', Auml: 'Ä', Ouml: 'Ö', Uuml: 'Ü', szlig: 'ß', eacute: 'é', egrave: 'è', ndash: '–', mdash: '—', hellip: '…', bdquo: '„', ldquo: '“', rdquo: '”', rsquo: '’', lsquo: '‘', euro: '€' };
+
+function decodeEntities(text) {
+  return String(text).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, code) => {
+    if (code[0] === '#') {
+      const n = code[1] === 'x' || code[1] === 'X' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+      return Number.isFinite(n) && n > 0 && n < 0x110000 ? String.fromCodePoint(n) : whole;
+    }
+    return ENTITIES[code] ?? whole;
+  });
+}
+
+/** Plain text from a value that may hold HTML (descriptions often do). */
+function plain(value) {
+  if (typeof value !== 'string') return '';
+  return decodeEntities(
+    value
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
+      .replace(/<[^>]+>/g, ''),
+  )
+    .replace(/[ \t ]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function asArray(value) {
+  if (value == null) return [];
+  return Array.isArray(value) ? value : [value];
+}
+
+function typesOf(node) {
+  return asArray(node && node['@type']).map((t) => String(t).replace(/^.*[/#]/, ''));
+}
+
+const isEvent = (node) => typesOf(node).some((t) => /Event$/.test(t));
+
+/** Every object in the page's JSON-LD blocks (graphs and lists flattened). */
+function jsonLdNodes(html) {
+  const nodes = [];
+  const re = /<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi;
+  let match;
+  while ((match = re.exec(html))) {
+    let data;
+    try {
+      data = JSON.parse(match[1].trim().replace(/^<!--|-->$/g, ''));
+    } catch {
+      continue;
+    }
+    const stack = [data];
+    while (stack.length) {
+      const item = stack.pop();
+      if (Array.isArray(item)) stack.push(...item);
+      else if (item && typeof item === 'object') {
+        nodes.push(item);
+        if (item['@graph']) stack.push(item['@graph']);
+      }
+    }
+  }
+  return nodes;
+}
+
+function meta(html, name) {
+  const re = new RegExp(`<meta\\b[^>]*(?:property|name)\\s*=\\s*["']${name}["'][^>]*>`, 'i');
+  const tag = html.match(re);
+  if (!tag) return '';
+  const content = tag[0].match(/content\s*=\s*("([^"]*)"|'([^']*)')/i);
+  return content ? decodeEntities(content[2] ?? content[3] ?? '').trim() : '';
+}
+
+/**
+ * "2026-12-14T19:30:00+01:00" → day and time in München. Without an offset the time is taken as
+ * written (local time); a date alone gives no time.
+ */
+function berlinDateTime(value) {
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
+  const m = text.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})?)?$/i);
+  if (!m) return null;
+  const [, y, mo, d, h, mi, zone] = m;
+  if (h == null) return { date: `${y}-${mo}-${d}`, time: null };
+  if (!zone) return { date: `${y}-${mo}-${d}`, time: `${h}:${mi}` };
+  const instant = new Date(`${y}-${mo}-${d}T${h}:${mi}:00${zone.toUpperCase() === 'Z' ? 'Z' : zone.replace(/^([+-]\d{2})(\d{2})$/, '$1:$2')}`);
+  if (Number.isNaN(instant.getTime())) return null;
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Berlin',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(instant)
+      .map((p) => [p.type, p.value]),
+  );
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
+}
+
+function addressText(address) {
+  if (!address) return '';
+  if (typeof address === 'string') return plain(address);
+  const a = asArray(address)[0];
+  if (!a || typeof a !== 'object') return '';
+  const street = plain(a.streetAddress || '');
+  const city = [plain(a.postalCode || ''), plain(a.addressLocality || '')].filter(Boolean).join(' ');
+  return [street, city].filter(Boolean).join(', ');
+}
+
+function placeOf(location) {
+  const places = asArray(location).filter((l) => l && typeof l === 'object' && !typesOf(l).includes('VirtualLocation'));
+  const place = places[0];
+  if (!place) return typeof location === 'string' ? { venue: '', address: plain(location) } : { venue: '', address: '' };
+  return { venue: plain(place.name || ''), address: addressText(place.address) };
+}
+
+function amountOf(value) {
+  if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? value : null;
+  if (typeof value !== 'string') return null;
+  const text = value.replace(/[^\d.,]/g, '');
+  if (!text) return null;
+  // "12,50" and "1.234,50" (German) or "12.50" (English).
+  const normalized = /,\d{1,2}$/.test(text) ? text.replace(/\./g, '').replace(',', '.') : text.replace(/,/g, '');
+  const n = Number(normalized);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null;
+}
+
+function pricesOf(offers, isFree) {
+  const out = [];
+  for (const offer of asArray(offers)) {
+    if (!offer || typeof offer !== 'object') continue;
+    if (offer.priceCurrency && String(offer.priceCurrency).toUpperCase() !== 'EUR') continue;
+    const amount = amountOf(offer.price ?? offer.lowPrice);
+    if (amount == null) continue;
+    const label = plain(offer.name || offer.category || '').slice(0, 40) || 'Ticket';
+    if (!out.some((p) => p.label === label && p.amount === amount)) out.push({ label, amount });
+    if (out.length === 4) break;
+  }
+  if (!out.length && (isFree === true || isFree === 'true' || isFree === 'True')) out.push({ label: 'Eintritt', amount: 0 });
+  return out;
+}
+
+/** The app's category for a schema.org type or a keyword in the title (null: keep the form's). */
+function categoryOf(types, title) {
+  const t = types.join(' ');
+  if (/MusicEvent/.test(t)) return /party|club|rave|techno|house|dj\b/i.test(title) ? 'party' : 'musik';
+  if (/DanceEvent/.test(t)) return 'party';
+  if (/FoodEvent/.test(t)) return 'kulinarik';
+  if (/SportsEvent/.test(t)) return 'sport';
+  if (/EducationEvent|CourseInstance/.test(t)) return 'bildung';
+  if (/ChildrensEvent/.test(t)) return 'kinder';
+  if (/BusinessEvent/.test(t)) return 'business';
+  if (/TheaterEvent|ComedyEvent|ScreeningEvent|ExhibitionEvent|LiteraryEvent|VisualArtsEvent|Festival/.test(t)) return 'kultur';
+  if (/\b(party|clubnacht|rave)\b/i.test(title)) return 'party';
+  if (/\b(konzert|concert|jazz|live)\b/i.test(title)) return 'musik';
+  if (/\b(workshop|kurs|seminar)\b/i.test(title)) return 'bildung';
+  return null;
+}
+
+/** Cancelled or past events are still returned; the form's own checks stop past dates. */
+function draftFromEvent(node, pageUrl) {
+  const title = plain(node.name || '').slice(0, 120);
+  const start = berlinDateTime(node.startDate);
+  const end = berlinDateTime(node.endDate);
+  const { venue, address } = placeOf(node.location);
+  const draft = {
+    title,
+    description: plain(node.description || '').slice(0, MAX_DESCRIPTION),
+    date: start ? start.date : null,
+    start: start ? start.time : null,
+    // An end on a later day still gives the time ("bis 05:00" after a club night).
+    end: end && end.time && start && start.time ? end.time : null,
+    venue,
+    address,
+    prices: pricesOf(node.offers, node.isAccessibleForFree),
+    website: typeof node.url === 'string' && /^https?:\/\//i.test(node.url) ? node.url : pageUrl,
+    category: categoryOf(typesOf(node), title),
+    cancelled: /Cancelled/i.test(String(node.eventStatus || '')),
+  };
+  return draft;
+}
+
+function pickEvent(nodes) {
+  const events = nodes.filter(isEvent).filter((n) => n.name || n.startDate);
+  // A page about one event can also list "more events" further down: the first full one wins.
+  return events.find((n) => n.name && n.startDate) || events[0] || null;
+}
+
+/**
+ * The draft for the form from a page's HTML: schema.org `Event` data when the page has it, else
+ * just the title and description of its link preview (`og:*`), with `partial: true`.
+ */
+function parseEventPage(html, pageUrl) {
+  const event = pickEvent(jsonLdNodes(html));
+  if (event) return { ...draftFromEvent(event, pageUrl), partial: false };
+  const title = plain(meta(html, 'og:title') || (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').slice(0, 120);
+  const description = plain(meta(html, 'og:description') || meta(html, 'description')).slice(0, MAX_DESCRIPTION);
+  if (!title && !description) throw new ImportError('Auf dieser Seite haben wir keine Event-Angaben gefunden. Bitte trag das Event von Hand ein.');
+  return {
+    title,
+    description,
+    date: null,
+    start: null,
+    end: null,
+    venue: '',
+    address: '',
+    prices: [],
+    website: pageUrl,
+    category: categoryOf([], title),
+    cancelled: false,
+    partial: true,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The request
+
+/** True when the bearer token belongs to a team member (`admin_team_organizers()` refuses everyone else). */
+async function isTeam(token, options = {}) {
+  if (typeof token !== 'string' || !token) return false;
+  const env = options.env || process.env;
+  const fetchImpl = options.supabaseFetch || options.fetch || fetch;
+  const supabaseUrl = (env.EXPO_PUBLIC_SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
+  const key = env.EXPO_PUBLIC_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY;
+  try {
+    const res = await fetchImpl(`${supabaseUrl}/rest/v1/rpc/admin_team_organizers`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: '{}',
+      signal: AbortSignal.timeout(4000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Handles one request: `{ status, body }` with the draft or `{ error }` (German). */
+async function importEvent({ token, url }, options = {}) {
+  try {
+    if (!(await isTeam(token, options))) throw new ImportError('Nur für das hyve up Team.', 403);
+    const target = checkUrl(url);
+    const page = await fetchPage(target, options);
+    return { status: 200, body: parseEventPage(page.html, page.url.toString()) };
+  } catch (e) {
+    if (e instanceof ImportError) return { status: e.status, body: { error: e.message } };
+    return { status: 500, body: { error: 'Das hat nicht geklappt. Bitte trag das Event von Hand ein.' } };
+  }
+}
+
+module.exports = { importEvent, parseEventPage, checkUrl, isPrivateAddress, berlinDateTime, fetchPage, ImportError };

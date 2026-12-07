@@ -188,6 +188,21 @@ def db_checks():
         return ok, f"{p['title']} | {p['description'][:80]} | {p['image']}"
     check('link preview of a shared organizer shows its name (api/_event-preview.js)', organizer_preview)
 
+    def event_import_team_only():
+        # "Von Website übernehmen" (api/_event-import.js): a visitor's token is refused by the real
+        # admin_team_organizers() before any page is fetched.
+        import subprocess
+        script = ("require(process.argv[1]).importEvent({token: process.argv[2], url: 'https://example.com/'})"
+                  ".then(r => console.log(JSON.stringify(r)))")
+        key = KEY
+        out = subprocess.run(['node', '-e', script, os.path.join(HERE, '..', 'api', '_event-import.js'), key],
+                             capture_output=True, text=True, timeout=30)
+        if out.returncode != 0:
+            return False, out.stderr.strip()[:200]
+        r = json.loads(out.stdout)
+        return r['status'] == 403, f"{r['status']} {r['body']}"
+    check('event import from a website is for the team only (api/_event-import.js)', event_import_team_only)
+
     def samples_current():
         # move_sample_events() (pg_cron, hourly at :07) keeps the earliest sample event on today
         # in München. Shortly after midnight the job may not have run yet: yesterday is fine then.

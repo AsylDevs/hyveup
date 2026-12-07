@@ -3,6 +3,53 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-07 (growth run, 04:17, Monday)
+
+- Chose: outreach day 5. Supply is still the Phase 1 bottleneck (checkpoint Sun 20 Dec: 12
+  organizers live) and no follow-up is due before Thu 10 Dec.
+- What changed: two permission-first first contacts from partner@hyveup.de with the one-pager:
+  Fachschaft Jura LMU (fachschaft@jura.uni-muenchen.de, from the Fachschaft's own Satirius
+  booklet; their contact page shows the same address masked) and Fachschaft Medizin LMU
+  (info@fachschaft-medizin.de, their LMU page). Both annotations "Sent (send) … from
+  partner@hyveup.de". No dates named. Texts and sources in `marketing/outreach/day-6.md`.
+- Not sent: Vereinsheim and Heppel & Ettlich (Impressum/Kontakt pages answer with an error from
+  the cloud), ESN MESA and ISARNOISE (no address, Instagram-DM nötig), Medium Rare (Meetup only).
+- Replies: **Bake This (Jodi) said yes in principle** on 6 Dec and asks three things: free for 3
+  years with no hidden costs, removal at any time, link to their yesticket.de page. Draft answer
+  in `marketing/outreach/replies.md` §Q; logged as replied (no further automatic mails).
+- Next: Thu 10 Dec follow-ups for round 5 (UniKult, fastfood theater, Unterfahrt, Studio Babo,
+  Kamishovka, Kulturhaus Milbertshofen); Fri 11 Dec for the 4 Dec four (ArtSpace, STROM, Rote
+  Sonne, The Shamrock); round 6 of new organizers is needed (prepared rounds are nearly used up).
+- Owner: answer Bake This (draft §Q, 2 min); look up the e-mail address of Vereinsheim and
+  Heppel & Ettlich on their Impressum pages (1 min each).
+
+## 2026-12-07 (nightly product run, 01:57, Monday)
+
+- Chose: "Von Website übernehmen" for the team's "Event eintragen". Supply is the Phase 1
+  bottleneck (live: 0 real upcoming events; checkpoint Sun 20 Dec wants 40+), and since the
+  permission-first outreach the team enters every organizer's events by hand. Each yes means
+  typing several dates from their website; this cuts that to pasting a link and checking. The
+  other open product items still wait on the owner or on real data.
+- What changed: a link field on top of the form (Verwaltung → Veranstalter → Event eintragen).
+  "Übernehmen" reads the page's schema.org event data (what Google's event results use) and fills
+  title, description, date, times (in German time), address, prices, website and category; a
+  line says what to check (no event data, cancelled, date over, no time or address). Nothing is
+  saved until "Event eintragen"; photos are never taken over. New Vercel function
+  `api/event-import.js`: team accounts only (checked against Supabase before fetching), public
+  http(s) only, private networks refused also after redirects, 6 s and 2 MB limits, returns only
+  the event fields. Playbook `onboarding.md` D mentions it.
+- Decided myself (overrule if you like): team only for now; the field's place and look (design
+  check list).
+- Checks: typecheck, lint, 404 unit tests (14 new: parsing incl. @graph, UTC → German time,
+  prices, fallback, address and redirect guards, team-only), 100 database tests, 18 social
+  tests, web export, smoke 23/23 (new step fills the form from a link in the demo). No migration.
+- Couldn't check: real organizer pages (the cloud shell can't open them) and the function on
+  Vercel itself; the live check gets a new line that runs the team check against the live
+  database, and the nightly preview has the function once Vercel deploys.
+- Next: try it on a real organizer page on the nightly preview or after the merge; if a common
+  site (e.g. Eventbrite, RA, Instagram) gives nothing, extend the parser.
+- Owner: nothing. Live with the next merge of "Nightly work".
+
 ## 2026-12-06 (growth run, 04:17, Sunday)
 
 - Chose: outreach day 4, the rest of round 4. Supply is still the Phase 1 bottleneck (checkpoint

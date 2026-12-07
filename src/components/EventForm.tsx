@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { maxFontScale, Text, useLargeText } from '@/components/Text';
-import { messageOf, type NewEventInput } from '@/api';
+import { messageOf, type EventDraft, type NewEventInput } from '@/api';
 import { categoryIcons, dealTypes } from '@/components/categoryIcons';
 import { AddressField, placeText } from '@/components/AddressField';
 import { MiniMap } from '@/components/MiniMap';
@@ -19,6 +19,7 @@ import { searchPlaces, type Place } from '@/lib/places';
 import { prepareCover } from '@/lib/prepareImage';
 import { checkVideo, MAX_VIDEO_SECONDS, videoType, type VideoMimeType } from '@/lib/upload';
 import { checkSchedule, endsNextDay, isoDay, MAX_REPEAT_WEEKS, MAX_YEARS_AHEAD, shortDays, suggestEnd, weeklyDates } from '@/lib/schedule';
+import { importNotes } from '@/lib/eventImport';
 import { normalizeWebsite } from '@/lib/website';
 import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
@@ -44,6 +45,11 @@ type Props = {
   notice?: string;
   /** Offers "Wöchentlich wiederholen" (a copy of a weekly night): 1–4 events, one week apart. */
   repeatWeekly?: boolean;
+  /**
+   * Offers "Von Website übernehmen" above the title (the team's "Event eintragen"): reads the
+   * organizer's event page and fills in the form; nothing is saved until the button below.
+   */
+  onImport?: (url: string) => Promise<EventDraft>;
 };
 
 /** Saved when the description is left empty. */
@@ -55,7 +61,7 @@ const formatAmount = (amount: number) => String(amount).replace('.', ',');
  * The Create Event form from Figma ("Erstelle"), also used to edit an own event. Keeps the cover
  * and the map position of an edited event unless they are changed.
  */
-export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, notice, repeatWeekly }: Props) {
+export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, notice, repeatWeekly, onImport }: Props) {
   const insets = useSafeAreaInsets();
   // Large system text: Datum and Zeit don't fit side by side, so Zeit goes below.
   const large = useLargeText();
@@ -87,6 +93,9 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
   const [feed, setFeed] = useState<PickedFeed | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [weeks, setWeeks] = useState(1);
+  const [importUrl, setImportUrl] = useState('');
+  const [importing, setImporting] = useState(false);
+  const [imported, setImported] = useState<{ text: string; problem: boolean } | null>(null);
   const formal = profile?.type === 'company';
 
   const now = new Date();
@@ -116,6 +125,37 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
     const asset = !res.canceled ? res.assets[0] : undefined;
     if (asset) setCover({ uri: asset.uri, width: asset.width, height: asset.height });
+  };
+
+  const runImport = async () => {
+    if (!onImport || importing) return;
+    setImporting(true);
+    setImported(null);
+    try {
+      const draft = await onImport(importUrl);
+      const notes = importNotes(draft, today);
+      if (draft.title) setTitle(draft.title);
+      if (draft.description) setDescription(draft.description);
+      const dateOk = !!draft.date && draft.date >= today && draft.date <= lastDay;
+      if (dateOk) setDate(draft.date);
+      if (draft.start) {
+        setStart(draft.start);
+        setEnd(draft.end ?? suggestEnd(draft.start));
+      }
+      if (draft.prices.length) setPrices(draft.prices.map((p) => ({ group: p.label === 'Ticket' || p.label === 'Eintritt' ? '' : p.label, amount: formatAmount(p.amount) })));
+      const where = draft.address || draft.venue;
+      if (where) {
+        setAddress(where);
+        setPlace(null);
+      }
+      if (draft.website) setWebsite(draft.website);
+      if (draft.category) setCategory(draft.category);
+      setImported({ text: notes.join(' '), problem: draft.partial || draft.cancelled || !dateOk });
+    } catch (e) {
+      setImported({ text: messageOf(e), problem: true });
+    } finally {
+      setImporting(false);
+    }
   };
 
   const submit = async () => {
@@ -233,6 +273,30 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
 
         <View style={styles.form}>
           {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+          {onImport ? (
+            <Field label="Von Website übernehmen">
+              <View style={styles.importRow}>
+                <TextField
+                  variant="filled"
+                  placeholder="Link zur Event-Seite"
+                  accessibilityLabel="Link zur Event-Seite"
+                  value={importUrl}
+                  onChangeText={setImportUrl}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="url"
+                  onSubmitEditing={runImport}
+                  containerStyle={{ flex: 1 }}
+                />
+                <Button compact variant="outline" title="Übernehmen" onPress={runImport} loading={importing} disabled={!importUrl.trim()} style={styles.importButton} />
+              </View>
+              {imported ? (
+                <Text style={[styles.hint, { marginTop: 6 }, imported.problem && { color: colors.text }]} accessibilityRole={imported.problem ? 'alert' : undefined}>
+                  {imported.text}
+                </Text>
+              ) : null}
+            </Field>
+          ) : null}
           <TextField variant="filled" placeholder="Titel..." value={title} onChangeText={setTitle} />
           <TextField variant="filled" placeholder="Beschreibung..." value={description} onChangeText={setDescription} multilineHeight={190} />
 
@@ -455,6 +519,8 @@ const styles = StyleSheet.create({
   timeBox: { minHeight: 48, borderRadius: 10, backgroundColor: colors.white, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 6 },
   timePart: { minWidth: 44 },
   timeUnit: { fontFamily: fonts.regular, fontSize: 15, color: colors.text },
+  importRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  importButton: { borderColor: colors.primary },
   notice: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   hint: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted, marginTop: -8 },
   error: { fontFamily: fonts.regular, fontSize: 13, color: '#D92D20' },
