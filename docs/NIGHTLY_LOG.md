@@ -3,6 +3,35 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-08 (nightly product run, 01:57, Tuesday)
+
+- Chose: make "Von Website übernehmen" work for yesticket links. Supply is the Phase 1 bottleneck
+  (live: 0 real upcoming events, checkpoint Sun 20 Dec wants 40+), Bake This said yes and its
+  shows are sold on yesticket.org, and the reply draft promises to add them "this week". yesticket
+  pages carry no schema.org event data, so yesterday's import only filled title and description;
+  every other date, time, place and price had to be typed. Other open product items still wait on
+  the owner or on real data.
+- What changed: for pages without event data the import also reads the link preview title
+  (yesticket's "… am 28.01.2027 im Heppel & Ettlich in München" or the English "… on the Dec 8,
+  2026 in …") and the visible text: date with start and end time (German and English formats),
+  place, street address with postcode, and ticket prices ("Pre-sales 22.00 EUR" → Vorverkauf 22 €).
+  This works for any organizer page that writes its dates this way, not only yesticket. The note
+  under the link says the values were read from the page text and need a closer look. Comedy,
+  Impro and Theater titles get the category Kultur.
+- Checks: typecheck, lint, 408 unit tests (5 new, from yesticket's 8 Dec page as the web tool
+  showed it: title, preview and text formats, dates in scripts ignored, impossible dates and
+  prices in sentences ignored), database tests, social tests, web export, smoke 23/23. No
+  migration.
+- Couldn't check: the raw yesticket HTML (the cloud shell can't open it; the web tool only shows
+  the text). If a real link fills less than expected, the form still shows what's missing.
+- Noticed: the live check's "app errors (24 hours)" shows one "App unerwartet beendet (im
+  Vordergrund …)" on /onboarding, the native end-of-app note from 5 Dec. One report, probably a
+  tester's phone; can't read details (the Supabase connector here only sees another project).
+  Watch whether it repeats before step 2 (native stack traces).
+- Next: try a Bake This yesticket link in Verwaltung → Veranstalter → Event eintragen after the
+  merge (or on the nightly preview).
+- Owner: nothing new. Live with the next merge of "Nightly work".
+
 ## 2026-12-07 (growth run, 04:17, Monday)
 
 - Chose: outreach day 5. Supply is still the Phase 1 bottleneck (checkpoint Sun 20 Dec: 12

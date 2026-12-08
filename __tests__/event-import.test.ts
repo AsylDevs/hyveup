@@ -74,6 +74,70 @@ describe('parseEventPage', () => {
     expect(imp.parseEventPage(html, PAGE)).toMatchObject({ title: 'Kellerjazz im Dezember', description: 'Jeden Donnerstag live.', date: null, partial: true });
   });
 
+  // Rebuilt from what yesticket.org showed on 8 Dec 2026 (Bake This sells its shows there): no
+  // schema.org data, but the link preview and the visible lines carry date, times, place and prices.
+  const yesticket = (ogTitle: string, dateLine: string, prices: string[]) =>
+    `<html><head><title>Tickets bestellen</title><meta property="og:title" content="${ogTitle}"><meta property="og:description" content="Jetzt Tickets online bestellen."></head>` +
+    `<body><script>var x = "01.01.2020, 10:00 Uhr";</script><h1>Show</h1><div class="date"><span>${dateLine}</span></div>` +
+    '<div>Doors to the theater open at 19:30!</div><div class="address"><div>Feilitzschstr. 12</div><div>80802 München, Bayern, Deutschland</div></div>' +
+    prices.map((p) => `<div class="price">${p}</div>`).join('') +
+    '<footer><p>Weitere Termine: 17.12.2026, 20:00 Uhr</p></footer></body></html>';
+
+  it('reads date, times, place, address and prices from the text of an English yesticket page', () => {
+    const html = yesticket(
+      'Holiday Musical Improv Show and Carol Sing-Along on the Dec 8, 2026 in Heppel &amp; Ettlich in München.',
+      'Dec 8, 2026, 8:00pm - 9:45pm | Heppel &amp; Ettlich, München',
+      ['Pre-sales  22.00 EUR', 'Pre-sales  16.00 EUR', 'ticket  90.00 EUR'],
+    );
+    expect(imp.parseEventPage(html, PAGE)).toEqual({
+      title: 'Holiday Musical Improv Show and Carol Sing-Along',
+      description: 'Jetzt Tickets online bestellen.',
+      date: '2026-12-08',
+      start: '20:00',
+      end: '21:45',
+      venue: 'Heppel & Ettlich',
+      address: 'Feilitzschstr. 12, 80802 München',
+      prices: [
+        { label: 'Vorverkauf', amount: 22 },
+        { label: 'Vorverkauf', amount: 16 },
+        { label: 'ticket', amount: 90 },
+      ],
+      website: PAGE,
+      category: 'kultur',
+      cancelled: false,
+      partial: true,
+    });
+  });
+
+  it('reads the German yesticket page and ignores dates in scripts', () => {
+    const html = yesticket(
+      'Jazz Noir - A Jazz Infused Improvised Comedy am 28.01.2027 im Heppel &amp; Ettlich in München',
+      '28.01.2027, 20:00 - 21:45 Uhr | Heppel &amp; Ettlich, München',
+      ['Vorverkauf: 16,00 €'],
+    );
+    expect(imp.parseEventPage(html, PAGE)).toMatchObject({
+      title: 'Jazz Noir - A Jazz Infused Improvised Comedy',
+      date: '2027-01-28',
+      start: '20:00',
+      end: '21:45',
+      venue: 'Heppel & Ettlich',
+      prices: [{ label: 'Vorverkauf', amount: 16 }],
+      partial: true,
+    });
+  });
+
+  it('takes the first written date and time from a plain page, and leaves out a time from another day', () => {
+    const plainPage = '<html><head><title>Kellerjazz</title></head><body><p>Do, 17.12.2026 · 19:30 Uhr</p><p>Eintritt 8 €</p></body></html>';
+    expect(imp.parseEventPage(plainPage, PAGE)).toMatchObject({ date: '2026-12-17', start: '19:30', end: null, prices: [{ label: 'Eintritt', amount: 8 }] });
+    const otherDay = yesticket('Show am 05.01.2027 im Substanz in München', '12.12.2026, 20:00 Uhr', []);
+    expect(imp.parseEventPage(otherDay, PAGE)).toMatchObject({ title: 'Show', date: '2027-01-05', start: null, venue: 'Substanz' });
+  });
+
+  it('ignores impossible dates and long sentences with prices', () => {
+    const html = '<html><head><title>Info</title></head><body><p>31.02.2027, 20:00 Uhr</p><p>Getränke gibt es an der Bar ab 3,50 € für alle Gäste des Abends</p></body></html>';
+    expect(imp.parseEventPage(html, PAGE)).toMatchObject({ date: null, start: null, prices: [] });
+  });
+
   it('says so when there is nothing to take over', () => {
     expect(() => imp.parseEventPage('<html><body>Hallo</body></html>', PAGE)).toThrow('keine Event-Angaben');
   });
@@ -170,6 +234,12 @@ describe('importNotes', () => {
       'Keine Uhrzeit gefunden.',
       'Keine Adresse gefunden.',
     ]);
-    expect(importNotes({ ...draft, partial: true, date: null, start: null }, '2026-12-07')[0]).toMatch(/keine Event-Daten/);
+    expect(importNotes({ ...draft, partial: true, date: null, start: null, venue: '' }, '2026-12-07')).toEqual([
+      'Die Seite hat keine Event-Daten: nur Titel und Beschreibung übernommen. Datum, Zeit, Adresse und Preis bitte eintragen.',
+    ]);
+    expect(importNotes({ ...draft, partial: true, start: null }, '2026-12-07')).toEqual([
+      'Die Seite hat keine Event-Daten: Datum, Ort und Preise aus dem Seitentext gelesen. Bitte besonders genau prüfen.',
+      'Keine Uhrzeit gefunden.',
+    ]);
   });
 });

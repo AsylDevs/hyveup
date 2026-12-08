@@ -327,6 +327,7 @@ function categoryOf(types, title) {
   if (/\b(party|clubnacht|rave)\b/i.test(title)) return 'party';
   if (/\b(konzert|concert|jazz|live)\b/i.test(title)) return 'musik';
   if (/\b(workshop|kurs|seminar)\b/i.test(title)) return 'bildung';
+  if (/\b(comedy|impro\w*|theater|theatre|kabarett|lesung|poetry slam)\b/i.test(title)) return 'kultur';
   return null;
 }
 
@@ -359,28 +360,159 @@ function pickEvent(nodes) {
   return events.find((n) => n.name && n.startDate) || events[0] || null;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Pages without schema.org event data (e.g. yesticket, where Bake This sells its shows)
+
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const pad = (n) => String(n).padStart(2, '0');
+
+/** "2026-12-08" for a real calendar day, else null. */
+function isoDay(y, m, d) {
+  const year = Number(y);
+  const month = Number(m);
+  const day = Number(d);
+  if (!(year >= 2000 && year <= 2100) || !(month >= 1 && month <= 12) || !(day >= 1 && day <= 31)) return null;
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (check.getUTCMonth() !== month - 1) return null;
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
+/** "20:00" from hours and minutes, with "am"/"pm" when given. */
+function clock(h, mi, half) {
+  let hour = Number(h);
+  const minute = Number(mi);
+  if (half) {
+    const pm = /p/i.test(half);
+    if (hour < 1 || hour > 12) return null;
+    hour = (hour % 12) + (pm ? 12 : 0);
+  }
+  if (!(hour >= 0 && hour <= 23) || !(minute >= 0 && minute <= 59)) return null;
+  return `${pad(hour)}:${pad(minute)}`;
+}
+
+/** The visible text of a page, one block per line (scripts, styles and the head left out). */
+function pageText(html) {
+  const body = (html.match(/<body\b[^>]*>([\s\S]*)<\/body>/i) || [null, html])[1];
+  return plain(
+    body
+      .replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<\/(td|th|tr|section|article|header|footer|span|a|button|label|dd|dt)>/gi, (tag) => (/span|a>|label/i.test(tag) ? `${tag} ` : `${tag}\n`)),
+  );
+}
+
+const DE_DATE_TIME =
+  /(\d{1,2})\.(\d{1,2})\.(\d{4})\s*(?:,|\||·|-|–|um|ab)?\s*(?:ab\s*|um\s*|Beginn:?\s*)?(\d{1,2})[:.](\d{2})(?:\s*(?:-|–|bis)\s*(\d{1,2})[:.](\d{2}))?\s*Uhr(?:[ \t]*\|[ \t]*([^\n|]{2,80}))?/i;
+const EN_DATE_TIME =
+  /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2}),? (\d{4}),?\s*(?:at\s*)?(\d{1,2}):(\d{2})\s*(am|pm)(?:\s*(?:-|–|to)\s*(\d{1,2}):(\d{2})\s*(am|pm))?(?:[ \t]*\|[ \t]*([^\n|]{2,80}))?/i;
+
+/** Venue from "Heppel & Ettlich, München" (the city after the last comma is dropped). */
+function venueFrom(text) {
+  if (!text) return '';
+  const parts = text.trim().split(/\s*,\s*/);
+  return (parts.length > 1 ? parts.slice(0, -1).join(', ') : parts[0]).slice(0, 80);
+}
+
+/** The first date with a start time written out in the text (German or English). */
+function dateTimeInText(text) {
+  const de = text.match(DE_DATE_TIME);
+  const en = text.match(EN_DATE_TIME);
+  const candidates = [];
+  if (de) {
+    const date = isoDay(de[3], de[2], de[1]);
+    const start = clock(de[4], de[5]);
+    if (date && start) candidates.push({ index: de.index, date, start, end: de[6] ? clock(de[6], de[7]) : null, venue: venueFrom(de[8]) });
+  }
+  if (en) {
+    const date = isoDay(en[3], MONTHS[en[1].slice(0, 3).toLowerCase()], en[2]);
+    const start = clock(en[4], en[5], en[6]);
+    if (date && start) candidates.push({ index: en.index, date, start, end: en[7] ? clock(en[7], en[8], en[9]) : null, venue: venueFrom(en[10]) });
+  }
+  candidates.sort((a, b) => a.index - b.index);
+  return candidates[0] || null;
+}
+
+/**
+ * Link previews like yesticket's: "Jazz Noir am 28.01.2026 im Heppel & Ettlich in München" or
+ * "Holiday Show on the Dec 8, 2026 in Heppel & Ettlich in München." → title, day and venue.
+ */
+function splitPreviewTitle(title) {
+  const de = title.match(/^(.+?) am (\d{1,2})\.(\d{1,2})\.(\d{4}) (?:im|in der|in|bei) (.+?) in ([^,.]+)\.?$/);
+  if (de) {
+    const date = isoDay(de[4], de[3], de[2]);
+    if (date) return { title: de[1].trim(), date, venue: de[5].trim() };
+  }
+  const en = title.match(/^(.+?) on (?:the )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2}),? (\d{4}) (?:in|at) (.+?) in ([^,.]+)\.?$/i);
+  if (en) {
+    const date = isoDay(en[4], MONTHS[en[2].slice(0, 3).toLowerCase()], en[3]);
+    if (date) return { title: en[1].trim(), date, venue: en[5].trim() };
+  }
+  return null;
+}
+
+const STREET = /str\.|(stra(ß|ss)e|weg|platz|ring|allee|gasse|damm|ufer|markt|berg|feld|anger|hof|brücke|tor)\b/i;
+
+/** "Feilitzschstr. 12, 80802 München" from a street line followed by postcode and town. */
+function addressInText(text) {
+  const re = /([A-ZÄÖÜ][^\n,|:]{1,50}?\s\d{1,4}\s?[a-z]?(?:\s?[-–]\s?\d{1,4})?)\s*(?:\n|,)\s*(\d{5})\s+([A-ZÄÖÜ][A-Za-zäöüß]+(?:[ -][A-ZÄÖÜa-zäöüß][A-Za-zäöüß]+)?)/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const street = m[1].trim();
+    if (STREET.test(street)) return `${street}, ${m[2]} ${m[3]}`;
+  }
+  return '';
+}
+
+/** Ticket prices written on their own short lines ("Vorverkauf 16,00 €", "Pre-sales 22.00 EUR"). */
+function pricesInText(text) {
+  const out = [];
+  for (const line of text.split('\n')) {
+    if (line.length > 60) continue;
+    const m = line.match(/^(.*?)(?:(?:€|EUR)\s*(\d{1,3}(?:[.,]\d{1,2})?)|(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:€|EUR|Euro))\s*(?:\*|\(.*\))?\s*$/i);
+    if (!m) continue;
+    const amount = amountOf(m[2] ?? m[3]);
+    if (amount == null) continue;
+    const before = m[1].replace(/[:–-]\s*$/, '').trim();
+    let label = 'Ticket';
+    if (/pre-?sales?|vvk|vorverkauf/i.test(before)) label = 'Vorverkauf';
+    else if (/abendkasse|box office|at the door/i.test(before)) label = 'Abendkasse';
+    else if (/^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß /&.-]{1,39}$/.test(before)) label = before;
+    if (!out.some((p) => p.label === label && p.amount === amount)) out.push({ label, amount });
+    if (out.length === 4) break;
+  }
+  return out;
+}
+
 /**
  * The draft for the form from a page's HTML: schema.org `Event` data when the page has it, else
- * just the title and description of its link preview (`og:*`), with `partial: true`.
+ * its link preview (`og:*`) plus what the visible text says (date and times, place, address,
+ * prices), with `partial: true` so the form asks for a closer look.
  */
 function parseEventPage(html, pageUrl) {
   const event = pickEvent(jsonLdNodes(html));
   if (event) return { ...draftFromEvent(event, pageUrl), partial: false };
-  const title = plain(meta(html, 'og:title') || (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').slice(0, 120);
+  let title = plain(meta(html, 'og:title') || (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').slice(0, 160);
   const description = plain(meta(html, 'og:description') || meta(html, 'description')).slice(0, MAX_DESCRIPTION);
   if (!title && !description) throw new ImportError('Auf dieser Seite haben wir keine Event-Angaben gefunden. Bitte trag das Event von Hand ein.');
+  const preview = splitPreviewTitle(title);
+  if (preview) title = preview.title;
+  const text = pageText(html);
+  const when = dateTimeInText(text);
+  // The preview's day wins over the text's when they differ (pages also list other dates).
+  const date = preview ? preview.date : when ? when.date : null;
+  const sameDay = when && (!preview || when.date === preview.date);
   return {
-    title,
+    title: title.slice(0, 120),
     description,
-    date: null,
-    start: null,
-    end: null,
-    venue: '',
-    address: '',
-    prices: [],
+    date,
+    start: sameDay ? when.start : null,
+    end: sameDay ? when.end : null,
+    venue: (preview && preview.venue) || (sameDay && when.venue) || '',
+    address: addressInText(text),
+    prices: pricesInText(text),
     website: pageUrl,
     category: categoryOf([], title),
-    cancelled: false,
+    cancelled: /\b(abgesagt|fällt aus|cancell?ed)\b/i.test(title),
     partial: true,
   };
 }

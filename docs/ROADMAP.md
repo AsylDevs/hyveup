@@ -317,6 +317,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
       for every link. 14 unit tests, smoke step, live check "event import … team only". No
       migration. Decided myself (overrule if you like): team only (not for companies yet), the
       link field's place on top of the form (design check list).
+  - [x] Pages without event data (2026-12-08): yesticket.org, where Bake This (the first yes)
+        sells its shows, has no schema.org data. The import now also reads the link preview's
+        "<Titel> am 28.01.2027 im <Ort> in München" / "… on the Dec 8, 2026 in …" and the visible
+        text: the first written date with a start time (German "28.01.2027, 20:00 - 21:45 Uhr" or
+        English "Dec 8, 2026, 8:00pm - 9:45pm"), the place after "|", a street line with postcode
+        and town, and prices on their own short lines ("Pre-sales 22.00 EUR" → Vorverkauf).
+        Scripts are skipped; a time from another day than the preview's is left out. The line
+        under the link then says "Datum, Ort und Preise aus dem Seitentext gelesen. Bitte
+        besonders genau prüfen." Comedy/Impro/Theater titles get "Kultur". 5 unit tests from the
+        page as yesticket showed it on 8 Dec (the cloud can't load the raw page, so the check on a
+        real link happens in Verwaltung).
   - [ ] Later, if it helps: the same for companies' Erstelle, and an Instagram post link (Instagram
         pages have no event data; would need the caption).
 
