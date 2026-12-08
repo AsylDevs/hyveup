@@ -3,6 +3,27 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-08 (growth run, 04:17, Tuesday)
+
+- Chose: outreach day 7 and the start of round 6. Supply is still the Phase 1 bottleneck
+  (checkpoint Sun 20 Dec: 12 organizers live), no follow-up is due before Thu 10 Dec, and the
+  prepared rounds were used up (what's left needs Instagram DMs, contact forms or visits). Only
+  about two weeks of outreach remain before the holiday stop on 21 Dec.
+- What changed: researched new München organizers and read their addresses on their own sites.
+  Four permission-first first contacts from partner@hyveup.de with the one-pager: BLITZ Club
+  (kontakt@), Studierendenwerk München Oberbayern's culture team (kultur@stwm.de; workshops,
+  trips, cultureclubbing for students of all universities), Bellevue di Monaco (film evenings,
+  workshops, café) and Giesinger Bahnhof (concerts and stages in Giesing). All four annotations
+  "Sent (send) … from partner@hyveup.de". No dates named. Texts, sources and the ones checked
+  but not mailed in `marketing/outreach/day-7.md`.
+- Replies: **Sing Circle said yes** (Federico, 7 Dec 22:16): "feel free to share our event on
+  your platform! You can use the material we share online." Logged; thank-you draft and the
+  data for the 10 Dec jam at LEGAL Club in `marketing/outreach/replies.md` §R. No other replies.
+- Next: Wed 9 Dec re-check Roundup #6; Thu 10 Dec follow-ups for round 5 (six); Fri 11 Dec for
+  ArtSpace, STROM, Rote Sonne, The Shamrock; round 6 part 2 when a night has room.
+- Owner: enter Sing Circle's 10 Dec jam (it's in two days) and send the thank-you (§R); Bake
+  This answer (§Q) still open.
+
 ## 2026-12-08 (nightly product run, 01:57, Tuesday)
 
 - Chose: make "Von Website übernehmen" work for yesticket links. Supply is the Phase 1 bottleneck
