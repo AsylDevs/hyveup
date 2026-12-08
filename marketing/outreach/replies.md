@@ -271,6 +271,41 @@ Danach: Shows im Admin eintragen (Verwaltung → Veranstalter → Event eintrage
 übernehmen" mit dem yesticket-Link probieren), Ticket-Link = yesticket-Seite der Show, keine Fotos
 ohne ihr Okay.
 
+## R. "Yes, feel free to share our event on your platform! You can use the material we share online." (English)
+
+Sing Circle (Federico), 7.12.2026, 22:16: ein klares Ja, auch für das Material, das sie online
+teilen (Fotos/Texte von Website und Instagram). Entwurf vom growth run (8.12.), vom Owner aus Gmail
+als partner@hyveup.de im selben Verlauf senden, nichts anhängen. Erst eintragen, dann senden, damit
+der Link schon stimmt (oder den Satz mit dem Link weglassen).
+
+```
+Hi Federico,
+
+thank you, that's great! We'll put Sing Circle on the map today: the Piano Singalong Jam on
+10 December at LEGAL Club first, with your ticket link, and we'll take your next dates from
+singcircle.de and your Instagram and keep them up to date. There's nothing you need to do.
+
+Thanks also for letting us use the material you share online; we'll use your photos and texts
+for the listings and credit Sing Circle.
+
+If a date is wrong or you'd like something taken down, a short mail is enough and we'll change
+or remove it the same day.
+
+See you at one of the jams!
+
+Best regards
+Assylbek Bugybay
+Founder, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+Eintragen (Verwaltung → Veranstalter → Sing Circle anlegen → Event eintragen): "Sing Circle – The
+Piano Singalong Jam", Do 10.12.2026, LEGAL Club München, Ticketlink
+https://legalclub.ticket.io/rp60Wdq3/ (Uhrzeit und Preis dort ablesen; aus der Cloud nicht
+lesbar), Kategorie Musik. Beschreibung (aus singcircle.de): Live-Band mit Klavier, Gitarre und
+Percussion, alle singen mit, Texte an der Wand. Fotos von ihrer Website/Instagram sind erlaubt.
+
 ## Das 10-Minuten-Telefonat
 
 Ziel: am Ende ein "Ja" zu einem ersten Event oder ein fester nächster Schritt. Nicht verkaufen,
