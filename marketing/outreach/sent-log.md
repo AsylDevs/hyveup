@@ -33,7 +33,7 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-11-26 | LIA Galerie | info@art-li.com | 1 | follow-up | 1a1f095a0fc08d73 | sent |
 | 2026-11-26 | Alte Utting | info@alte-utting.de | 2 | follow-up | 1a1f092a52ba5a69 | sent |
 | 2026-11-29 | Silberfabrik | kontakt@silberfabrik.com | 2 | follow-up | 46220520432 | sent |
-| 2026-11-29 | Sing Circle | hello@singcircle.de | 4 | first | 46220547993 | replied: 29.11. (Federico, English: "what is expected? I see you start in 2027"), owner answers; draft in replies.md §P |
+| 2026-11-29 | Sing Circle | hello@singcircle.de | 4 | first | 46220547993 | replied: 29.11. (Federico, English: "what is expected? I see you start in 2027"), owner answered 4.12.; **YES 7.12.** ("feel free to share our event … you can use the material we share online"); thank-you draft in replies.md §R |
 | 2026-11-29 | Entkorkte Kunst | team@support.drinkandpaint.de | 2 | follow-up | 46220795422 | sent |
 | 2026-11-29 | Kongressbar | info@kongressbar.de | 2 | follow-up | 46220890934 | sent |
 | 2026-11-29 | Palais | info@palaisclub.de | 2 | follow-up | 46221009023 | sent |
@@ -58,6 +58,10 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-06 | StuVe HM | vorstand-stuve@hm.edu | 4 | first | 47603436598 | sent |
 | 2026-12-07 | Fachschaft Jura LMU | fachschaft@jura.uni-muenchen.de | 4 | first | 47741732323 | sent |
 | 2026-12-07 | Fachschaft Medizin LMU | info@fachschaft-medizin.de | 3 | first | 47741938270 | sent |
+| 2026-12-08 | BLITZ Club | kontakt@blitz.club | 6 | first | 47978072050 | sent |
+| 2026-12-08 | Studierendenwerk Kultur | kultur@stwm.de | 6 | first | 47978228343 | sent |
+| 2026-12-08 | Bellevue di Monaco | info@bellevuedimonaco.de | 6 | first | 47978374058 | sent |
+| 2026-12-08 | Giesinger Bahnhof | info@giesinger-bahnhof.de | 6 | first | 47978580053 | sent |
 
 Note (2026-11-26): the first mails' links show up in Gmail's plain text as google.com/url
 redirects (they were drafted in Gmail's web editor). The runs' own mails write links plainly.

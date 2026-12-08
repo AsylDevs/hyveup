@@ -1117,6 +1117,18 @@ posted or sent to third parties by the nightly runs.
         partner@hyveup.de with the one-pager: Fachschaft Jura LMU (fachschaft@jura.uni-muenchen.de,
         from their Satirius booklet) and Fachschaft Medizin LMU (info@fachschaft-medizin.de, LMU
         page). Texts in `marketing/outreach/day-6.md`. Follow-ups from Mon 14 Dec.
+  - [x] Outreach day 6, round 6 begins: done 2026-12-08 (growth run). Prepared rounds were used
+        up, so new organizers were researched and their addresses read on their own sites. Four
+        permission-first first contacts from partner@hyveup.de with the one-pager: BLITZ Club,
+        Studierendenwerk München Oberbayern (Kultur-Team), Bellevue di Monaco, Giesinger Bahnhof.
+        Texts and the ones checked but not mailed (Kafe Kult, Schlachthof, Unter Deck, Café Kosmos,
+        Campus Runners, Muffatwerk) in `marketing/outreach/day-7.md`. Follow-ups from Tue 15 Dec.
+  - [ ] Second yes: Sing Circle (7 Dec) says "feel free to share our event", material they share
+        online may be used. Owner enters the 10 Dec jam at LEGAL Club and sends the thank-you
+        (`replies.md` §R).
+  - [ ] Round 6, part 2 (next growth run without due follow-ups, before the 21 Dec holiday stop):
+        4–6 more new organizers (ideas: Muffatwerk, Theater Drehleier, Kulturladen Westend, KHG/ESG
+        student communities, Pathos, a bouldering hall's events), addresses from their own sites.
   - [ ] First yes: Bake This (6 Dec) is happy in principle and asks three questions; the owner
         sends the drafted answer (`replies.md` §Q), then the team adds their shows with the
         yesticket links.
