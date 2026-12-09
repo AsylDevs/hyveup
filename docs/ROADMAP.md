@@ -1002,9 +1002,13 @@ posted or sent to third parties by the nightly runs.
         18:00, picked early: Sustain! (Rote Sonne), Megaloh, Umse & Lakmann (Backstage Halle),
         Mambo Kurt (STROM), viko & penglord (Ampere), Krampuslauf (free); from the mvp.de listing,
         21 s, rendered by `roundup.py`, queued with a hold. (2026-11-28)
-  - [ ] Wed 9 Dec (growth run): re-check Roundup #6 (the Rote Sonne night, start times, sold out;
+  - [x] Wed 9 Dec (growth run): re-check Roundup #6 (the Rote Sonne night, start times, sold out;
         swaps are in the queue file's hold), a partner event on card 1 if one exists, re-render,
-        delete the hold.
+        delete the hold. (2026-12-09) All five still on, none sold out or cancelled (in-muenchen.de,
+        mvp.de, eventim, muenchen.de); start times added (Megaloh/Umse/Lakmann, Mambo Kurt and
+        viko & penglord 20 Uhr), "QZB" fixed to "QBZ". No partner event that weekend (Sing
+        Circle's jam is Thu 10 Dec). Re-rendered, hold removed; posts Thu 10 Dec 18:00 if
+        "Nightly work" is merged into `main` before then.
   - [x] Roundup #7 "Letzte Chance vor Weihnachten: 5 Events am Wochenende" for Thu 17 Dec
         18:00, picked early: Killerpilze (Backstage Werk, Fr), Blackout Problems (Muffathalle, Sa),
         Danger Dan (Zenith, Sa), Pink Christmas last day (So), Tollwood last weekend (free); from
