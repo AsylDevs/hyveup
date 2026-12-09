@@ -62,6 +62,8 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-08 | Studierendenwerk Kultur | kultur@stwm.de | 6 | first | 47978228343 | sent |
 | 2026-12-08 | Bellevue di Monaco | info@bellevuedimonaco.de | 6 | first | 47978374058 | sent |
 | 2026-12-08 | Giesinger Bahnhof | info@giesinger-bahnhof.de | 6 | first | 47978580053 | sent |
+| 2026-12-09 | OlyDisco | info@olydisco.de | 6 | first | 48221458456 | sent |
+| 2026-12-09 | Kunstlabor 2 | info@kunstlabor.org | 6 | first | 48221712963 | sent |
 
 Note (2026-11-26): the first mails' links show up in Gmail's plain text as google.com/url
 redirects (they were drafted in Gmail's web editor). The runs' own mails write links plainly.

@@ -128,7 +128,8 @@ covers the Thursday roundups and Reels. Then we may also mention @[handle] in a 
    Schneller (seit 7.12.2026): den Link zur Event-Seite auf ihrer Website in "Von Website
    übernehmen" einfügen → "Übernehmen" füllt Titel, Beschreibung, Datum, Zeit, Adresse, Preise und
    Website aus, wenn die Seite Event-Daten hat. Alles prüfen, Adresse aus der Liste wählen, dann
-   speichern. Fotos werden nie übernommen.
+   speichern. Bilder nur nach C: Hat die Seite ein Bild, steht darunter "Bild übernehmen"
+   (seit 9.12.2026); erst dieser Tipp lädt es und macht es zum Titelbild. Ohne Okay nicht tippen.
 4. Weitere Termine: Karte des Veranstalters → "Event eintragen". Wöchentliche Abende: ein Event
    eintragen, dann "Kopieren" für die nächsten Daten (bleibt unter dem Veranstalter).
 5. Den Link zu ihrer Seite holen: das Event öffnen → auf den Namen des Veranstalters tippen → die

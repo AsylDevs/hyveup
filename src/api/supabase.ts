@@ -30,6 +30,7 @@ import { ApiError, type Backend, type EventDraft, type DealClaim, type FunnelSte
 import { ADMIN_ONLY, eventOrganizerId, LAST_TEAM_MEMBER, NO_COMPANY_ACCOUNT, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN } from '@/lib/admin';
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
+import { imageFromBase64 } from '@/lib/imageFile';
 import { readFileBytes } from '@/lib/readFile';
 import { isoDay } from '@/lib/schedule';
 import { addDays, upcoming } from '@/lib/upcoming';
@@ -118,6 +119,29 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
     const user = await currentUser();
     if (!user) throw new ApiError('Bitte melde dich zuerst an.', 'not_signed_in');
     return user;
+  }
+
+  /** One call to `api/event-import.js` ("Von Website übernehmen"), with the team member's session. */
+  async function importRequest<T>(payload: { url: string } | { image: string }): Promise<T> {
+    await requireUser();
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) throw new ApiError('Bitte melde dich zuerst an.', 'not_signed_in');
+    let res: Response;
+    try {
+      res = await fetch(`${IMPORT_BASE}/api/event-import`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      throw new ApiError('Keine Verbindung. Bitte versuch es gleich noch einmal.', 'network');
+    }
+    const body = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
+    if (!res.ok || !body || body.error) {
+      throw new ApiError(body?.error ?? 'Das hat nicht geklappt. Bitte trag das Event von Hand ein.', res.status === 403 ? 'not_allowed' : 'unknown');
+    }
+    return body;
   }
 
   /** The account's `profiles` row and, for companies, its organizer row. */
@@ -888,25 +912,13 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
       },
 
       async importEvent(link) {
-        await requireUser();
-        const { data } = await supabase.auth.getSession();
-        const token = data.session?.access_token;
-        if (!token) throw new ApiError('Bitte melde dich zuerst an.', 'not_signed_in');
-        let res: Response;
-        try {
-          res = await fetch(`${IMPORT_BASE}/api/event-import`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-            body: JSON.stringify({ url: link }),
-          });
-        } catch {
-          throw new ApiError('Keine Verbindung. Bitte versuch es gleich noch einmal.', 'network');
-        }
-        const body = (await res.json().catch(() => null)) as (EventDraft & { error?: string }) | null;
-        if (!res.ok || !body || body.error) {
-          throw new ApiError(body?.error ?? 'Das hat nicht geklappt. Bitte trag das Event von Hand ein.', res.status === 403 ? 'not_allowed' : 'unknown');
-        }
-        return body;
+        return importRequest<EventDraft>({ url: link });
+      },
+
+      async importImage(link) {
+        const body = await importRequest<{ type: string; data: string }>({ image: link });
+        if (!body.data || !body.type) throw new ApiError('Das Bild konnte nicht übernommen werden. Bitte lade es selbst hoch.', 'unknown');
+        return imageFromBase64(body.data, body.type);
       },
 
       async welcome(organizerId) {

@@ -328,6 +328,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
         besonders genau prüfen." Comedy/Impro/Theater titles get "Kultur". 5 unit tests from the
         page as yesticket showed it on 8 Dec (the cloud can't load the raw page, so the check on a
         real link happens in Verwaltung).
+  - [x] The page's picture as the cover, on request (2026-12-09). Two organizers have said yes
+        and both allow their pictures (Sing Circle: "You can use the material we share online"),
+        but the team had to save each picture and upload it by hand. The import now also finds
+        the page's picture (schema.org `image`, else the link preview's `og:image`) and offers
+        "Bild übernehmen" with the line "Nur übernehmen, wenn der Veranstalter uns seine Bilder
+        erlaubt hat." Only that tap downloads it (through the same team-only Vercel function,
+        same address checks, JPEG/PNG/WebP up to 3 MB); it becomes the cover and is scaled and
+        uploaded like a picked photo. Nothing is loaded from the organizer's site before the tap.
+        3 unit tests, smoke step (the demo gives a purple picture). No migration. Decided myself
+        (overrule if you like): a button rather than taking it automatically, because pictures
+        need the organizer's okay; its place under the import line (design check list).
   - [ ] Later, if it helps: the same for companies' Erstelle, and an Instagram post link (Instagram
         pages have no event data; would need the caption).
 
@@ -991,9 +1002,13 @@ posted or sent to third parties by the nightly runs.
         18:00, picked early: Sustain! (Rote Sonne), Megaloh, Umse & Lakmann (Backstage Halle),
         Mambo Kurt (STROM), viko & penglord (Ampere), Krampuslauf (free); from the mvp.de listing,
         21 s, rendered by `roundup.py`, queued with a hold. (2026-11-28)
-  - [ ] Wed 9 Dec (growth run): re-check Roundup #6 (the Rote Sonne night, start times, sold out;
+  - [x] Wed 9 Dec (growth run): re-check Roundup #6 (the Rote Sonne night, start times, sold out;
         swaps are in the queue file's hold), a partner event on card 1 if one exists, re-render,
-        delete the hold.
+        delete the hold. (2026-12-09) All five still on, none sold out or cancelled (in-muenchen.de,
+        mvp.de, eventim, muenchen.de); start times added (Megaloh/Umse/Lakmann, Mambo Kurt and
+        viko & penglord 20 Uhr), "QZB" fixed to "QBZ". No partner event that weekend (Sing
+        Circle's jam is Thu 10 Dec). Re-rendered, hold removed; posts Thu 10 Dec 18:00 if
+        "Nightly work" is merged into `main` before then.
   - [x] Roundup #7 "Letzte Chance vor Weihnachten: 5 Events am Wochenende" for Thu 17 Dec
         18:00, picked early: Killerpilze (Backstage Werk, Fr), Blackout Problems (Muffathalle, Sa),
         Danger Dan (Zenith, Sa), Pink Christmas last day (So), Tollwood last weekend (free); from
@@ -1126,9 +1141,15 @@ posted or sent to third parties by the nightly runs.
   - [ ] Second yes: Sing Circle (7 Dec) says "feel free to share our event", material they share
         online may be used. Owner enters the 10 Dec jam at LEGAL Club and sends the thank-you
         (`replies.md` §R).
-  - [ ] Round 6, part 2 (next growth run without due follow-ups, before the 21 Dec holiday stop):
-        4–6 more new organizers (ideas: Muffatwerk, Theater Drehleier, Kulturladen Westend, KHG/ESG
-        student communities, Pathos, a bouldering hall's events), addresses from their own sites.
+  - [x] Outreach day 7, round 6 part 2 begins: done 2026-12-09 (growth run). Two first contacts
+        from partner@hyveup.de with the one-pager: OlyDisco (student-run disco in the Olydorf,
+        info@olydisco.de) and Kunstlabor 2 (art centre with adult workshops, info@kunstlabor.org).
+        Checked but not mailed (Muffatwerk addresses hidden, LUCKY PUNCH Comedy and Atelier Tonga
+        without own site → Instagram-DM, Sugar Shack only a form, Fat Cat maybe closing) in
+        `marketing/outreach/day-8.md`. Follow-ups from Wed 16 Dec.
+  - [ ] Round 6, part 3 (a growth run with room, before the 21 Dec holiday stop): 2–4 more new
+        organizers (ideas: Theater Drehleier, Kulturladen Westend, Pathos, a bouldering hall's
+        events, OlyLounge, LMU student groups outside TUM), addresses from their own sites.
   - [ ] First yes: Bake This (6 Dec) is happy in principle and asks three questions; the owner
         sends the drafted answer (`replies.md` §Q), then the team adds their shows with the
         yesticket links.
@@ -1380,6 +1401,8 @@ posted or sent to third parties by the nightly runs.
       Added 2026-12-07: "Von Website übernehmen" on top of the team's "Event eintragen" form, a
       filled field "Link zur Event-Seite" with an outline "Übernehmen" button and a muted line
       below after a tap.
+      Added 2026-12-09: under it, when the page has a picture, a muted line "Die Seite hat ein
+      Bild. Nur übernehmen, …" with an outline "Bild übernehmen" button on the right.
       Added 2026-12-05 (second run): a "Suche" field at the top of the filter sheet, same style
       as the Locations field with a search icon; the pill shows the search in „…“.
       Added 2026-12-05: the hand-over on a Veranstalter card in Verwaltung, a soft-purple box

@@ -74,6 +74,17 @@ describe('parseEventPage', () => {
     expect(imp.parseEventPage(html, PAGE)).toMatchObject({ title: 'Kellerjazz im Dezember', description: 'Jeden Donnerstag live.', date: null, partial: true });
   });
 
+  it('offers the page picture as a link: schema.org image first, else the link preview', () => {
+    expect(imp.parseEventPage(ldPage({ ...EVENT, image: ['/img/rave.jpg', 'https://cdn.example.de/b.jpg'] }), PAGE).image).toBe('https://www.example-club.de/img/rave.jpg');
+    expect(imp.parseEventPage(ldPage({ ...EVENT, image: { '@type': 'ImageObject', url: 'https://cdn.example.de/a.webp' } }), PAGE).image).toBe('https://cdn.example.de/a.webp');
+    const og = '<meta property="og:image" content="https://cdn.example.de/og.jpg?w=1200&amp;h=630"><meta property="og:image:width" content="1200">';
+    expect(imp.parseEventPage(ldPage(EVENT, og), PAGE).image).toBe('https://cdn.example.de/og.jpg?w=1200&h=630');
+    const plainPage = `<html><head><meta property="og:title" content="Kellerjazz">${og}</head></html>`;
+    expect(imp.parseEventPage(plainPage, PAGE).image).toBe('https://cdn.example.de/og.jpg?w=1200&h=630');
+    expect(imp.parseEventPage(ldPage({ ...EVENT, image: 'javascript:alert(1)' }), PAGE).image).toBeNull();
+    expect(imp.parseEventPage(ldPage(EVENT), PAGE).image).toBeNull();
+  });
+
   // Rebuilt from what yesticket.org showed on 8 Dec 2026 (Bake This sells its shows there): no
   // schema.org data, but the link preview and the visible lines carry date, times, place and prices.
   const yesticket = (ogTitle: string, dateLine: string, prices: string[]) =>
@@ -105,6 +116,7 @@ describe('parseEventPage', () => {
       website: PAGE,
       category: 'kultur',
       cancelled: false,
+      image: null,
       partial: true,
     });
   });
@@ -198,6 +210,20 @@ describe('importEvent', () => {
   it('refuses host names that point into a private network', async () => {
     const res = await imp.importEvent({ token: 't', url: PAGE }, { supabaseFetch: team, fetch: async () => new Response(''), lookup: async () => [{ address: '10.0.0.5', family: 4 }] });
     expect(res).toEqual({ status: 400, body: { error: 'Diese Seite können wir nicht öffnen.' } });
+  });
+
+  it('returns the page picture as base64 for the team only, and refuses other files and big ones', async () => {
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+    const fetch = async () => new Response(jpeg, { status: 200, headers: { 'content-type': 'image/jpeg' } });
+    const ok = await imp.importEvent({ token: 't', image: 'https://cdn.example.de/a.jpg' }, { supabaseFetch: team, fetch, lookup: publicDns });
+    expect(ok).toEqual({ status: 200, body: { type: 'image/jpeg', data: jpeg.toString('base64') } });
+    expect((await imp.importEvent({ token: 't', image: 'https://cdn.example.de/a.jpg' }, { supabaseFetch: notTeam, fetch, lookup: publicDns })).status).toBe(403);
+    const svg = async () => new Response('<svg/>', { status: 200, headers: { 'content-type': 'image/svg+xml' } });
+    expect((await imp.importEvent({ token: 't', image: 'https://cdn.example.de/a.svg' }, { supabaseFetch: team, fetch: svg, lookup: publicDns })).body.error).toMatch(/kein JPEG/);
+    const big = async () => new Response(new Uint8Array(3 * 1024 * 1024 + 1), { status: 200, headers: { 'content-type': 'image/png' } });
+    expect((await imp.importEvent({ token: 't', image: 'https://cdn.example.de/a.png' }, { supabaseFetch: team, fetch: big, lookup: publicDns })).body.error).toMatch(/3 MB/);
+    const inside = await imp.importEvent({ token: 't', image: 'http://192.168.0.1/a.jpg' }, { supabaseFetch: team, fetch, lookup: publicDns });
+    expect(inside.status).toBe(400);
   });
 
   it('turns page errors into German messages', async () => {

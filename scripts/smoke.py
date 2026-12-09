@@ -855,6 +855,11 @@ async def flow_team_organizer(pg, base):
     title_value = await pg.locator('input[placeholder="Titel..."] >> visible=true').first.input_value()
     assert title_value == 'Winterjazz im Keller', title_value
     await axe_check(pg, 'Event eintragen, übernommen')
+    # The page's picture only on request (the organizer's okay); it becomes the cover.
+    await click_top(pg, 'div', 'Bild übernehmen')
+    await expect_text(pg, 'Bild der Seite ist jetzt das Titelbild.', 15000)
+    await pg.locator('[aria-label="Titelbild ändern"] >> visible=true').first.wait_for(timeout=8000)
+    await shot(pg, 'admin-team-event-imported')
     await fill(pg, 'Titel...', 'Sing Circle Abend')
     await fill_schedule(pg, '19:30')
     await fill_address(pg, 'Leopoldstraße 50')
