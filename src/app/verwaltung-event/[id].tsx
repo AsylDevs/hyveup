@@ -65,6 +65,7 @@ export default function TeamEventScreen() {
       notice={`Für „${organizer.name}“: Das Event erscheint unter diesem Veranstalter. Nur Infos aus seiner Website oder seinem Instagram, mit seinem Okay.`}
       onBack={back}
       onImport={(url) => api.admin.importEvent(url)}
+      onImportImage={(image) => api.admin.importImage(image)}
       onSubmit={async (input) => {
         const event = await createEvent({ ...input, organizerId: organizer.organizerId });
         router.replace({ pathname: '/event/[id]', params: { id: event.id } });

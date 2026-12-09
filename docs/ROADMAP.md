@@ -328,6 +328,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
         besonders genau prüfen." Comedy/Impro/Theater titles get "Kultur". 5 unit tests from the
         page as yesticket showed it on 8 Dec (the cloud can't load the raw page, so the check on a
         real link happens in Verwaltung).
+  - [x] The page's picture as the cover, on request (2026-12-09). Two organizers have said yes
+        and both allow their pictures (Sing Circle: "You can use the material we share online"),
+        but the team had to save each picture and upload it by hand. The import now also finds
+        the page's picture (schema.org `image`, else the link preview's `og:image`) and offers
+        "Bild übernehmen" with the line "Nur übernehmen, wenn der Veranstalter uns seine Bilder
+        erlaubt hat." Only that tap downloads it (through the same team-only Vercel function,
+        same address checks, JPEG/PNG/WebP up to 3 MB); it becomes the cover and is scaled and
+        uploaded like a picked photo. Nothing is loaded from the organizer's site before the tap.
+        3 unit tests, smoke step (the demo gives a purple picture). No migration. Decided myself
+        (overrule if you like): a button rather than taking it automatically, because pictures
+        need the organizer's okay; its place under the import line (design check list).
   - [ ] Later, if it helps: the same for companies' Erstelle, and an Instagram post link (Instagram
         pages have no event data; would need the caption).
 
@@ -1380,6 +1391,8 @@ posted or sent to third parties by the nightly runs.
       Added 2026-12-07: "Von Website übernehmen" on top of the team's "Event eintragen" form, a
       filled field "Link zur Event-Seite" with an outline "Übernehmen" button and a muted line
       below after a tap.
+      Added 2026-12-09: under it, when the page has a picture, a muted line "Die Seite hat ein
+      Bild. Nur übernehmen, …" with an outline "Bild übernehmen" button on the right.
       Added 2026-12-05 (second run): a "Suche" field at the top of the filter sheet, same style
       as the Locations field with a search icon; the pill shows the search in „…“.
       Added 2026-12-05: the hand-over on a Veranstalter card in Verwaltung, a soft-purple box

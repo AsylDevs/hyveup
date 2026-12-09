@@ -360,6 +360,8 @@ export type EventDraft = {
   category: CategoryId | null;
   cancelled: boolean;
   partial: boolean;
+  /** The page's picture (schema.org `image` or `og:image`), as a link; taken over only on request. */
+  image?: string | null;
 };
 
 export type NewTeamOrganizer = { name: string; email?: string; phone?: string; address?: string };
@@ -467,6 +469,12 @@ export interface AdminApi {
    * "Event eintragen" form; saves nothing. Refused (German message) for pages that can't be read.
    */
   importEvent(url: string): Promise<EventDraft>;
+  /**
+   * Team only: downloads a draft's `image` (only once the organizer allowed pictures) and returns
+   * something the form can show and upload as the cover (a `data:` URL on the web, a cache file in
+   * the apps).
+   */
+  importImage(url: string): Promise<string>;
 }
 
 export type Backend = {

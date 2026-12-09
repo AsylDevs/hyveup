@@ -50,6 +50,11 @@ type Props = {
    * organizer's event page and fills in the form; nothing is saved until the button below.
    */
   onImport?: (url: string) => Promise<EventDraft>;
+  /**
+   * With `onImport`: offers "Bild übernehmen" when the page has a picture. Downloads it on request
+   * only (pictures need the organizer's okay) and returns something to show and upload as the cover.
+   */
+  onImportImage?: (imageUrl: string) => Promise<string>;
 };
 
 /** Saved when the description is left empty. */
@@ -61,7 +66,7 @@ const formatAmount = (amount: number) => String(amount).replace('.', ',');
  * The Create Event form from Figma ("Erstelle"), also used to edit an own event. Keeps the cover
  * and the map position of an edited event unless they are changed.
  */
-export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, notice, repeatWeekly, onImport }: Props) {
+export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, notice, repeatWeekly, onImport, onImportImage }: Props) {
   const insets = useSafeAreaInsets();
   // Large system text: Datum and Zeit don't fit side by side, so Zeit goes below.
   const large = useLargeText();
@@ -96,6 +101,10 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
   const [importUrl, setImportUrl] = useState('');
   const [importing, setImporting] = useState(false);
   const [imported, setImported] = useState<{ text: string; problem: boolean } | null>(null);
+  // The imported page's picture link, offered as the cover until taken over.
+  const [pageImage, setPageImage] = useState<string | null>(null);
+  const [takingImage, setTakingImage] = useState(false);
+  const [imageNote, setImageNote] = useState<{ text: string; problem: boolean } | null>(null);
   const formal = profile?.type === 'company';
 
   const now = new Date();
@@ -131,8 +140,11 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
     if (!onImport || importing) return;
     setImporting(true);
     setImported(null);
+    setPageImage(null);
+    setImageNote(null);
     try {
       const draft = await onImport(importUrl);
+      setPageImage(draft.image ?? null);
       const notes = importNotes(draft, today);
       if (draft.title) setTitle(draft.title);
       if (draft.description) setDescription(draft.description);
@@ -155,6 +167,23 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
       setImported({ text: messageOf(e), problem: true });
     } finally {
       setImporting(false);
+    }
+  };
+
+  const takeImage = async () => {
+    if (!onImportImage || !pageImage || takingImage) return;
+    setTakingImage(true);
+    setImageNote(null);
+    try {
+      const uri = await onImportImage(pageImage);
+      // The size is read when the picture is scaled for the upload.
+      setCover({ uri });
+      setPageImage(null);
+      setImageNote({ text: 'Bild der Seite ist jetzt das Titelbild. Tippe oben auf das Bild, um ein anderes zu wählen.', problem: false });
+    } catch (e) {
+      setImageNote({ text: messageOf(e), problem: true });
+    } finally {
+      setTakingImage(false);
     }
   };
 
@@ -293,6 +322,17 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
               {imported ? (
                 <Text style={[styles.hint, { marginTop: 6 }, imported.problem && { color: colors.text }]} accessibilityRole={imported.problem ? 'alert' : undefined}>
                   {imported.text}
+                </Text>
+              ) : null}
+              {pageImage && onImportImage ? (
+                <View style={[styles.importImage, large && styles.importImageLarge]}>
+                  <Text style={[styles.hint, { flexShrink: 1 }]}>Die Seite hat ein Bild. Nur übernehmen, wenn der Veranstalter uns seine Bilder erlaubt hat.</Text>
+                  <Button compact variant="outline" title="Bild übernehmen" onPress={takeImage} loading={takingImage} style={styles.importButton} />
+                </View>
+              ) : null}
+              {imageNote ? (
+                <Text style={[styles.hint, { marginTop: 6 }, imageNote.problem && { color: colors.text }]} accessibilityRole={imageNote.problem ? 'alert' : undefined}>
+                  {imageNote.text}
                 </Text>
               ) : null}
             </Field>
@@ -521,6 +561,8 @@ const styles = StyleSheet.create({
   timeUnit: { fontFamily: fonts.regular, fontSize: 15, color: colors.text },
   importRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   importButton: { borderColor: colors.primary },
+  importImage: { flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 8 },
+  importImageLarge: { flexDirection: 'column', alignItems: 'flex-start' },
   notice: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   hint: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted, marginTop: -8 },
   error: { fontFamily: fonts.regular, fontSize: 13, color: '#D92D20' },

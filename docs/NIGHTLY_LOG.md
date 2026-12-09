@@ -3,6 +3,32 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-09 (nightly product run, 01:57, Wednesday)
+
+- Chose: take an organizer's own picture over in "Von Website übernehmen". Supply is the Phase 1
+  bottleneck (live: 0 real upcoming events, checkpoint Sun 20 Dec wants 40+), the team enters
+  every event by hand, and both yeses allow their pictures (Sing Circle: "You can use the
+  material we share online"). Events with a real photo look much better in the map card and
+  Entdecke than the category placeholder, but each picture meant saving it from their site and
+  uploading it. Other open product items still wait on the owner or on real data.
+- What changed: the import now also finds the page's picture (schema.org `image`, else the link
+  preview's `og:image`). Under the import line the form says "Die Seite hat ein Bild. Nur
+  übernehmen, wenn der Veranstalter uns seine Bilder erlaubt hat." with a "Bild übernehmen"
+  button. Only that tap downloads the picture, through the same team-only Vercel function with
+  the same address checks (JPEG, PNG or WebP, at most 3 MB); it becomes the cover and is scaled
+  and uploaded like a picked photo, and a tap on the cover still picks another. Playbook
+  `onboarding.md` D updated.
+- Decided myself (overrule if you like): a button instead of taking pictures automatically (they
+  need the organizer's okay); its place under the import line (design check list).
+- Checks: typecheck, lint, 410 unit tests (3 new: picture link from schema.org/og:image,
+  relative and odd links; download for the team only, wrong types, over 3 MB and private
+  addresses refused), 100 database tests, 18 social tests, web export, smoke 23/23 (new step:
+  "Bild übernehmen" in the demo sets the cover; screenshot looked right). No migration.
+- Couldn't check: a real organizer picture (the cloud shell can't open their sites); try the
+  Sing Circle page on the nightly preview or after the merge.
+- Next: enter Sing Circle's events with their picture once the owner has sent the thank-you.
+- Owner: nothing new. Live with the next merge of "Nightly work".
+
 ## 2026-12-08 (growth run, 04:17, Tuesday)
 
 - Chose: outreach day 7 and the start of round 6. Supply is still the Phase 1 bottleneck

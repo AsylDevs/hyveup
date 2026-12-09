@@ -1,5 +1,5 @@
 // Vercel function for "Von Website übernehmen" (team only; logic in api/_event-import.js).
-// POST { "url": "https://…" } with `Authorization: Bearer <Supabase session token>`.
+// POST { "url": "https://…" } (or { "image": "https://…" } for the page's picture) with `Authorization: Bearer <Supabase session token>`.
 const { importEvent } = require('./_event-import');
 
 async function readBody(req) {
@@ -27,7 +27,7 @@ module.exports = async function handler(req, res) {
   const body = await readBody(req);
   const auth = String(req.headers.authorization || '');
   const token = auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
-  const result = await importEvent({ token, url: body.url });
+  const result = await importEvent({ token, url: body.url, image: typeof body.image === 'string' ? body.image : undefined });
   res.statusCode = result.status;
   res.end(JSON.stringify(result.body));
 };

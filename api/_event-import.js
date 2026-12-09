@@ -8,8 +8,11 @@
 //
 // Only the team may use it (checked with Supabase: `admin_team_organizers()` refuses everyone
 // else), only public http(s) addresses are fetched (no private networks, at most 3 redirects,
-// 6 seconds, 2 MB), and only the event fields go back, never the page itself. Photos are not
-// taken over: the playbook asks organizers for pictures separately (`marketing/outreach/onboarding.md`).
+// 6 seconds, 2 MB), and only the event fields go back, never the page itself. The page's picture
+// (schema.org `image` or the link preview's `og:image`) comes back only as a link; the form shows it
+// and the team takes it over with a second request (`{ image }`), only when the organizer allowed
+// pictures (sentence C in `marketing/outreach/onboarding.md`). That request returns the picture's
+// bytes (JPEG, PNG or WebP, at most 3 MB) so the app can scale and upload it like a picked photo.
 //
 // Plain CommonJS like `_event-preview.js`; tested in __tests__/event-import.test.ts.
 
@@ -23,6 +26,9 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 const TIMEOUT_MS = 6000;
 const MAX_DESCRIPTION = 1500;
+// Base64 makes 4 MB of it, under Vercel's 4.5 MB response limit.
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 class ImportError extends Error {
   constructor(message, status = 422) {
@@ -112,8 +118,8 @@ async function assertPublicHost(url, lookup) {
   }
 }
 
-/** Fetches the page's HTML (redirects followed by hand, each target checked again). */
-async function fetchPage(start, options = {}) {
+/** Fetches `start`, following redirects by hand and checking every target again. */
+async function fetchPublic(start, accept, options = {}) {
   const fetchImpl = options.fetch || fetch;
   const lookup = options.lookup || dns.lookup;
   let url = start;
@@ -124,7 +130,7 @@ async function fetchPage(start, options = {}) {
       res = await fetchImpl(url.toString(), {
         redirect: 'manual',
         headers: {
-          Accept: 'text/html,application/xhtml+xml',
+          Accept: accept,
           'Accept-Language': 'de-DE,de;q=0.9,en;q=0.8',
           'User-Agent': 'Mozilla/5.0 (compatible; hyveup-event-import/1.0; +https://hyveup.de)',
         },
@@ -138,11 +144,53 @@ async function fetchPage(start, options = {}) {
       continue;
     }
     if (!res.ok) throw new ImportError(`Die Seite hat mit Fehler ${res.status} geantwortet.`, 502);
-    const type = res.headers.get('content-type') || '';
-    if (type && !/html|xml/i.test(type)) throw new ImportError('Unter diesem Link liegt keine Webseite.');
-    return { html: await readLimited(res), url };
+    return { res, url };
   }
   throw new ImportError('Die Seite leitet zu oft weiter.', 502);
+}
+
+/** Fetches the page's HTML. */
+async function fetchPage(start, options = {}) {
+  const { res, url } = await fetchPublic(start, 'text/html,application/xhtml+xml', options);
+  const type = res.headers.get('content-type') || '';
+  if (type && !/html|xml/i.test(type)) throw new ImportError('Unter diesem Link liegt keine Webseite.');
+  return { html: await readLimited(res), url };
+}
+
+/** Fetches the page's picture: `{ type, data }` with the bytes as base64. */
+async function fetchImage(start, options = {}) {
+  const { res } = await fetchPublic(start, IMAGE_TYPES.join(',') + ';q=0.9', options);
+  const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (!IMAGE_TYPES.includes(type)) throw new ImportError('Das Bild der Seite ist kein JPEG, PNG oder WebP. Bitte lade es selbst hoch.');
+  const declared = Number(res.headers.get('content-length') || 0);
+  const tooBig = new ImportError('Das Bild der Seite ist größer als 3 MB. Bitte lade es selbst hoch.');
+  if (declared > MAX_IMAGE_BYTES) throw tooBig;
+  const bytes = await readBytes(res, MAX_IMAGE_BYTES, tooBig);
+  if (!bytes.length) throw new ImportError('Das Bild der Seite ist leer. Bitte lade es selbst hoch.');
+  return { type, data: bytes.toString('base64') };
+}
+
+/** The whole body, or `error` once it gets longer than `max` (a cut picture is useless). */
+async function readBytes(res, max, error) {
+  if (!res.body || typeof res.body.getReader !== 'function') {
+    const all = Buffer.from(await res.arrayBuffer());
+    if (all.length > max) throw error;
+    return all;
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      throw error;
+    }
+    chunks.push(Buffer.from(value));
+  }
+  return Buffer.concat(chunks);
 }
 
 async function readLimited(res) {
@@ -332,6 +380,26 @@ function categoryOf(types, title) {
 }
 
 /** Cancelled or past events are still returned; the form's own checks stop past dates. */
+/** A picture link from schema.org (`"…"`, `["…"]`, `{ url }`, `{ contentUrl }`), as an absolute http(s) URL. */
+function imageLink(value, pageUrl) {
+  for (const item of asArray(value)) {
+    const raw = typeof item === 'string' ? item : item && typeof item === 'object' ? item.url || item.contentUrl : '';
+    if (typeof raw !== 'string' || !raw.trim() || raw.length > 2000) continue;
+    try {
+      const url = new URL(decodeEntities(raw.trim()), pageUrl);
+      if (url.protocol === 'https:' || url.protocol === 'http:') return url.toString();
+    } catch {
+      // Not a link: try the next one.
+    }
+  }
+  return null;
+}
+
+/** The link preview's picture (`og:image`, else `twitter:image`). */
+function previewImage(html, pageUrl) {
+  return imageLink(meta(html, 'og:image:secure_url') || meta(html, 'og:image') || meta(html, 'twitter:image'), pageUrl);
+}
+
 function draftFromEvent(node, pageUrl) {
   const title = plain(node.name || '').slice(0, 120);
   const start = berlinDateTime(node.startDate);
@@ -350,6 +418,7 @@ function draftFromEvent(node, pageUrl) {
     website: typeof node.url === 'string' && /^https?:\/\//i.test(node.url) ? node.url : pageUrl,
     category: categoryOf(typesOf(node), title),
     cancelled: /Cancelled/i.test(String(node.eventStatus || '')),
+    image: imageLink(node.image, pageUrl),
   };
   return draft;
 }
@@ -490,7 +559,10 @@ function pricesInText(text) {
  */
 function parseEventPage(html, pageUrl) {
   const event = pickEvent(jsonLdNodes(html));
-  if (event) return { ...draftFromEvent(event, pageUrl), partial: false };
+  if (event) {
+    const draft = draftFromEvent(event, pageUrl);
+    return { ...draft, image: draft.image || previewImage(html, pageUrl), partial: false };
+  }
   let title = plain(meta(html, 'og:title') || (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').slice(0, 160);
   const description = plain(meta(html, 'og:description') || meta(html, 'description')).slice(0, MAX_DESCRIPTION);
   if (!title && !description) throw new ImportError('Auf dieser Seite haben wir keine Event-Angaben gefunden. Bitte trag das Event von Hand ein.');
@@ -513,6 +585,7 @@ function parseEventPage(html, pageUrl) {
     website: pageUrl,
     category: categoryOf([], title),
     cancelled: /\b(abgesagt|fällt aus|cancell?ed)\b/i.test(title),
+    image: previewImage(html, pageUrl),
     partial: true,
   };
 }
@@ -540,10 +613,14 @@ async function isTeam(token, options = {}) {
   }
 }
 
-/** Handles one request: `{ status, body }` with the draft or `{ error }` (German). */
-async function importEvent({ token, url }, options = {}) {
+/**
+ * Handles one request: `{ status, body }` with the draft or `{ error }` (German). With `image` (the
+ * draft's picture link) it returns that picture instead: `{ type, data }`.
+ */
+async function importEvent({ token, url, image }, options = {}) {
   try {
     if (!(await isTeam(token, options))) throw new ImportError('Nur für das hyve up Team.', 403);
+    if (image !== undefined) return { status: 200, body: await fetchImage(checkUrl(image), options) };
     const target = checkUrl(url);
     const page = await fetchPage(target, options);
     return { status: 200, body: parseEventPage(page.html, page.url.toString()) };
@@ -553,4 +630,4 @@ async function importEvent({ token, url }, options = {}) {
   }
 }
 
-module.exports = { importEvent, parseEventPage, checkUrl, isPrivateAddress, berlinDateTime, fetchPage, ImportError };
+module.exports = { importEvent, parseEventPage, checkUrl, isPrivateAddress, berlinDateTime, fetchPage, fetchImage, ImportError };

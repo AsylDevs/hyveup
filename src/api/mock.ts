@@ -25,7 +25,12 @@ import { FUNNEL_ORDER } from '@/lib/funnel';
 import { berlinDay, berlinWeek, inWeek } from '@/lib/partners';
 import { REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
 import { rebaseSamples, upcoming } from '@/lib/upcoming';
+import { imageFromBase64 } from '@/lib/imageFile';
 import { isoDay } from '@/lib/schedule';
+
+/** "Bild übernehmen" in the demo: a 160 × 90 PNG in the brand purple. */
+const DEMO_IMPORT_IMAGE =
+  'iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAAAoklEQVR42u3RMQ0AAAgEsReASvzPzPiAJqfgmq7R4WIBYAEWYAEWYAEWYMACLMACLMACLMCABViABViABViABRiwAAuwAAuwAAswYAEWYAEWYAEWYMACLMACLMACLMACDFiABViABViABRiwAAuwAAuwAAswYBcAC7AAC7AAC7AAAxZgARZgARZgAQYswAIswAIswAIswIAFWIAFWIAFWIB/tSS9PZMAdUEUAAAAAElFTkSuQmCC';
 
 /**
  * Backend stand-in that runs on the device: sample events and organizers plus whatever people create,
@@ -940,7 +945,15 @@ export function createMockBackend(): Backend {
           category: 'musik',
           cancelled: false,
           partial: false,
+          image: 'https://example.org/winterjazz.jpg',
         };
+      },
+
+      async importImage(link) {
+        await requireAdmin();
+        if (!/^https?:\/\//i.test(link)) throw new ApiError('Das ist kein gültiger Link.', 'unknown');
+        // The demo can't download pictures: every link gives a small purple one.
+        return imageFromBase64(DEMO_IMPORT_IMAGE, 'image/png');
       },
 
       async handOverOrganizer(organizerId, email) {
