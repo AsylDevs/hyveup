@@ -1141,9 +1141,15 @@ posted or sent to third parties by the nightly runs.
   - [ ] Second yes: Sing Circle (7 Dec) says "feel free to share our event", material they share
         online may be used. Owner enters the 10 Dec jam at LEGAL Club and sends the thank-you
         (`replies.md` §R).
-  - [ ] Round 6, part 2 (next growth run without due follow-ups, before the 21 Dec holiday stop):
-        4–6 more new organizers (ideas: Muffatwerk, Theater Drehleier, Kulturladen Westend, KHG/ESG
-        student communities, Pathos, a bouldering hall's events), addresses from their own sites.
+  - [x] Outreach day 7, round 6 part 2 begins: done 2026-12-09 (growth run). Two first contacts
+        from partner@hyveup.de with the one-pager: OlyDisco (student-run disco in the Olydorf,
+        info@olydisco.de) and Kunstlabor 2 (art centre with adult workshops, info@kunstlabor.org).
+        Checked but not mailed (Muffatwerk addresses hidden, LUCKY PUNCH Comedy and Atelier Tonga
+        without own site → Instagram-DM, Sugar Shack only a form, Fat Cat maybe closing) in
+        `marketing/outreach/day-8.md`. Follow-ups from Wed 16 Dec.
+  - [ ] Round 6, part 3 (a growth run with room, before the 21 Dec holiday stop): 2–4 more new
+        organizers (ideas: Theater Drehleier, Kulturladen Westend, Pathos, a bouldering hall's
+        events, OlyLounge, LMU student groups outside TUM), addresses from their own sites.
   - [ ] First yes: Bake This (6 Dec) is happy in principle and asks three questions; the owner
         sends the drafted answer (`replies.md` §Q), then the team adds their shows with the
         yesticket links.

@@ -3,6 +3,26 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-09 (growth run, 04:17, Wednesday)
+
+- Chose: the re-check of Roundup #6 (due today, the Reel posts Thu 10 Dec 18:00) and round 6
+  part 2 of the outreach. No follow-up is due before Thu 10 Dec; supply is still the Phase 1
+  bottleneck (checkpoint Sun 20 Dec: 12 organizers live).
+- What changed: Roundup #6 "Noch 1 Woche Uni, dann Ferien": all five events still on, none sold
+  out or cancelled (in-muenchen.de, mvp.de, eventim, muenchen.de). Start times added to cards and
+  caption (Megaloh/Umse/Lakmann, Mambo Kurt, viko & penglord 20 Uhr; viko shows "Hohe Nachfrage"),
+  DJ name fixed (QBZ, not QZB). No partner event that weekend. Re-rendered, hold removed.
+- Outreach: two permission-first first contacts from partner@hyveup.de with the one-pager:
+  OlyDisco (student-run disco in the Olympic Village, informal "Ihr") and Kunstlabor 2 (adult
+  workshops such as graffiti). Both annotations "Sent (send) … from partner@hyveup.de". Several
+  others had no address on their own site (`marketing/outreach/day-8.md`).
+- Replies: none new (Gmail checked for all logged organizer domains, last 2 days). The owner's
+  thank-you to Sing Circle (§R) and answer to Bake This (§Q) are still open.
+- Next: Thu 10 Dec follow-ups for round 5 (UniKult, fastfood theater, Unterfahrt, Studio Babo,
+  Kamishovka, Kulturhaus Milbertshofen); Fri 11 Dec for ArtSpace, STROM, Rote Sonne, The Shamrock.
+- Owner: Sing Circle thank-you and Bake This answer (2 min each); optional: look up Muffatwerk's
+  address for public events on their contact page (hidden from the cloud).
+
 ## 2026-12-09 (nightly product run, 01:57, Wednesday)
 
 - Chose: take an organizer's own picture over in "Von Website übernehmen". Supply is the Phase 1
