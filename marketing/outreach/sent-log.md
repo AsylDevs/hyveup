@@ -38,19 +38,19 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-11-29 | Kongressbar | info@kongressbar.de | 2 | follow-up | 46220890934 | sent |
 | 2026-11-29 | Palais | info@palaisclub.de | 2 | follow-up | 46221009023 | sent |
 | 2026-11-29 | Backstage | kontakt@backstage.eu | 2 | follow-up | 46221129138 | sent |
-| 2026-12-03 | UniKult LMU | info@uni-kult.de | 5 | first | 47028615462 | sent |
-| 2026-12-03 | fastfood theater | office@fastfood-theater.de | 5 | first | 47028831249 | sent |
-| 2026-12-03 | Jazzclub Unterfahrt | info@unterfahrt.de | 5 | first | 47029035041 | sent |
-| 2026-12-03 | Studio Babo | hello@studiobabo.de | 5 | first | 47029215841 | sent |
-| 2026-12-03 | Kamishovka | info@kamishovka.com | 5 | first | 47029426661 | sent |
-| 2026-12-03 | Kulturhaus Milbertshofen | info@kulturhaus-milbertshofen.de | 5 | first | 47029633670 | sent |
+| 2026-12-03 | UniKult LMU | info@uni-kult.de | 5 | first | 47028615462 | follow-up sent |
+| 2026-12-03 | fastfood theater | office@fastfood-theater.de | 5 | first | 47028831249 | follow-up sent |
+| 2026-12-03 | Jazzclub Unterfahrt | info@unterfahrt.de | 5 | first | 47029035041 | follow-up sent |
+| 2026-12-03 | Studio Babo | hello@studiobabo.de | 5 | first | 47029215841 | follow-up sent |
+| 2026-12-03 | Kamishovka | info@kamishovka.com | 5 | first | 47029426661 | follow-up sent |
+| 2026-12-03 | Kulturhaus Milbertshofen | info@kulturhaus-milbertshofen.de | 5 | first | 47029633670 | follow-up sent |
 | 2026-12-04 | ArtSpace | info@artspace-muc.de | 3 | first | 47422160806 | sent |
 | 2026-12-04 | STROM | office@strom-muc.com | 3 | first | 47422411951 | sent |
 | 2026-12-04 | Rote Sonne | info@rote-sonne.com | 3 | first | 47422724248 | sent |
 | 2026-12-04 | The Shamrock | Mickdubcrayxyz@aol.com | 4 | first | 47422995562 | sent (English, one-pager-en) |
 | 2026-12-05 | Neuraum | info@neuraum.de | 3 | first | 47506227114 | sent |
 | 2026-12-05 | Harry Klein | info@harrykleinclub.de | 3 | first | 47506317352 | sent |
-| 2026-12-05 | Substanz | info@substanz-club.com | 4 | first | 47506422612 | sent |
+| 2026-12-05 | Substanz | info@substanz-club.com | 4 | first | 47506422612 | replied: **YES 9.12.** (Elizaveta Akhler, Marketing, elizaveta@substanz-club.com: "Gerne könnt ihr unsere Veranstaltungen zeigen!"), owner thanks; draft in replies.md §S |
 | 2026-12-05 | Glockenbachwerkstatt | info@glockenbachwerkstatt.de | 4 | first | 47506540424 | sent |
 | 2026-12-06 | Bake This | info@bakethis.de | 4 | first | 47603108368 | replied: 6.12. (Jodi, English: yes in principle; asks free 3 years without hidden costs, removal any time, link to yesticket.de), owner answers; draft in replies.md §Q |
 | 2026-12-06 | Montuno Club | alex@montuno.club | 4 | first | 47603237663 | sent (English, one-pager-en) |
@@ -64,6 +64,12 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-08 | Giesinger Bahnhof | info@giesinger-bahnhof.de | 6 | first | 47978580053 | sent |
 | 2026-12-09 | OlyDisco | info@olydisco.de | 6 | first | 48221458456 | sent |
 | 2026-12-09 | Kunstlabor 2 | info@kunstlabor.org | 6 | first | 48221712963 | sent |
+| 2026-12-13 | UniKult LMU | info@uni-kult.de | 5 | follow-up | 49060883398 | sent |
+| 2026-12-13 | fastfood theater | office@fastfood-theater.de | 5 | follow-up | 49060990383 | sent |
+| 2026-12-13 | Jazzclub Unterfahrt | info@unterfahrt.de | 5 | follow-up | 49061106015 | sent |
+| 2026-12-13 | Studio Babo | hello@studiobabo.de | 5 | follow-up | 49061205563 | sent |
+| 2026-12-13 | Kamishovka | info@kamishovka.com | 5 | follow-up | 49061306070 | sent |
+| 2026-12-13 | Kulturhaus Milbertshofen | info@kulturhaus-milbertshofen.de | 5 | follow-up | 49061379002 | sent |
 
 Note (2026-11-26): the first mails' links show up in Gmail's plain text as google.com/url
 redirects (they were drafted in Gmail's web editor). The runs' own mails write links plainly.
