@@ -339,6 +339,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
         3 unit tests, smoke step (the demo gives a purple picture). No migration. Decided myself
         (overrule if you like): a button rather than taking it automatically, because pictures
         need the organizer's okay; its place under the import line (design check list).
+  - [x] Calendar pages (2026-12-13): venues list a month of events on one page (most with
+        schema.org data for each). A link to such a page now shows "Auf der Seite stehen N
+        kommende Events" with one chip per event ("Sa 19.12. · Titel", date order, past ones and
+        repeats left out, at most 30); a tap fills the form with that event (and empties what the
+        new one lacks; an imported cover from the previous pick is dropped). The page's own event
+        stays first when it is still to come. Also fixed: JSON-LD lists were read backwards, so
+        "the first full event wins" took the last one. 4 unit tests, smoke step (demo: a link
+        with "programm" gives three events). No migration. Decided myself (overrule if you like):
+        chips under the import line (design check list).
+  - [ ] Later, if the team enters many events from one calendar: after "Event eintragen", come
+        back to the same page's list with the next event ticked off.
   - [ ] Later, if it helps: the same for companies' Erstelle, and an Instagram post link (Instagram
         pages have no event data; would need the caption).
 
@@ -1147,6 +1158,17 @@ posted or sent to third parties by the nightly runs.
         Checked but not mailed (Muffatwerk addresses hidden, LUCKY PUNCH Comedy and Atelier Tonga
         without own site → Instagram-DM, Sugar Shack only a form, Fat Cat maybe closing) in
         `marketing/outreach/day-8.md`. Follow-ups from Wed 16 Dec.
+  - [x] Outreach day 9, follow-ups for round 5: done 2026-12-13 (growth run). One follow-up
+        each from partner@hyveup.de, permission question first, no attachment: UniKult LMU,
+        fastfood theater, Jazzclub Unterfahrt, Studio Babo, Kamishovka, Kulturhaus Milbertshofen
+        (`marketing/outreach/day-9.md`).
+  - [ ] Third yes: Substanz (9 Dec, Elizaveta Akhler, Marketing): "Gerne könnt ihr unsere
+        Veranstaltungen zeigen!" Owner enters their quiz and bingo nights and sends the thank-you
+        (`replies.md` §S).
+  - [ ] Remaining follow-ups before the 21 Dec stop (6 per run, `day-9.md` has the order):
+        Mon 14 Dec ArtSpace, STROM, Rote Sonne, The Shamrock (EN), Neuraum, Harry Klein; Tue 15 Dec
+        Glockenbachwerkstatt, Montuno (EN), Köşk, StuVe HM, Fachschaft Jura, Fachschaft Medizin;
+        Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger Bahnhof, OlyDisco, Kunstlabor 2.
   - [ ] Round 6, part 3 (a growth run with room, before the 21 Dec holiday stop): 2–4 more new
         organizers (ideas: Theater Drehleier, Kulturladen Westend, Pathos, a bouldering hall's
         events, OlyLounge, LMU student groups outside TUM), addresses from their own sites.

@@ -19,7 +19,7 @@ import { searchPlaces, type Place } from '@/lib/places';
 import { prepareCover } from '@/lib/prepareImage';
 import { checkVideo, MAX_VIDEO_SECONDS, videoType, type VideoMimeType } from '@/lib/upload';
 import { checkSchedule, endsNextDay, isoDay, MAX_REPEAT_WEEKS, MAX_YEARS_AHEAD, shortDays, suggestEnd, weeklyDates } from '@/lib/schedule';
-import { importNotes } from '@/lib/eventImport';
+import { choiceLabel, importNotes } from '@/lib/eventImport';
 import { normalizeWebsite } from '@/lib/website';
 import { useApp } from '@/store/app';
 import { colors, fonts } from '@/theme';
@@ -62,6 +62,7 @@ const NO_DESCRIPTION = 'Weitere Infos folgen.';
 
 const formatAmount = (amount: number) => String(amount).replace('.', ',');
 
+
 /**
  * The Create Event form from Figma ("Erstelle"), also used to edit an own event. Keeps the cover
  * and the map position of an edited event unless they are changed.
@@ -74,6 +75,8 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
   const [busy, setBusy] = useState(false);
 
   const [cover, setCover] = useState<PickedImage | null>(null);
+  // True while the cover is the imported page's picture (another pick from the page drops it).
+  const [coverFromPage, setCoverFromPage] = useState(false);
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial && initial.description !== NO_DESCRIPTION ? initial.description : '');
   const [date, setDate] = useState<string | null>(initial?.date ?? null);
@@ -105,6 +108,9 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
   const [pageImage, setPageImage] = useState<string | null>(null);
   const [takingImage, setTakingImage] = useState(false);
   const [imageNote, setImageNote] = useState<{ text: string; problem: boolean } | null>(null);
+  // A calendar page with several upcoming events: all of them, and the one in the form.
+  const [choices, setChoices] = useState<EventDraft[]>([]);
+  const [chosen, setChosen] = useState(0);
   const formal = profile?.type === 'company';
 
   const now = new Date();
@@ -133,7 +139,41 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
   const pickCover = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
     const asset = !res.canceled ? res.assets[0] : undefined;
-    if (asset) setCover({ uri: asset.uri, width: asset.width, height: asset.height });
+    if (!asset) return;
+    setCover({ uri: asset.uri, width: asset.width, height: asset.height });
+    setCoverFromPage(false);
+  };
+
+  /**
+   * Fills the form from an imported draft. `replace` (another event of the same calendar page)
+   * also empties what the new one doesn't have, so nothing of the previous pick stays behind.
+   */
+  const applyDraft = (draft: EventDraft, replace: boolean) => {
+    setPageImage(draft.image ?? null);
+    setImageNote(null);
+    const notes = importNotes(draft, today);
+    if (draft.title || replace) setTitle(draft.title);
+    if (draft.description || replace) setDescription(draft.description);
+    const dateOk = !!draft.date && draft.date >= today && draft.date <= lastDay;
+    if (dateOk) setDate(draft.date);
+    else if (replace) setDate(null);
+    if (draft.start) {
+      setStart(draft.start);
+      setEnd(draft.end ?? suggestEnd(draft.start));
+    } else if (replace) {
+      setStart(null);
+      setEnd(null);
+    }
+    if (draft.prices.length) setPrices(draft.prices.map((p) => ({ group: p.label === 'Ticket' || p.label === 'Eintritt' ? '' : p.label, amount: formatAmount(p.amount) })));
+    else if (replace) setPrices([{ group: '', amount: '' }]);
+    const where = draft.address || draft.venue;
+    if (where || replace) {
+      setAddress(where);
+      setPlace(null);
+    }
+    if (draft.website) setWebsite(draft.website);
+    if (draft.category) setCategory(draft.category);
+    setImported({ text: notes.join(' '), problem: draft.partial || draft.cancelled || !dateOk });
   };
 
   const runImport = async () => {
@@ -142,32 +182,30 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
     setImported(null);
     setPageImage(null);
     setImageNote(null);
+    setChoices([]);
     try {
       const draft = await onImport(importUrl);
-      setPageImage(draft.image ?? null);
-      const notes = importNotes(draft, today);
-      if (draft.title) setTitle(draft.title);
-      if (draft.description) setDescription(draft.description);
-      const dateOk = !!draft.date && draft.date >= today && draft.date <= lastDay;
-      if (dateOk) setDate(draft.date);
-      if (draft.start) {
-        setStart(draft.start);
-        setEnd(draft.end ?? suggestEnd(draft.start));
+      applyDraft(draft, false);
+      if (draft.choices && draft.choices.length > 1) {
+        setChoices(draft.choices);
+        setChosen(Math.max(0, draft.choices.findIndex((c) => c.title === draft.title && c.date === draft.date && c.start === draft.start)));
       }
-      if (draft.prices.length) setPrices(draft.prices.map((p) => ({ group: p.label === 'Ticket' || p.label === 'Eintritt' ? '' : p.label, amount: formatAmount(p.amount) })));
-      const where = draft.address || draft.venue;
-      if (where) {
-        setAddress(where);
-        setPlace(null);
-      }
-      if (draft.website) setWebsite(draft.website);
-      if (draft.category) setCategory(draft.category);
-      setImported({ text: notes.join(' '), problem: draft.partial || draft.cancelled || !dateOk });
     } catch (e) {
       setImported({ text: messageOf(e), problem: true });
     } finally {
       setImporting(false);
     }
+  };
+
+  const choose = (index: number) => {
+    const choice = choices[index];
+    if (!choice || index === chosen) return;
+    setChosen(index);
+    if (coverFromPage) {
+      setCover(null);
+      setCoverFromPage(false);
+    }
+    applyDraft(choice, true);
   };
 
   const takeImage = async () => {
@@ -178,6 +216,7 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
       const uri = await onImportImage(pageImage);
       // The size is read when the picture is scaled for the upload.
       setCover({ uri });
+      setCoverFromPage(true);
       setPageImage(null);
       setImageNote({ text: 'Bild der Seite ist jetzt das Titelbild. Tippe oben auf das Bild, um ein anderes zu wählen.', problem: false });
     } catch (e) {
@@ -323,6 +362,16 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
                 <Text style={[styles.hint, { marginTop: 6 }, imported.problem && { color: colors.text }]} accessibilityRole={imported.problem ? 'alert' : undefined}>
                   {imported.text}
                 </Text>
+              ) : null}
+              {choices.length > 1 ? (
+                <View style={{ marginTop: 8 }}>
+                  <Text style={styles.hint}>{`Auf der Seite stehen ${choices.length} kommende Events. Tippe auf eins, um stattdessen dieses einzutragen.`}</Text>
+                  <View style={styles.choiceRow}>
+                    {choices.map((c, i) => (
+                      <Chip key={`${c.date}-${c.start}-${c.title}`} label={choiceLabel(c)} active={i === chosen} onPress={() => choose(i)} />
+                    ))}
+                  </View>
+                </View>
               ) : null}
               {pageImage && onImportImage ? (
                 <View style={[styles.importImage, large && styles.importImageLarge]}>
@@ -560,6 +609,7 @@ const styles = StyleSheet.create({
   timePart: { minWidth: 44 },
   timeUnit: { fontFamily: fonts.regular, fontSize: 15, color: colors.text },
   importRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
   importButton: { borderColor: colors.primary },
   importImage: { flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 8 },
   importImageLarge: { flexDirection: 'column', alignItems: 'flex-start' },

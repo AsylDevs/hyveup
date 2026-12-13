@@ -362,6 +362,11 @@ export type EventDraft = {
   partial: boolean;
   /** The page's picture (schema.org `image` or `og:image`), as a link; taken over only on request. */
   image?: string | null;
+  /**
+   * A calendar page with several upcoming events: all of them in date order (this draft is one of
+   * them), for the team to pick another.
+   */
+  choices?: EventDraft[];
 };
 
 export type NewTeamOrganizer = { name: string; email?: string; phone?: string; address?: string };

@@ -306,6 +306,37 @@ https://legalclub.ticket.io/rp60Wdq3/ (Uhrzeit und Preis dort ablesen; aus der C
 lesbar), Kategorie Musik. Beschreibung (aus singcircle.de): Live-Band mit Klavier, Gitarre und
 Percussion, alle singen mit, Texte an der Wand. Fotos von ihrer Website/Instagram sind erlaubt.
 
+## S. "Gerne könnt ihr unsere Veranstaltungen zeigen!" (Deutsch, "ihr")
+
+Substanz (Elizaveta Akhler, Marketing Manager), 9.12.2026, 14:05, aus dem Verlauf der Erstmail
+vom 5.12. (intern weitergeleitet, daher "Re: Fwd:"). Ein klares Ja für alle Veranstaltungen.
+Entwurf vom growth run (13.12.), vom Owner aus Gmail als partner@hyveup.de im selben Verlauf an
+elizaveta@substanz-club.com senden, nichts anhängen. Erst eintragen, dann senden.
+
+```
+Hallo Elizaveta,
+
+vielen Dank, das freut uns sehr! Wir setzen Substanz jetzt auf die Karte: das Munich Music Quiz
+am Dienstag, das fritz-kola Bingo am Mittwoch und das Pub-Quiz, sobald es im Januar wieder
+losgeht, jeweils mit dem Link zu eurer Programmseite. Ihr müsst nichts weiter tun, wir halten
+die Termine aus eurem Programm aktuell.
+
+Wenn ihr Fotos habt, die wir dafür nehmen dürfen, freuen wir uns, ein Muss ist das nicht. Und
+falls ein Termin nicht stimmt oder etwas raus soll, reicht eine kurze Mail, dann ändern wir es
+am selben Tag.
+
+Liebe Grüße
+Assylbek
+hyve up · partner@hyveup.de
+https://hyveup.de
+```
+
+Eintragen (Verwaltung → Veranstalter → Substanz anlegen, Ruppertstraße 28, 80337 München): die
+Termine von substanz-club.com (Programm), dort Uhrzeit und Eintritt ablesen. Stand 5.12.: Munich
+Music Quiz dienstags (15.12., 22.12.), fritz-kola Bingo mittwochs (23.12.), Pub-Quiz Mi 6.1. und
+20.1.2027, 20 Uhr (in-muenchen.de). "Von Website übernehmen" mit der Programmseite versuchen.
+Keine Fotos von ihrer Seite ohne Okay (die Antwort erlaubt nur das Zeigen der Veranstaltungen).
+
 ## Das 10-Minuten-Telefonat
 
 Ziel: am Ende ein "Ja" zu einem ersten Event oder ein fester nächster Schritt. Nicht verkaufen,
