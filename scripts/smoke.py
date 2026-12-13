@@ -855,6 +855,19 @@ async def flow_team_organizer(pg, base):
     title_value = await pg.locator('input[placeholder="Titel..."] >> visible=true').first.input_value()
     assert title_value == 'Winterjazz im Keller', title_value
     await axe_check(pg, 'Event eintragen, übernommen')
+    # A calendar page ("programm" in the demo) offers its other upcoming events to pick from.
+    await fill(pg, 'Link zur Event-Seite', 'club-n.de/programm')
+    await click_top(pg, 'div', 'Übernehmen')
+    await expect_text(pg, 'Auf der Seite stehen 3 kommende Events.', 15000)
+    await pg.get_by_role('button', name=re.compile('Salsa-Nacht')).first.click()
+    title_value = await pg.locator('input[placeholder="Titel..."] >> visible=true').first.input_value()
+    assert title_value == 'Salsa-Nacht', title_value
+    assert await pg.get_by_text('Bild übernehmen', exact=True).count() == 0, 'picture offered for an event without one'
+    await axe_check(pg, 'Event eintragen, Kalenderseite')
+    await shot(pg, 'admin-team-event-choices')
+    await pg.get_by_role('button', name=re.compile('Winterjazz im Keller')).first.click()
+    title_value = await pg.locator('input[placeholder="Titel..."] >> visible=true').first.input_value()
+    assert title_value == 'Winterjazz im Keller', title_value
     # The page's picture only on request (the organizer's okay); it becomes the cover.
     await click_top(pg, 'div', 'Bild übernehmen')
     await expect_text(pg, 'Bild der Seite ist jetzt das Titelbild.', 15000)

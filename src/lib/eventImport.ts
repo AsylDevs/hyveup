@@ -1,4 +1,5 @@
 import type { EventDraft } from '@/api/types';
+import { shortDays, toDate } from '@/lib/schedule';
 
 /**
  * What "Von Website übernehmen" (team's "Event eintragen") says under the link: that the form was
@@ -17,4 +18,13 @@ export function importNotes(draft: EventDraft, today: string): string[] {
   if (checkMissing && !draft.start) notes.push('Keine Uhrzeit gefunden.');
   if (checkMissing && !draft.address && !draft.venue) notes.push('Keine Adresse gefunden.');
   return notes;
+}
+
+const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+
+/** "Sa 19.12. · Winterjazz im Keller" for an event of a calendar page (long titles shortened). */
+export function choiceLabel(draft: EventDraft) {
+  const day = draft.date ? `${WEEKDAYS[toDate(draft.date).getDay()]} ${shortDays([draft.date])}` : '';
+  const title = draft.title.length > 32 ? `${draft.title.slice(0, 31).trimEnd()}…` : draft.title;
+  return day ? `${day} · ${title}` : title;
 }

@@ -7,6 +7,7 @@ import {
   type ClientError,
   type FunnelStep,
   type DealClaim,
+  type EventDraft,
   type EventQuery,
   type HiddenList,
   type NewEventInput,
@@ -929,10 +930,11 @@ export function createMockBackend(): Backend {
         const text = link.trim();
         if (!text) throw new ApiError('Bitte füge den Link zur Event-Seite ein.', 'unknown');
         if (!/^(https?:\/\/)?[^\s/]+\.[^\s/]+/i.test(text)) throw new ApiError('Das ist kein gültiger Link.', 'unknown');
-        // The demo can't open web pages: every link gives the same example, a week from today.
+        // The demo can't open web pages: every link gives the same example, a week from today. A
+        // link with "programm" stands for a venue's calendar page with three upcoming events.
         const day = new Date();
         day.setDate(day.getDate() + 7);
-        return {
+        const draft: EventDraft = {
           title: 'Winterjazz im Keller',
           description: 'Live-Jazz mit der Hausband, danach offene Jam-Session.',
           date: isoDay(day),
@@ -947,6 +949,18 @@ export function createMockBackend(): Backend {
           partial: false,
           image: 'https://example.org/winterjazz.jpg',
         };
+        if (!/programm/i.test(text)) return draft;
+        const later = (days: number) => {
+          const d = new Date(day);
+          d.setDate(d.getDate() + days);
+          return isoDay(d);
+        };
+        const choices: EventDraft[] = [
+          draft,
+          { ...draft, title: 'Salsa-Nacht', description: 'Salsa und Bachata, vorher Schnupperkurs.', date: later(2), start: '21:00', end: '02:00', prices: [], category: 'party', image: null },
+          { ...draft, title: 'Poetry Slam im Club', description: 'Sechs Slammer, das Publikum entscheidet.', date: later(5), start: '19:30', end: '22:00', prices: [{ label: 'Eintritt', amount: 6 }], category: 'kultur', image: null },
+        ];
+        return { ...draft, choices };
       },
 
       async importImage(link) {

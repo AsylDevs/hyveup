@@ -26,6 +26,8 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 const TIMEOUT_MS = 6000;
 const MAX_DESCRIPTION = 1500;
+// Events offered from one calendar page (each with its description: well under 100 kB).
+const MAX_CHOICES = 30;
 // Base64 makes 4 MB of it, under Vercel's 4.5 MB response limit.
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -270,7 +272,8 @@ function jsonLdNodes(html) {
     const stack = [data];
     while (stack.length) {
       const item = stack.pop();
-      if (Array.isArray(item)) stack.push(...item);
+      // Reversed, so the nodes come out in the page's order ("the first full event wins").
+      if (Array.isArray(item)) stack.push(...[...item].reverse());
       else if (item && typeof item === 'object') {
         nodes.push(item);
         if (item['@graph']) stack.push(item['@graph']);
@@ -557,11 +560,45 @@ function pricesInText(text) {
  * its link preview (`og:*`) plus what the visible text says (date and times, place, address,
  * prices), with `partial: true` so the form asks for a closer look.
  */
-function parseEventPage(html, pageUrl) {
-  const event = pickEvent(jsonLdNodes(html));
+/** Today in München, "2026-12-13". */
+function berlinToday(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+
+/**
+ * A venue's calendar page lists many events. Every upcoming one with a name and a date, in date
+ * order, without repeats, at most MAX_CHOICES.
+ */
+function upcomingChoices(nodes, html, pageUrl, today) {
+  const seen = new Set();
+  const list = [];
+  for (const node of nodes.filter(isEvent).filter((n) => n.name && n.startDate)) {
+    const draft = draftFromEvent(node, pageUrl);
+    if (!draft.title || !draft.date || draft.date < today) continue;
+    const key = `${draft.title.toLowerCase()}|${draft.date}|${draft.start || ''}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    list.push({ ...draft, image: draft.image || previewImage(html, pageUrl), partial: false });
+  }
+  list.sort((a, b) => `${a.date} ${a.start || ''}`.localeCompare(`${b.date} ${b.start || ''}`));
+  return list.slice(0, MAX_CHOICES);
+}
+
+/**
+ * The draft for the form. When the page lists several upcoming events (a venue's calendar), it
+ * also carries `choices`, all of them in date order, so the team can pick another one: the page's
+ * own event first if it is still to come, else the next one.
+ */
+function parseEventPage(html, pageUrl, today = berlinToday()) {
+  const nodes = jsonLdNodes(html);
+  const event = pickEvent(nodes);
   if (event) {
     const draft = draftFromEvent(event, pageUrl);
-    return { ...draft, image: draft.image || previewImage(html, pageUrl), partial: false };
+    const main = { ...draft, image: draft.image || previewImage(html, pageUrl), partial: false };
+    const choices = upcomingChoices(nodes, html, pageUrl, today);
+    if (choices.length < 2) return main;
+    const own = main.date && main.date >= today ? choices.find((c) => c.title === main.title && c.date === main.date && c.start === main.start) : null;
+    return { ...(own || choices[0]), choices };
   }
   let title = plain(meta(html, 'og:title') || (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').slice(0, 160);
   const description = plain(meta(html, 'og:description') || meta(html, 'description')).slice(0, MAX_DESCRIPTION);
@@ -630,4 +667,4 @@ async function importEvent({ token, url, image }, options = {}) {
   }
 }
 
-module.exports = { importEvent, parseEventPage, checkUrl, isPrivateAddress, berlinDateTime, fetchPage, fetchImage, ImportError };
+module.exports = { importEvent, parseEventPage, berlinToday, checkUrl, isPrivateAddress, berlinDateTime, fetchPage, fetchImage, ImportError };

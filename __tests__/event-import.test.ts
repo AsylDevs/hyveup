@@ -269,3 +269,50 @@ describe('importNotes', () => {
     ]);
   });
 });
+
+describe('calendar pages with several events', () => {
+  const at = (name: string, startDate: string, extra = {}) => ({ ...EVENT, name, startDate, endDate: undefined, ...extra });
+
+  it('offers every upcoming event in date order, without past ones or repeats, and fills in the next one', () => {
+    const graph = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        at('Jazz Jam', '2026-12-17T20:00:00+01:00'),
+        at('Rückblick', '2026-12-01T20:00:00+01:00'),
+        at('Silvester Party', '2026-12-31T22:00:00+01:00'),
+        at('Kino', '2026-12-15T19:00:00+01:00'),
+        at('Jazz Jam', '2026-12-17T20:00:00+01:00'),
+      ],
+    };
+    const draft = imp.parseEventPage(ldPage(graph), PAGE, '2026-12-13');
+    expect(draft.choices.map((c: { title: string; date: string }) => `${c.date} ${c.title}`)).toEqual([
+      '2026-12-15 Kino',
+      '2026-12-17 Jazz Jam',
+      '2026-12-31 Silvester Party',
+    ]);
+    // The page's own (first) event is still to come, so it stays in the form.
+    expect(draft).toMatchObject({ title: 'Jazz Jam', date: '2026-12-17', start: '20:00', partial: false });
+    expect(draft.choices[0]).toMatchObject({ venue: 'Club N!', prices: [{ label: 'Vorverkauf', amount: 12.5 }, { label: 'Abendkasse', amount: 15 }] });
+  });
+
+  it('starts with the next upcoming event when the first one is over', () => {
+    const graph = { '@graph': [at('Rückblick', '2026-12-01T20:00:00+01:00'), at('B', '2026-12-20T20:00:00+01:00'), at('A', '2026-12-14T21:00:00+01:00')] };
+    expect(imp.parseEventPage(ldPage(graph), PAGE, '2026-12-13')).toMatchObject({ title: 'A', date: '2026-12-14' });
+  });
+
+  it('keeps a single event page as it was, also when it lists one more event', () => {
+    const graph = { '@graph': [at('Haupt', '2026-12-20T20:00:00+01:00'), at('Vorbei', '2026-12-01T20:00:00+01:00')] };
+    const draft = imp.parseEventPage(ldPage(graph), PAGE, '2026-12-13');
+    expect(draft.title).toBe('Haupt');
+    expect(draft.choices).toBeUndefined();
+    expect(imp.berlinToday(new Date('2026-12-13T23:30:00Z'))).toBe('2026-12-14');
+  });
+
+  it('labels each choice with weekday, day and a short title', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { choiceLabel } = require('../src/lib/eventImport');
+    expect(choiceLabel({ title: 'Silvester Party', date: '2026-12-31' })).toBe('Do 31.12. · Silvester Party');
+    expect(choiceLabel({ title: 'Ein sehr langer Titel für eine Veranstaltung', date: '2027-01-02' })).toBe('Sa 2.1. · Ein sehr langer Titel für eine…');
+    expect(choiceLabel({ title: 'Ohne Datum', date: null })).toBe('Ohne Datum');
+  });
+});
