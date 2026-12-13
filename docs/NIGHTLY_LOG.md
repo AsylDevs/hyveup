@@ -3,6 +3,31 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-13 (nightly product run, 01:57, Sunday)
+
+- Note: no run left an entry on 10–12 Dec (no product, growth or Friday-sprint commits since
+  9 Dec 04:34; the daily live check and the Instagram workflow kept running). Likely the usage
+  limit or the scheduler; the growth run should catch up on the round-5 and 4-Dec follow-ups
+  (due 10 and 11 Dec) and re-check Roundup #7 before Wed 16 Dec.
+- Chose: "Von Website übernehmen" for venue calendar pages. Supply is the Phase 1 bottleneck
+  (live check 12 Dec: 0 real upcoming events, checkpoint Sun 20 Dec wants 40+). The fastest
+  way to 40 is a few venues whose programme pages list a month at once (Giesinger Bahnhof,
+  Unterfahrt, Bellevue di Monaco, BLITZ), but the import took only one event per link, and
+  because of a bug the last one on the page rather than the first.
+- What changed: a calendar link now offers every upcoming event as a chip under the import line
+  ("Auf der Seite stehen 3 kommende Events. Tippe auf eins, um stattdessen dieses einzutragen.");
+  a tap fills the form with that event, empties what it lacks, and drops a page picture taken
+  over for the previous pick. Past events and repeats are left out, at most 30. Fixed the
+  JSON-LD reading order.
+- Decided myself (overrule if you like): chips under the import line (design check list).
+- Checks: typecheck, lint, 414 unit tests (4 new), 100 database tests, 18 social tests, web
+  export, smoke 23/23 (new step: demo calendar link, pick "Salsa-Nacht", back to the first;
+  screenshot looked right). No migration.
+- Couldn't check: a real venue page (the cloud shell can't open them); try Giesinger Bahnhof's or
+  Unterfahrt's programme page in Verwaltung after the merge.
+- Next: keep the list after saving so a whole month goes in one sitting (roadmap step noted).
+- Owner: nothing new from this run. Live with the next merge of "Nightly work".
+
 ## 2026-12-09 (growth run, 04:17, Wednesday)
 
 - Chose: the re-check of Roundup #6 (due today, the Reel posts Thu 10 Dec 18:00) and round 6

@@ -339,6 +339,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
         3 unit tests, smoke step (the demo gives a purple picture). No migration. Decided myself
         (overrule if you like): a button rather than taking it automatically, because pictures
         need the organizer's okay; its place under the import line (design check list).
+  - [x] Calendar pages (2026-12-13): venues list a month of events on one page (most with
+        schema.org data for each). A link to such a page now shows "Auf der Seite stehen N
+        kommende Events" with one chip per event ("Sa 19.12. · Titel", date order, past ones and
+        repeats left out, at most 30); a tap fills the form with that event (and empties what the
+        new one lacks; an imported cover from the previous pick is dropped). The page's own event
+        stays first when it is still to come. Also fixed: JSON-LD lists were read backwards, so
+        "the first full event wins" took the last one. 4 unit tests, smoke step (demo: a link
+        with "programm" gives three events). No migration. Decided myself (overrule if you like):
+        chips under the import line (design check list).
+  - [ ] Later, if the team enters many events from one calendar: after "Event eintragen", come
+        back to the same page's list with the next event ticked off.
   - [ ] Later, if it helps: the same for companies' Erstelle, and an Instagram post link (Instagram
         pages have no event data; would need the caption).
 
