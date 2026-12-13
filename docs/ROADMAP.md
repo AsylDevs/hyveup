@@ -1158,6 +1158,17 @@ posted or sent to third parties by the nightly runs.
         Checked but not mailed (Muffatwerk addresses hidden, LUCKY PUNCH Comedy and Atelier Tonga
         without own site → Instagram-DM, Sugar Shack only a form, Fat Cat maybe closing) in
         `marketing/outreach/day-8.md`. Follow-ups from Wed 16 Dec.
+  - [x] Outreach day 9, follow-ups for round 5: done 2026-12-13 (growth run). One follow-up
+        each from partner@hyveup.de, permission question first, no attachment: UniKult LMU,
+        fastfood theater, Jazzclub Unterfahrt, Studio Babo, Kamishovka, Kulturhaus Milbertshofen
+        (`marketing/outreach/day-9.md`).
+  - [ ] Third yes: Substanz (9 Dec, Elizaveta Akhler, Marketing): "Gerne könnt ihr unsere
+        Veranstaltungen zeigen!" Owner enters their quiz and bingo nights and sends the thank-you
+        (`replies.md` §S).
+  - [ ] Remaining follow-ups before the 21 Dec stop (6 per run, `day-9.md` has the order):
+        Mon 14 Dec ArtSpace, STROM, Rote Sonne, The Shamrock (EN), Neuraum, Harry Klein; Tue 15 Dec
+        Glockenbachwerkstatt, Montuno (EN), Köşk, StuVe HM, Fachschaft Jura, Fachschaft Medizin;
+        Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger Bahnhof, OlyDisco, Kunstlabor 2.
   - [ ] Round 6, part 3 (a growth run with room, before the 21 Dec holiday stop): 2–4 more new
         organizers (ideas: Theater Drehleier, Kulturladen Westend, Pathos, a bouldering hall's
         events, OlyLounge, LMU student groups outside TUM), addresses from their own sites.

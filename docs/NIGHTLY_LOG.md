@@ -3,6 +3,24 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-13 (growth run, 04:17, Sunday)
+
+- Chose: the overdue follow-ups. No run went out 10–12 Dec, so 19 follow-ups are due or about to
+  be; a follow-up is the cheapest way to a yes, and the holiday stop on 21 Dec leaves five runs.
+  Started with the oldest: round 5 (first mail 3 Dec).
+- Outreach: six follow-ups from partner@hyveup.de (no attachment, permission question first):
+  UniKult LMU, fastfood theater, Jazzclub Unterfahrt, Studio Babo, Kamishovka, Kulturhaus
+  Milbertshofen. All six annotations "Sent (send) … from partner@hyveup.de". Texts in
+  `marketing/outreach/day-9.md`.
+- Replies: **Substanz said yes** on 9 Dec ("Gerne könnt ihr unsere Veranstaltungen zeigen!",
+  Elizaveta Akhler, Marketing). Third yes after Bake This and Sing Circle. Thank-you draft and
+  what to enter in `replies.md` §S. No other replies (Gmail checked for all logged addresses
+  since 8 Dec).
+- Visuals experiment: not started tonight (follow-ups carry no attachment); still one design.
+- Next: Mon–Wed the remaining 18 follow-ups, six a night (order in the roadmap); Wed 16 Dec the
+  Roundup #7 re-check.
+- Owner: thank Substanz (§S), Sing Circle (§R) and answer Bake This (§Q), then enter their events.
+
 ## 2026-12-13 (nightly product run, 01:57, Sunday)
 
 - Note: no run left an entry on 10–12 Dec (no product, growth or Friday-sprint commits since
