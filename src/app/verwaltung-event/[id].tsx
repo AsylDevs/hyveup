@@ -66,8 +66,10 @@ export default function TeamEventScreen() {
       onBack={back}
       onImport={(url) => api.admin.importEvent(url)}
       onImportImage={(image) => api.admin.importImage(image)}
-      onSubmit={async (input) => {
+      onSubmit={async (input, _weeks, more) => {
         const event = await createEvent({ ...input, organizerId: organizer.organizerId });
+        // From a calendar page with more to enter, the form stays open with the next event.
+        if (more) return;
         router.replace({ pathname: '/event/[id]', params: { id: event.id } });
       }}
     />

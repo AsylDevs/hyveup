@@ -348,8 +348,13 @@ The app must keep working on mock data until the owner connects a Supabase proje
         "the first full event wins" took the last one. 4 unit tests, smoke step (demo: a link
         with "programm" gives three events). No migration. Decided myself (overrule if you like):
         chips under the import line (design check list).
-  - [ ] Later, if the team enters many events from one calendar: after "Event eintragen", come
-        back to the same page's list with the next event ticked off.
+  - [x] A whole calendar in one sitting (2026-12-14): after "Event eintragen" from a calendar
+        page, the form stays open with the page's next event filled in ("„Titel“ ist eingetragen.
+        Jetzt das nächste Event der Seite (danach noch N), oder zurück, wenn du fertig bist."),
+        scrolled to the top. Entered events get a "✓" and can't be picked again; cover, feed, deal
+        and repeat of the saved one are cleared. After the last one it opens the event as before.
+        Smoke step extended. No migration. Decided myself (overrule if you like): stay on the form
+        rather than a separate list screen; back is the way out (design check list).
   - [ ] Later, if it helps: the same for companies' Erstelle, and an Instagram post link (Instagram
         pages have no event data; would need the caption).
 

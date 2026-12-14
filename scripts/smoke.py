@@ -877,13 +877,25 @@ async def flow_team_organizer(pg, base):
     await fill_schedule(pg, '19:30')
     await fill_address(pg, 'Leopoldstraße 50')
     await click_top(pg, 'div', 'Event eintragen')
-    await expect_path(pg, '/event/')
+    # From a calendar page the form stays open with the next event of the page, the saved one ticked.
+    await expect_text(pg, '„Sing Circle Abend“ ist eingetragen.', 15000)
+    await expect_text(pg, 'Auf der Seite stehen 3 kommende Events, 1 davon schon eingetragen.')
+    title_value = await pg.locator('input[placeholder="Titel..."] >> visible=true').first.input_value()
+    assert title_value == 'Salsa-Nacht', title_value
+    await pg.get_by_text(re.compile('✓ .*Winterjazz im Keller')).first.wait_for(timeout=8000)
+    assert await pg.get_by_role('button', name=re.compile('Winterjazz im Keller')).count() == 0, 'entered event can be picked again'
+    assert await pg.locator('[aria-label="Titelbild hinzufügen"] >> visible=true').count() > 0, 'cover of the saved event kept'
+    # Back at the top, so the next event's line and title are what the team member sees.
+    top = await pg.locator('input[placeholder="Titel..."] >> visible=true').first.evaluate('e => e.getBoundingClientRect().top')
+    assert 0 <= top < await pg.evaluate('innerHeight'), f'form not scrolled to the top ({top})'
+    await shot(pg, 'admin-team-event-next')
+    data = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend'))")
+    event = next(e for e in data['events'] if e['title'] == 'Sing Circle Abend')
+    await pg.goto(base + '/event/' + event['id'])
     await expect_text(pg, 'Sing Circle Abend')
     await expect_text(pg, 'Sing Circle')
     # The team member who entered it can change it.
     assert await pg.get_by_label('Event bearbeiten').count() > 0, 'no pencil on the team event'
-    data = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend'))")
-    event = next(e for e in data['events'] if e['title'] == 'Sing Circle Abend')
     assert event['organizer']['name'] == 'Sing Circle' and event['organizer']['id'].startswith('team-'), event['organizer']
     await pg.goto(base + '/verwaltung')
     await pg.get_by_role('button', name='Veranstalter', exact=True).click()
