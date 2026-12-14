@@ -348,8 +348,13 @@ The app must keep working on mock data until the owner connects a Supabase proje
         "the first full event wins" took the last one. 4 unit tests, smoke step (demo: a link
         with "programm" gives three events). No migration. Decided myself (overrule if you like):
         chips under the import line (design check list).
-  - [ ] Later, if the team enters many events from one calendar: after "Event eintragen", come
-        back to the same page's list with the next event ticked off.
+  - [x] A whole calendar in one sitting (2026-12-14): after "Event eintragen" from a calendar
+        page, the form stays open with the page's next event filled in ("„Titel“ ist eingetragen.
+        Jetzt das nächste Event der Seite (danach noch N), oder zurück, wenn du fertig bist."),
+        scrolled to the top. Entered events get a "✓" and can't be picked again; cover, feed, deal
+        and repeat of the saved one are cleared. After the last one it opens the event as before.
+        Smoke step extended. No migration. Decided myself (overrule if you like): stay on the form
+        rather than a separate list screen; back is the way out (design check list).
   - [ ] Later, if it helps: the same for companies' Erstelle, and an Instagram post link (Instagram
         pages have no event data; would need the caption).
 
@@ -1165,8 +1170,10 @@ posted or sent to third parties by the nightly runs.
   - [ ] Third yes: Substanz (9 Dec, Elizaveta Akhler, Marketing): "Gerne könnt ihr unsere
         Veranstaltungen zeigen!" Owner enters their quiz and bingo nights and sends the thank-you
         (`replies.md` §S).
-  - [ ] Remaining follow-ups before the 21 Dec stop (6 per run, `day-9.md` has the order):
-        Mon 14 Dec ArtSpace, STROM, Rote Sonne, The Shamrock (EN), Neuraum, Harry Klein; Tue 15 Dec
+  - [x] Outreach day 10, follow-ups for rounds 3/4 (first half): done 2026-12-14 (growth run).
+        One follow-up each from partner@hyveup.de, no attachment, no dates: ArtSpace, STROM, Rote
+        Sonne, The Shamrock (EN), Neuraum, Harry Klein (`marketing/outreach/day-10.md`).
+  - [ ] Remaining follow-ups before the 21 Dec stop (6 per run, `day-10.md` has the order): Tue 15 Dec
         Glockenbachwerkstatt, Montuno (EN), Köşk, StuVe HM, Fachschaft Jura, Fachschaft Medizin;
         Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger Bahnhof, OlyDisco, Kunstlabor 2.
   - [ ] Round 6, part 3 (a growth run with room, before the 21 Dec holiday stop): 2–4 more new

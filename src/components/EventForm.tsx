@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -35,9 +35,11 @@ type Props = {
   submitLabel: string;
   /**
    * Saves the event; a thrown error is shown above the button. `weeks` is how many weekly events
-   * to create (1 unless `repeatWeekly` offers more).
+   * to create (1 unless `repeatWeekly` offers more). `more` is true when the event came from a
+   * calendar page that still has events to enter: the form then stays open with the next one, so
+   * the screen should not navigate away.
    */
-  onSubmit: (input: NewEventInput, weeks: number) => Promise<void>;
+  onSubmit: (input: NewEventInput, weeks: number, more: boolean) => Promise<void>;
   onBack: () => void;
   /** Under the button, e.g. "Event löschen" when editing. */
   footer?: ReactNode;
@@ -56,6 +58,9 @@ type Props = {
    */
   onImportImage?: (imageUrl: string) => Promise<string>;
 };
+
+/** Tells calendar-page events apart (the same title can come on several days). */
+const choiceKey = (c: EventDraft) => `${c.date}-${c.start}-${c.title}`;
 
 /** Saved when the description is left empty. */
 const NO_DESCRIPTION = 'Weitere Infos folgen.';
@@ -111,6 +116,10 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
   // A calendar page with several upcoming events: all of them, and the one in the form.
   const [choices, setChoices] = useState<EventDraft[]>([]);
   const [chosen, setChosen] = useState(0);
+  // Calendar-page events already entered in this sitting (by `choiceKey`), and the line saying so.
+  const [done, setDone] = useState<string[]>([]);
+  const [savedNote, setSavedNote] = useState<string | null>(null);
+  const scroll = useRef<ScrollView>(null);
   const formal = profile?.type === 'company';
 
   const now = new Date();
@@ -183,6 +192,8 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
     setPageImage(null);
     setImageNote(null);
     setChoices([]);
+    setDone([]);
+    setSavedNote(null);
     try {
       const draft = await onImport(importUrl);
       applyDraft(draft, false);
@@ -201,6 +212,7 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
     const choice = choices[index];
     if (!choice || index === chosen) return;
     setChosen(index);
+    setSavedNote(null);
     if (coverFromPage) {
       setCover(null);
       setCoverFromPage(false);
@@ -313,7 +325,33 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
         const photo = await prepareCover(feed.uri, feed.width, feed.height);
         input.feed = { kind: 'image', uri: photo.uri, data: photo.base64 };
       }
-      await onSubmit(input, repeatWeekly ? weeks : 1);
+      // From a calendar page with events still to enter: stay here and go on with the next one.
+      const current = choices[chosen];
+      const left = current ? choices.filter((c) => c !== current && !done.includes(choiceKey(c))) : [];
+      await onSubmit(input, repeatWeekly ? weeks : 1, left.length > 0);
+      if (current && left.length) {
+        const nowDone = [...done, choiceKey(current)];
+        const open = (i: number) => !nowDone.includes(choiceKey(choices[i]));
+        let next = choices.findIndex((c, i) => i > chosen && open(i));
+        if (next < 0) next = choices.findIndex((c, i) => open(i));
+        setDone(nowDone);
+        setChosen(next);
+        // Nothing of the saved event stays behind: its pictures, deal and repeat go too.
+        setCover(null);
+        setCoverFromPage(false);
+        setFeed(undefined);
+        setDealTitle('');
+        setDealText('');
+        setDealCode('');
+        setDealTerms('');
+        setWeeks(1);
+        applyDraft(choices[next], true);
+        const rest = left.length - 1;
+        setSavedNote(
+          `„${input.title}“ ist eingetragen. Jetzt das nächste Event der Seite${rest ? ` (danach noch ${rest})` : ''}, oder zurück, wenn du fertig bist.`,
+        );
+        scroll.current?.scrollTo({ y: 0, animated: false });
+      }
     } catch (e) {
       setError(messageOf(e));
     } finally {
@@ -326,7 +364,7 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom + 8 }} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom + 8 }} keyboardShouldPersistTaps="handled">
         {/* The cover button lies behind the back button, so the two controls are siblings, not nested.
             The back button comes first (keyboard and screen-reader order) and is drawn on top. */}
         <View style={styles.header}>
@@ -365,11 +403,27 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
               ) : null}
               {choices.length > 1 ? (
                 <View style={{ marginTop: 8 }}>
-                  <Text style={styles.hint}>{`Auf der Seite stehen ${choices.length} kommende Events. Tippe auf eins, um stattdessen dieses einzutragen.`}</Text>
+                  {savedNote ? (
+                    <Text style={[styles.hint, styles.savedNote]} accessibilityLiveRegion="polite" accessibilityRole="alert">
+                      {savedNote}
+                    </Text>
+                  ) : null}
+                  <Text style={styles.hint}>
+                    {`Auf der Seite stehen ${choices.length} kommende Events${done.length ? `, ${done.length} davon schon eingetragen` : ''}. Tippe auf eins, um stattdessen dieses einzutragen.`}
+                  </Text>
                   <View style={styles.choiceRow}>
-                    {choices.map((c, i) => (
-                      <Chip key={`${c.date}-${c.start}-${c.title}`} label={choiceLabel(c)} active={i === chosen} onPress={() => choose(i)} />
-                    ))}
+                    {choices.map((c, i) => {
+                      const entered = done.includes(choiceKey(c));
+                      return (
+                        <Chip
+                          key={choiceKey(c)}
+                          label={entered ? `✓ ${choiceLabel(c)}` : choiceLabel(c)}
+                          active={i === chosen}
+                          onPress={entered ? undefined : () => choose(i)}
+                          style={entered ? styles.choiceDone : undefined}
+                        />
+                      );
+                    })}
                   </View>
                 </View>
               ) : null}
@@ -610,6 +664,8 @@ const styles = StyleSheet.create({
   timeUnit: { fontFamily: fonts.regular, fontSize: 15, color: colors.text },
   importRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
+  savedNote: { color: colors.text, marginBottom: 6 },
+  choiceDone: { opacity: 0.55 },
   importButton: { borderColor: colors.primary },
   importImage: { flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 8 },
   importImageLarge: { flexDirection: 'column', alignItems: 'flex-start' },

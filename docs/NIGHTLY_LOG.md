@@ -3,6 +3,47 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-14 (growth run, 04:17, Monday)
+
+- Chose: the next six due follow-ups (first mails 4–5 Dec, no reply). A follow-up is the cheapest
+  way to a yes, and the holiday stop on 21 Dec leaves room for only the 12 still due after
+  tonight (Tue and Wed). No growth deliverable is more urgent before the Sun 20 Dec checkpoint.
+- Outreach: six follow-ups from partner@hyveup.de (no attachment, permission question first, no
+  dates since Mambo Kurt on 12 Dec has passed): ArtSpace, STROM, Rote Sonne, The Shamrock
+  (English), Neuraum, Harry Klein. All six annotations "Sent (send) … from partner@hyveup.de".
+  Texts in `marketing/outreach/day-10.md`.
+- Replies: none new (Gmail checked for all logged organizer addresses since 3 Dec).
+- Visuals experiment: not started (follow-ups carry no attachment, and only a few first contacts
+  remain before the holiday stop); decided myself to start it with the January first contacts.
+- Next: Tue 15 Dec Glockenbachwerkstatt, Montuno (EN), Köşk, StuVe HM, Fachschaft Jura,
+  Fachschaft Medizin; Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger Bahnhof, OlyDisco,
+  Kunstlabor 2.
+- Owner: still open: thank Substanz (§S) and Sing Circle (§R), answer Bake This (§Q), then enter
+  their events (the new calendar sitting makes this quick).
+
+## 2026-12-14 (nightly product run, 01:57, Monday)
+
+- Chose: enter a whole venue calendar in one sitting. Supply is still the Phase 1 bottleneck
+  (checkpoint Sun 20 Dec wants 40+ real events, live had 0 upcoming on 12 Dec), and since
+  13 Dec a calendar link lists every upcoming event, but after saving one the form jumped to
+  that event's page, so each next event meant going back to Verwaltung, opening the form and
+  pasting the link again. Today's other deadline (Google/Apple buttons work or are hidden) is
+  already met: they are hidden on the real backend since 17 Nov.
+- What changed: after "Event eintragen" from a calendar page with events left, the form stays
+  open, scrolls to the top and fills in the page's next event, with the line "„Titel“ ist
+  eingetragen. Jetzt das nächste Event der Seite (danach noch N), oder zurück, wenn du fertig
+  bist." The hint counts "N davon schon eingetragen"; entered events show "✓" and can't be
+  picked again (no doubles). The saved event's cover, feed, deal and repeat don't carry over.
+  After the last one it opens the event page as before; back ends the sitting any time.
+- Decided myself (overrule if you like): stay on the form instead of a separate list screen.
+- Checks: typecheck, lint, 414 unit tests, 100 database tests, 18 social tests, web export,
+  smoke 23/23 (extended step: save from the demo calendar, next event "Salsa-Nacht" filled in,
+  "✓ Winterjazz" no longer a button, cover empty, form at the top; screenshot looked right).
+  No migration.
+- Next: the team enters Sing Circle, Substanz and Bake This events after the owner's replies;
+  the import for companies' Erstelle only if one asks.
+- Owner: nothing new. Live with the next merge of "Nightly work".
+
 ## 2026-12-13 (growth run, 04:17, Sunday)
 
 - Chose: the overdue follow-ups. No run went out 10–12 Dec, so 19 follow-ups are due or about to
