@@ -44,12 +44,12 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-03 | Studio Babo | hello@studiobabo.de | 5 | first | 47029215841 | follow-up sent |
 | 2026-12-03 | Kamishovka | info@kamishovka.com | 5 | first | 47029426661 | follow-up sent |
 | 2026-12-03 | Kulturhaus Milbertshofen | info@kulturhaus-milbertshofen.de | 5 | first | 47029633670 | follow-up sent |
-| 2026-12-04 | ArtSpace | info@artspace-muc.de | 3 | first | 47422160806 | sent |
-| 2026-12-04 | STROM | office@strom-muc.com | 3 | first | 47422411951 | sent |
-| 2026-12-04 | Rote Sonne | info@rote-sonne.com | 3 | first | 47422724248 | sent |
-| 2026-12-04 | The Shamrock | Mickdubcrayxyz@aol.com | 4 | first | 47422995562 | sent (English, one-pager-en) |
-| 2026-12-05 | Neuraum | info@neuraum.de | 3 | first | 47506227114 | sent |
-| 2026-12-05 | Harry Klein | info@harrykleinclub.de | 3 | first | 47506317352 | sent |
+| 2026-12-04 | ArtSpace | info@artspace-muc.de | 3 | first | 47422160806 | follow-up sent |
+| 2026-12-04 | STROM | office@strom-muc.com | 3 | first | 47422411951 | follow-up sent |
+| 2026-12-04 | Rote Sonne | info@rote-sonne.com | 3 | first | 47422724248 | follow-up sent |
+| 2026-12-04 | The Shamrock | Mickdubcrayxyz@aol.com | 4 | first | 47422995562 | follow-up sent (English, one-pager-en) |
+| 2026-12-05 | Neuraum | info@neuraum.de | 3 | first | 47506227114 | follow-up sent |
+| 2026-12-05 | Harry Klein | info@harrykleinclub.de | 3 | first | 47506317352 | follow-up sent |
 | 2026-12-05 | Substanz | info@substanz-club.com | 4 | first | 47506422612 | replied: **YES 9.12.** (Elizaveta Akhler, Marketing, elizaveta@substanz-club.com: "Gerne könnt ihr unsere Veranstaltungen zeigen!"), owner thanks; draft in replies.md §S |
 | 2026-12-05 | Glockenbachwerkstatt | info@glockenbachwerkstatt.de | 4 | first | 47506540424 | sent |
 | 2026-12-06 | Bake This | info@bakethis.de | 4 | first | 47603108368 | replied: 6.12. (Jodi, English: yes in principle; asks free 3 years without hidden costs, removal any time, link to yesticket.de), owner answers; draft in replies.md §Q |
@@ -70,6 +70,12 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-13 | Studio Babo | hello@studiobabo.de | 5 | follow-up | 49061205563 | sent |
 | 2026-12-13 | Kamishovka | info@kamishovka.com | 5 | follow-up | 49061306070 | sent |
 | 2026-12-13 | Kulturhaus Milbertshofen | info@kulturhaus-milbertshofen.de | 5 | follow-up | 49061379002 | sent |
+| 2026-12-14 | ArtSpace | info@artspace-muc.de | 3 | follow-up | 49204409270 | sent |
+| 2026-12-14 | STROM | office@strom-muc.com | 3 | follow-up | 49204533763 | sent |
+| 2026-12-14 | Rote Sonne | info@rote-sonne.com | 3 | follow-up | 49204662504 | sent |
+| 2026-12-14 | The Shamrock | Mickdubcrayxyz@aol.com | 4 | follow-up | 49204782141 | sent |
+| 2026-12-14 | Neuraum | info@neuraum.de | 3 | follow-up | 49204903320 | sent |
+| 2026-12-14 | Harry Klein | info@harrykleinclub.de | 3 | follow-up | 49205045453 | sent |
 
 Note (2026-11-26): the first mails' links show up in Gmail's plain text as google.com/url
 redirects (they were drafted in Gmail's web editor). The runs' own mails write links plainly.

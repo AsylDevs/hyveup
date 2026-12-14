@@ -3,6 +3,24 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-14 (growth run, 04:17, Monday)
+
+- Chose: the next six due follow-ups (first mails 4–5 Dec, no reply). A follow-up is the cheapest
+  way to a yes, and the holiday stop on 21 Dec leaves room for only the 12 still due after
+  tonight (Tue and Wed). No growth deliverable is more urgent before the Sun 20 Dec checkpoint.
+- Outreach: six follow-ups from partner@hyveup.de (no attachment, permission question first, no
+  dates since Mambo Kurt on 12 Dec has passed): ArtSpace, STROM, Rote Sonne, The Shamrock
+  (English), Neuraum, Harry Klein. All six annotations "Sent (send) … from partner@hyveup.de".
+  Texts in `marketing/outreach/day-10.md`.
+- Replies: none new (Gmail checked for all logged organizer addresses since 3 Dec).
+- Visuals experiment: not started (follow-ups carry no attachment, and only a few first contacts
+  remain before the holiday stop); decided myself to start it with the January first contacts.
+- Next: Tue 15 Dec Glockenbachwerkstatt, Montuno (EN), Köşk, StuVe HM, Fachschaft Jura,
+  Fachschaft Medizin; Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger Bahnhof, OlyDisco,
+  Kunstlabor 2.
+- Owner: still open: thank Substanz (§S) and Sing Circle (§R), answer Bake This (§Q), then enter
+  their events (the new calendar sitting makes this quick).
+
 ## 2026-12-14 (nightly product run, 01:57, Monday)
 
 - Chose: enter a whole venue calendar in one sitting. Supply is still the Phase 1 bottleneck

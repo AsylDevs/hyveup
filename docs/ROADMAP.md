@@ -1170,8 +1170,10 @@ posted or sent to third parties by the nightly runs.
   - [ ] Third yes: Substanz (9 Dec, Elizaveta Akhler, Marketing): "Gerne könnt ihr unsere
         Veranstaltungen zeigen!" Owner enters their quiz and bingo nights and sends the thank-you
         (`replies.md` §S).
-  - [ ] Remaining follow-ups before the 21 Dec stop (6 per run, `day-9.md` has the order):
-        Mon 14 Dec ArtSpace, STROM, Rote Sonne, The Shamrock (EN), Neuraum, Harry Klein; Tue 15 Dec
+  - [x] Outreach day 10, follow-ups for rounds 3/4 (first half): done 2026-12-14 (growth run).
+        One follow-up each from partner@hyveup.de, no attachment, no dates: ArtSpace, STROM, Rote
+        Sonne, The Shamrock (EN), Neuraum, Harry Klein (`marketing/outreach/day-10.md`).
+  - [ ] Remaining follow-ups before the 21 Dec stop (6 per run, `day-10.md` has the order): Tue 15 Dec
         Glockenbachwerkstatt, Montuno (EN), Köşk, StuVe HM, Fachschaft Jura, Fachschaft Medizin;
         Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger Bahnhof, OlyDisco, Kunstlabor 2.
   - [ ] Round 6, part 3 (a growth run with room, before the 21 Dec holiday stop): 2–4 more new
