@@ -1186,6 +1186,31 @@ async def flow_keyboard(pg, base):
     await tab_through(pg, '/entdecke', 12)
 
 
+NO_WEBGL_JS = """(() => {
+  const real = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+    return /webgl/i.test(type) ? null : real.call(this, type, ...rest);
+  };
+})()"""
+
+
+async def flow_no_webgl(pg, base):
+    # A browser without WebGL (some in-app browsers, old phones): the map can't start. Karte says so
+    # instead of throwing, the cards and the list still work, and the event page's mini map stays calm.
+    await pg.add_init_script(NO_WEBGL_JS)
+    await login(pg, base, 'emma@hyve.de')
+    await expect_text(pg, 'Die Karte lässt sich in diesem Browser nicht anzeigen', 15000)
+    await expect_text(pg, 'The Party')
+    await shot(pg, 'karte-no-webgl')
+    await pg.get_by_label('Listenansicht').click()
+    await expect_text(pg, 'Demnächst')
+    await pg.goto(base + '/event/the-party')
+    await expect_text(pg, 'The Party', 15000)
+    await pg.wait_for_timeout(1500)
+    if await pg.locator('text=Die Karte lässt sich in diesem Browser nicht anzeigen >> visible=true').count():
+        raise AssertionError('the note shows on the mini map')
+
+
 async def flow_offline(pg, base):
     # No connection: a pill says so on every screen, what is loaded stays; back online it goes.
     await login(pg, base, 'emma@hyve.de')
@@ -1436,6 +1461,7 @@ FLOWS_ALL = [
     ('large system text (200 %): nothing cut off or off screen', flow_large_text),
     ('keyboard on the web: visible focus, login, filter and price slider, Escape, tab bar', flow_keyboard),
     ('offline: banner while the connection is gone', flow_offline),
+    ('map without WebGL: a note instead of an error, cards and list still work', flow_no_webgl),
 ]
 FLOWS = [f for f in FLOWS_ALL if not os.environ.get('ONLY') or os.environ['ONLY'] in f[0]]
 

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { EventMapProps } from '@/components/EventMap.types';
+import { Text } from '@/components/Text';
 import { hyveLogoSvg } from '@/components/svg-sources';
 import { clusterItems, clusterZoom, zoomIntoCluster } from '@/lib/cluster';
 import { colors, fonts } from '@/theme';
@@ -26,7 +27,12 @@ let mapLib: Promise<MapLib> | null = null;
 /** MapLibre is large, so it loads as its own chunk the first time a map is shown. */
 function loadMapLib() {
   // The UMD build arrives as the module's default export.
-  mapLib ??= import('maplibre-gl').then((mod) => (mod as { default?: MapLib }).default ?? mod);
+  mapLib ??= import('maplibre-gl')
+    .then((mod) => (mod as { default?: MapLib }).default ?? mod)
+    .catch((error: unknown) => {
+      mapLib = null; // a failed chunk download is tried again next time
+      throw error;
+    });
   return mapLib;
 }
 
@@ -108,6 +114,8 @@ export function EventMap({
   const map = useRef<MlMap | null>(null);
   const markers = useRef<MlMarker[]>([]);
   const [ready, setReady] = useState(false);
+  /** No WebGL (some in-app browsers, old phones, switched off) or the map code didn't load. */
+  const [failed, setFailed] = useState(false);
   const [mapZoom, setMapZoom] = useState(clusterZoom(zoom));
   const clusters = useMemo(() => clusterItems(events, mapZoom), [events, mapZoom]);
   const onSelect = useRef(onSelectEvent);
@@ -119,33 +127,39 @@ export function EventMap({
   useEffect(() => {
     let cancelled = false;
     let created: MlMap | null = null;
-    loadMapLib().then((maplibregl) => {
-      const container = host.current as unknown as HTMLElement | null;
-      if (cancelled || !container) return;
-      const m = new maplibregl.Map({
-        container,
-        style: STYLE_URL,
-        center: [center.longitude, center.latitude],
-        zoom,
-        attributionControl: false,
-        interactive,
-        dragRotate: false,
-        pitchWithRotate: false,
+    loadMapLib()
+      .then((maplibregl) => {
+        const container = host.current as unknown as HTMLElement | null;
+        if (cancelled || !container) return;
+        // Throws "Failed to initialize WebGL" where the browser has none; the map then stays empty
+        // and shows a note instead (the events stay in the cards and the list).
+        const m = new maplibregl.Map({
+          container,
+          style: STYLE_URL,
+          center: [center.longitude, center.latitude],
+          zoom,
+          attributionControl: false,
+          interactive,
+          dragRotate: false,
+          pitchWithRotate: false,
+        });
+        m.on('error', (e: MlErrorEvent) => {
+          // Tile server unreachable: keep the map usable with a plain background.
+          if (!m.isStyleLoaded() && String(e.error?.message ?? '').match(/fetch|Failed|style/i)) {
+            m.setStyle(FALLBACK_STYLE);
+          }
+        });
+        m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+        // Clusters follow the zoom in half steps, once a zoom gesture has ended.
+        m.on('zoomend', () => setMapZoom(clusterZoom(m.getZoom())));
+        created = m;
+        lib.current = maplibregl;
+        map.current = m;
+        setReady(true);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
       });
-      m.on('error', (e: MlErrorEvent) => {
-        // Tile server unreachable: keep the map usable with a plain background.
-        if (!m.isStyleLoaded() && String(e.error?.message ?? '').match(/fetch|Failed|style/i)) {
-          m.setStyle(FALLBACK_STYLE);
-        }
-      });
-      m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
-      // Clusters follow the zoom in half steps, once a zoom gesture has ended.
-      m.on('zoomend', () => setMapZoom(clusterZoom(m.getZoom())));
-      created = m;
-      lib.current = maplibregl;
-      map.current = m;
-      setReady(true);
-    });
     return () => {
       cancelled = true;
       created?.remove();
@@ -194,6 +208,18 @@ export function EventMap({
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.mapBase }, style]}>
       <View ref={host} style={{ width: '100%', height: '100%' }} />
+      {failed && interactive ? (
+        <View style={styles.note} pointerEvents="none">
+          <Text style={styles.noteText}>
+            Die Karte lässt sich in diesem Browser nicht anzeigen. Die Events findest du unten und in der Listenansicht.
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  note: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40 },
+  noteText: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21, color: colors.textMuted, textAlign: 'center', maxWidth: 320 },
+});

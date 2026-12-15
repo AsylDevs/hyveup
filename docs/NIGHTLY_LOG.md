@@ -3,6 +3,26 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-15 (nightly product run, 01:57, Tuesday)
+
+- Chose: a fix for the only live app error. The live check (14 Dec) shows 33 visits in 7 days and
+  one error: "Failed to initialize WebGL" on Karte. In browsers without WebGL (often the in-app
+  browsers people open from Instagram, our main channel, and older phones) the first screen was an
+  empty grey area with no pins and no word why. Supply (0 real upcoming events, checkpoint Sun
+  20 Dec) waits on the team entering the three yeses, which the 13/14 Dec calendar import already
+  made quick; no product item blocks it.
+- What changed: the web map catches the failure and Karte shows "Die Karte lässt sich in diesem
+  Browser nicht anzeigen. Die Events findest du unten und in der Listenansicht."; cards and list
+  work as before, the event page's mini map stays plain, no error report is sent. A failed
+  download of the map code is tried again next time.
+- Decided myself (overrule if you like): wording and place of the note (design check list).
+- Checks: typecheck, lint, 414 unit tests, 100 database tests, 18 social tests, web export,
+  smoke 24/24 (new flow: WebGL switched off; note shows, "The Party" card and the list work, no
+  page error; screenshot looked right). No migration.
+- Next: the team enters Sing Circle, Substanz and Bake This events; the import for companies'
+  Erstelle only if one asks.
+- Owner: nothing new. Live with the next merge of "Nightly work".
+
 ## 2026-12-14 (growth run, 04:17, Monday)
 
 - Chose: the next six due follow-ups (first mails 4–5 Dec, no reply). A follow-up is the cheapest

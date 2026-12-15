@@ -641,6 +641,15 @@ The app must keep working on mock data until the owner connects a Supabase proje
         page, the next event (or the latest) with weekday, the verified sentence only when verified,
         the deal paragraph and door note only with a deal, asks for the Instagram handle (none is
         stored), phone from `company.phone`, signed "Ihr hyve up Team". Unit tests and a smoke step.
+- [x] The map without WebGL (2026-12-15). The live check's error list had "Failed to initialize
+      WebGL (/karte)": some browsers (in-app browsers, older phones, WebGL switched off) can't run
+      the map, so Karte stayed an empty grey area with no pins and every visit sent an error report.
+      Now the web map catches it and Karte says "Die Karte lässt sich in diesem Browser nicht
+      anzeigen. Die Events findest du unten und in der Listenansicht." in muted grey in the middle;
+      the cards and the list work as before, the event page's mini map just stays plain, and no
+      error report is sent. A failed download of the map code is retried next time instead of
+      failing for the whole visit. Smoke step (WebGL switched off). No migration. Decided myself
+      (overrule if you like): the note's wording and place (design check list).
 - [ ] Product analytics for the beta: "where do people drop off?". Steps:
   - [x] Our own anonymous funnel (2026-11-30), without PostHog. Decided myself (overrule if you
         like), like the error reporter: no account for the owner, no new processor in the
@@ -1387,6 +1396,8 @@ posted or sent to third parties by the nightly runs.
       And the profile picture / logo (2026-10-24): on "Profil bearbeiten" the grey circle shows
       the picture with a small purple camera badge, "Profilbild ändern" (purple) and "Entfernen"
       (muted) under it; people without a picture get the neon initials disc the organizers use.
+      And Karte without WebGL (2026-12-15): a muted, centred note on the empty map background
+      ("Die Karte lässt sich in diesem Browser nicht anzeigen. …") between the search pill and the cards.
       And the event screens' loading, error and empty messages (2026-10-27): centred title in
       medium, a muted line and a small purple button; on the map in a white card where the event
       cards sit, in the list under the search bar, in the feed in white on black.
