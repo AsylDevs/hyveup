@@ -1203,6 +1203,10 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
+- [ ] **Answer the three organizers who said yes and enter their 11 next events** (about 45 minutes,
+      before the checkpoint on Sun 20 Dec): `marketing/outreach/three-yeses.md` has the order, the
+      answers and every date with its link. (2026-12-15)
+
 - [x] (2026-12-04, owner decision) Outreach is permission-first: every organizer mail mainly asks
       "May we show your events on hyve up?"; a short yes is enough, nothing else asked (no account,
       no deals, no numbers). Drop the "Konto in 2 Minuten" line from all templates before sending.

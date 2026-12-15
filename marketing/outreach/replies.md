@@ -281,9 +281,9 @@ der Link schon stimmt (oder den Satz mit dem Link weglassen).
 ```
 Hi Federico,
 
-thank you, that's great! We'll put Sing Circle on the map today: the Piano Singalong Jam on
-10 December at LEGAL Club first, with your ticket link, and we'll take your next dates from
-singcircle.de and your Instagram and keep them up to date. There's nothing you need to do.
+thank you, that's great, and sorry for the slow answer! We'll put Sing Circle on the map this week,
+starting with your next evening on 17 February at Alter Simpl, with your ticket link. After that
+we'll take your dates from singcircle.de and keep them up to date. There's nothing you need to do.
 
 Thanks also for letting us use the material you share online; we'll use your photos and texts
 for the listings and credit Sing Circle.
@@ -300,11 +300,8 @@ partner@hyveup.de · +49 1521 0689361
 https://hyveup.de
 ```
 
-Eintragen (Verwaltung → Veranstalter → Sing Circle anlegen → Event eintragen): "Sing Circle – The
-Piano Singalong Jam", Do 10.12.2026, LEGAL Club München, Ticketlink
-https://legalclub.ticket.io/rp60Wdq3/ (Uhrzeit und Preis dort ablesen; aus der Cloud nicht
-lesbar), Kategorie Musik. Beschreibung (aus singcircle.de): Live-Band mit Klavier, Gitarre und
-Percussion, alle singen mit, Texte an der Wand. Fotos von ihrer Website/Instagram sind erlaubt.
+Eintragen: `three-yeses.md` (Stand 15.12.: nächster Termin Mi 17.2.2027, Alter Simpl; der 10.12. ist
+vorbei). Fotos von ihrer Website/Instagram sind erlaubt.
 
 ## S. "Gerne könnt ihr unsere Veranstaltungen zeigen!" (Deutsch, "ihr")
 
@@ -316,9 +313,9 @@ elizaveta@substanz-club.com senden, nichts anhängen. Erst eintragen, dann sende
 ```
 Hallo Elizaveta,
 
-vielen Dank, das freut uns sehr! Wir setzen Substanz jetzt auf die Karte: das Munich Music Quiz
-am Dienstag, das fritz-kola Bingo am Mittwoch und das Pub-Quiz, sobald es im Januar wieder
-losgeht, jeweils mit dem Link zu eurer Programmseite. Ihr müsst nichts weiter tun, wir halten
+vielen Dank, das freut uns sehr! Wir setzen Substanz diese Woche auf die Karte: die Karaoke Party,
+das Munich Music Quiz, das Bingo am 23. Dezember, Silvester und das Pub-Quiz am 14. Januar,
+jeweils mit dem Link zu eurer Programmseite. Ihr müsst nichts weiter tun, wir halten
 die Termine aus eurem Programm aktuell.
 
 Wenn ihr Fotos habt, die wir dafür nehmen dürfen, freuen wir uns, ein Muss ist das nicht. Und
@@ -331,10 +328,7 @@ hyve up · partner@hyveup.de
 https://hyveup.de
 ```
 
-Eintragen (Verwaltung → Veranstalter → Substanz anlegen, Ruppertstraße 28, 80337 München): die
-Termine von substanz-club.com (Programm), dort Uhrzeit und Eintritt ablesen. Stand 5.12.: Munich
-Music Quiz dienstags (15.12., 22.12.), fritz-kola Bingo mittwochs (23.12.), Pub-Quiz Mi 6.1. und
-20.1.2027, 20 Uhr (in-muenchen.de). "Von Website übernehmen" mit der Programmseite versuchen.
+Eintragen: `three-yeses.md` (acht Termine, gelesen am 15.12. auf substanz-club.com/alle-events).
 Keine Fotos von ihrer Seite ohne Okay (die Antwort erlaubt nur das Zeigen der Veranstaltungen).
 
 ## T. "Aktuell nicht relevant, melden Sie sich gern später noch einmal" (Deutsch, "Sie")

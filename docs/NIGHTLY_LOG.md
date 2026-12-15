@@ -25,8 +25,9 @@ the owner needs to do.
 - Checkpoint Sun 20 Dec will be missed: 0 real events live (target 40+), 3 organizers said yes and
   none is on the map (target 12). What's missing is answering and entering them, not more mails.
 - Next: Wed 16 Dec re-check Roundup #7 (posts Thu 18:00) and the last six follow-ups.
-- Owner: answer Bake This (§Q, waiting since 6 Dec), thank Sing Circle (§R) and Substanz (§S), then
-  enter their events with "Von Website übernehmen".
+- Owner: `marketing/outreach/three-yeses.md` (new, about 45 minutes): answer Bake This, Substanz and
+  Sing Circle, then enter their 11 next events, all listed there with date, time and link. The
+  drafts §R and §S were out of date (10 Dec has passed) and are rewritten.
 
 ## 2026-12-15 (nightly product run, 01:57, Tuesday)
 
