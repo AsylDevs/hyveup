@@ -1,8 +1,11 @@
 """Render the organizer one-pager to PDF and a PNG preview.
 
-    python3 marketing/outreach/render.py [--sender partner@hyveup.de] [--lang en]
+    python3 marketing/outreach/render.py [--sender partner@hyveup.de] [--lang en] [--variant v2]
 
 `--lang en` renders the English copy (`one-pager-en.html` → `one-pager-en.pdf`/`.png`).
+
+`--variant v2` renders an experiment variant (`visuals/v2.html` or `visuals/v2-en.html`, see
+`experiments.md`) next to its HTML; without it, v1 (the one-pager in this folder).
 
 `--sender` puts that address into the footer of the PDF (the HTML keeps the old one).
 
@@ -17,8 +20,9 @@ from playwright.async_api import async_playwright
 HERE = pathlib.Path(__file__).resolve().parent
 
 
-async def main(sender, lang):
-    stem = 'one-pager-en' if lang == 'en' else 'one-pager'
+async def main(sender, lang, variant):
+    base = 'one-pager' if variant == 'v1' else f'visuals/{variant}'
+    stem = f'{base}-en' if lang == 'en' else base
     async with async_playwright() as p:
         browser = await p.chromium.launch()
         page = await browser.new_page(viewport={'width': 794, 'height': 1123}, device_scale_factor=2)
@@ -34,5 +38,6 @@ async def main(sender, lang):
 parser = argparse.ArgumentParser()
 parser.add_argument('--sender', help='e-mail address for the footer')
 parser.add_argument('--lang', choices=['de', 'en'], default='de')
+parser.add_argument('--variant', default='v1')
 args = parser.parse_args()
-asyncio.run(main(args.sender, args.lang))
+asyncio.run(main(args.sender, args.lang, args.variant))

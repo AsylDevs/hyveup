@@ -641,6 +641,15 @@ The app must keep working on mock data until the owner connects a Supabase proje
         page, the next event (or the latest) with weekday, the verified sentence only when verified,
         the deal paragraph and door note only with a deal, asks for the Instagram handle (none is
         stored), phone from `company.phone`, signed "Ihr hyve up Team". Unit tests and a smoke step.
+- [x] The map without WebGL (2026-12-15). The live check's error list had "Failed to initialize
+      WebGL (/karte)": some browsers (in-app browsers, older phones, WebGL switched off) can't run
+      the map, so Karte stayed an empty grey area with no pins and every visit sent an error report.
+      Now the web map catches it and Karte says "Die Karte lässt sich in diesem Browser nicht
+      anzeigen. Die Events findest du unten und in der Listenansicht." in muted grey in the middle;
+      the cards and the list work as before, the event page's mini map just stays plain, and no
+      error report is sent. A failed download of the map code is retried next time instead of
+      failing for the whole visit. Smoke step (WebGL switched off). No migration. Decided myself
+      (overrule if you like): the note's wording and place (design check list).
 - [ ] Product analytics for the beta: "where do people drop off?". Steps:
   - [x] Our own anonymous funnel (2026-11-30), without PostHog. Decided myself (overrule if you
         like), like the error reporter: no account for the owner, no new processor in the
@@ -1173,12 +1182,17 @@ posted or sent to third parties by the nightly runs.
   - [x] Outreach day 10, follow-ups for rounds 3/4 (first half): done 2026-12-14 (growth run).
         One follow-up each from partner@hyveup.de, no attachment, no dates: ArtSpace, STROM, Rote
         Sonne, The Shamrock (EN), Neuraum, Harry Klein (`marketing/outreach/day-10.md`).
-  - [ ] Remaining follow-ups before the 21 Dec stop (6 per run, `day-10.md` has the order): Tue 15 Dec
-        Glockenbachwerkstatt, Montuno (EN), Köşk, StuVe HM, Fachschaft Jura, Fachschaft Medizin;
-        Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger Bahnhof, OlyDisco, Kunstlabor 2.
-  - [ ] Round 6, part 3 (a growth run with room, before the 21 Dec holiday stop): 2–4 more new
-        organizers (ideas: Theater Drehleier, Kulturladen Westend, Pathos, a bouldering hall's
-        events, OlyLounge, LMU student groups outside TUM), addresses from their own sites.
+  - [ ] Last follow-ups before the 21 Dec stop: Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger
+        Bahnhof, OlyDisco, Kunstlabor 2 (text pattern in `day-11.md`).
+  - [x] Visuals experiment, set up: done 2026-12-15 (growth run). One-pager v2 (short: one question, three
+        facts, "Ihr Event" as it looks in the app; German and English), the workflow can attach v1 or v2,
+        results table in `marketing/outreach/experiments.md`. v1's screenshots no longer show a
+        "Freigetränk" or dates from 2025.
+  - [ ] Visuals experiment, first mails: Thu 17 or Fri 18 Dec the three ready first contacts in
+        `marketing/outreach/round-7.md` (HochX v2, Boulderwelt Ost v1, Einstein Kultur v2); from
+        Thu 7 Jan on alternate v1 and v2 until each has about 10.
+  - [ ] More new organizers in January (PATHOS, Theater Drehleier, Kulturladen Westend have no address
+        readable from the cloud; OlyLounge, LMU student groups outside TUM not checked yet).
   - [ ] First yes: Bake This (6 Dec) is happy in principle and asks three questions; the owner
         sends the drafted answer (`replies.md` §Q), then the team adds their shows with the
         yesticket links.
@@ -1188,6 +1202,10 @@ posted or sent to third parties by the nightly runs.
         nötig). Next mails: due follow-ups from Thu 10 Dec; new organizers need a round 6.
 
 ## Needs the owner
+
+- [ ] **Answer the three organizers who said yes and enter their 11 next events** (about 45 minutes,
+      before the checkpoint on Sun 20 Dec): `marketing/outreach/three-yeses.md` has the order, the
+      answers and every date with its link. (2026-12-15)
 
 - [x] (2026-12-04, owner decision) Outreach is permission-first: every organizer mail mainly asks
       "May we show your events on hyve up?"; a short yes is enough, nothing else asked (no account,
@@ -1387,6 +1405,8 @@ posted or sent to third parties by the nightly runs.
       And the profile picture / logo (2026-10-24): on "Profil bearbeiten" the grey circle shows
       the picture with a small purple camera badge, "Profilbild ändern" (purple) and "Entfernen"
       (muted) under it; people without a picture get the neon initials disc the organizers use.
+      And Karte without WebGL (2026-12-15): a muted, centred note on the empty map background
+      ("Die Karte lässt sich in diesem Browser nicht anzeigen. …") between the search pill and the cards.
       And the event screens' loading, error and empty messages (2026-10-27): centred title in
       medium, a muted line and a small purple button; on the map in a white card where the event
       cards sit, in the list under the search bar, in the feed in white on black.

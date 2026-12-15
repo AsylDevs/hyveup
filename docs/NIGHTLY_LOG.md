@@ -3,6 +3,52 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-15 (growth run, 04:17, Tuesday)
+
+- Chose: start the visuals experiment the owner allowed on 9 Dec, plus the six due follow-ups. Every
+  first contact so far carried the same full-page one-pager, and Sing Circle's first answer to it was
+  that he couldn't understand the offer. The holiday stop leaves a few first contacts this week, and
+  January brings many more, so the second design has to be on `main` now.
+- What changed: one-pager v2 (German and English): the question "Dürfen wir Ihr Event zeigen?",
+  three facts and a large picture of "Ihr Event" in the app, about 50 words instead of a full page.
+  The "Outreach mail" workflow got a choice of design (default v1). Results table and rules in
+  `marketing/outreach/experiments.md`.
+- Fixed on the way: v1's screenshots still showed "Freigetränk" and dates from 2025, which the current
+  offer (no deals) rules out. New screenshots from today's app, January 2027, no deals.
+- Replies (14 Dec): **Harry Klein "Nein"** (never again), **Kamishovka "aktuell nicht relevant"**, we may ask
+  later (short thank-you in `replies.md` §T). Nothing else new. Standing: 3 yes, 3 no or not now.
+- Outreach: the six follow-ups of `marketing/outreach/day-11.md` go out after the merge; results in
+  `sent-log.md`. Three first contacts for Thu/Fri are ready in `round-7.md`.
+- Decided myself (overrule if you like): v2's idea and wording; v2 goes first.
+- Checks: typecheck, lint, 415 unit tests (1 new), 100 database tests, 18 social tests, web export,
+  smoke 24/24; both PDFs looked at. No migration.
+- Checkpoint Sun 20 Dec will be missed: 0 real events live (target 40+), 3 organizers said yes and
+  none is on the map (target 12). What's missing is answering and entering them, not more mails.
+- Next: Wed 16 Dec re-check Roundup #7 (posts Thu 18:00) and the last six follow-ups.
+- Owner: `marketing/outreach/three-yeses.md` (new, about 45 minutes): answer Bake This, Substanz and
+  Sing Circle, then enter their 11 next events, all listed there with date, time and link. The
+  drafts §R and §S were out of date (10 Dec has passed) and are rewritten.
+
+## 2026-12-15 (nightly product run, 01:57, Tuesday)
+
+- Chose: a fix for the only live app error. The live check (14 Dec) shows 33 visits in 7 days and
+  one error: "Failed to initialize WebGL" on Karte. In browsers without WebGL (often the in-app
+  browsers people open from Instagram, our main channel, and older phones) the first screen was an
+  empty grey area with no pins and no word why. Supply (0 real upcoming events, checkpoint Sun
+  20 Dec) waits on the team entering the three yeses, which the 13/14 Dec calendar import already
+  made quick; no product item blocks it.
+- What changed: the web map catches the failure and Karte shows "Die Karte lässt sich in diesem
+  Browser nicht anzeigen. Die Events findest du unten und in der Listenansicht."; cards and list
+  work as before, the event page's mini map stays plain, no error report is sent. A failed
+  download of the map code is tried again next time.
+- Decided myself (overrule if you like): wording and place of the note (design check list).
+- Checks: typecheck, lint, 414 unit tests, 100 database tests, 18 social tests, web export,
+  smoke 24/24 (new flow: WebGL switched off; note shows, "The Party" card and the list work, no
+  page error; screenshot looked right). No migration.
+- Next: the team enters Sing Circle, Substanz and Bake This events; the import for companies'
+  Erstelle only if one asks.
+- Owner: nothing new. Live with the next merge of "Nightly work".
+
 ## 2026-12-14 (growth run, 04:17, Monday)
 
 - Chose: the next six due follow-ups (first mails 4–5 Dec, no reply). A follow-up is the cheapest
