@@ -3,6 +3,31 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-15 (growth run, 04:17, Tuesday)
+
+- Chose: start the visuals experiment the owner allowed on 9 Dec, plus the six due follow-ups. Every
+  first contact so far carried the same full-page one-pager, and Sing Circle's first answer to it was
+  that he couldn't understand the offer. The holiday stop leaves a few first contacts this week, and
+  January brings many more, so the second design has to be on `main` now.
+- What changed: one-pager v2 (German and English): the question "Dürfen wir Ihr Event zeigen?",
+  three facts and a large picture of "Ihr Event" in the app, about 50 words instead of a full page.
+  The "Outreach mail" workflow got a choice of design (default v1). Results table and rules in
+  `marketing/outreach/experiments.md`.
+- Fixed on the way: v1's screenshots still showed "Freigetränk" and dates from 2025, which the current
+  offer (no deals) rules out. New screenshots from today's app, January 2027, no deals.
+- Replies (14 Dec): **Harry Klein "Nein"** (never again), **Kamishovka "aktuell nicht relevant"**, we may ask
+  later (short thank-you in `replies.md` §T). Nothing else new. Standing: 3 yes, 3 no or not now.
+- Outreach: the six follow-ups of `marketing/outreach/day-11.md` go out after the merge; results in
+  `sent-log.md`. Three first contacts for Thu/Fri are ready in `round-7.md`.
+- Decided myself (overrule if you like): v2's idea and wording; v2 goes first.
+- Checks: typecheck, lint, 415 unit tests (1 new), 100 database tests, 18 social tests, web export,
+  smoke 24/24; both PDFs looked at. No migration.
+- Checkpoint Sun 20 Dec will be missed: 0 real events live (target 40+), 3 organizers said yes and
+  none is on the map (target 12). What's missing is answering and entering them, not more mails.
+- Next: Wed 16 Dec re-check Roundup #7 (posts Thu 18:00) and the last six follow-ups.
+- Owner: answer Bake This (§Q, waiting since 6 Dec), thank Sing Circle (§R) and Substanz (§S), then
+  enter their events with "Von Website übernehmen".
+
 ## 2026-12-15 (nightly product run, 01:57, Tuesday)
 
 - Chose: a fix for the only live app error. The live check (14 Dec) shows 33 visits in 7 days and

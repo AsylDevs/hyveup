@@ -1182,12 +1182,17 @@ posted or sent to third parties by the nightly runs.
   - [x] Outreach day 10, follow-ups for rounds 3/4 (first half): done 2026-12-14 (growth run).
         One follow-up each from partner@hyveup.de, no attachment, no dates: ArtSpace, STROM, Rote
         Sonne, The Shamrock (EN), Neuraum, Harry Klein (`marketing/outreach/day-10.md`).
-  - [ ] Remaining follow-ups before the 21 Dec stop (6 per run, `day-10.md` has the order): Tue 15 Dec
-        Glockenbachwerkstatt, Montuno (EN), Köşk, StuVe HM, Fachschaft Jura, Fachschaft Medizin;
-        Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger Bahnhof, OlyDisco, Kunstlabor 2.
-  - [ ] Round 6, part 3 (a growth run with room, before the 21 Dec holiday stop): 2–4 more new
-        organizers (ideas: Theater Drehleier, Kulturladen Westend, Pathos, a bouldering hall's
-        events, OlyLounge, LMU student groups outside TUM), addresses from their own sites.
+  - [ ] Last follow-ups before the 21 Dec stop: Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger
+        Bahnhof, OlyDisco, Kunstlabor 2 (text pattern in `day-11.md`).
+  - [x] Visuals experiment, set up: done 2026-12-15 (growth run). One-pager v2 (short: one question, three
+        facts, "Ihr Event" as it looks in the app; German and English), the workflow can attach v1 or v2,
+        results table in `marketing/outreach/experiments.md`. v1's screenshots no longer show a
+        "Freigetränk" or dates from 2025.
+  - [ ] Visuals experiment, first mails: Thu 17 or Fri 18 Dec the three ready first contacts in
+        `marketing/outreach/round-7.md` (HochX v2, Boulderwelt Ost v1, Einstein Kultur v2); from
+        Thu 7 Jan on alternate v1 and v2 until each has about 10.
+  - [ ] More new organizers in January (PATHOS, Theater Drehleier, Kulturladen Westend have no address
+        readable from the cloud; OlyLounge, LMU student groups outside TUM not checked yet).
   - [ ] First yes: Bake This (6 Dec) is happy in principle and asks three questions; the owner
         sends the drafted answer (`replies.md` §Q), then the team adds their shows with the
         yesticket links.
