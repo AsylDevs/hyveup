@@ -1,0 +1,20 @@
+@font-face { font-family: Rubik; font-weight: 400; src: url(../../../node_modules/@expo-google-fonts/rubik/400Regular/Rubik_400Regular.ttf); }
+@font-face { font-family: Rubik; font-weight: 500; src: url(../../../node_modules/@expo-google-fonts/rubik/500Medium/Rubik_500Medium.ttf); }
+@font-face { font-family: Rubik; font-weight: 700; src: url(../../../node_modules/@expo-google-fonts/rubik/700Bold/Rubik_700Bold.ttf); }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: Rubik, sans-serif; color: #fff; background: #620CF6; width: 210mm; height: 297mm; overflow: hidden; position: relative; }
+.logo { position: absolute; left: 14mm; top: 14mm; height: 21mm; }
+.text { position: absolute; left: 14mm; top: 52mm; width: 84mm; }
+h1 { font-size: 40pt; line-height: 1.06; letter-spacing: -.4pt; margin: 0 0 7mm; font-weight: 700; }
+p, li, h1, .cta { text-wrap: balance; }
+.lead { font-size: 14pt; line-height: 1.4; margin: 0 0 12mm; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { font-size: 12pt; line-height: 1.4; padding: 4.5mm 0; border-top: .3mm solid rgba(255,255,255,.35); }
+li b { display: block; font-size: 15pt; line-height: 1.3; }
+.phone { position: absolute; right: 13mm; top: 30mm; width: 88mm; height: 184mm; border-radius: 11mm; border: 2.2mm solid #1b1530; overflow: hidden; background: #fff; }
+.phone img { display: block; width: 100%; }
+footer { position: absolute; left: 0; right: 0; bottom: 0; height: 48mm; background: #1b1530; padding: 0 14mm; display: flex; justify-content: space-between; align-items: center; gap: 10mm; }
+.cta { font-size: 21pt; line-height: 1.15; font-weight: 700; max-width: 84mm; }
+.contact { font-size: 10.5pt; line-height: 1.6; width: 84mm; flex: none; }

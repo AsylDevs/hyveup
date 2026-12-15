@@ -8,10 +8,13 @@ Rows with status `declined…` or `replied…` are refused by the workflow itsel
 personally. Exactly one follow-up per organizer, 7+ days after the first mail. From 2026-12-02 no
 mail from asylbekbug@gmail.com at all (waiting for the hyveup.de mailbox).
 
+"Visual" (since 2026-12-15) is the one-pager design attached (`experiments.md`), "–" for none; every
+first contact before that had the old v1.
+
 Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `declined` (never contact again).
 
-| Date | Organizer | Address | Round | Type | Gmail thread id | Status |
-| --- | --- | --- | --- | --- | --- | --- |
+| Date | Organizer | Address | Round | Type | Gmail thread id | Status | Visual |
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-18 | Feierwerk | kultur@feierwerk.de | 1 | first | 1a1f095373ae45d8 | follow-up sent |
 | 2026-11-18 | Import/Export | office@import-export.cc | 1 | first | 1a1f0954961496be | follow-up sent |
 | 2026-11-18 | Milla | info@milla-club.de | 1 | first | 1a1f09559d6367ca | follow-up sent |
@@ -42,14 +45,14 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-03 | fastfood theater | office@fastfood-theater.de | 5 | first | 47028831249 | follow-up sent |
 | 2026-12-03 | Jazzclub Unterfahrt | info@unterfahrt.de | 5 | first | 47029035041 | follow-up sent |
 | 2026-12-03 | Studio Babo | hello@studiobabo.de | 5 | first | 47029215841 | follow-up sent |
-| 2026-12-03 | Kamishovka | info@kamishovka.com | 5 | first | 47029426661 | follow-up sent |
+| 2026-12-03 | Kamishovka | info@kamishovka.com | 5 | first | 47029426661 | declined for now 14.12. ("Aktuell ist das für uns leider nicht relevant", we may ask again later): no automatic mail, owner decides; replies.md §T |
 | 2026-12-03 | Kulturhaus Milbertshofen | info@kulturhaus-milbertshofen.de | 5 | first | 47029633670 | follow-up sent |
 | 2026-12-04 | ArtSpace | info@artspace-muc.de | 3 | first | 47422160806 | follow-up sent |
 | 2026-12-04 | STROM | office@strom-muc.com | 3 | first | 47422411951 | follow-up sent |
 | 2026-12-04 | Rote Sonne | info@rote-sonne.com | 3 | first | 47422724248 | follow-up sent |
 | 2026-12-04 | The Shamrock | Mickdubcrayxyz@aol.com | 4 | first | 47422995562 | follow-up sent (English, one-pager-en) |
 | 2026-12-05 | Neuraum | info@neuraum.de | 3 | first | 47506227114 | follow-up sent |
-| 2026-12-05 | Harry Klein | info@harrykleinclub.de | 3 | first | 47506317352 | follow-up sent |
+| 2026-12-05 | Harry Klein | info@harrykleinclub.de | 3 | first | 47506317352 | declined 14.12. ("Nein"), never contact again |
 | 2026-12-05 | Substanz | info@substanz-club.com | 4 | first | 47506422612 | replied: **YES 9.12.** (Elizaveta Akhler, Marketing, elizaveta@substanz-club.com: "Gerne könnt ihr unsere Veranstaltungen zeigen!"), owner thanks; draft in replies.md §S |
 | 2026-12-05 | Glockenbachwerkstatt | info@glockenbachwerkstatt.de | 4 | first | 47506540424 | sent |
 | 2026-12-06 | Bake This | info@bakethis.de | 4 | first | 47603108368 | replied: 6.12. (Jodi, English: yes in principle; asks free 3 years without hidden costs, removal any time, link to yesticket.de), owner answers; draft in replies.md §Q |

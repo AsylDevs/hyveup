@@ -337,6 +337,21 @@ Music Quiz dienstags (15.12., 22.12.), fritz-kola Bingo mittwochs (23.12.), Pub-
 20.1.2027, 20 Uhr (in-muenchen.de). "Von Website übernehmen" mit der Programmseite versuchen.
 Keine Fotos von ihrer Seite ohne Okay (die Antwort erlaubt nur das Zeigen der Veranstaltungen).
 
+## T. "Aktuell nicht relevant, melden Sie sich gern später noch einmal" (Deutsch, "Sie")
+
+Kamishovka (Keramikstudio), 14.12.2026: "Aktuell ist das für uns leider nicht relevant, aber Sie
+können sich gerne zu einem späteren Zeitpunkt noch einmal bei uns melden." Kurz danken, nicht
+nachhaken. Wieder fragen darf nur der Owner, sinnvoll ab März, wenn echte Events auf der Karte sind.
+
+```
+Hallo liebes Kamishovka-Team,
+
+danke für die freundliche Antwort, das verstehe ich gut. Ich melde mich im Frühjahr noch einmal, wenn auf hyve up mehr zu sehen ist. Bis dahin hören Sie nichts von mir.
+
+Schöne Feiertage und viele Grüße
+Assylbek Bugybay
+```
+
 ## Das 10-Minuten-Telefonat
 
 Ziel: am Ende ein "Ja" zu einem ersten Event oder ein fester nächster Schritt. Nicht verkaufen,

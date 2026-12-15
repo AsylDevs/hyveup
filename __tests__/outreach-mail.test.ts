@@ -1,7 +1,7 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { buildMail, smtpMessage, blockedAddresses, isTum, CONFIRM_PHRASE } = require('../scripts/outreach-mail/send');
+const { ONE_PAGER, buildMail, smtpMessage, blockedAddresses, isTum, CONFIRM_PHRASE } = require('../scripts/outreach-mail/send');
 
 const log = `| Date | Organizer | Address | Round | Type | Gmail thread id | Status |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -9,7 +9,7 @@ const log = `| Date | Organizer | Address | Round | Type | Gmail thread id | Sta
 | 2026-11-18 | Lost Weekend | lostweekendteam@gmail.com | 1 | first | x | replied: auto-reply, stop |
 | 2026-11-18 | dipinto di blu | kontakt@dipintodiblu.de | 1 | first | x | declined 19.11., never contact again |`;
 
-const deps = { sentLog: log, onePager: (lang?: string) => Buffer.from(`%PDF-1.4 test ${lang}`) };
+const deps = { sentLog: log, onePager: (lang?: string, variant?: string) => Buffer.from(`%PDF-1.4 test ${lang} ${variant}`) };
 const body = 'Hallo Team,\n\nkurze Frage zu euren Events in München.\n\nViele Grüße\nAssylbek\npartner@hyveup.de';
 const base = { mode: 'send', to: 'info@bar.de', subject: 'hyve up', body, confirm: CONFIRM_PHRASE };
 
@@ -35,6 +35,21 @@ describe('outreach mail', () => {
     expect(mail.attachment[0].name).toBe('hyve-up-one-pager-en.pdf');
     expect(Buffer.from(mail.attachment[0].content, 'base64').toString()).toContain('test en');
     expect(() => buildMail({ ...base, attachOnePager: true, onePagerLang: 'fr' }, deps)).toThrow(/de or en/);
+  });
+
+  it('attaches the one-pager design of the experiment, v1 unless told otherwise', () => {
+    const attached = (options: object) =>
+      Buffer.from(buildMail({ ...base, attachOnePager: true, ...options }, deps).mail.attachment[0].content, 'base64').toString();
+    expect(attached({})).toContain('test de v1');
+    expect(attached({ onePagerVariant: 'v2', onePagerLang: 'en' })).toContain('test en v2');
+    expect(() => attached({ onePagerVariant: 'v9' })).toThrow(/variant/);
+    // Every design the workflow offers exists as a PDF in both languages.
+    const fs = jest.requireActual<typeof import('fs')>('fs');
+    const workflow = fs.readFileSync('.github/workflows/outreach-mail.yml', 'utf8');
+    expect(workflow).toContain(`options: [${Object.keys(ONE_PAGER).join(', ')}]`);
+    for (const files of Object.values(ONE_PAGER) as { de: string; en: string }[]) {
+      for (const file of [files.de, files.en]) expect(fs.readFileSync(file).subarray(0, 4).toString()).toBe('%PDF');
+    }
   });
 
   it('refuses an organizer whose sent-log status is "replied: …"', () => {

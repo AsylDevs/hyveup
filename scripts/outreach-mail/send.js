@@ -19,9 +19,11 @@ const OWNER = 'asylbekbug@gmail.com';
 const CONFIRM_PHRASE = 'send outreach';
 const ROOT = path.resolve(__dirname, '..', '..');
 const SENT_LOG = path.join(ROOT, 'marketing', 'outreach', 'sent-log.md');
+// The designs of the visuals experiment (marketing/outreach/experiments.md); v1 is the default.
+const OUTREACH = path.join(ROOT, 'marketing', 'outreach');
 const ONE_PAGER = {
-  de: path.join(ROOT, 'marketing', 'outreach', 'one-pager.pdf'),
-  en: path.join(ROOT, 'marketing', 'outreach', 'one-pager-en.pdf'),
+  v1: { de: path.join(OUTREACH, 'one-pager.pdf'), en: path.join(OUTREACH, 'one-pager-en.pdf') },
+  v2: { de: path.join(OUTREACH, 'visuals', 'v2.pdf'), en: path.join(OUTREACH, 'visuals', 'v2-en.pdf') },
 };
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;
 
@@ -45,8 +47,8 @@ function isTum(address) {
 
 /**
  * Checks the input and builds the Brevo request body. Throws with a plain reason on refused input.
- * options: { mode, to, subject, body, attachOnePager, onePagerLang ('de' or 'en'), confirm };
- * deps: { sentLog, onePager(lang) }
+ * options: { mode, to, subject, body, attachOnePager, onePagerLang ('de' or 'en'),
+ * onePagerVariant ('v1' or 'v2'), confirm }; deps: { sentLog, onePager(lang, variant) }
  */
 function buildMail(options, deps) {
   const mode = (options.mode || '').trim();
@@ -61,6 +63,8 @@ function buildMail(options, deps) {
   if (blockedAddresses(deps.sentLog).has(to.toLowerCase())) throw new Error(`${to} declined or replied (sent log): never contacted automatically again`);
   const lang = (options.onePagerLang || 'de').trim() || 'de';
   if (!['de', 'en'].includes(lang)) throw new Error(`unknown one-pager language "${lang}" (de or en)`);
+  const variant = (options.onePagerVariant || 'v1').trim() || 'v1';
+  if (!Object.keys(ONE_PAGER).includes(variant)) throw new Error(`unknown one-pager variant "${variant}" (${Object.keys(ONE_PAGER).join(' or ')})`);
   if (mode === 'send' && (options.confirm || '').trim() !== CONFIRM_PHRASE) throw new Error(`for mode send, confirm must say "${CONFIRM_PHRASE}"`);
 
   const recipient = mode === 'test' ? OWNER : to;
@@ -74,7 +78,7 @@ function buildMail(options, deps) {
   if (mode === 'send') mail.bcc = [{ email: SENDER.email }];
   if (options.attachOnePager) {
     const name = lang === 'en' ? 'hyve-up-one-pager-en.pdf' : 'hyve-up-one-pager.pdf';
-    mail.attachment = [{ name, content: deps.onePager(lang).toString('base64') }];
+    mail.attachment = [{ name, content: deps.onePager(lang, variant).toString('base64') }];
   }
   return { mail, recipient };
 }
@@ -102,11 +106,12 @@ async function main(env) {
     body: env.BODY,
     attachOnePager: env.ATTACH === 'true',
     onePagerLang: env.ONE_PAGER_LANG,
+    onePagerVariant: env.ONE_PAGER_VARIANT,
     confirm: env.CONFIRM,
   };
   const { mail, recipient } = buildMail(options, {
     sentLog: fs.readFileSync(SENT_LOG, 'utf8'),
-    onePager: (lang) => fs.readFileSync(ONE_PAGER[lang]),
+    onePager: (lang, variant) => fs.readFileSync(ONE_PAGER[variant][lang]),
   });
   let id = '';
   if (env.BREVO_API_KEY) {
@@ -133,7 +138,8 @@ async function main(env) {
     const info = await transport.sendMail(smtpMessage(mail));
     id = info.messageId || '';
   }
-  const line = `Sent (${options.mode}) to ${recipient} from ${SENDER.email}: "${mail.subject}" ${id}`;
+  const attached = options.attachOnePager ? ` [one-pager ${options.onePagerVariant || 'v1'} ${options.onePagerLang || 'de'}]` : '';
+  const line = `Sent (${options.mode}) to ${recipient} from ${SENDER.email}: "${mail.subject}"${attached} ${id}`;
   console.log(`::notice title=Outreach mail::${line}`);
   if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, `${line}\n`);
 }
@@ -145,4 +151,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { buildMail, smtpMessage, blockedAddresses, isTum, SENDER, CONFIRM_PHRASE };
+module.exports = { ONE_PAGER, buildMail, smtpMessage, blockedAddresses, isTum, SENDER, CONFIRM_PHRASE };

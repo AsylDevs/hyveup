@@ -44,4 +44,5 @@ example
 
 __pycache__/
 marketing/outreach/one-pager.png
+marketing/outreach/visuals/*.png
 marketing/outreach/one-pager-en.png
