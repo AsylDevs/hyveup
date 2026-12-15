@@ -16,9 +16,10 @@ the owner needs to do.
 - Fixed on the way: v1's screenshots still showed "Freigetränk" and dates from 2025, which the current
   offer (no deals) rules out. New screenshots from today's app, January 2027, no deals.
 - Replies (14 Dec): **Harry Klein "Nein"** (never again), **Kamishovka "aktuell nicht relevant"**, we may ask
-  later (short thank-you in `replies.md` §T). Nothing else new. Standing: 3 yes, 3 no or not now.
-- Outreach: the six follow-ups of `marketing/outreach/day-11.md` go out after the merge; results in
-  `sent-log.md`. Three first contacts for Thu/Fri are ready in `round-7.md`.
+  later (short thank-you in `replies.md` §T). Nothing else new. Merged to `main` (PR #54) before the outreach.
+- Outreach: six follow-ups from partner@hyveup.de (no attachment, permission question first):
+  Glockenbachwerkstatt, Montuno (English), Köşk, StuVe HM, Fachschaft Jura, Fachschaft Medizin. All
+  six annotations "Sent (send) … from partner@hyveup.de". Texts in `marketing/outreach/day-11.md`. Three first contacts for Thu/Fri are ready in `round-7.md`.
 - Decided myself (overrule if you like): v2's idea and wording; v2 goes first.
 - Checks: typecheck, lint, 415 unit tests (1 new), 100 database tests, 18 social tests, web export,
   smoke 24/24; both PDFs looked at. No migration.

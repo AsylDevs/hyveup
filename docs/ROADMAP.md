@@ -1182,6 +1182,8 @@ posted or sent to third parties by the nightly runs.
   - [x] Outreach day 10, follow-ups for rounds 3/4 (first half): done 2026-12-14 (growth run).
         One follow-up each from partner@hyveup.de, no attachment, no dates: ArtSpace, STROM, Rote
         Sonne, The Shamrock (EN), Neuraum, Harry Klein (`marketing/outreach/day-10.md`).
+  - [x] Outreach day 11, follow-ups for rounds 3/4 (second half): done 2026-12-15 (growth run).
+        Glockenbachwerkstatt, Montuno (EN), Köşk, StuVe HM, Fachschaft Jura, Fachschaft Medizin.
   - [ ] Last follow-ups before the 21 Dec stop: Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger
         Bahnhof, OlyDisco, Kunstlabor 2 (text pattern in `day-11.md`).
   - [x] Visuals experiment, set up: done 2026-12-15 (growth run). One-pager v2 (short: one question, three
