@@ -7,7 +7,7 @@ the owner needs to do.
 
 - Chose: the re-check of Roundup #7 (posts Thu 17 Dec 18:00) and the last six follow-ups. Looking up
   whether last week's Reel had gone out turned up the bigger problem, so that came on top.
-- Found: **Roundup #6 (Thu 10 Dec) was never posted.** Its 48-hour window had five posting runs, all
+- Found: **Roundup #6 (Thu 10 Dec) was never posted.** Its 48-hour window had four posting runs, all
   between 01:00 and 04:00 München time, when nothing is posted. GitHub now starts scheduled runs
   12-20 hours late (the live check set for 05:23 UTC starts between 19:00 and 02:30). Nobody was
   told, because a skipped Reel left no warning; last week's growth runs didn't notice either.

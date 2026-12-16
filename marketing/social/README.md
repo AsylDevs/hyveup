@@ -64,7 +64,7 @@ One file per post: `marketing/social/queue/<YYYY-MM-DD>-<name>.json`.
   18:00 Reel between about 18:00 and 21:45 in München** (Promo A: 21:16). If the evening run is
   dropped, it goes out the next afternoon (about 14:00–15:30).
 - **December 2026: the delay grew to 12-20 hours.** From 9 to 15 Dec every run started between
-  22:30 and 08:05 München time, so Roundup #6 (Thu 10 Dec) was never posted and nobody was told.
+  23:20 and 08:05 München time, so Roundup #6 (Thu 10 Dec) was never posted and nobody was told.
   Since 16 Dec the `cron` lines cover the whole day, and a missed Reel shows up as a "Missed: <id>"
   warning in the run's annotations for a week. That raises the odds, it doesn't guarantee a slot.
   **Sure way (owner, 1 minute):** *Actions* → *Instagram posts* → *Run workflow* with "Only show what
