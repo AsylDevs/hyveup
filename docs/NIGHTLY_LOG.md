@@ -21,7 +21,10 @@ the owner needs to do.
 - Couldn't check: the Indie Friday price (their page names none, so the card shows the time).
 - Decided myself (overrule if you like): quiet hours stay 23:00-10:00; Roundup #6 is not posted late.
 - Replies: none new (Gmail checked for all logged organizer addresses since 11 Dec).
-- Outreach: six follow-ups, texts in `marketing/outreach/day-12.md`, results in `sent-log.md`.
+- Merge: done (PR #55, 04:34 Berlin); CI and Vercel green on the head commit, no migration.
+- Outreach: six follow-ups from partner@hyveup.de (no attachment, permission question first): BLITZ,
+  Studierendenwerk Kultur, Bellevue di Monaco, Giesinger Bahnhof, OlyDisco, Kunstlabor 2. All six
+  annotations "Sent (send) … from partner@hyveup.de". Texts in `marketing/outreach/day-12.md`.
 - Visuals experiment: no change, follow-ups carry no attachment. It starts Thu 17 Dec with v2.
 - Checks: typecheck, lint, 420 unit tests, 100 database tests, 19 social tests (1 new); web export
   and smoke test ran in CI only (no app code changed). No migration.
