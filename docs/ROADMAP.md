@@ -1057,8 +1057,15 @@ posted or sent to third parties by the nightly runs.
         Danger Dan (Zenith, Sa), Pink Christmas last day (So), Tollwood last weekend (free); from
         the mvp.de listing and muenchen.de, 21 s, rendered by `roundup.py`, queued with a hold.
         (2026-11-28)
-  - [ ] Wed 16 Dec (growth run): re-check Roundup #7 (sold out, start times; swaps are in the
+  - [x] Wed 16 Dec (growth run): re-check Roundup #7 (sold out, start times; swaps are in the
         queue file's hold), a partner event on card 1 if one exists, re-render, delete the hold.
+        (2026-12-16) Killerpilze and Danger Dan are sold out; swapped for Indie Friday at Substanz
+        (first partner event in a Reel) and Mola (Muffathalle, So). Re-rendered, hold removed.
+  - [x] Roundup #6 (10 Dec) was never posted: every posting run from 9 to 15 Dec started at night,
+        12-20 hours late. The posting times now cover the whole day and a missed Reel is reported
+        as a warning. (2026-12-16) Not a guarantee, see "Needs the owner".
+  - [ ] Fri 18 Dec (growth run): did Roundup #7 go out (annotation "Posted: …" or "Missed: …")? If
+        not, GitHub's schedule is not good enough for the beta: plan another trigger with the owner.
   - [x] Post 18 "Du bleibst über Weihnachten in München? Dann merk dir das" for Sun 20 Dec 19:00
         and Roundup #8 "Weihnachtsessen überstanden? Hier geht's danach weiter" (25–27 Dec) for
         Wed 23 Dec 18:00, picked early from muenchen.de and mvp.de's Christmas listing, 21 s each,
@@ -1223,6 +1230,12 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
+- [ ] **Post Thursday's Reel by hand to be sure** (1 minute, Thu 17 Dec between 18:00 and 23:00):
+      GitHub → Actions → "Instagram posts" → Run workflow → untick "Only show what would be posted".
+      GitHub starts the automatic runs so late that last Thursday's Reel never went out. (2026-12-16)
+- [ ] **Renew the Instagram token before Sun 20 Dec** (10 minutes): it runs out around 22 Dec, and
+      the Reels for 23 and 28 Dec need it. Steps 2, 3 and 6 in `marketing/social/README.md`; step 6
+      (`GH_SECRETS_TOKEN`) makes it renew itself from then on. (2026-12-16)
 - [ ] **Answer the three organizers who said yes and enter their 11 next events** (about 45 minutes,
       before the checkpoint on Sun 20 Dec): `marketing/outreach/three-yeses.md` has the order, the
       answers and every date with its link. (2026-12-15)

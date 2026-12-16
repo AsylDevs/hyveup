@@ -3,6 +3,33 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-16 (growth run, 04:17, Wednesday)
+
+- Chose: the re-check of Roundup #7 (posts Thu 17 Dec 18:00) and the last six follow-ups. Looking up
+  whether last week's Reel had gone out turned up the bigger problem, so that came on top.
+- Found: **Roundup #6 (Thu 10 Dec) was never posted.** Its 48-hour window had five posting runs, all
+  between 01:00 and 04:00 München time, when nothing is posted. GitHub now starts scheduled runs
+  12-20 hours late (the live check set for 05:23 UTC starts between 19:00 and 02:30). Nobody was
+  told, because a skipped Reel left no warning; last week's growth runs didn't notice either.
+  Roundup #5 was also a day late (Fri 4 Dec 19:23). Posts of 26 Nov, 28 Nov and 6 Dec went out.
+- What changed: the posting times cover the whole day, so late starts can also land in the evening;
+  a Reel that missed its window shows as a "Missed" warning for a week. This raises the odds, it
+  isn't proven yet. The sure way is the owner's button (1 minute, `marketing/social/README.md`).
+- Roundup #7: Killerpilze and Danger Dan are sold out (in-muenchen.de). New cards: Indie Friday at
+  Substanz (our partner, said yes on 9 Dec) and Mola (Muffathalle, So 20 Uhr, ab 43 €). Blackout
+  Problems, Pink Christmas and Tollwood confirmed. Re-rendered, looked at, hold removed.
+- Couldn't check: the Indie Friday price (their page names none, so the card shows the time).
+- Decided myself (overrule if you like): quiet hours stay 23:00-10:00; Roundup #6 is not posted late.
+- Replies: none new (Gmail checked for all logged organizer addresses since 11 Dec).
+- Outreach: six follow-ups, texts in `marketing/outreach/day-12.md`, results in `sent-log.md`.
+- Visuals experiment: no change, follow-ups carry no attachment. It starts Thu 17 Dec with v2.
+- Checks: typecheck, lint, 420 unit tests, 100 database tests, 19 social tests (1 new); web export
+  and smoke test ran in CI only (no app code changed). No migration.
+- Next: Thu 17 Dec three first contacts (`round-7.md`: HochX v2, Boulderwelt v1, Einstein Kultur v2);
+  Fri 18 Dec check whether Roundup #7 went out, re-check post 18.
+- Owner: run "Instagram posts" by hand Thu evening; renew the Instagram token before Sun 20 Dec; the
+  three yeses (`three-yeses.md`) are still open.
+
 ## 2026-12-16 (nightly product run, 01:57, Wednesday)
 
 - Chose: the sign-up. The live check (15 Dec) passes 36/36, but shows 4 sign-ups started and 0 new
