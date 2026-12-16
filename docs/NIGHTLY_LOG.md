@@ -3,6 +3,31 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-16 (nightly product run, 01:57, Wednesday)
+
+- Chose: the sign-up. The live check (15 Dec) passes 36/36, but shows 4 sign-ups started and 0 new
+  people in 7 days. Reading the code step turned up a real dead end: the address waiting for its
+  code was only in memory. If the phone reloads the page (or closes the app) while someone looks up
+  the code in their mail app, every correct code was refused as "ungültig oder abgelaufen", "Code
+  erneut senden" failed silently, and logging in only said to confirm the address first. Public
+  release is 7 Jan, so this had to go before. Supply still waits on the owner's three answers.
+- Not proven: that this is what stopped those 4. The split (details, code sent, finished) is only
+  visible in Verwaltung → Zahlen; the Supabase connector here sees another project, not hyve-up. From
+  the next merge the live check prints the split too.
+- What changed: the address is kept on the device until confirmed (at most 24 hours). Reopening the
+  app within an hour goes back to the code step; a login with an unconfirmed address sends a new
+  code and opens that step. The step shows the address, mentions the spam folder, says "Sie" to
+  companies and tells whether a new code was sent. The code field got its screen-reader label.
+- Decided myself (overrule if you like): the wording, the 1-hour and 24-hour limits; Datenschutz
+  section 10 has a sentence about the kept address (Stand 16. Dezember 2026).
+- Checks: typecheck, lint, 420 unit tests (5 new), 100 database tests, 18 social tests, web export,
+  smoke 25/25 (new flow: restart, back, login and reload before the code; screenshot looked right).
+  No migration.
+- Couldn't check: the real code e-mail on a real phone (mail app and back).
+- Next: after the merge read the split in "Live numbers"; if codes are sent but not entered, look at
+  the code e-mail itself. Small follow-up in the roadmap: names lost on a reload one step earlier.
+- Owner: nothing new. Live with the next merge of "Nightly work"; iOS/Android with the next build.
+
 ## 2026-12-15 (growth run, 04:17, Tuesday)
 
 - Chose: start the visuals experiment the owner allowed on 9 Dec, plus the six due follow-ups. Every

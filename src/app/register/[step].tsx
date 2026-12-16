@@ -46,10 +46,12 @@ export default function RegisterStep() {
   const update = useApp((s) => s.updateDraft);
   const verifySignUp = useApp((s) => s.verifySignUp);
   const resendSignUpCode = useApp((s) => s.resendSignUpCode);
+  const pending = useApp((s) => s.pendingSignUp);
+  const forgetPending = useApp((s) => s.forgetPendingSignUp);
   const finishRegistration = useApp((s) => s.finishRegistration);
   // Most steps belong to one account type, so a reload or a direct link (hyveup.de/veranstalter)
   // keeps the right flow even though the draft isn't saved on the device.
-  const type: AccountType = stepType[step as Step] ?? draft.type ?? 'user';
+  const type: AccountType = stepType[step as Step] ?? draft.type ?? pending?.type ?? 'user';
   const go = (s?: Step) => s && router.push({ pathname: '/register/[step]', params: { step: s } });
   // The funnel: someone opened the sign-up (counted once per visit, whatever step they land on).
   useEffect(() => {
@@ -107,10 +109,20 @@ export default function RegisterStep() {
       return (
         <VerifyCode
           back={type === 'company' ? 'arrow' : 'button'}
+          email={pending?.email}
+          formal={type === 'company'}
           onResend={resendSignUpCode}
+          // After a reload (or a restart) there is nothing to go back to: start over with the details.
+          onBackWithoutHistory={() => {
+            forgetPending();
+            router.replace({ pathname: '/register/[step]', params: { step: type === 'company' ? 'contact' : 'personal' } });
+          }}
           onSubmit={async (code) => {
             await verifySignUp(code);
-            advance();
+            // The account says what it is: after a reload or from the login the draft doesn't.
+            const confirmed = useApp.getState().profile?.type ?? type;
+            update({ type: confirmed });
+            go(nextStep[confirmed].verify);
           }}
         />
       );

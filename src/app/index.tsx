@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { SplashLogo } from '@/components/ui';
+import { shouldResume } from '@/lib/pendingSignUp';
 import { startApp, useApp } from '@/store/app';
 import { colors } from '@/theme';
 
@@ -16,7 +17,12 @@ export default function Splash() {
     const ready = Promise.race([startApp().catch(() => {}), wait(4000)]);
     Promise.all([wait(1400), ready]).then(() => {
       if (!active) return;
-      const { profile, guest, hasOnboarded } = useApp.getState();
+      const { profile, guest, hasOnboarded, pendingSignUp } = useApp.getState();
+      // Closed while fetching the code from the mail app: go on where the sign-up stopped.
+      if (!profile && shouldResume(pendingSignUp)) {
+        router.replace({ pathname: '/register/[step]', params: { step: 'verify' } });
+        return;
+      }
       router.replace(profile || guest ? '/karte' : hasOnboarded ? '/login' : '/onboarding');
     });
     return () => {

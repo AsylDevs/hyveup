@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View, type TextStyle } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View, type TextStyle } from 'react-native';
 
-import { maxFontScale, Text, TextInput, type TextInputRef } from '@/components/Text';
+import { messageOf } from '@/api';
+import { maxFontScale, Text, TextInput } from '@/components/Text';
 import { FormStep } from '@/components/FormStep';
 import { KeyFilled } from '@/components/Glyphs';
 import { colors, fonts } from '@/theme';
@@ -13,19 +14,27 @@ const RESEND_AFTER = 30;
 export function VerifyCode({
   onSubmit,
   onResend,
+  email,
+  formal,
   title = 'Bestätigungscode',
   back,
+  onBackWithoutHistory,
 }: {
   /** Checks the code; a thrown error is shown under the button. */
   onSubmit: (code: string) => void | Promise<void>;
   onResend?: () => Promise<void>;
+  /** Where the code went, shown so a typo is noticed. */
+  email?: string;
+  /** Company sign-up: "Sie". */
+  formal?: boolean;
   title?: string;
   back?: 'button' | 'arrow';
+  onBackWithoutHistory?: () => void;
 }) {
   const [code, setCode] = useState('');
   const [focused, setFocused] = useState(false);
   const [seconds, setSeconds] = useState(RESEND_AFTER);
-  const input = useRef<TextInputRef>(null);
+  const [notice, setNotice] = useState<{ text: string; failed: boolean } | null>(null);
 
   useEffect(() => {
     if (seconds <= 0) return;
@@ -33,17 +42,35 @@ export function VerifyCode({
     return () => clearTimeout(t);
   }, [seconds]);
 
+  const resend = async () => {
+    setNotice(null);
+    setSeconds(RESEND_AFTER);
+    try {
+      await onResend?.();
+      setNotice({ text: formal ? 'Wir haben Ihnen einen neuen Code geschickt.' : 'Wir haben dir einen neuen Code geschickt.', failed: false });
+    } catch (e) {
+      setSeconds(0);
+      setNotice({ text: messageOf(e), failed: true });
+    }
+  };
+
+  const to = email ? `an ${email}` : 'per E-Mail';
   return (
     <FormStep
       back={back}
+      onBackWithoutHistory={onBackWithoutHistory}
       icon={<KeyFilled size={56} />}
       title={title}
-      subtitle="Bitte gib den Bestätigungscode ein, den wir dir per E-Mail zugesendet haben."
+      subtitle={
+        formal
+          ? `Bitte geben Sie den Bestätigungscode ein, den wir Ihnen ${to} gesendet haben. Nichts da? Schauen Sie auch im Spam-Ordner nach.`
+          : `Bitte gib den Bestätigungscode ein, den wir dir ${to} gesendet haben. Nichts da? Schau auch im Spam-Ordner nach.`
+      }
       cta="Bestätigen"
       canSubmit={code.length === LENGTH}
       onSubmit={() => onSubmit(code)}>
       <View>
-        <Pressable onPress={() => input.current?.focus()} style={styles.boxes} accessibilityLabel="Bestätigungscode eingeben">
+        <View style={styles.boxes}>
           {Array.from({ length: LENGTH }, (_, i) => {
             const active = focused && (i === code.length || (i === LENGTH - 1 && code.length === LENGTH));
             return (
@@ -54,7 +81,7 @@ export function VerifyCode({
           })}
           {/* One real input sits on top of the boxes so paste, autofill and SMS codes work. */}
           <TextInput
-            ref={input}
+            accessibilityLabel="Bestätigungscode eingeben"
             value={code}
             onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, LENGTH))}
             onFocus={() => setFocused(true)}
@@ -66,7 +93,7 @@ export function VerifyCode({
             caretHidden
             style={styles.hiddenInput}
           />
-        </Pressable>
+        </View>
         <Text style={styles.resend}>
           {seconds > 0 ? (
             `Code erneut senden in 00:${String(seconds).padStart(2, '0')}`
@@ -74,14 +101,16 @@ export function VerifyCode({
             <Text
               style={styles.link}
               accessibilityRole="button"
-              onPress={() => {
-                setSeconds(RESEND_AFTER);
-                onResend?.().catch(() => setSeconds(0));
-              }}>
+              onPress={() => void resend()}>
               Code erneut senden
             </Text>
           )}
         </Text>
+        {notice ? (
+          <Text style={[styles.notice, notice.failed && styles.failed]} accessibilityRole="alert">
+            {notice.text}
+          </Text>
+        ) : null}
       </View>
     </FormStep>
   );
@@ -112,5 +141,7 @@ const styles = StyleSheet.create({
     outlineStyle: 'none',
   } as unknown as TextStyle,
   resend: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted, marginTop: 12 },
+  notice: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted, marginTop: 8 },
+  failed: { color: '#D92D20' },
   link: { fontFamily: fonts.semibold, color: colors.primary },
 });

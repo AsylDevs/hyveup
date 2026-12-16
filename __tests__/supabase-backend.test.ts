@@ -153,6 +153,7 @@ describe('mapping Supabase rows', () => {
 describe('errors', () => {
   it('turns Supabase errors into German messages', () => {
     expect(toApiError({ message: 'Invalid login credentials', status: 400 })).toMatchObject({ code: 'invalid_credentials' });
+    expect(toApiError({ message: 'Email not confirmed', code: 'email_not_confirmed', status: 400 })).toMatchObject({ code: 'email_not_confirmed' });
     expect(toApiError({ code: 'otp_expired', message: 'Token has expired or is invalid' })).toMatchObject({ code: 'invalid_code' });
     expect(toApiError({ code: 'user_already_exists', message: 'User already registered' })).toMatchObject({ code: 'email_taken' });
     expect(toApiError(new TypeError('Failed to fetch'))).toMatchObject({ code: 'network' });

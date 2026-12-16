@@ -24,6 +24,8 @@ type Props = {
   footer?: ReactNode;
   /** Round back button (sign-up), plain arrow (password reset, company sign-up) or none. */
   back?: 'button' | 'arrow' | 'none';
+  /** Where "back" leads when there is no screen to go back to (a reload or a fresh start). Default: the start. */
+  onBackWithoutHistory?: () => void;
   /** Centre the whole block vertically, as on the password screens. */
   centered?: boolean;
 };
@@ -32,8 +34,8 @@ type Props = {
  * Shared layout of the registration and password screens in the final Figma design:
  * back control, optional round icon badge, centred title, fields, and the button right below them.
  */
-export function FormStep({ title, subtitle, icon, iconFooter, children, cta, onSubmit, canSubmit = true, footer, back = 'button', centered }: Props) {
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+export function FormStep({ title, subtitle, icon, iconFooter, children, cta, onSubmit, canSubmit = true, footer, back = 'button', onBackWithoutHistory, centered }: Props) {
+  const goBack = () => (router.canGoBack() ? router.back() : onBackWithoutHistory ? onBackWithoutHistory() : router.replace('/'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

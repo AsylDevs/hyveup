@@ -80,6 +80,20 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [x] Sign-up with e-mail and password plus the 6-digit e-mail code (Bestätigungscode); login and logout.
       (2026-10-31: walked on the live project by the live check; the real e-mail delivery itself
       is covered by the owner's test sign-up on /willkommen and the Brevo sender.)
+  - [x] The code step survives leaving the app (2026-12-16). The address waiting for its code was
+        only in memory: if the phone reloaded the page (or closed the app) while someone fetched the
+        code from their mail app, every correct code was "ungültig oder abgelaufen", "Code erneut
+        senden" failed without a word, and a login ended at "Bitte bestätige zuerst deine E-Mail-
+        Adresse mit dem Code." with no field for it. Now the address is kept on the device until
+        confirmed (at most 24 hours); a start within an hour opens the code step again; a login with
+        an unconfirmed address sends a new code and opens the code step. The step shows the address
+        (typos get noticed), mentions the spam folder, says "Sie" to companies, and says whether a
+        new code was sent. The code field now has its label for screen readers. The live check's "Live
+        numbers" add details filled in, codes sent and sign-ups finished (7 days). Datenschutz
+        section 10 says so. No migration. `src/lib/pendingSignUp.ts`, 5 unit tests, smoke flow.
+  - [ ] The step before has the same weakness, with a smaller effect: a reload on "Anmeldedaten" /
+        "Zugangsdaten" loses the names typed one step earlier, so the account is made without them.
+        Send people back to the details when they are missing.
 - [x] Password reset with the e-mail code (Passwort vergessen?, Code eingeben, Neues Passwort erstellen).
       (2026-10-31, live check)
 - [x] Company sign-up creates an organization with status "pending" (the "Vielen Dank" screen); only
@@ -1452,6 +1466,8 @@ posted or sent to third parties by the nightly runs.
       Added 2026-12-07: "Von Website übernehmen" on top of the team's "Event eintragen" form, a
       filled field "Link zur Event-Seite" with an outline "Übernehmen" button and a muted line
       below after a tap.
+      Added 2026-12-16: the code step's subtitle names the address and the spam folder (three
+      lines instead of two), and a muted line under "Code erneut senden" after a tap.
       Added 2026-12-09: under it, when the page has a picture, a muted line "Die Seite hat ein
       Bild. Nur übernehmen, …" with an outline "Bild übernehmen" button on the right.
       Added 2026-12-05 (second run): a "Suche" field at the top of the filter sheet, same style

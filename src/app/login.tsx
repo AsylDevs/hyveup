@@ -6,7 +6,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
-import { api, messageOf } from '@/api';
+import { api, ApiError, messageOf } from '@/api';
 import { AppleIcon, GoogleIcon } from '@/components/BrandIcons';
 import { LegalLinks } from '@/components/LegalLinks';
 import { Button, TextField } from '@/components/ui';
@@ -41,7 +41,9 @@ export default function Login() {
       if (returnBack) router.back();
       else router.replace('/karte');
     } catch (e) {
-      setError(messageOf(e));
+      // Signed up but never confirmed: a new code is on its way, so go and enter it.
+      if (e instanceof ApiError && e.code === 'email_not_confirmed') router.push('/register/verify');
+      else setError(messageOf(e));
     } finally {
       setBusy(false);
     }

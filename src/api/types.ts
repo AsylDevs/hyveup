@@ -123,7 +123,7 @@ export type HiddenList = { events: string[]; organizers: string[] };
 export class ApiError extends Error {
   constructor(
     message: string,
-    readonly code: 'invalid_credentials' | 'invalid_code' | 'email_taken' | 'not_signed_in' | 'not_allowed' | 'network' | 'unknown' = 'unknown',
+    readonly code: 'invalid_credentials' | 'email_not_confirmed' | 'invalid_code' | 'email_taken' | 'not_signed_in' | 'not_allowed' | 'network' | 'unknown' = 'unknown',
   ) {
     super(message);
     this.name = 'ApiError';

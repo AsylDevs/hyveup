@@ -648,6 +648,51 @@ async def flow_user_signup(pg, base):
     await expect_path(pg, '/karte')
 
 
+async def flow_signup_resumes(pg, base):
+    """The code step survives a reload and a restart (people fetch the code from their mail app)."""
+    async def to_code(email):
+        await pg.goto(base + '/register/role')
+        await expect_text(pg, 'Profil anlegen', 15000)
+        await click_text(pg, 'User')
+        for placeholder, value in (('Vorname', 'Lea'), ('Nachname', 'Test'), ('Nutzername', 'lea'), ('Geburtstag', '01021999')):
+            await fill(pg, placeholder, value)
+        await click_text(pg, 'Weiter')
+        await fill(pg, 'E-Mail', email)
+        await fill(pg, 'Passwort', 'supersecret')
+        await fill(pg, 'Passwort wiederholen', 'supersecret')
+        await click_text(pg, 'Weiter')
+        await expect_text(pg, f'an {email} gesendet')
+
+    async def enter_code():
+        await pg.get_by_label('Bestätigungscode eingeben').locator('visible=true').first.click()
+        await pg.keyboard.type('123456')
+        await click_text(pg, 'Bestätigen')
+        await expect_text(pg, 'Was ist deine')
+
+    # A fresh start opens the code step again, with the address; back starts over instead of looping.
+    await to_code('lea@hyve.de')
+    await pg.goto(base + '/')
+    await expect_path(pg, '/register/verify', 10000)
+    await expect_text(pg, 'an lea@hyve.de gesendet')
+    await axe_check(pg, 'code step after a restart')
+    await shot(pg, 'signup-code-resumed')
+    await pg.get_by_label('Zurück').locator('visible=true').first.click()
+    await expect_path(pg, '/register/personal')
+    await pg.goto(base + '/')
+    await pg.wait_for_function("() => ['/onboarding', '/login'].includes(location.pathname)", timeout=10000)
+    # Logging in with the unconfirmed address leads to the code step, not to a dead end.
+    await pg.goto(base + '/login')
+    await fill(pg, 'E-Mail', 'lea@hyve.de')
+    await fill(pg, 'Passwort', 'supersecret')
+    await click_text(pg, 'Login')
+    await expect_path(pg, '/register/verify')
+    await expect_text(pg, 'an lea@hyve.de gesendet')
+    # A reload on the code step keeps the address, so the code still works.
+    await pg.reload()
+    await expect_text(pg, 'an lea@hyve.de gesendet', 15000)
+    await enter_code()
+
+
 async def flow_company_signup(pg, base):
     await pg.goto(base + '/register/role')
     await expect_text(pg, 'Profil anlegen', 15000)
@@ -1449,6 +1494,7 @@ FLOWS_ALL = [
     ('voucher code shows after claiming, needs a login, stays claimed', flow_voucher),
     ('report an event and an organizer, hide and block, saved with the account, undo in Profil', flow_report),
     ('user sign-up', flow_user_signup),
+    ('sign-up goes on after a reload, a restart or a login before the code', flow_signup_resumes),
     ('company sign-up', flow_company_signup),
     ('Verwaltung: the team verifies a company, decides a report and takes an event down', flow_admin),
     ('Verwaltung: the team enters an event for an organizer without an account', flow_team_organizer),
