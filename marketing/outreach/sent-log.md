@@ -54,13 +54,13 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-05 | Neuraum | info@neuraum.de | 3 | first | 47506227114 | follow-up sent |
 | 2026-12-05 | Harry Klein | info@harrykleinclub.de | 3 | first | 47506317352 | declined 14.12. ("Nein"), never contact again |
 | 2026-12-05 | Substanz | info@substanz-club.com | 4 | first | 47506422612 | replied: **YES 9.12.** (Elizaveta Akhler, Marketing, elizaveta@substanz-club.com: "Gerne könnt ihr unsere Veranstaltungen zeigen!"), owner thanks; draft in replies.md §S |
-| 2026-12-05 | Glockenbachwerkstatt | info@glockenbachwerkstatt.de | 4 | first | 47506540424 | sent |
+| 2026-12-05 | Glockenbachwerkstatt | info@glockenbachwerkstatt.de | 4 | first | 47506540424 | follow-up sent |
 | 2026-12-06 | Bake This | info@bakethis.de | 4 | first | 47603108368 | replied: 6.12. (Jodi, English: yes in principle; asks free 3 years without hidden costs, removal any time, link to yesticket.de), owner answers; draft in replies.md §Q |
-| 2026-12-06 | Montuno Club | alex@montuno.club | 4 | first | 47603237663 | sent (English, one-pager-en) |
-| 2026-12-06 | Köşk | koesk@kjr-m.de | 4 | first | 47603327062 | sent |
-| 2026-12-06 | StuVe HM | vorstand-stuve@hm.edu | 4 | first | 47603436598 | sent |
-| 2026-12-07 | Fachschaft Jura LMU | fachschaft@jura.uni-muenchen.de | 4 | first | 47741732323 | sent |
-| 2026-12-07 | Fachschaft Medizin LMU | info@fachschaft-medizin.de | 3 | first | 47741938270 | sent |
+| 2026-12-06 | Montuno Club | alex@montuno.club | 4 | first | 47603237663 | follow-up sent (English, one-pager-en) |
+| 2026-12-06 | Köşk | koesk@kjr-m.de | 4 | first | 47603327062 | follow-up sent |
+| 2026-12-06 | StuVe HM | vorstand-stuve@hm.edu | 4 | first | 47603436598 | follow-up sent |
+| 2026-12-07 | Fachschaft Jura LMU | fachschaft@jura.uni-muenchen.de | 4 | first | 47741732323 | follow-up sent |
+| 2026-12-07 | Fachschaft Medizin LMU | info@fachschaft-medizin.de | 3 | first | 47741938270 | follow-up sent |
 | 2026-12-08 | BLITZ Club | kontakt@blitz.club | 6 | first | 47978072050 | sent |
 | 2026-12-08 | Studierendenwerk Kultur | kultur@stwm.de | 6 | first | 47978228343 | sent |
 | 2026-12-08 | Bellevue di Monaco | info@bellevuedimonaco.de | 6 | first | 47978374058 | sent |
@@ -79,6 +79,12 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-14 | The Shamrock | Mickdubcrayxyz@aol.com | 4 | follow-up | 49204782141 | sent |
 | 2026-12-14 | Neuraum | info@neuraum.de | 3 | follow-up | 49204903320 | sent |
 | 2026-12-14 | Harry Klein | info@harrykleinclub.de | 3 | follow-up | 49205045453 | sent |
+| 2026-12-15 | Glockenbachwerkstatt | info@glockenbachwerkstatt.de | 4 | follow-up | 49457482018 | sent | – |
+| 2026-12-15 | Montuno Club | alex@montuno.club | 4 | follow-up | 49457617083 | sent | – |
+| 2026-12-15 | Köşk | koesk@kjr-m.de | 4 | follow-up | 49457790396 | sent | – |
+| 2026-12-15 | StuVe HM | vorstand-stuve@hm.edu | 4 | follow-up | 49457924871 | sent | – |
+| 2026-12-15 | Fachschaft Jura LMU | fachschaft@jura.uni-muenchen.de | 4 | follow-up | 49458058291 | sent | – |
+| 2026-12-15 | Fachschaft Medizin LMU | info@fachschaft-medizin.de | 3 | follow-up | 49458197530 | sent | – |
 
 Note (2026-11-26): the first mails' links show up in Gmail's plain text as google.com/url
 redirects (they were drafted in Gmail's web editor). The runs' own mails write links plainly.

@@ -58,7 +58,7 @@ export function toApiError(error: PostgrestLikeError | Error | unknown): ApiErro
     return new ApiError('E-Mail oder Passwort ist falsch.', 'invalid_credentials');
   }
   if (e.code === 'email_not_confirmed' || /email not confirmed/i.test(message)) {
-    return new ApiError('Bitte bestätige zuerst deine E-Mail-Adresse mit dem Code.', 'invalid_credentials');
+    return new ApiError('Bitte bestätige zuerst deine E-Mail-Adresse mit dem Code.', 'email_not_confirmed');
   }
   if (e.code === 'otp_expired' || /token has expired|invalid.*(otp|token)/i.test(message)) {
     return new ApiError(INVALID_CODE, 'invalid_code');

@@ -80,6 +80,24 @@ The app must keep working on mock data until the owner connects a Supabase proje
 - [x] Sign-up with e-mail and password plus the 6-digit e-mail code (Bestätigungscode); login and logout.
       (2026-10-31: walked on the live project by the live check; the real e-mail delivery itself
       is covered by the owner's test sign-up on /willkommen and the Brevo sender.)
+  - [x] The code step survives leaving the app (2026-12-16). The address waiting for its code was
+        only in memory: if the phone reloaded the page (or closed the app) while someone fetched the
+        code from their mail app, every correct code was "ungültig oder abgelaufen", "Code erneut
+        senden" failed without a word, and a login ended at "Bitte bestätige zuerst deine E-Mail-
+        Adresse mit dem Code." with no field for it. Now the address is kept on the device until
+        confirmed (at most 24 hours); a start within an hour opens the code step again; a login with
+        an unconfirmed address sends a new code and opens the code step. The step shows the address
+        (typos get noticed), mentions the spam folder, says "Sie" to companies, and says whether a
+        new code was sent. The code field now has its label for screen readers. The live check's "Live
+        numbers" add details filled in, codes sent and sign-ups finished (7 days). Datenschutz
+        section 10 says so. No migration. `src/lib/pendingSignUp.ts`, 5 unit tests, smoke flow.
+  - [ ] Fewer people lost at "Persönliche Daten": in the week to 16 Dec, 3 started a sign-up and 1 got
+        past the details. All four fields are required (Vorname, Nachname, Nutzername, Geburtstag).
+        Check what the app really needs; keep the Figma fields but let people leave out what it doesn't
+        need, and say why a birthday is asked. Small numbers: look at the split again first.
+  - [ ] The step before has the same weakness, with a smaller effect: a reload on "Anmeldedaten" /
+        "Zugangsdaten" loses the names typed one step earlier, so the account is made without them.
+        Send people back to the details when they are missing.
 - [x] Password reset with the e-mail code (Passwort vergessen?, Code eingeben, Neues Passwort erstellen).
       (2026-10-31, live check)
 - [x] Company sign-up creates an organization with status "pending" (the "Vielen Dank" screen); only
@@ -1039,8 +1057,15 @@ posted or sent to third parties by the nightly runs.
         Danger Dan (Zenith, Sa), Pink Christmas last day (So), Tollwood last weekend (free); from
         the mvp.de listing and muenchen.de, 21 s, rendered by `roundup.py`, queued with a hold.
         (2026-11-28)
-  - [ ] Wed 16 Dec (growth run): re-check Roundup #7 (sold out, start times; swaps are in the
+  - [x] Wed 16 Dec (growth run): re-check Roundup #7 (sold out, start times; swaps are in the
         queue file's hold), a partner event on card 1 if one exists, re-render, delete the hold.
+        (2026-12-16) Killerpilze and Danger Dan are sold out; swapped for Indie Friday at Substanz
+        (first partner event in a Reel) and Mola (Muffathalle, So). Re-rendered, hold removed.
+  - [x] Roundup #6 (10 Dec) was never posted: every posting run from 9 to 15 Dec started at night,
+        12-20 hours late. The posting times now cover the whole day and a missed Reel is reported
+        as a warning. (2026-12-16) Not a guarantee, see "Needs the owner".
+  - [ ] Fri 18 Dec (growth run): did Roundup #7 go out (annotation "Posted: …" or "Missed: …")? If
+        not, GitHub's schedule is not good enough for the beta: plan another trigger with the owner.
   - [x] Post 18 "Du bleibst über Weihnachten in München? Dann merk dir das" for Sun 20 Dec 19:00
         and Roundup #8 "Weihnachtsessen überstanden? Hier geht's danach weiter" (25–27 Dec) for
         Wed 23 Dec 18:00, picked early from muenchen.de and mvp.de's Christmas listing, 21 s each,
@@ -1182,6 +1207,8 @@ posted or sent to third parties by the nightly runs.
   - [x] Outreach day 10, follow-ups for rounds 3/4 (first half): done 2026-12-14 (growth run).
         One follow-up each from partner@hyveup.de, no attachment, no dates: ArtSpace, STROM, Rote
         Sonne, The Shamrock (EN), Neuraum, Harry Klein (`marketing/outreach/day-10.md`).
+  - [x] Outreach day 11, follow-ups for rounds 3/4 (second half): done 2026-12-15 (growth run).
+        Glockenbachwerkstatt, Montuno (EN), Köşk, StuVe HM, Fachschaft Jura, Fachschaft Medizin.
   - [ ] Last follow-ups before the 21 Dec stop: Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger
         Bahnhof, OlyDisco, Kunstlabor 2 (text pattern in `day-11.md`).
   - [x] Visuals experiment, set up: done 2026-12-15 (growth run). One-pager v2 (short: one question, three
@@ -1203,6 +1230,12 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
+- [ ] **Post Thursday's Reel by hand to be sure** (1 minute, Thu 17 Dec between 18:00 and 23:00):
+      GitHub → Actions → "Instagram posts" → Run workflow → untick "Only show what would be posted".
+      GitHub starts the automatic runs so late that last Thursday's Reel never went out. (2026-12-16)
+- [ ] **Renew the Instagram token before Sun 20 Dec** (10 minutes): it runs out around 22 Dec, and
+      the Reels for 23 and 28 Dec need it. Steps 2, 3 and 6 in `marketing/social/README.md`; step 6
+      (`GH_SECRETS_TOKEN`) makes it renew itself from then on. (2026-12-16)
 - [ ] **Answer the three organizers who said yes and enter their 11 next events** (about 45 minutes,
       before the checkpoint on Sun 20 Dec): `marketing/outreach/three-yeses.md` has the order, the
       answers and every date with its link. (2026-12-15)
@@ -1450,6 +1483,8 @@ posted or sent to third parties by the nightly runs.
       Added 2026-12-07: "Von Website übernehmen" on top of the team's "Event eintragen" form, a
       filled field "Link zur Event-Seite" with an outline "Übernehmen" button and a muted line
       below after a tap.
+      Added 2026-12-16: the code step's subtitle names the address and the spam folder (three
+      lines instead of two), and a muted line under "Code erneut senden" after a tap.
       Added 2026-12-09: under it, when the page has a picture, a muted line "Die Seite hat ein
       Bild. Nur übernehmen, …" with an outline "Bild übernehmen" button on the right.
       Added 2026-12-05 (second run): a "Suche" field at the top of the filter sheet, same style

@@ -157,7 +157,7 @@ Silvester itself (Thu 31 Dec) and New Year's Day get Stories only (a poll "Wo fe
 | Wed 2 Dec | Re-check Roundup #5 (picked and rendered 28 Nov: start times, sold out, partner event), re-render, delete the hold |
 | Fri 4 Dec | ~~Re-check post 13~~ Done 4 Dec: all five unchanged, no snow, hold removed |
 | Wed 9 Dec | Re-check Roundup #6 (picked and rendered 28 Nov: Rote Sonne night, start times, sold out, partner event), re-render, delete the hold |
-| Wed 16 Dec | Re-check Roundup #7 (picked and rendered 28 Nov, queued with a hold) |
+| Wed 16 Dec | ~~Re-check Roundup #7~~ Done 16 Dec: two sold-out cards swapped (Indie Friday at Substanz, Mola), hold removed |
 | Fri 18 Dec | Re-check post 18 (rendered 28 Nov: Eiszauber holiday hours, Tollwood, the 1-euro Sunday on 27 Dec, snow), re-render if needed, delete the hold |
 | Tue 22 Dec | Re-check Roundup #8 (picked and rendered 28 Nov: sold out, start times, partner event; skip if fewer than four hold), re-render, delete the hold |
 | Wed 23 Dec | Re-check post 20 (city's 2026/27 fireworks rules, Tollwood party price), re-render, delete the hold |

@@ -10,12 +10,14 @@ name: Instagram posts
 
 on:
   schedule:
-    # UTC. GitHub starts scheduled runs hours late and drops most of them (Oct 2026: only 2 of 7 a
-    # day, at about 13:00–14:30 and 20:00–20:45 UTC), so there are more lines than slots, at two odd
-    # minutes. A run that lands at night in München posts nothing (quiet hours 23:00–10:00 in
-    # instagram.mjs). Each run that does start costs about 1 Actions minute (private repo).
-    - cron: '17 7,11,15,16,17,18,19 * * *'
-    - cron: '47 9,12,13,14,16,17,18 * * *'
+    # UTC. GitHub starts scheduled runs hours late and drops most of them, and the delay changes: in
+    # Nov 2026 the evening lines started the same evening; by 9-15 Dec a run started 12-20 hours
+    # late, so 1-3 runs a day all landed at night in München, where nothing is posted (quiet hours
+    # 23:00-10:00 in instagram.mjs), and the 10 Dec Reel was missed. So the lines cover the whole
+    # day: the early ones reach the evening when GitHub is slow, the late ones when it is quick.
+    # Each run that does start costs about 1 Actions minute (private repo).
+    - cron: '17 0-11,15-19 * * *'
+    - cron: '47 0-9,12-14,16-18 * * *'
   workflow_dispatch:
     inputs:
       dry_run:

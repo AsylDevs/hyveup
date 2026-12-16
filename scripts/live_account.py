@@ -227,6 +227,9 @@ def numbers(admin, now=None):
         ('app errors (24 hours)', c('client_errors', f'created_at=gte.{day}')),
         ('visits (7 days)', c('app_steps', f'step=eq.app_open&created_at=gte.{week}')),
         ('sign-ups started (7 days)', c('app_steps', f'step=eq.signup_start&created_at=gte.{week}')),
+        ('sign-up details filled in (7 days)', c('app_steps', f'step=eq.signup_details&created_at=gte.{week}')),
+        ('sign-up codes sent (7 days)', c('app_steps', f'step=eq.signup_code_sent&created_at=gte.{week}')),
+        ('sign-ups finished (7 days)', c('app_steps', f'step=eq.signup_done&created_at=gte.{week}')),
     ]
 
 

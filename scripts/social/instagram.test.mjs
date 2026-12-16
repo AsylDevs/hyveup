@@ -16,6 +16,7 @@ import {
   mediaUrl,
   normalizeCaption,
   plan,
+  recentlyMissed,
   testUpload,
   validateEntry,
   validateQueue,
@@ -245,6 +246,13 @@ test('testUpload uploads every Reel not posted yet, held ones too, and posts not
   // Named ids test exactly those, posted or not; unknown ids are refused.
   assert.deepEqual((await testUpload(['2026-11-01-posted'], { api, items, mediaDir: media, isLiveImpl: async () => true })).map((r) => r.outcome), ['ok']);
   await assert.rejects(testUpload(['2026-12-24-x'], { api, items, mediaDir: media }), /Not in the queue/);
+});
+
+test('a Reel that missed its slot is reported for a week, then no longer', () => {
+  const item = (id, publishAt) => ({ id, entry: { caption: id, video: 'a.mp4', publishAt } });
+  const late = [item('2026-12-10-missed', '2026-12-10T17:00:00Z'), item('2026-11-05-old', '2026-11-05T17:00:00Z')];
+  const now = new Date('2026-12-16T12:00:00Z');
+  assert.deepEqual(recentlyMissed(late, { now }).map((i) => i.id), ['2026-12-10-missed']);
 });
 
 test('annotations are escaped for GitHub', () => {

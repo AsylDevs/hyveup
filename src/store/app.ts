@@ -3,10 +3,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { api, type NewPhoto, type DealClaim, type EventStats, type NewEventInput, type Organizer, type Profile, type ReportInput, type SignUpInput } from '@/api';
+import { api, ApiError, type NewPhoto, type DealClaim, type EventStats, type NewEventInput, type Organizer, type Profile, type ReportInput, type SignUpInput } from '@/api';
 import { rebaseSamples } from '@/lib/upcoming';
 import { events as sampleEvents, withoutDealCode, type HyveEvent } from '@/data/events';
 import { defaultFilters, type Filters } from '@/lib/filters';
+import { restorePending, type PendingSignUp } from '@/lib/pendingSignUp';
 import { withoutHidden } from '@/lib/reports';
 import { isSample } from '@/lib/sample';
 import { track } from '@/lib/track';
@@ -17,6 +18,9 @@ export type { Filters } from '@/lib/filters';
 
 /** Values collected while stepping through registration. Kept in memory only, never saved. */
 export type Draft = Partial<Omit<SignUpInput, 'password'>>;
+
+const NO_PENDING_SIGN_UP =
+  'Bitte melde dich mit deiner E-Mail und deinem Passwort an, dann schicken wir dir einen neuen Code.';
 
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -35,6 +39,8 @@ type AppState = {
   guest: boolean;
   profile: Profile | null;
   draft: Draft;
+  /** A sign-up waiting for its e-mail code; survives a reload or restart (see `lib/pendingSignUp.ts`). */
+  pendingSignUp: PendingSignUp | null;
   filters: Filters;
   liked: Record<string, boolean>;
   /**
@@ -80,6 +86,8 @@ type AppState = {
   /** Creates the account from the draft and sends the confirmation code. */
   signUp: (email: string, password: string) => Promise<void>;
   resendSignUpCode: () => Promise<void>;
+  /** Leaves the code screen for good (back after a restart), so the next start doesn't open it again. */
+  forgetPendingSignUp: () => void;
   verifySignUp: (code: string) => Promise<void>;
   finishRegistration: () => void;
   updateProfile: (patch: Partial<Omit<Profile, 'id' | 'type' | 'photo'>>) => Promise<void>;
@@ -103,7 +111,7 @@ type AppState = {
 };
 
 /** The parts of the state that survive an app restart (AsyncStorage; localStorage on the web). */
-type Persisted = Pick<AppState, 'hasOnboarded' | 'guest' | 'profile' | 'filters' | 'liked' | 'claims' | 'hidden' | 'blocked' | 'hiddenOwner'>;
+type Persisted = Pick<AppState, 'hasOnboarded' | 'guest' | 'profile' | 'filters' | 'liked' | 'claims' | 'hidden' | 'blocked' | 'hiddenOwner' | 'pendingSignUp'>;
 
 export const useApp = create<AppState>()(
   persist(
@@ -189,6 +197,7 @@ export const useApp = create<AppState>()(
         guest: false,
         profile: null,
         draft: {},
+        pendingSignUp: null,
         filters: defaultFilters,
         liked: {},
         likesCounted: {},
@@ -248,9 +257,18 @@ export const useApp = create<AppState>()(
         updateDraft: (patch) => set({ draft: { ...get().draft, ...patch } }),
 
         login: async (email, password) => {
-          const profile = await api.auth.signIn(email, password);
+          const profile = await api.auth.signIn(email, password).catch(async (error) => {
+            // The sign-up was never finished: send a new code; the login screen opens the code step.
+            if (error instanceof ApiError && error.code === 'email_not_confirmed') {
+              const before = get().pendingSignUp;
+              set({ pendingSignUp: { email, type: before?.email === email ? before.type : undefined, at: Date.now() } });
+              // Refused when a code went out moments ago: that one still works.
+              await api.auth.resendSignUpCode(email).catch(() => {});
+            }
+            throw error;
+          });
           const saves = guestSaves();
-          set({ profile, hasOnboarded: true, guest: false });
+          set({ profile, pendingSignUp: null, hasOnboarded: true, guest: false });
           await loadPersonal().catch(() => {});
           await keepGuestSaves(saves);
         },
@@ -258,7 +276,7 @@ export const useApp = create<AppState>()(
         loginWithProvider: async (provider) => {
           const profile = await api.auth.signInWithProvider(provider);
           const saves = guestSaves();
-          set({ profile, hasOnboarded: true, guest: false });
+          set({ profile, pendingSignUp: null, hasOnboarded: true, guest: false });
           await loadPersonal().catch(() => {});
           await keepGuestSaves(saves);
         },
@@ -267,18 +285,25 @@ export const useApp = create<AppState>()(
           const draft = { ...get().draft, email: email.trim() };
           await api.auth.signUp({ ...draft, email: draft.email, password, type: draft.type ?? 'user' });
           track('signup_code_sent');
-          set({ draft });
+          set({ draft, pendingSignUp: { email: draft.email, type: draft.type ?? 'user', at: Date.now() } });
         },
 
         resendSignUpCode: async () => {
-          await api.auth.resendSignUpCode(get().draft.email ?? '');
+          const pending = get().pendingSignUp;
+          if (!pending) throw new ApiError(NO_PENDING_SIGN_UP, 'not_allowed');
+          await api.auth.resendSignUpCode(pending.email);
+          set({ pendingSignUp: { ...pending, at: Date.now() } });
         },
 
+        forgetPendingSignUp: () => set({ pendingSignUp: null }),
+
         verifySignUp: async (code) => {
-          const profile = await api.auth.verifySignUp(get().draft.email ?? '', code);
+          const pending = get().pendingSignUp;
+          if (!pending) throw new ApiError(NO_PENDING_SIGN_UP, 'not_allowed');
+          const profile = await api.auth.verifySignUp(pending.email, code);
           track('signup_done');
           const saves = guestSaves();
-          set({ profile, hasOnboarded: true, guest: false, liked: {}, likesCounted: {}, claims: {} });
+          set({ profile, pendingSignUp: null, hasOnboarded: true, guest: false, liked: {}, likesCounted: {}, claims: {} });
           // A new account: take along what was saved and hidden on this device.
           await Promise.all([loadHidden().catch(() => {}), keepGuestSaves(saves)]);
         },
@@ -300,12 +325,12 @@ export const useApp = create<AppState>()(
         // and filters stay.
         logout: async () => {
           await api.auth.signOut().catch(() => {});
-          set({ profile: null, guest: false, draft: {}, liked: {}, likesCounted: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
+          set({ profile: null, pendingSignUp: null, guest: false, draft: {}, liked: {}, likesCounted: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
         },
 
         deleteAccount: async () => {
           await api.auth.deleteAccount();
-          set({ profile: null, guest: false, draft: {}, liked: {}, likesCounted: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
+          set({ profile: null, pendingSignUp: null, guest: false, draft: {}, liked: {}, likesCounted: {}, claims: {}, hidden: {}, blocked: {}, hiddenOwner: null });
           // The account's own events are gone too.
           void get().loadEvents();
         },
@@ -364,9 +389,9 @@ export const useApp = create<AppState>()(
     },
     {
       name: 'hyveup-app',
-      version: 3,
+      version: 4,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ hasOnboarded, guest, profile, filters, liked, claims, hidden, blocked, hiddenOwner }): Persisted => ({
+      partialize: ({ hasOnboarded, guest, profile, filters, liked, claims, hidden, blocked, hiddenOwner, pendingSignUp }): Persisted => ({
         hasOnboarded,
         guest,
         profile,
@@ -377,17 +402,18 @@ export const useApp = create<AppState>()(
         hidden,
         blocked,
         hiddenOwner,
+        pendingSignUp,
       }),
       // v1 kept created events in the app state; they now live in the backend. v3 added hidden and
       // blocked (empty when missing, see merge); hiddenOwner is null when missing, so lists hidden
-      // before they were saved with the account are added to it.
+      // before they were saved with the account are added to it. v4 added pendingSignUp (null when missing).
       migrate: (saved) => {
         const { created: _created, ...rest } = (saved ?? {}) as Partial<Persisted> & { created?: unknown };
         return rest as Persisted;
       },
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<Persisted>;
-        return { ...current, ...saved, guest: saved.guest ?? false, filters: { ...defaultFilters, ...saved.filters }, claims: saved.claims ?? {}, hidden: saved.hidden ?? {}, blocked: saved.blocked ?? {}, hiddenOwner: saved.hiddenOwner ?? null };
+        return { ...current, ...saved, guest: saved.guest ?? false, filters: { ...defaultFilters, ...saved.filters }, claims: saved.claims ?? {}, hidden: saved.hidden ?? {}, blocked: saved.blocked ?? {}, hiddenOwner: saved.hiddenOwner ?? null, pendingSignUp: restorePending(saved.pendingSignUp) };
       },
     },
   ),

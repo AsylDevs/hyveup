@@ -3,6 +3,60 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-16 (growth run, 04:17, Wednesday)
+
+- Chose: the re-check of Roundup #7 (posts Thu 17 Dec 18:00) and the last six follow-ups. Looking up
+  whether last week's Reel had gone out turned up the bigger problem, so that came on top.
+- Found: **Roundup #6 (Thu 10 Dec) was never posted.** Its 48-hour window had four posting runs, all
+  between 01:00 and 04:00 München time, when nothing is posted. GitHub now starts scheduled runs
+  12-20 hours late (the live check set for 05:23 UTC starts between 19:00 and 02:30). Nobody was
+  told, because a skipped Reel left no warning; last week's growth runs didn't notice either.
+  Roundup #5 was also a day late (Fri 4 Dec 19:23). Posts of 26 Nov, 28 Nov and 6 Dec went out.
+- What changed: the posting times cover the whole day, so late starts can also land in the evening;
+  a Reel that missed its window shows as a "Missed" warning for a week. This raises the odds, it
+  isn't proven yet. The sure way is the owner's button (1 minute, `marketing/social/README.md`).
+- Roundup #7: Killerpilze and Danger Dan are sold out (in-muenchen.de). New cards: Indie Friday at
+  Substanz (our partner, said yes on 9 Dec) and Mola (Muffathalle, So 20 Uhr, ab 43 €). Blackout
+  Problems, Pink Christmas and Tollwood confirmed. Re-rendered, looked at, hold removed.
+- Couldn't check: the Indie Friday price (their page names none, so the card shows the time).
+- Decided myself (overrule if you like): quiet hours stay 23:00-10:00; Roundup #6 is not posted late.
+- Replies: none new (Gmail checked for all logged organizer addresses since 11 Dec).
+- Outreach: six follow-ups, texts in `marketing/outreach/day-12.md`, results in `sent-log.md`.
+- Visuals experiment: no change, follow-ups carry no attachment. It starts Thu 17 Dec with v2.
+- Checks: typecheck, lint, 420 unit tests, 100 database tests, 19 social tests (1 new); web export
+  and smoke test ran in CI only (no app code changed). No migration.
+- Next: Thu 17 Dec three first contacts (`round-7.md`: HochX v2, Boulderwelt v1, Einstein Kultur v2);
+  Fri 18 Dec check whether Roundup #7 went out, re-check post 18.
+- Owner: run "Instagram posts" by hand Thu evening; renew the Instagram token before Sun 20 Dec; the
+  three yeses (`three-yeses.md`) are still open.
+
+## 2026-12-16 (nightly product run, 01:57, Wednesday)
+
+- Chose: the sign-up. The live check (15 Dec) passes 36/36, but shows 4 sign-ups started and 0 new
+  people in 7 days. Reading the code step turned up a real dead end: the address waiting for its
+  code was only in memory. If the phone reloads the page (or closes the app) while someone looks up
+  the code in their mail app, every correct code was refused as "ungültig oder abgelaufen", "Code
+  erneut senden" failed silently, and logging in only said to confirm the address first. Public
+  release is 7 Jan, so this had to go before. Supply still waits on the owner's three answers.
+- Correction after the push: the live check on this commit already prints the split. Last 7 days:
+  41 visits, 3 sign-ups started, 1 filled in the details, 1 got a code, 1 finished. So this week's two
+  drop-offs happened before or at the details form, **not** at the code step: the bug was real and
+  would have cost people from January on, but it doesn't explain these numbers. Tiny numbers, so
+  no trend yet. (1 finished but 0 new people: cause unknown, e.g. the account was deleted again.)
+- What changed: the address is kept on the device until confirmed (at most 24 hours). Reopening the
+  app within an hour goes back to the code step; a login with an unconfirmed address sends a new
+  code and opens that step. The step shows the address, mentions the spam folder, says "Sie" to
+  companies and tells whether a new code was sent. The code field got its screen-reader label.
+- Decided myself (overrule if you like): the wording, the 1-hour and 24-hour limits; Datenschutz
+  section 10 has a sentence about the kept address (Stand 16. Dezember 2026).
+- Checks: typecheck, lint, 420 unit tests (5 new), 100 database tests, 18 social tests, web export,
+  smoke 25/25 (new flow: restart, back, login and reload before the code; screenshot looked right).
+  No migration.
+- Couldn't check: the real code e-mail on a real phone (mail app and back).
+- Next: the form before the code (roadmap, section 4): four required fields incl. birthday before
+  anyone sees a benefit, and names lost on a reload one step later. Watch the split daily.
+- Owner: nothing new. Live with the next merge of "Nightly work"; iOS/Android with the next build.
+
 ## 2026-12-15 (growth run, 04:17, Tuesday)
 
 - Chose: start the visuals experiment the owner allowed on 9 Dec, plus the six due follow-ups. Every
@@ -16,9 +70,10 @@ the owner needs to do.
 - Fixed on the way: v1's screenshots still showed "Freigetränk" and dates from 2025, which the current
   offer (no deals) rules out. New screenshots from today's app, January 2027, no deals.
 - Replies (14 Dec): **Harry Klein "Nein"** (never again), **Kamishovka "aktuell nicht relevant"**, we may ask
-  later (short thank-you in `replies.md` §T). Nothing else new. Standing: 3 yes, 3 no or not now.
-- Outreach: the six follow-ups of `marketing/outreach/day-11.md` go out after the merge; results in
-  `sent-log.md`. Three first contacts for Thu/Fri are ready in `round-7.md`.
+  later (short thank-you in `replies.md` §T). Nothing else new. Merged to `main` (PR #54) before the outreach.
+- Outreach: six follow-ups from partner@hyveup.de (no attachment, permission question first):
+  Glockenbachwerkstatt, Montuno (English), Köşk, StuVe HM, Fachschaft Jura, Fachschaft Medizin. All
+  six annotations "Sent (send) … from partner@hyveup.de". Texts in `marketing/outreach/day-11.md`. Three first contacts for Thu/Fri are ready in `round-7.md`.
 - Decided myself (overrule if you like): v2's idea and wording; v2 goes first.
 - Checks: typecheck, lint, 415 unit tests (1 new), 100 database tests, 18 social tests, web export,
   smoke 24/24; both PDFs looked at. No migration.

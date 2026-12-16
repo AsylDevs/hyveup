@@ -178,6 +178,11 @@ export function plan(items, { now = new Date(), posted = new Set(), maxLateHours
   return result;
 }
 
+/** Reels whose slot passed unposted within the last `days`, so a missed one is reported and not just skipped. */
+export function recentlyMissed(late, { now = new Date(), days = 7 } = {}) {
+  return late.filter(({ entry }) => now.getTime() - Date.parse(entry.publishAt) <= days * 86_400_000);
+}
+
 // ---------------------------------------------------------------------------------------------
 // Instagram API
 
@@ -342,6 +347,10 @@ async function publish({ dryRun }) {
     ['Upcoming', upcoming],
   ]) {
     if (list.length) lines.push(`**${label}:** ${list.map(describe).join(', ')}`, '');
+  }
+
+  for (const { id, entry } of recentlyMissed(late)) {
+    annotate('warning', `Missed: ${id}`, `Was due ${entry.publishAt}; no daytime run started within ${MAX_LATE_HOURS} hours, so it was never posted.`);
   }
 
   // One Reel per run, so a mistake can't flood the account.

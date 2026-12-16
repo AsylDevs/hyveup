@@ -42,6 +42,8 @@ const STORAGE_KEY = 'hyveup-mock-backend';
 
 type MockData = {
   session: Profile | null;
+  /** Sign-ups waiting for their code, by e-mail (without the password). */
+  pending: Record<string, Omit<SignUpInput, 'password'>>;
   /** Accounts created through sign-up, by e-mail. */
   accounts: Record<string, Profile>;
   /** Events created in the app, newest first. */
@@ -97,7 +99,7 @@ const WEEK_MS = 7 * 24 * 3600 * 1000;
 /** A time stamp from the last 7 days (an unknown one, e.g. a like saved before stamps existed, is not). */
 const withinWeek = (iso: string | undefined) => !!iso && Date.now() - Date.parse(iso) < WEEK_MS;
 
-const empty = (): MockData => ({ session: null, accounts: {}, events: [], organizers: [], likes: {}, likedAt: {}, claims: {}, reports: [], hidden: {}, logos: {}, views: {}, verification: {}, teamOrganizers: [], removedSamples: [] });
+const empty = (): MockData => ({ session: null, pending: {}, accounts: {}, events: [], organizers: [], likes: {}, likedAt: {}, claims: {}, reports: [], hidden: {}, logos: {}, views: {}, verification: {}, teamOrganizers: [], removedSamples: [] });
 
 /** The demo accounts' pictures that ship with the app. */
 const DEMO_PHOTOS: Record<string, string> = { 'demo-emma': 'bundled:avatar-emma', 'demo-n-club': 'bundled:club-n' };
@@ -200,8 +202,6 @@ export const mockSteps: { step: FunnelStep; visit: string; platform: ClientError
 
 export function createMockBackend(): Backend {
   let cache: MockData | null = null;
-  /** Sign-ups waiting for their code, by e-mail (kept in memory like a real pending sign-up). */
-  const pending = new Map<string, SignUpInput>();
   let resetEmail: string | null = null;
 
   async function load(): Promise<MockData> {
@@ -319,6 +319,7 @@ export function createMockBackend(): Backend {
           throw new ApiError('E-Mail oder Passwort ist falsch.', 'invalid_credentials');
         }
         const data = await load();
+        if (data.pending[address]) throw new ApiError('Bitte bestätige zuerst deine E-Mail-Adresse mit dem Code.', 'email_not_confirmed');
         const org = seedOrganizers.find((o) => o.email?.toLowerCase() === address);
         const profile = asAdmin(data.accounts[address] ?? (org ? organizerAccount(org) : MOCK_ADMIN_EMAILS.includes(address) ? demoTeam(address) : demoUser(email.trim())));
         await save({ ...data, session: profile });
@@ -338,7 +339,8 @@ export function createMockBackend(): Backend {
         if (data.accounts[address] || seedOrganizers.some((o) => o.email?.toLowerCase() === address)) {
           throw new ApiError('Diese E-Mail-Adresse ist schon registriert.', 'email_taken');
         }
-        pending.set(address, { ...input, email: address });
+        const { password: _password, ...details } = input;
+        await save({ ...data, pending: { ...data.pending, [address]: { ...details, email: address } } });
       },
 
       async resendSignUpCode() {
@@ -347,9 +349,9 @@ export function createMockBackend(): Backend {
 
       async verifySignUp(email, code) {
         const address = normalizeEmail(email);
-        const input = pending.get(address);
-        if (!CODE.test(code) || !input) throw new ApiError('Der Code ist ungültig oder abgelaufen.', 'invalid_code');
         const data = await load();
+        const { [address]: input, ...pending } = data.pending;
+        if (!CODE.test(code) || !input) throw new ApiError('Der Code ist ungültig oder abgelaufen.', 'invalid_code');
         const company = input.type === 'company';
         const organizer: Organizer | null = company
           ? {
@@ -372,9 +374,9 @@ export function createMockBackend(): Backend {
           type: input.type,
           ...(organizer ? { orgName: organizer.name, phone: input.phone, address: input.address, organizerId: organizer.id } : null),
         });
-        pending.delete(address);
         await save({
           ...data,
+          pending,
           session: profile,
           accounts: { ...data.accounts, [address]: profile },
           organizers: organizer ? [...data.organizers, organizer] : data.organizers,

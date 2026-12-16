@@ -243,6 +243,46 @@ describe('registration', () => {
     expect(app().profile?.city).toBe('Berlin');
   });
 
+  // People leave for their mail app at the code step, and phones reload the page meanwhile.
+  it('still takes the code after a restart in the middle of the sign-up', async () => {
+    app().updateDraft({ type: 'company', orgName: 'Kulturkeller', phone: '089 1', address: 'Weg 1, 81539 München' });
+    await app().signUp(' hallo@kulturkeller.de ', 'supersecret');
+    const onDevice = JSON.stringify(await saved());
+    expect(onDevice).toContain('hallo@kulturkeller.de');
+    expect(JSON.stringify(await storage.getItem('hyveup-mock-backend')) + onDevice).not.toContain('supersecret');
+
+    jest.resetModules();
+    const kept = await Promise.all(['hyveup-app', 'hyveup-mock-backend'].map(async (k) => [k, await storage.getItem(k)] as const));
+    loadModules();
+    for (const [key, value] of kept) await storage.setItem(key, value ?? '');
+    await store.useApp.persist.rehydrate();
+    expect(app().draft).toEqual({});
+    expect(app().pendingSignUp).toMatchObject({ email: 'hallo@kulturkeller.de', type: 'company' });
+    await app().resendSignUpCode();
+    await app().verifySignUp('123456');
+    expect(app().profile).toMatchObject({ type: 'company', orgName: 'Kulturkeller' });
+    expect(app().pendingSignUp).toBeNull();
+  });
+
+  it('a login with an unconfirmed address sends a new code and takes it', async () => {
+    app().updateDraft({ type: 'user', firstName: 'Mia' });
+    await app().signUp('mia@example.com', 'supersecret');
+    app().forgetPendingSignUp();
+    await expect(app().verifySignUp('123456')).rejects.toThrow('Bitte melde dich mit deiner E-Mail');
+    const { api } = require('@/api');
+    const resend = jest.spyOn(api.auth, 'resendSignUpCode').mockRejectedValueOnce(new Error('too soon'));
+    await expect(app().login('mia@example.com', 'supersecret')).rejects.toMatchObject({ code: 'email_not_confirmed' });
+    expect(resend).toHaveBeenCalledWith('mia@example.com');
+    await app().verifySignUp('123456');
+    expect(app().profile?.firstName).toBe('Mia');
+  });
+
+  it('logging in with another account forgets the open sign-up', async () => {
+    await app().signUp('mia@example.com', 'supersecret');
+    await app().login('emma@example.com', 'supersecret');
+    expect(app().pendingSignUp).toBeNull();
+  });
+
   it('creates a company with its own organizer', async () => {
     app().updateDraft({ type: 'company', orgName: 'Kulturkeller', phone: '089 1', address: 'Weg 1, 81539 München' });
     await app().signUp('hallo@kulturkeller.de', 'supersecret');
@@ -298,7 +338,7 @@ describe('saved state', () => {
     await app().login('mia@example.com', 'secret1');
     app().updateDraft({ firstName: 'Entwurf' });
     const { state, version } = await saved();
-    expect(version).toBe(3);
+    expect(version).toBe(4);
     expect(state.profile.email).toBe('mia@example.com');
     expect(state.draft).toBeUndefined();
     expect(state.events).toBeUndefined();
