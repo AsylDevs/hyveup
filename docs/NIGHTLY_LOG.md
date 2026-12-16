@@ -11,9 +11,11 @@ the owner needs to do.
   the code in their mail app, every correct code was refused as "ungültig oder abgelaufen", "Code
   erneut senden" failed silently, and logging in only said to confirm the address first. Public
   release is 7 Jan, so this had to go before. Supply still waits on the owner's three answers.
-- Not proven: that this is what stopped those 4. The split (details, code sent, finished) is only
-  visible in Verwaltung → Zahlen; the Supabase connector here sees another project, not hyve-up. From
-  the next merge the live check prints the split too.
+- Correction after the push: the live check on this commit already prints the split. Last 7 days:
+  41 visits, 3 sign-ups started, 1 filled in the details, 1 got a code, 1 finished. So this week's two
+  drop-offs happened before or at the details form, **not** at the code step: the bug was real and
+  would have cost people from January on, but it doesn't explain these numbers. Tiny numbers, so
+  no trend yet. (1 finished but 0 new people: cause unknown, e.g. the account was deleted again.)
 - What changed: the address is kept on the device until confirmed (at most 24 hours). Reopening the
   app within an hour goes back to the code step; a login with an unconfirmed address sends a new
   code and opens that step. The step shows the address, mentions the spam folder, says "Sie" to
@@ -24,8 +26,8 @@ the owner needs to do.
   smoke 25/25 (new flow: restart, back, login and reload before the code; screenshot looked right).
   No migration.
 - Couldn't check: the real code e-mail on a real phone (mail app and back).
-- Next: after the merge read the split in "Live numbers"; if codes are sent but not entered, look at
-  the code e-mail itself. Small follow-up in the roadmap: names lost on a reload one step earlier.
+- Next: the form before the code (roadmap, section 4): four required fields incl. birthday before
+  anyone sees a benefit, and names lost on a reload one step later. Watch the split daily.
 - Owner: nothing new. Live with the next merge of "Nightly work"; iOS/Android with the next build.
 
 ## 2026-12-15 (growth run, 04:17, Tuesday)

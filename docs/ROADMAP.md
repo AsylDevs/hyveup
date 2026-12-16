@@ -91,6 +91,10 @@ The app must keep working on mock data until the owner connects a Supabase proje
         new code was sent. The code field now has its label for screen readers. The live check's "Live
         numbers" add details filled in, codes sent and sign-ups finished (7 days). Datenschutz
         section 10 says so. No migration. `src/lib/pendingSignUp.ts`, 5 unit tests, smoke flow.
+  - [ ] Fewer people lost at "Persönliche Daten": in the week to 16 Dec, 3 started a sign-up and 1 got
+        past the details. All four fields are required (Vorname, Nachname, Nutzername, Geburtstag).
+        Check what the app really needs; keep the Figma fields but let people leave out what it doesn't
+        need, and say why a birthday is asked. Small numbers: look at the split again first.
   - [ ] The step before has the same weakness, with a smaller effect: a reload on "Anmeldedaten" /
         "Zugangsdaten" loses the names typed one step earlier, so the account is made without them.
         Send people back to the details when they are missing.
