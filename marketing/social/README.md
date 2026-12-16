@@ -63,6 +63,12 @@ One file per post: `marketing/social/queue/<YYYY-MM-DD>-<name>.json`.
   saw 3–5 runs a day, the evening ones at about 17:00–23:00 UTC. **Expect a Thursday
   18:00 Reel between about 18:00 and 21:45 in München** (Promo A: 21:16). If the evening run is
   dropped, it goes out the next afternoon (about 14:00–15:30).
+- **December 2026: the delay grew to 12-20 hours.** From 9 to 15 Dec every run started between
+  22:30 and 08:05 München time, so Roundup #6 (Thu 10 Dec) was never posted and nobody was told.
+  Since 16 Dec the `cron` lines cover the whole day, and a missed Reel shows up as a "Missed: <id>"
+  warning in the run's annotations for a week. That raises the odds, it doesn't guarantee a slot.
+  **Sure way (owner, 1 minute):** *Actions* → *Instagram posts* → *Run workflow* with "Only show what
+  would be posted" **unticked**, after `publishAt` and before 23:00. It posts the one Reel that is due.
 - **Quiet hours:** a run between 23:00 and 10:00 München time posts nothing; the Reel waits for
   the next daytime run (`QUIET_HOURS` in `scripts/social/instagram.mjs`). So keep `publishAt`
   between 10:00 and about 19:00; a later slot will mostly land the next afternoon.
