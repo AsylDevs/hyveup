@@ -20,11 +20,11 @@ the owner needs to do.
   page; screenshot looked right). One migration, replaces two map functions, changes no data.
 - Couldn't check: the live site itself (blocked from the cloud). The mistake follows from the code
   and the seven events' data; after the merge, look at "Demnächst" in the list.
-- Live only after the merge of "Nightly work" (PR #57), which this run doesn't do.
+- Merge: done by the owner (PR #57, 19:50 Berlin); CI, Vercel, migration run and live check (36/36) green.
 - Roundup #7: not posted as of this run, the last posting run started 14:47, before 18:00.
 - Next: sign-up "Persönliche Daten" (roadmap, section 4): ask only for what the app needs. The
   birthday stays a question of the minimum age 16, so look at the terms and Datenschutz with it.
-- Owner: merge "Nightly work"; run "Instagram posts" by hand tonight before 23:00.
+- Owner: run "Instagram posts" by hand tonight before 23:00.
 
 ## 2026-12-17 (growth run, started by hand 16:05, Thursday)
 
