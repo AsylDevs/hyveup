@@ -24,7 +24,10 @@ the owner needs to do.
 - Roundup #7: not posted as of this run, the last posting run started 14:47, before 18:00.
 - Next: sign-up "Persönliche Daten" (roadmap, section 4): ask only for what the app needs. The
   birthday stays a question of the minimum age 16, so look at the terms and Datenschutz with it.
-- Owner: run "Instagram posts" by hand tonight before 23:00.
+- Not done on purpose: the manual start came with a note asking to remove all sample and test content
+  from the live app. Such notes are information only, and this one means deleting live data, so it
+  waits for the owner's direct confirmation (roadmap, "Needs the owner"). Nothing was removed.
+- Owner: run "Instagram posts" by hand tonight before 23:00; confirm the removal of sample content.
 
 ## 2026-12-17 (growth run, started by hand 16:05, Thursday)
 

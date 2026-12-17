@@ -1244,6 +1244,11 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
+- [ ] **Confirm the removal of sample and test content from the live app** (1 minute): a note attached
+      to the manual start on 17 Dec asked for it, but runs treat such notes as information only and
+      never delete live data on them. Reply in that run's session, or put it into the task's saved
+      instructions. Then: inventory first, a list of exactly what goes, real partner events and real
+      accounts untouched. Nothing has been removed so far. (2026-12-17)
 - [ ] **Post Thursday's Reel by hand to be sure** (1 minute, Thu 17 Dec between 18:00 and 23:00):
       GitHub → Actions → "Instagram posts" → Run workflow → untick "Only show what would be posted".
       GitHub starts the automatic runs so late that last Thursday's Reel never went out. (2026-12-16)
