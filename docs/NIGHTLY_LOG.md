@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-17 (nightly product run, started 19:36 instead of 01:57, Thursday)
+
+- Chose: a visible mistake on the first real partner events. 16 went live this afternoon, 7 of them
+  without a stated price (mostly Substanz), and their card in the list read "Infinity €". The price
+  filter also counted them as free. That is the first thing partners and guests see, so it went
+  before the sign-up form (which had 0 sign-ups started in today's live numbers).
+- What changed: no price stated means no price on the card; once the price slider is moved, these
+  events are left out (app and database). The team's "Event eintragen" and editing such an event
+  can leave the price open ("Kein Preis bekannt? Lass das Feld leer. Gratis? Trag 0 ein."); until
+  now saving turned it into "Gratis".
+- Decided myself (overrule if you like): leave them out of a price filter instead of showing them
+  with a note; people's and companies' own forms still treat an empty price as free.
+- Checks: typecheck, lint, 425 unit tests (1 new), 103 database tests (1 new), 19 social tests, web
+  export, smoke 25/25 (new step: an imported event without a price, its card in the list and its
+  page; screenshot looked right). One migration, replaces two map functions, changes no data.
+- Couldn't check: the live site itself (blocked from the cloud). The mistake follows from the code
+  and the seven events' data; after the merge, look at "Demnächst" in the list.
+- Live only after the merge of "Nightly work" (PR #57), which this run doesn't do.
+- Roundup #7: not posted as of this run, the last posting run started 14:47, before 18:00.
+- Next: sign-up "Persönliche Daten" (roadmap, section 4): ask only for what the app needs. The
+  birthday stays a question of the minimum age 16, so look at the terms and Datenschutz with it.
+- Owner: merge "Nightly work"; run "Instagram posts" by hand tonight before 23:00.
+
 ## 2026-12-17 (growth run, started by hand 16:05, Thursday)
 
 - Chose: the first real partner events in the app. Four organizers said yes and none of their events

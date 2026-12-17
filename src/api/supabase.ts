@@ -538,6 +538,8 @@ export function createSupabaseBackend(url: string, anonKey: string, client?: Sup
         else request = request.gte('starts_on', addDays(isoDay(new Date()), -1));
         if (categories) request = request.in('category', categories);
         if (filters?.date) request = request.eq('starts_on', filters.date);
+        // No stated price is not "free" (min_price is 0 for both): such events leave a price filter.
+        if (priceMin > 0 || priceMax != null) request = request.neq('prices', '[]');
         if (priceMin > 0) request = request.gte('min_price', priceMin);
         if (priceMax != null) request = request.lte('min_price', priceMax);
         const rows = unwrap(await request.order('starts_on').order('start_time').limit(500)) as EventCardRow[] | null;

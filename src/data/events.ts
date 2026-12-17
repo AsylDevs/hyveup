@@ -391,7 +391,9 @@ export function badgeDate(iso: string) {
   return { day: String(Number(d)), month: months[Number(m) - 1] };
 }
 
-export function priceFrom(event: HyveEvent) {
+/** "5 €" or "Gratis"; null when the organizer states no price (then nothing is shown). */
+export function priceFrom(event: Pick<HyveEvent, 'prices'>) {
+  if (!event.prices.length) return null;
   const min = Math.min(...event.prices.map((p) => p.amount));
   return min === 0 ? 'Gratis' : `${min} €`;
 }

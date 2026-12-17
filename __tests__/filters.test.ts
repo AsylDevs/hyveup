@@ -25,7 +25,7 @@ describe('applyFilters', () => {
   it('filters by the cheapest price', () => {
     const result = withFilters({ price: [0, 9] });
     expect(result.length).toBeGreaterThan(0);
-    expect(result.every((e) => lowestPrice(e) <= 9)).toBe(true);
+    expect(result.every((e) => lowestPrice(e)! <= 9)).toBe(true);
     expect(result.some((e) => e.id === 'the-concert')).toBe(false);
   });
 
@@ -35,6 +35,15 @@ describe('applyFilters', () => {
     expect(applyFilters([expensive], { ...defaultFilters, price: [0, PRICE_MAX - 1] })).toHaveLength(0);
   });
 
+  it('shows events without a stated price until the price slider is moved', () => {
+    const open = { ...events[0], id: 'open', prices: [] };
+    const ids = (price: [number, number]) => applyFilters([open], { ...defaultFilters, price });
+    expect(ids([0, PRICE_MAX])).toHaveLength(1);
+    expect(ids([0, 5])).toHaveLength(0);
+    expect(ids([0, PRICE_MAX - 1])).toHaveLength(0);
+    expect(ids([1, PRICE_MAX])).toHaveLength(0);
+  });
+
   it('combines filters', () => {
     const result = withFilters({ categories: ['party'], date: '2025-01-25', price: [0, 6] });
     expect(result.map((e) => e.id)).toEqual(['the-party']);
@@ -42,8 +51,9 @@ describe('applyFilters', () => {
 });
 
 describe('lowestPrice', () => {
-  it('is 0 for events without prices', () => {
-    expect(lowestPrice({ prices: [] })).toBe(0);
+  it('is 0 for free events and null without a stated price', () => {
+    expect(lowestPrice({ prices: [{ amount: 0 }, { amount: 10 }] })).toBe(0);
+    expect(lowestPrice({ prices: [] })).toBeNull();
   });
 });
 

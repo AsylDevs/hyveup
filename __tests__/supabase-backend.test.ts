@@ -261,6 +261,7 @@ describe('Supabase backend queries', () => {
         ['gte', 'starts_on', '2025-01-24'],
         ['in', 'category', ['party']],
         ['eq', 'starts_on', '2025-01-25'],
+        ['neq', 'prices', '[]'],
         ['gte', 'min_price', 5],
         ['lte', 'min_price', 20],
       ]),
@@ -279,6 +280,7 @@ describe('Supabase backend queries', () => {
     const list = await api.events.list({ filters: defaultFilters });
     expect(list.map((e) => e.id)).toEqual(['a', 'c']);
     expect(calls).toContainEqual(['gte', 'starts_on', '2025-01-25']);
+    expect(calls.some((c) => c[0] === 'neq')).toBe(false);
   });
 
   it("keeps an organizer's past events in their own list", async () => {

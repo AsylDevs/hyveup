@@ -605,6 +605,22 @@ describe('map queries', () => {
     assert.deepEqual(pricey.map((e) => e.title), ['The Concert']);
   });
 
+  it('never count an event without a stated price as free', async () => {
+    const open = await createEvent(club, { organizer_id: clubOrganizer, title: 'Preis offen', prices: '[]' });
+    const titles = async (sql, params = []) => (await rows(null, sql, params)).map((r) => r.title);
+    const near = 'select title from public.events_near($1, $2, 30000';
+    const at = [MARIENPLATZ.latitude, MARIENPLATZ.longitude];
+    assert.ok((await inView(MUNICH)).some((e) => e.title === 'Preis offen'));
+    assert.ok((await titles(`${near})`, at)).includes('Preis offen'));
+    for (const range of ['p_price_max => 0', 'p_price_max => 20', 'p_price_min => 1']) {
+      const seen = await inView(MUNICH, `, ${range}`);
+      assert.ok(seen.length > 0 && !seen.some((e) => e.title === 'Preis offen'), range);
+      const around = await titles(`${near}, ${range})`, at);
+      assert.ok(around.length > 0 && !around.includes('Preis offen'), range);
+    }
+    assert.equal(await affected(club, 'delete from public.events where id = $1', [open]), 1);
+  });
+
   it('find events nearby, nearest first', async () => {
     const near = await rows(null, 'select title, latitude, longitude from public.events_near($1, $2, $3)', [
       MARIENPLATZ.latitude,

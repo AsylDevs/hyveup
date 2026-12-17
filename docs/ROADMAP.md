@@ -380,7 +380,13 @@ The app must keep working on mock data until the owner connects a Supabase proje
         instead of an empty section (design check list). Bake This and Sing Circle are on hold.
   - [ ] Partner refresh in every growth run: read the partners' programme pages, add new dates (about
         eight upcoming per organizer), report moved or cancelled ones to the owner.
-  - [ ] The price filter treats "no price stated" as free; give it its own rule.
+  - [x] Events without a stated price (2026-12-17): 7 of the 16 partner events showed "Infinity €" on
+        their card in the list, and the price filter counted them as free. Now the card shows no price,
+        and once the price slider is moved these events are left out (app and database, migration
+        `20261217190000`). The team's form may leave the price open and says so; until now an empty
+        price, also when editing such an event, was saved as "Gratis". Other forms: empty still means
+        free. Decided myself (overrule if you like): hide them in a price filter rather than show
+        them with a note (design check list: the new hint line under the prices).
   - [ ] Later, if it helps: the same for companies' Erstelle, and an Instagram post link (Instagram
         pages have no event data; would need the caption).
 
