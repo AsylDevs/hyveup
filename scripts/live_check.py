@@ -70,6 +70,7 @@ FUNCTIONS = {
     'waitlist_confirm': {'p_token': '00000000-0000-0000-0000-000000000000'},
     'waitlist_unsubscribe': {'p_token': '00000000-0000-0000-0000-000000000000'},
     'move_sample_events': {},
+    'add_partner_events': {'p_events': []},
     'beta_mail_recipients': {'p_limit': 0},
     'beta_mail_mark_sent': {'p_token': '00000000-0000-0000-0000-000000000000'},
     'beta_mail_status': {},
