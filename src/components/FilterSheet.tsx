@@ -16,6 +16,7 @@ function priceHistogram(events: HyveEvent[], buckets = 8) {
   const counts = new Array(buckets).fill(0);
   for (const e of events) {
     const p = lowestPrice(e);
+    if (p === null) continue;
     counts[Math.min(buckets - 1, Math.floor((p / PRICE_MAX) * buckets))] += 1;
   }
   const peak = Math.max(...counts, 1);

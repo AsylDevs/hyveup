@@ -169,6 +169,7 @@ export function OrganizerEventCard({
 export function TodayTile({ event, onPress, style }: { event: HyveEvent; onPress: () => void; style?: StyleProp<ViewStyle> }) {
   const large = useLargeText();
   const b = badgeDate(event.date);
+  const price = priceFrom(event);
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={[styles.tile, style]}>
       <View>
@@ -183,7 +184,7 @@ export function TodayTile({ event, onPress, style }: { event: HyveEvent; onPress
         <Row gap={6} style={{ flexWrap: 'wrap' }}>
           <Chip tone="tag" label={categoryLabel(event.category)} />
           {event.deal ? <Chip tone="tag" label={event.deal.title} /> : null}
-          <Chip tone="tag" label={priceFrom(event)} icon={<Ticket size={12} color={colors.text} />} />
+          {price ? <Chip tone="tag" label={price} icon={<Ticket size={12} color={colors.text} />} /> : null}
         </Row>
         <Text style={styles.tileTitle} numberOfLines={large ? 2 : 1}>
           {event.title}

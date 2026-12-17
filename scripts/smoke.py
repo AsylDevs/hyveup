@@ -934,6 +934,21 @@ async def flow_team_organizer(pg, base):
     top = await pg.locator('input[placeholder="Titel..."] >> visible=true').first.evaluate('e => e.getBoundingClientRect().top')
     assert 0 <= top < await pg.evaluate('innerHeight'), f'form not scrolled to the top ({top})'
     await shot(pg, 'admin-team-event-next')
+    # This one names no price: the team may leave it open, and it is neither "Gratis" nor "Infinity €".
+    await expect_text(pg, 'Kein Preis bekannt? Lass das Feld leer. Gratis? Trag 0 ein.')
+    await click_top(pg, 'div', 'Event eintragen')
+    await expect_text(pg, '„Salsa-Nacht“ ist eingetragen.', 15000)
+    data = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend'))")
+    salsa = next(e for e in data['events'] if e['title'] == 'Salsa-Nacht')
+    assert salsa['prices'] == [], salsa['prices']
+    await pg.goto(base + '/karte')
+    await pg.get_by_label('Listenansicht').click()
+    await expect_text(pg, 'Salsa-Nacht')
+    await pg.locator('text=Salsa-Nacht >> visible=true').first.scroll_into_view_if_needed()
+    await shot(pg, 'list-without-price')
+    assert await pg.get_by_text('Infinity').count() == 0, 'an event without a price shows "Infinity €"'
+    await pg.goto(base + '/event/' + salsa['id'])
+    await expect_text(pg, 'Infos zum Preis auf der Website', 15000)
     data = await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-mock-backend'))")
     event = next(e for e in data['events'] if e['title'] == 'Sing Circle Abend')
     await pg.goto(base + '/event/' + event['id'])
@@ -944,7 +959,7 @@ async def flow_team_organizer(pg, base):
     assert event['organizer']['name'] == 'Sing Circle' and event['organizer']['id'].startswith('team-'), event['organizer']
     await pg.goto(base + '/verwaltung')
     await pg.get_by_role('button', name='Veranstalter', exact=True).click()
-    await expect_text(pg, '1 Event, 1 kommend', 15000)
+    await expect_text(pg, '2 Events, 2 kommend', 15000)
     await expect_text(pg, 'hello@singcircle.de')
     await shot(pg, 'admin-team-organizers')
     # The team corrects its details; the event shows the new name.

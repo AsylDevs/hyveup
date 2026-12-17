@@ -121,6 +121,9 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
   const [savedNote, setSavedNote] = useState<string | null>(null);
   const scroll = useRef<ScrollView>(null);
   const formal = profile?.type === 'company';
+  // Events the team enters from a website, and events saved without a price, may leave it open;
+  // in every other form no price means the event is free.
+  const priceOptional = !!onImport || initial?.prices.length === 0;
 
   const now = new Date();
   const today = isoDay(now);
@@ -289,7 +292,7 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
         : undefined,
       website: link.url ?? undefined,
     };
-    if (!input.prices.length) input.prices = [{ label: 'Eintritt', amount: 0 }];
+    if (!input.prices.length && !priceOptional) input.prices = [{ label: 'Eintritt', amount: 0 }];
     setBusy(true);
     try {
       // Typed but not picked: take the search's best match.
@@ -524,6 +527,11 @@ export function EventForm({ initial, submitLabel, onSubmit, onBack, footer, noti
             style={styles.addPrice}
             textStyle={styles.addPriceText}
           />
+          {priceOptional ? (
+            <Text style={styles.hint}>
+              {formal ? 'Kein Preis bekannt? Lassen Sie das Feld leer. Gratis? Tragen Sie 0 ein.' : 'Kein Preis bekannt? Lass das Feld leer. Gratis? Trag 0 ein.'}
+            </Text>
+          ) : null}
 
           <Field label="Adresse">
             <AddressField

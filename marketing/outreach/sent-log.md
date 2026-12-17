@@ -91,6 +91,9 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-16 | Giesinger Bahnhof | info@giesinger-bahnhof.de | 6 | follow-up | 49711523235 | sent | – |
 | 2026-12-16 | OlyDisco | info@olydisco.de | 6 | follow-up | 49711672525 | sent | – |
 | 2026-12-16 | Kunstlabor 2 | info@kunstlabor.org | 6 | follow-up | 49711815313 | sent | – |
+| 2026-12-17 | HochX | info@theater-hochx.de | 7 | first | 50089780623 | sent | v2 |
+| 2026-12-17 | Boulderwelt München Ost | kontakt@boulderwelt-muenchen-ost.de | 7 | first | 50090000138 | sent | v1 |
+| 2026-12-17 | Einstein Kultur | info@einsteinkultur.de | 7 | first | 50090264788 | sent | v2 |
 
 Note (2026-11-26): the first mails' links show up in Gmail's plain text as google.com/url
 redirects (they were drafted in Gmail's web editor). The runs' own mails write links plainly.

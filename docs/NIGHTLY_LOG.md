@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-17 (nightly product run, started 19:36 instead of 01:57, Thursday)
+
+- Chose: a visible mistake on the first real partner events. 16 went live this afternoon, 7 of them
+  without a stated price (mostly Substanz), and their card in the list read "Infinity €". The price
+  filter also counted them as free. That is the first thing partners and guests see, so it went
+  before the sign-up form (which had 0 sign-ups started in today's live numbers).
+- What changed: no price stated means no price on the card; once the price slider is moved, these
+  events are left out (app and database). The team's "Event eintragen" and editing such an event
+  can leave the price open ("Kein Preis bekannt? Lass das Feld leer. Gratis? Trag 0 ein."); until
+  now saving turned it into "Gratis".
+- Decided myself (overrule if you like): leave them out of a price filter instead of showing them
+  with a note; people's and companies' own forms still treat an empty price as free.
+- Checks: typecheck, lint, 425 unit tests (1 new), 103 database tests (1 new), 19 social tests, web
+  export, smoke 25/25 (new step: an imported event without a price, its card in the list and its
+  page; screenshot looked right). One migration, replaces two map functions, changes no data.
+- Couldn't check: the live site itself (blocked from the cloud). The mistake follows from the code
+  and the seven events' data; after the merge, look at "Demnächst" in the list.
+- Live only after the merge of "Nightly work" (PR #57), which this run doesn't do.
+- Roundup #7: not posted as of this run, the last posting run started 14:47, before 18:00.
+- Next: sign-up "Persönliche Daten" (roadmap, section 4): ask only for what the app needs. The
+  birthday stays a question of the minimum age 16, so look at the terms and Datenschutz with it.
+- Owner: merge "Nightly work"; run "Instagram posts" by hand tonight before 23:00.
+
 ## 2026-12-17 (growth run, started by hand 16:05, Thursday)
 
 - Chose: the first real partner events in the app. Four organizers said yes and none of their events
@@ -20,6 +43,11 @@ the owner needs to do.
   "Porno Karaoke" (30 Dec) left out; map points from public address lookups, not checked on site.
 - Checks: typecheck, lint, 424 unit tests (4 new), 102 database tests (2 new), 19 social tests, web export,
   smoke 25/25. Two new migrations, they only add.
+- Merge: done (PR #56, 16:30 Berlin); CI and Vercel green, both migrations applied. Live check 36/36,
+  25 events on the live map (9 samples + 16 new).
+- Outreach: three first contacts from partner@hyveup.de (permission question): HochX (v2), Boulderwelt
+  München Ost (v1), Einstein Kultur (v2); all annotations "Sent". No follow-up was due.
+- No log entry or commit exists from the 01:57 and 04:17 runs of 17 Dec, so they don't seem to have run.
 - Next: partner refresh each growth run; check whether Roundup #7 went out.
 
 ## 2026-12-16 (growth run, 04:17, Wednesday)

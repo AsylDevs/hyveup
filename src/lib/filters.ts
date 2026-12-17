@@ -54,21 +54,27 @@ export function matchesSearch(event: Searchable & { category: CategoryId }, word
   return words.every((word) => haystack.includes(word));
 }
 
-/** Cheapest price of an event (0 when it is free). */
+/** Cheapest price of an event: 0 when it is free, null when no price is stated. */
 export function lowestPrice(event: { prices: { amount: number }[] }) {
-  return event.prices.length ? Math.min(...event.prices.map((p) => p.amount)) : 0;
+  return event.prices.length ? Math.min(...event.prices.map((p) => p.amount)) : null;
 }
 
-/** Keeps the events that match the search, category, date and price filters. */
+/**
+ * Keeps the events that match the search, category, date and price filters. Once the price slider
+ * is moved, events without a stated price are left out: we can't say that they fit, and they are
+ * not free either (`events_in_view()` in the database does the same).
+ */
 export function applyFilters<T extends Filterable>(list: T[], filters: Filters) {
   const [min, max] = filters.price;
   const upper = max >= PRICE_MAX ? Infinity : max;
+  const anyPrice = min <= 0 && upper === Infinity;
   const words = searchWords(filters.query);
   return list.filter((event) => {
     if (!matchesSearch(event, words)) return false;
     if (filters.categories.length && !filters.categories.includes(event.category)) return false;
     if (filters.date && event.date !== filters.date) return false;
+    if (anyPrice) return true;
     const price = lowestPrice(event);
-    return price >= min && price <= upper;
+    return price !== null && price >= min && price <= upper;
   });
 }

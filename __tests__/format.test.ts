@@ -23,6 +23,8 @@ describe('priceFrom', () => {
     expect(priceFrom(party)).toBe('5 €');
     const free = events.find((e) => e.prices.every((p) => p.amount === 0))!;
     expect(priceFrom(free)).toBe('Gratis');
+    // No stated price: nothing to show (it was "Infinity €").
+    expect(priceFrom({ prices: [] })).toBeNull();
   });
 });
 
