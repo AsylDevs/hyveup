@@ -230,6 +230,9 @@ export default function EventDetail() {
                     {p.label}: {p.amount === 0 ? 'Gratis' : `${p.amount} €`}
                   </Text>
                 ))}
+                {event.prices.length === 0 ? (
+                  <Text style={styles.body}>{isOpenableWebsite(event.website) ? 'Infos zum Preis auf der Website' : 'Keine Angabe'}</Text>
+                ) : null}
               </Section>
 
               {isOpenableWebsite(event.website) ? (

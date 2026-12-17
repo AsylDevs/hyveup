@@ -1,4 +1,24 @@
-# The three yeses: get 11 real events on the map (about 45 minutes)
+# The four yeses
+
+As of Thu 17 Dec 2026. Substanz, Sing Circle, Bake This and (new, 16 Dec) the Glockenbachwerkstatt.
+
+**Typing the events in is no longer needed.** They come from `scripts/partner-events/events.json` through a
+migration (README there). What is left:
+
+| Who | Events in the app | Still open |
+| --- | --- | --- |
+| Substanz | 8, from 17 Dec to 14 Jan | Send the thank-you |
+| Glockenbachwerkstatt | 8, from 17 Dec to 22 Jan, each linked to its own page | Send the thank-you |
+| Bake This | None yet: 20 Jan and 24 Feb are prepared | **Answer Jodi's three questions first**, then delete the `hold` line (or tell the next run) |
+| Sing Circle | None yet: 17 Feb is prepared | Send the thank-you; the start time isn't on their website, it is on the Eventbrite page |
+
+The four answers are in `four-yeses-replies.md`. The owner sends them; the runs never answer replies.
+
+Below: the old list for typing them in by hand (15 Dec), kept for the sources.
+
+---
+
+## The three yeses (old list): get 11 real events on the map (about 45 minutes)
 
 As of Tue 15 Dec 2026. Bake This has waited since 6 Dec, Sing Circle since 7 Dec, Substanz since
 9 Dec. All three allow us to show their events, and none is on hyve up yet. Doing this takes the app

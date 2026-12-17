@@ -1710,6 +1710,58 @@ describe('Verwaltung (admins)', () => {
     assert.equal(await cardOf(null, evening), undefined);
   });
 
+  it('adds partner events from the list once, only for the service role', async () => {
+    const list = JSON.stringify([
+      {
+        id: '11111111-2222-3333-4444-555555555555', organizer: 'Testwerkstatt', organizer_email: 'Info@Testwerkstatt.de',
+        organizer_address: 'Teststraße 7, 80331 München', title: 'Testsession', tagline: '', description: 'Offene Session.',
+        category: 'musik', starts_on: '2099-01-11', start_time: '20:30', end_time: null, venue: 'Testwerkstatt',
+        district: 'Altstadt', city: 'München', address: 'Teststraße 7, 80331 München', latitude: 48.13, longitude: 11.57,
+        prices: [{ label: 'Eintritt', amount: 0 }], website: 'https://example.org/session', cover: 'bundled:concert',
+      },
+      {
+        id: '11111111-2222-3333-4444-666666666666', organizer: 'Bar Admin', organizer_email: 'kontakt@bar-admin.de',
+        organizer_address: null, title: 'Hat ein Konto', tagline: '', description: 'x', category: 'party',
+        starts_on: '2099-01-12', start_time: '20:30', end_time: null, venue: 'Bar', district: '', city: 'München',
+        address: 'Platz 2, München', latitude: 48.13, longitude: 11.57, prices: [], website: null, cover: 'bundled:party',
+      },
+    ]);
+    const add = 'select public.add_partner_events($1::text::jsonb) as added';
+    for (const user of [null, mia, admin]) await fails(as(user, add, [list]), PERMISSION_DENIED);
+
+    assert.equal((await db.query(add, [list])).rows[0].added, 1); // the company with an account is left alone
+    const card = await cardOf(null, '11111111-2222-3333-4444-555555555555');
+    assert.equal(card.organizer_name, 'Testwerkstatt');
+    assert.equal(card.organizer_verified, true);
+    assert.equal(card.organizer_team_managed, true);
+    assert.ok(card.created_by); // not a "Beispiel" event
+    assert.equal(card.media[0].url, 'bundled:concert');
+
+    // Again, after the team changed it and with another id: nothing is added or overwritten.
+    await as(admin, `update public.events set title = 'Neuer Titel' where id = $1`, [card.id]);
+    assert.equal((await db.query(add, [list])).rows[0].added, 0);
+    assert.equal((await db.query(add, [list.replace('555555555555', '777777777777')])).rows[0].added, 0);
+    assert.equal((await cardOf(null, card.id)).title, 'Neuer Titel');
+    await as(admin, 'delete from public.events where id = $1', [card.id]);
+    await db.query(`delete from public.organizers where name = 'Testwerkstatt'`);
+  });
+
+  it('adds the events of the partner migrations', async () => {
+    const files = readdirSync(join(SUPABASE, 'migrations')).filter((f) => f.endsWith('_partner_events.sql') && !f.endsWith('_add_partner_events.sql'));
+    assert.ok(files.length > 0);
+    await db.exec('begin');
+    try {
+      for (const file of files) {
+        const sql = read(SUPABASE, 'migrations', file);
+        const expected = [...sql.matchAll(/"id":"/g)].length;
+        const [result] = (await db.exec(sql)).slice(-1);
+        assert.equal(result.rows[0].add_partner_events, expected, file);
+      }
+    } finally {
+      await db.exec('rollback');
+    }
+  });
+
   it('lets every team member change and delete the events of the team organizers', async () => {
     await db.query(`insert into public.admins (email) values ('zweites-team@example.com')`);
     const second = await signUp('zweites-team@example.com', { first_name: 'Zwei', last_name: 'T', username: 'zweites_team' });

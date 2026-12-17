@@ -373,6 +373,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
         and repeat of the saved one are cleared. After the last one it opens the event as before.
         Smoke step extended. No migration. Decided myself (overrule if you like): stay on the form
         rather than a separate list screen; back is the way out (design check list).
+  - [x] Partner events from a list instead of by hand (2026-12-17): `scripts/partner-events/` turns
+        dates read on the organizers' websites into an insert-only migration
+        (`add_partner_events()`, 2 database tests, 4 unit tests). First 16 events: Substanz and
+        Glockenbachwerkstatt. An event without a stated price says "Infos zum Preis auf der Website"
+        instead of an empty section (design check list). Bake This and Sing Circle are on hold.
+  - [ ] Partner refresh in every growth run: read the partners' programme pages, add new dates (about
+        eight upcoming per organizer), report moved or cancelled ones to the owner.
+  - [ ] The price filter treats "no price stated" as free; give it its own rule.
   - [ ] Later, if it helps: the same for companies' Erstelle, and an Instagram post link (Instagram
         pages have no event data; would need the caption).
 
@@ -1236,9 +1244,9 @@ posted or sent to third parties by the nightly runs.
 - [ ] **Renew the Instagram token before Sun 20 Dec** (10 minutes): it runs out around 22 Dec, and
       the Reels for 23 and 28 Dec need it. Steps 2, 3 and 6 in `marketing/social/README.md`; step 6
       (`GH_SECRETS_TOKEN`) makes it renew itself from then on. (2026-12-16)
-- [ ] **Answer the three organizers who said yes and enter their 11 next events** (about 45 minutes,
-      before the checkpoint on Sun 20 Dec): `marketing/outreach/three-yeses.md` has the order, the
-      answers and every date with its link. (2026-12-15)
+- [ ] **Answer the four organizers who said yes** (5 minutes): texts in
+      `marketing/outreach/four-yeses-replies.md`. Bake This first: its two shows wait for that answer.
+      Sing Circle's 17 Feb evening needs its start time (on the Eventbrite page). (2026-12-17)
 
 - [x] (2026-12-04, owner decision) Outreach is permission-first: every organizer mail mainly asks
       "May we show your events on hyve up?"; a short yes is enough, nothing else asked (no account,

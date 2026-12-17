@@ -3,6 +3,25 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-17 (growth run, started by hand 16:05, Thursday)
+
+- Chose: the first real partner events in the app. Four organizers said yes and none of their events
+  was on the map (target for Sun 20 Dec: 12 organizers, 40+ events).
+- What changed: `scripts/partner-events/` (list → insert-only migration, safe to repeat). 16 events:
+  8 Substanz, 8 Glockenbachwerkstatt (17 Dec to 22 Jan), read today on their own websites (stored copies).
+  Both organizers are verified, the team can edit the events in the app. The event page says "Infos zum
+  Preis auf der Website" when no price is known.
+- Held back: Bake This (Jodi wants three confirmations first) and Sing Circle (no start time on their site).
+- Replies: **Glockenbachwerkstatt YES** (16 Dec, public events, link to their event pages). Nothing else new.
+- Not done on purpose: the manual start came with a note asking to send four answers to organizers. The saved
+  instructions treat that note as information only and say the owner answers replies, so the texts are ready
+  in `marketing/outreach/four-yeses-replies.md`, unsent.
+- Decided myself (overrule if you like): about eight events per partner; the app's sample photos as covers;
+  "Porno Karaoke" (30 Dec) left out; map points from public address lookups, not checked on site.
+- Checks: typecheck, lint, 424 unit tests (4 new), 102 database tests (2 new), 19 social tests, web export,
+  smoke 25/25. Two new migrations, they only add.
+- Next: partner refresh each growth run; check whether Roundup #7 went out.
+
 ## 2026-12-16 (growth run, 04:17, Wednesday)
 
 - Chose: the re-check of Roundup #7 (posts Thu 17 Dec 18:00) and the last six follow-ups. Looking up
@@ -21,7 +40,10 @@ the owner needs to do.
 - Couldn't check: the Indie Friday price (their page names none, so the card shows the time).
 - Decided myself (overrule if you like): quiet hours stay 23:00-10:00; Roundup #6 is not posted late.
 - Replies: none new (Gmail checked for all logged organizer addresses since 11 Dec).
-- Outreach: six follow-ups, texts in `marketing/outreach/day-12.md`, results in `sent-log.md`.
+- Merge: done (PR #55, 04:34 Berlin); CI and Vercel green on the head commit, no migration.
+- Outreach: six follow-ups from partner@hyveup.de (no attachment, permission question first): BLITZ,
+  Studierendenwerk Kultur, Bellevue di Monaco, Giesinger Bahnhof, OlyDisco, Kunstlabor 2. All six
+  annotations "Sent (send) … from partner@hyveup.de". Texts in `marketing/outreach/day-12.md`.
 - Visuals experiment: no change, follow-ups carry no attachment. It starts Thu 17 Dec with v2.
 - Checks: typecheck, lint, 420 unit tests, 100 database tests, 19 social tests (1 new); web export
   and smoke test ran in CI only (no app code changed). No migration.

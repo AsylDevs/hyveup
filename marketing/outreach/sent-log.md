@@ -45,7 +45,7 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-03 | fastfood theater | office@fastfood-theater.de | 5 | first | 47028831249 | follow-up sent |
 | 2026-12-03 | Jazzclub Unterfahrt | info@unterfahrt.de | 5 | first | 47029035041 | follow-up sent |
 | 2026-12-03 | Studio Babo | hello@studiobabo.de | 5 | first | 47029215841 | follow-up sent |
-| 2026-12-03 | Kamishovka | info@kamishovka.com | 5 | first | 47029426661 | declined for now 14.12. ("Aktuell ist das für uns leider nicht relevant", we may ask again later): no automatic mail, owner decides; replies.md §T |
+| 2026-12-03 | Kamishovka | info@kamishovka.com | 5 | first | 47029426661 | declined for now 14.12. ("Aktuell ist das für uns leider nicht relevant", we may ask again later): no automatic mail, not before spring 2027, owner decides; replies.md §T |
 | 2026-12-03 | Kulturhaus Milbertshofen | info@kulturhaus-milbertshofen.de | 5 | first | 47029633670 | follow-up sent |
 | 2026-12-04 | ArtSpace | info@artspace-muc.de | 3 | first | 47422160806 | follow-up sent |
 | 2026-12-04 | STROM | office@strom-muc.com | 3 | first | 47422411951 | follow-up sent |
@@ -54,19 +54,19 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-05 | Neuraum | info@neuraum.de | 3 | first | 47506227114 | follow-up sent |
 | 2026-12-05 | Harry Klein | info@harrykleinclub.de | 3 | first | 47506317352 | declined 14.12. ("Nein"), never contact again |
 | 2026-12-05 | Substanz | info@substanz-club.com | 4 | first | 47506422612 | replied: **YES 9.12.** (Elizaveta Akhler, Marketing, elizaveta@substanz-club.com: "Gerne könnt ihr unsere Veranstaltungen zeigen!"), owner thanks; draft in replies.md §S |
-| 2026-12-05 | Glockenbachwerkstatt | info@glockenbachwerkstatt.de | 4 | first | 47506540424 | follow-up sent |
+| 2026-12-05 | Glockenbachwerkstatt | info@glockenbachwerkstatt.de | 4 | first | 47506540424 | replied: **YES 16.12.** (Andi: public events, free, each linked to its page on their website; can withdraw any time, no automatic paid renewal after 3 years), owner answers; draft in four-yeses-replies.md |
 | 2026-12-06 | Bake This | info@bakethis.de | 4 | first | 47603108368 | replied: 6.12. (Jodi, English: yes in principle; asks free 3 years without hidden costs, removal any time, link to yesticket.de), owner answers; draft in replies.md §Q |
 | 2026-12-06 | Montuno Club | alex@montuno.club | 4 | first | 47603237663 | follow-up sent (English, one-pager-en) |
 | 2026-12-06 | Köşk | koesk@kjr-m.de | 4 | first | 47603327062 | follow-up sent |
 | 2026-12-06 | StuVe HM | vorstand-stuve@hm.edu | 4 | first | 47603436598 | follow-up sent |
 | 2026-12-07 | Fachschaft Jura LMU | fachschaft@jura.uni-muenchen.de | 4 | first | 47741732323 | follow-up sent |
 | 2026-12-07 | Fachschaft Medizin LMU | info@fachschaft-medizin.de | 3 | first | 47741938270 | follow-up sent |
-| 2026-12-08 | BLITZ Club | kontakt@blitz.club | 6 | first | 47978072050 | sent |
-| 2026-12-08 | Studierendenwerk Kultur | kultur@stwm.de | 6 | first | 47978228343 | sent |
-| 2026-12-08 | Bellevue di Monaco | info@bellevuedimonaco.de | 6 | first | 47978374058 | sent |
-| 2026-12-08 | Giesinger Bahnhof | info@giesinger-bahnhof.de | 6 | first | 47978580053 | sent |
-| 2026-12-09 | OlyDisco | info@olydisco.de | 6 | first | 48221458456 | sent |
-| 2026-12-09 | Kunstlabor 2 | info@kunstlabor.org | 6 | first | 48221712963 | sent |
+| 2026-12-08 | BLITZ Club | kontakt@blitz.club | 6 | first | 47978072050 | follow-up sent |
+| 2026-12-08 | Studierendenwerk Kultur | kultur@stwm.de | 6 | first | 47978228343 | follow-up sent |
+| 2026-12-08 | Bellevue di Monaco | info@bellevuedimonaco.de | 6 | first | 47978374058 | follow-up sent |
+| 2026-12-08 | Giesinger Bahnhof | info@giesinger-bahnhof.de | 6 | first | 47978580053 | follow-up sent |
+| 2026-12-09 | OlyDisco | info@olydisco.de | 6 | first | 48221458456 | follow-up sent |
+| 2026-12-09 | Kunstlabor 2 | info@kunstlabor.org | 6 | first | 48221712963 | follow-up sent |
 | 2026-12-13 | UniKult LMU | info@uni-kult.de | 5 | follow-up | 49060883398 | sent |
 | 2026-12-13 | fastfood theater | office@fastfood-theater.de | 5 | follow-up | 49060990383 | sent |
 | 2026-12-13 | Jazzclub Unterfahrt | info@unterfahrt.de | 5 | follow-up | 49061106015 | sent |
@@ -85,6 +85,12 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-15 | StuVe HM | vorstand-stuve@hm.edu | 4 | follow-up | 49457924871 | sent | – |
 | 2026-12-15 | Fachschaft Jura LMU | fachschaft@jura.uni-muenchen.de | 4 | follow-up | 49458058291 | sent | – |
 | 2026-12-15 | Fachschaft Medizin LMU | info@fachschaft-medizin.de | 3 | follow-up | 49458197530 | sent | – |
+| 2026-12-16 | BLITZ Club | kontakt@blitz.club | 6 | follow-up | 49711035926 | sent | – |
+| 2026-12-16 | Studierendenwerk Kultur | kultur@stwm.de | 6 | follow-up | 49711213348 | sent | – |
+| 2026-12-16 | Bellevue di Monaco | info@bellevuedimonaco.de | 6 | follow-up | 49711366148 | sent | – |
+| 2026-12-16 | Giesinger Bahnhof | info@giesinger-bahnhof.de | 6 | follow-up | 49711523235 | sent | – |
+| 2026-12-16 | OlyDisco | info@olydisco.de | 6 | follow-up | 49711672525 | sent | – |
+| 2026-12-16 | Kunstlabor 2 | info@kunstlabor.org | 6 | follow-up | 49711815313 | sent | – |
 
 Note (2026-11-26): the first mails' links show up in Gmail's plain text as google.com/url
 redirects (they were drafted in Gmail's web editor). The runs' own mails write links plainly.

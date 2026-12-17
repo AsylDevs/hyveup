@@ -1,0 +1,65 @@
+{
+  "organizers": [
+    {
+      "name": "Substanz",
+      "email": "info@substanz-club.com",
+      "address": "Ruppertstraße 28, 80337 München",
+      "permission": "Gmail 2026-12-09, Elizaveta Akhler: \"Gerne könnt ihr unsere Veranstaltungen zeigen!\"",
+      "source": "https://substanz-club.com/alle-events",
+      "place": { "venue": "Substanz", "district": "Isarvorstadt", "address": "Ruppertstraße 28, 80337 München", "latitude": 48.12472, "longitude": 11.55067 },
+      "events": [
+        { "date": "2026-12-17", "start": "21:00", "title": "Karaoke Party", "category": "party", "tagline": "Bühne frei für alle", "description": "Der Host legt los, danach gehört die Bühne den Gästen. Einlass ab 18:30 Uhr.", "cover": "party" },
+        { "date": "2026-12-18", "start": "18:30", "title": "Indie Friday", "category": "party", "tagline": "Indie-Abend mit wechselnden DJs", "description": "Indie-Abend mit wechselnden DJs. Einlass ab 18:30 Uhr.", "cover": "party" },
+        { "date": "2026-12-19", "start": "22:00", "title": "Move On Up", "category": "party", "tagline": "Funk und Soul mit DJ Don Schmocko", "description": "Funk und Soul mit DJ Don Schmocko. Kein Ticket nötig, einfach vorbeikommen.", "cover": "dancing" },
+        { "date": "2026-12-21", "start": "19:30", "title": "Raketenumschau + Quirinello", "category": "musik", "tagline": "Weihnachtskonzert", "description": "Weihnachtskonzert mit Raketenumschau und Quirinello. Einlass ab 18:30 Uhr. Tickets gibt es bei München Ticket, der Link steht auf der Website.", "cover": "concert" },
+        { "date": "2026-12-22", "start": "19:30", "title": "Munich Music Quiz", "category": "kultur", "tagline": "Musikquiz auf Deutsch und Englisch", "description": "Musikquiz für Teams, auf Deutsch und Englisch. Einlass ab 18:30 Uhr. Teams melden sich über die Website an.", "cover": "party" },
+        { "date": "2026-12-23", "start": "20:00", "title": "Weihnachtliches Fritz Kola Bingo", "category": "kultur", "tagline": "Bingo mit Pegah", "description": "Weihnachtlicher Bingo-Abend mit Pegah. Einlass ab 18:30 Uhr.", "cover": "party" },
+        { "date": "2026-12-31", "start": "22:00", "title": "Silvester Sause: 90's Dampfer", "category": "party", "tagline": "90er-Hits mit DJ Max Wild", "description": "Silvester mit 90er-Hits von DJ Max Wild. Einlass ab 22 Uhr, bis Mitternacht ist der Eintritt frei.", "prices": [["Bis Mitternacht", 0], ["Ab Mitternacht", 10]], "cover": "dancing" },
+        { "date": "2027-01-14", "start": "20:00", "title": "Pub Quiz: Health Check Special", "category": "kultur", "tagline": "Quizabend rund um Gesundheit", "description": "Pub Quiz mit Gesundheitsthemen, präsentiert vom Wissenschaftsrat. Einlass ab 18:30 Uhr. Tickets sind laut Website bald erhältlich.", "cover": "party" }
+      ]
+    },
+    {
+      "name": "Glockenbachwerkstatt",
+      "email": "info@glockenbachwerkstatt.de",
+      "address": "Blumenstraße 7, 80331 München",
+      "permission": "Gmail 2026-12-16, Andi: öffentliche Veranstaltungstermine kostenlos zeigen und auf die jeweilige Veranstaltung auf ihrer Website verlinken; jederzeit widerrufbar",
+      "source": "https://www.glockenbachwerkstatt.de/veranstaltungen/",
+      "place": { "venue": "Glockenbachwerkstatt", "district": "Altstadt", "address": "Blumenstraße 7, 80331 München", "latitude": 48.133772, "longitude": 11.574396 },
+      "events": [
+        { "date": "2026-12-17", "start": "20:30", "title": "Banda Yala", "category": "musik", "tagline": "Griechische Volkslieder und Rebétiko", "description": "Das Trio spielt griechische Volkslieder und Rebétiko in eigenen Arrangements, dazu eigene Stücke. Einlass ab 20 Uhr.", "prices": [["Vorverkauf", 13], ["Abendkasse", 15]], "url": "https://www.glockenbachwerkstatt.de/events/banda-yala/", "cover": "concert" },
+        { "date": "2026-12-18", "start": "20:00", "title": "Dubaffection Vol 10: Wends x Indra MC", "category": "musik", "tagline": "Reggae- und Dub-Soundsystem", "description": "Reggae und Dub mit Wends (Glasgow) und Indra MC (Bristol), dazu Dubrise Soundsystem und Set Ambessa aus München.", "prices": [["Von", 12], ["Bis", 15]], "url": "https://www.glockenbachwerkstatt.de/events/dubaffection-vol-10-wends-x-indra-mc/", "cover": "dancing" },
+        { "date": "2026-12-18", "start": "21:00", "title": "Psychedelic Dönerladen Funk Session", "category": "musik", "tagline": "Funk-Session, Eintritt frei", "description": "Offene Funk-Session in der Glockenbachwerkstatt. Der Eintritt ist frei.", "prices": [["Eintritt", 0]], "url": "https://www.glockenbachwerkstatt.de/events/psychedelic-doenerladen-funk-session-10-26-2/", "cover": "concert" },
+        { "date": "2027-01-11", "start": "20:30", "title": "ambioSonics", "category": "musik", "tagline": "Elektronische Live-Session, Eintritt frei", "description": "Elektronische Musik von Ambient bis Dancefloor, live auf der Bühne gespielt. Der Eintritt ist frei. Die Session wird aufgenommen und auf der Website von ambioSonics veröffentlicht.", "prices": [["Eintritt", 0]], "url": "https://www.glockenbachwerkstatt.de/events/ambiosonics-jan27/", "cover": "concert" },
+        { "date": "2027-01-12", "start": "19:30", "title": "Bless the Mic", "category": "kultur", "tagline": "Rap trifft Poetry Slam", "description": "Bis zu zehn junge Münchner Poetinnen und Poeten treten mit Text und Performance gegeneinander an. Dazu ein Hip-Hop-Konzert und DJ Naim.", "prices": [["Abendkasse", 5]], "url": "https://www.glockenbachwerkstatt.de/events/bless-the-mic-jan-27/", "cover": "concert" },
+        { "date": "2027-01-15", "start": "20:00", "title": "Ethno-Party", "category": "party", "tagline": "Die Party der Fachschaft Ethnologie (LMU)", "description": "Die jährliche Party der Fachschaft Ethnologie der LMU, mit Auftritten von Studierenden, der Band pepper's ghost und DJ El Bicho H.", "prices": [["Vorverkauf", 7], ["Abendkasse", 10]], "url": "https://www.glockenbachwerkstatt.de/events/ethno-party-2/", "cover": "party" },
+        { "date": "2027-01-15", "start": "21:30", "title": "SFMO JAM", "category": "musik", "tagline": "Jam-Session, Eintritt frei", "description": "Konzert und Jam-Session in der Glockenbachwerkstatt. Der Eintritt ist frei.", "prices": [["Eintritt", 0]], "url": "https://www.glockenbachwerkstatt.de/events/sfmo-jam-jan27/", "cover": "concert" },
+        { "date": "2027-01-22", "start": "21:00", "title": "Peacecamp Jam", "category": "musik", "tagline": "Hip-Hop-Jam", "description": "Hip-Hop-Jam und Konzert in der Glockenbachwerkstatt.", "prices": [["Normal", 10], ["Ermäßigt", 8]], "url": "https://www.glockenbachwerkstatt.de/events/peacecamp-hip-hop-jam-jan27-2-2-2-2-2-2/", "cover": "dancing" }
+      ]
+    },
+    {
+      "name": "Bake This",
+      "hold": "Jodi (6.12.) will vor dem Start drei Punkte bestätigt haben (kostenlos ohne versteckte Kosten, jederzeit entfernen, immer Link zu yesticket). Erst freigeben, wenn der Owner geantwortet hat.",
+      "email": "info@bakethis.de",
+      "address": null,
+      "permission": "Gmail 2026-12-06, Jodi Pfleghar: \"happy in principle\", mit drei Bedingungen",
+      "source": "https://www.yesticket.org/events/en/bake-this/",
+      "place": { "venue": "Heppel & Ettlich", "district": "Schwabing", "address": "Feilitzschstraße 12, 80802 München", "latitude": null, "longitude": null },
+      "events": [
+        { "date": "2027-01-20", "start": "20:00", "end": "21:15", "title": "Motel: An improvised anthology", "category": "kultur", "tagline": "English improv comedy", "description": "English improv by Bake This: every check-in tells a different story. Doors open at 19:30.", "prices": [["Regular", 20], ["Student / low income", 14]], "url": "https://www.yesticket.org/event/en/motel-an-improvised-anthology-every-check-in-tells-a-diff-20-01-27/", "cover": "concert" },
+        { "date": "2027-02-24", "start": "20:00", "end": "21:30", "title": "Love is in the Air", "category": "kultur", "tagline": "English improv comedy about love", "description": "English improv comedy by Bake This about the ups and downs of love, with scenes and songs from audience suggestions. Doors open at 19:30.", "prices": [["Regular", 22], ["Student / low income", 16]], "url": "https://www.yesticket.org/event/en/love-is-in-the-air-improv-comedy-show-24-02-27/", "cover": "concert" }
+      ]
+    },
+    {
+      "name": "Sing Circle",
+      "hold": "Startzeit am 17.2.2027 fehlt: auf singcircle.de steht nur das Datum, die Eventbrite-Seite war aus der Cloud nicht lesbar.",
+      "email": "hello@singcircle.de",
+      "address": null,
+      "permission": "Gmail 2026-12-07, Federico: \"Yes, feel free to share our event on your platform! You can use the material we share online.\"",
+      "source": "https://singcircle.de/",
+      "place": { "venue": "Alter Simpl", "district": "Maxvorstadt", "address": "Türkenstraße 57, 80799 München", "latitude": 48.15087, "longitude": 11.57618 },
+      "events": [
+        { "date": "2027-02-17", "start": null, "title": "Sing Circle: The Live Band Singalong", "category": "musik", "tagline": "Mitsingen mit Live-Band", "description": "Mitsing-Abend mit Live-Band im Alten Simpl. Falls der Abend ausverkauft ist, gibt es eine kleine Zahl Tickets an der Tür.", "url": "https://www.eventbrite.de/e/sing-circle-the-live-band-singalong-tickets-2006465775146?aff=website", "cover": "concert" }
+      ]
+    }
+  ]
+}
