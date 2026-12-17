@@ -1,4 +1,4 @@
-# Runde 7: drei fertige Erstmails für Do 17.12. (vorbereitet 15.12.2026, NICHT verschickt)
+# Runde 7: drei fertige Erstmails für Do 17.12. (verschickt Do 17.12.2026, Nachfassen frühestens Do 7.1.)
 
 Mi 16.12. gehen zuerst die letzten sechs Nachfass-Mails raus. Danach, Do 17.12. oder Fr 18.12. (vor
 dem Feiertagsstopp am 21.12.), diese drei als Start des Bilder-Experiments (`experiments.md`):

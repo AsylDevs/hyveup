@@ -6,9 +6,9 @@ about 10 first contacts. With numbers this small even a clear gap is only a hint
 
 | Variant | What it is | First contacts | Replies | Yes | Last updated |
 | --- | --- | --- | --- | --- | --- |
-| Before the test | v1 with its old screenshots, 29 Nov – 9 Dec | 27 | 5 (19 %) | 3 (11 %): Sing Circle, Bake This, Substanz | 2026-12-15 |
-| v1 | Today's full page (offer, three steps, why, when), fresh screenshots | 0 | 0 | 0 | 2026-12-15 |
-| v2 | Short page: one question, three facts, "Ihr Event" as it looks in the app | 0 | 0 | 0 | 2026-12-15 |
+| Before the test | v1 with its old screenshots, 29 Nov – 9 Dec | 27 | 6 (22 %) | 4 (15 %): Sing Circle, Bake This, Substanz, Glockenbachwerkstatt (after the follow-up) | 2026-12-17 |
+| v1 | Today's full page (offer, three steps, why, when), fresh screenshots | 1 | 0 | 0 | 2026-12-17 |
+| v2 | Short page: one question, three facts, "Ihr Event" as it looks in the app | 2 | 0 | 0 | 2026-12-17 |
 
 The first row is background only: those mails went out with changing texts (permission-first only
 since 4 Dec) and partly with follow-ups still open, so don't compare v2 against it.
@@ -29,8 +29,8 @@ which the current offer (no deals) rules out. Both PDFs now show January 2027 ev
 
 Add `-f 'inputs[one_pager_variant]=v2'` to the workflow call (default v1; works with
 `one_pager_lang=en` too). The annotation then says `[one-pager v2 de]`. Write the variant into the
-"Visual" column of `sent-log.md` and update the table above. Next first contact: **v2**, then v1,
-then v2 and so on.
+"Visual" column of `sent-log.md` and update the table above. Next first contact: **v1** (17 Dec ended
+with v2), then v2 and so on.
 
 Next ideas, one at a time against the winner: a real event photo of the organizer's own genre
 (club, workshop, stage) instead of the concert; the app's map as the hero picture.

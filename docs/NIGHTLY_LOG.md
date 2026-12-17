@@ -20,6 +20,11 @@ the owner needs to do.
   "Porno Karaoke" (30 Dec) left out; map points from public address lookups, not checked on site.
 - Checks: typecheck, lint, 424 unit tests (4 new), 102 database tests (2 new), 19 social tests, web export,
   smoke 25/25. Two new migrations, they only add.
+- Merge: done (PR #56, 16:30 Berlin); CI and Vercel green, both migrations applied. Live check 36/36,
+  25 events on the live map (9 samples + 16 new).
+- Outreach: three first contacts from partner@hyveup.de (permission question): HochX (v2), Boulderwelt
+  München Ost (v1), Einstein Kultur (v2); all annotations "Sent". No follow-up was due.
+- No log entry or commit exists from the 01:57 and 04:17 runs of 17 Dec, so they don't seem to have run.
 - Next: partner refresh each growth run; check whether Roundup #7 went out.
 
 ## 2026-12-16 (growth run, 04:17, Wednesday)
