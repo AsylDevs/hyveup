@@ -624,8 +624,22 @@ async def flow_user_signup(pg, base):
     await pg.goto(base + '/register/role')
     await expect_text(pg, 'Profil anlegen', 15000)
     await click_text(pg, 'User')
-    for placeholder, value in (('Vorname', 'Mia'), ('Nachname', 'Test'), ('Nutzername', 'mia'), ('Geburtstag', '01021999')):
+    # Under 16 can't continue and is told why; the birthday line says who sees it.
+    young = datetime.date.today() - datetime.timedelta(days=15 * 365)
+    await fill(pg, 'Vorname', 'Mia')
+    await fill(pg, 'Geburtstag', young.strftime('%d%m%Y'))
+    await expect_text(pg, 'hyve up ist erst ab 16 Jahren')
+    await expect_text(pg, 'Deinen Geburtstag sieht niemand außer uns')
+    await shot(pg, 'signup-under-16')
+    for placeholder, value in (('Vorname', 'Mia'), ('Nachname (optional)', 'Test'), ('Nutzername (optional)', 'mia'), ('Geburtstag', '01021999')):
         await fill(pg, placeholder, value)
+    await click_text(pg, 'Weiter')
+    # A reload one step later has lost the details: back to them instead of an account without a name.
+    await expect_path(pg, '/register/credentials')
+    await pg.reload()
+    await expect_path(pg, '/register/personal', 15000)
+    await fill(pg, 'Vorname', 'Mia')
+    await fill(pg, 'Geburtstag', '01021999')
     await click_text(pg, 'Weiter')
     await fill(pg, 'E-Mail', 'mia@hyve.de')
     await fill(pg, 'Passwort', 'supersecret')
@@ -654,7 +668,8 @@ async def flow_signup_resumes(pg, base):
         await pg.goto(base + '/register/role')
         await expect_text(pg, 'Profil anlegen', 15000)
         await click_text(pg, 'User')
-        for placeholder, value in (('Vorname', 'Lea'), ('Nachname', 'Test'), ('Nutzername', 'lea'), ('Geburtstag', '01021999')):
+        # Nachname and Nutzername are optional.
+        for placeholder, value in (('Vorname', 'Lea'), ('Geburtstag', '01021999')):
             await fill(pg, placeholder, value)
         await click_text(pg, 'Weiter')
         await fill(pg, 'E-Mail', email)

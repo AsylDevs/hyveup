@@ -91,13 +91,20 @@ The app must keep working on mock data until the owner connects a Supabase proje
         new code was sent. The code field now has its label for screen readers. The live check's "Live
         numbers" add details filled in, codes sent and sign-ups finished (7 days). Datenschutz
         section 10 says so. No migration. `src/lib/pendingSignUp.ts`, 5 unit tests, smoke flow.
-  - [ ] Fewer people lost at "Persönliche Daten": in the week to 16 Dec, 3 started a sign-up and 1 got
+  - [x] Fewer people lost at "Persönliche Daten": in the week to 16 Dec, 3 started a sign-up and 1 got
         past the details. All four fields are required (Vorname, Nachname, Nutzername, Geburtstag).
         Check what the app really needs; keep the Figma fields but let people leave out what it doesn't
         need, and say why a birthday is asked. Small numbers: look at the split again first.
-  - [ ] The step before has the same weakness, with a smaller effect: a reload on "Anmeldedaten" /
+        (2026-12-20) Same four fields; Nachname and Nutzername say "(optional)". The birthday is checked
+        (real date, at least 16; under 16 is told why and can't continue, which the terms and Datenschutz
+        already promised) and a line says nobody else sees it. Datenschutz section 3 updated (Stand
+        20. Dezember 2026). The split couldn't be re-checked: the Supabase connector in the runs sees
+        another project. `src/lib/birthday.ts`, 5 unit tests, smoke steps.
+  - [x] The step before has the same weakness, with a smaller effect: a reload on "Anmeldedaten" /
         "Zugangsdaten" loses the names typed one step earlier, so the account is made without them.
-        Send people back to the details when they are missing.
+        Send people back to the details when they are missing. (2026-12-20, smoke step)
+  - [ ] The minimum age is checked in the app only; `handle_new_user` stores any birthday. If it
+        matters, refuse under-16 birthdays in the database too (new migration + db test).
 - [x] Password reset with the e-mail code (Passwort vergessen?, Code eingeben, Neues Passwort erstellen).
       (2026-10-31, live check)
 - [x] Company sign-up creates an organization with status "pending" (the "Vielen Dank" screen); only

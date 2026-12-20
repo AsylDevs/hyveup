@@ -1,5 +1,5 @@
 import * as Location from 'expo-location';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import { WelcomeScreen } from '@/components/WelcomeScreen';
 import { ArrowRight, Building2, Check, Navigation, Search, User } from '@/components/icons';
 import { TextField } from '@/components/ui';
 import { eventImages } from '@/data/events';
+import { checkBirthday } from '@/lib/birthday';
 import { formatBirthday } from '@/lib/format';
 import { track } from '@/lib/track';
 import { useApp, type AccountType, type Draft } from '@/store/app';
@@ -80,10 +81,12 @@ export default function RegisterStep() {
           title="Persönliche Daten"
           fields={[
             ['firstName', 'Vorname'],
-            ['lastName', 'Nachname'],
-            ['username', 'Nutzername'],
+            // Only the first name (greeting, profile) and the birthday (minimum age 16) are needed.
+            ['lastName', 'Nachname', true],
+            ['username', 'Nutzername', true],
             ['birthday', 'Geburtstag'],
           ]}
+          hint="Deinen Geburtstag sieht niemand außer uns: Wir brauchen ihn nur, weil hyve up ab 16 ist."
           onSubmit={advance}
         />
       );
@@ -102,8 +105,12 @@ export default function RegisterStep() {
         />
       );
     case 'credentials':
+      // After a reload the details typed one step earlier are gone: ask for them again instead of
+      // making an account without them.
+      if (!draft.firstName?.trim() || !draft.birthday) return <Redirect href={{ pathname: '/register/[step]', params: { step: 'personal' } }} />;
       return <Credentials title="Anmeldedaten" type="user" onSubmit={advance} />;
     case 'access':
+      if (!draft.orgName?.trim()) return <Redirect href={{ pathname: '/register/[step]', params: { step: 'contact' } }} />;
       return <Credentials title="Zugangsdaten" type="company" icon={<BuildingBadge />} back="arrow" formal onSubmit={advance} />;
     case 'verify':
       return (
@@ -193,7 +200,7 @@ function RoleStep({ onPick }: { onPick: (t: AccountType) => void }) {
   );
 }
 
-type FieldSpec = [key: keyof Draft, placeholder: string];
+type FieldSpec = [key: keyof Draft, placeholder: string, optional?: boolean];
 
 /** Outlined building in the grey circle on the company sign-up steps. */
 function BuildingBadge() {
@@ -206,19 +213,23 @@ function Fields({
   onSubmit,
   icon = <PersonFilled size={56} />,
   back,
+  hint,
 }: {
   title: string;
   fields: FieldSpec[];
   onSubmit: () => void;
   icon?: ReactNode;
   back?: 'button' | 'arrow';
+  /** A line under the fields (why something is asked). */
+  hint?: string;
 }) {
   const draft = useApp((s) => s.draft);
   const update = useApp((s) => s.updateDraft);
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.map(([k]) => [k, String(draft[k] ?? '')])),
   );
-  const ok = fields.every(([k]) => values[k]?.trim());
+  const birthday = fields.some(([k]) => k === 'birthday') ? checkBirthday(values.birthday ?? '') : null;
+  const ok = fields.every(([k, , optional]) => optional || values[k]?.trim()) && (!birthday || birthday.ok);
   return (
     <FormStep
       back={back}
@@ -230,10 +241,10 @@ function Fields({
         update(values as Draft);
         onSubmit();
       }}>
-      {fields.map(([key, placeholder]) => (
+      {fields.map(([key, placeholder, optional]) => (
         <TextField
           key={key}
-          placeholder={placeholder}
+          placeholder={optional ? `${placeholder} (optional)` : placeholder}
           value={values[key]}
           onChangeText={(t) => setValues((v) => ({ ...v, [key]: key === 'birthday' ? formatBirthday(t) : t }))}
           keyboardType={key === 'birthday' ? 'number-pad' : key === 'phone' ? 'phone-pad' : 'default'}
@@ -241,6 +252,12 @@ function Fields({
           autoCapitalize={key === 'username' ? 'none' : key === 'orgName' ? 'sentences' : 'words'}
         />
       ))}
+      {birthday?.message ? (
+        <Text style={styles.error} accessibilityLiveRegion="polite">
+          {birthday.message}
+        </Text>
+      ) : null}
+      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </FormStep>
   );
 }
@@ -357,6 +374,7 @@ const styles = StyleSheet.create({
   roleCardPrimary: { backgroundColor: colors.primary },
   roleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   roleLabel: { fontFamily: fonts.semibold, fontSize: 17 },
+  hint: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, color: colors.textMuted },
   error: { fontFamily: fonts.regular, fontSize: 12, color: '#D92D20', marginTop: -12 },
   locate: {
     minHeight: 54,
