@@ -3,6 +3,28 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-20 (nightly product run, 01:57, Sunday)
+
+- Chose: the sign-up's "Persönliche Daten", the next item in the roadmap (section 4) and the step
+  where most of the few sign-ups stopped last week. Public release is 7 Jan.
+- What changed: the four Figma fields stay; Nachname and Nutzername now say "(optional)", so only
+  Vorname and Geburtstag are needed. The birthday is checked: a date that doesn't exist or a wrong
+  year gets a short note, and someone under 16 reads "hyve up ist erst ab 16 Jahren" and can't
+  continue (the terms and Datenschutz already promised this, the app didn't check it). A line under
+  the fields says nobody else sees the birthday. A reload on "Anmeldedaten" / "Zugangsdaten" now goes
+  back to the details instead of making an account without a name. Datenschutz section 3 says which
+  fields are voluntary (Stand 20. Dezember 2026).
+- Decided myself (overrule if you like): the wording; the age check runs in the app only (the
+  database still accepts any birthday, a roadmap item now).
+- Checks: typecheck, lint, 430 unit tests (5 new), 103 database tests, 19 social tests, web export,
+  smoke 25/25 (new steps: under-16 note, reload on Anmeldedaten, sign-up without the optional
+  fields; screenshot looked right). No migration. `scripts/live_account.py` uses the new field names.
+- Couldn't check: the sign-up split since 16 Dec. The Supabase connector here only sees another
+  project; the daily live check prints it.
+- No log entry or commit exists from the Friday sprint (18 Dec) or the Saturday run (19 Dec).
+- Next: watch the split after the merge; then the next product item in the roadmap.
+- Owner: merge "Nightly work" when convenient (no migration).
+
 ## 2026-12-17 (nightly product run, started 19:36 instead of 01:57, Thursday)
 
 - Chose: a visible mistake on the first real partner events. 16 went live this afternoon, 7 of them
