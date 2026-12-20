@@ -387,6 +387,11 @@ The app must keep working on mock data until the owner connects a Supabase proje
         instead of an empty section (design check list). Bake This and Sing Circle are on hold.
   - [ ] Partner refresh in every growth run: read the partners' programme pages, add new dates (about
         eight upcoming per organizer), report moved or cancelled ones to the owner.
+        - 2026-12-20 (growth run): Glockenbachwerkstatt +9 January dates (7–28 Jan: rock, indie,
+          reggae/ska, punk, free sessions, a DJ night, an English comedy cabaret), so the map has
+          their programme through the quiet-beta start. Substanz: nothing new before 14 Jan
+          (Silvester already in; "Porno Karaoke" 30 Dec still left out). No moved or cancelled
+          events found. Live after the merge: 25 partner events (some already past).
   - [x] Events without a stated price (2026-12-17): 7 of the 16 partner events showed "Infinity €" on
         their card in the list, and the price filter counted them as free. Now the card shows no price,
         and once the price slider is moved these events are left out (app and database, migration
