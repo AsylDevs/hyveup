@@ -3,6 +3,32 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-20 (growth run, 04:17, Sunday)
+
+- Chose: tonight's Reel. Post 18 ("Du bleibst über Weihnachten in München?") is due today 19:00
+  but still had its hold, because the Friday re-check never ran (no Fri/Sat runs). Then the partner
+  refresh, since today is the supply-sprint checkpoint and the holiday stop starts tomorrow.
+- Roundup #7 did go out: Thu 17 Dec 20:21 by the scheduled run (annotation "Posted"), so the all-day
+  posting times worked once. The Wed 23 Dec Reel is the next test.
+- Post 18: Eiszauber (24–26 Dec from 10:30, morning 8 €) and Tollwood (free, last day Wed 23 Dec)
+  unchanged on muenchen.de. The Alte Pinakothek costs 4 € on Sundays until April (pinakothek.de), so
+  the 1-euro card now names Pinakothek der Moderne, Brandhorst and Glyptothek. Re-rendered, looked
+  at, hold removed. Posts at 19:00 if this merge goes through.
+- Partner refresh: 9 new January dates of the Glockenbachwerkstatt (7–28 Jan), read on their site.
+  Substanz has nothing new before 14 Jan. Insert-only migration.
+- Replies: **StuVe HM declined** (17 Dec, "aktuell kein Interesse"); logged, never contact again.
+  Nothing else new from logged organizer addresses since 16 Dec.
+- Outreach: none sent. No follow-up is due (round 7 went out 17 Dec, due 24 Dec, in the holiday
+  stop); decided myself not to start new first contacts the day before the stop, because their
+  follow-ups would wait three weeks. First contacts resume Thu 7 Jan (v1/v2 alternating).
+- Checkpoint Sun 20 Dec: 4 organizers said yes (target 12), 2 of them live with 25 events (target
+  40+). Missed; per STRATEGY the beta keeps its date, supply continues in January.
+- Checks: 430 unit tests, 103 database tests, 19 social tests. No app code changed, so web export
+  and smoke test ran in CI only.
+- Next: Tue 22 Dec re-check Roundup #8; Wed 23 Dec re-check post 20 (Silvester).
+- Owner: renew the Instagram token now (expires ~22 Dec; Wed 23 and Mon 28 Dec Reels need it);
+  answer the four yeses; confirm the removal of sample content.
+
 ## 2026-12-20 (nightly product run, 01:57, Sunday)
 
 - Chose: the sign-up's "Persönliche Daten", the next item in the roadmap (section 4) and the step
