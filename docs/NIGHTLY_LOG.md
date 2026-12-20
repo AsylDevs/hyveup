@@ -25,6 +25,8 @@ the owner needs to do.
   40+). Missed; per STRATEGY the beta keeps its date, supply continues in January.
 - Checks: 430 unit tests, 103 database tests, 19 social tests. No app code changed, so web export
   and smoke test ran in CI only.
+- Merge: done (PR #58, 04:38 Berlin) with the product run's sign-up details; CI and Vercel green,
+  the migration run on main succeeded, Vercel production green.
 - Next: Tue 22 Dec re-check Roundup #8; Wed 23 Dec re-check post 20 (Silvester).
 - Owner: renew the Instagram token now (expires ~22 Dec; Wed 23 and Mon 28 Dec Reels need it);
   answer the four yeses; confirm the removal of sample content.
