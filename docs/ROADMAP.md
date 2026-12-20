@@ -1085,15 +1085,23 @@ posted or sent to third parties by the nightly runs.
   - [x] Roundup #6 (10 Dec) was never posted: every posting run from 9 to 15 Dec started at night,
         12-20 hours late. The posting times now cover the whole day and a missed Reel is reported
         as a warning. (2026-12-16) Not a guarantee, see "Needs the owner".
-  - [ ] Fri 18 Dec (growth run): did Roundup #7 go out (annotation "Posted: …" or "Missed: …")? If
+  - [x] Fri 18 Dec (growth run): did Roundup #7 go out (annotation "Posted: …" or "Missed: …")? If
         not, GitHub's schedule is not good enough for the beta: plan another trigger with the owner.
+        (2026-12-20) Yes: posted Thu 17 Dec 20:21 by the scheduled run (annotation "Posted:
+        2026-12-17-roundup-7", https://www.instagram.com/reel/DhD6ydROumI/). The all-day posting
+        times worked this time; one success is not proof, so the Wed 23 Dec Reel is the next test.
   - [x] Post 18 "Du bleibst über Weihnachten in München? Dann merk dir das" for Sun 20 Dec 19:00
         and Roundup #8 "Weihnachtsessen überstanden? Hier geht's danach weiter" (25–27 Dec) for
         Wed 23 Dec 18:00, picked early from muenchen.de and mvp.de's Christmas listing, 21 s each,
         rendered by `roundup.py`, queued with holds. (2026-11-28) Every planned December Reel
         except the two owner-on-camera posts is now rendered.
-  - [ ] Fri 18 Dec (growth run): re-check post 18 (Eiszauber holiday hours, Tollwood, the 1-euro
+  - [x] Fri 18 Dec (growth run): re-check post 18 (Eiszauber holiday hours, Tollwood, the 1-euro
         Sunday on 27 Dec, snow), re-render if needed, delete the hold.
+        (2026-12-20, two days late: the Fri and Sat runs didn't happen) Eiszauber and Tollwood
+        unchanged on muenchen.de; the Alte Pinakothek now costs 4 € on Sundays (pinakothek.de,
+        until 5 Apr 2027), so card 4 names the Pinakothek der Moderne, Brandhorst and Glyptothek
+        (1 €). No snow confirmed, card 3 stays. Re-rendered, hold removed; posts Sun 20 Dec 19:00
+        if "Nightly work" is merged into `main` before then.
   - [ ] Tue 22 Dec (growth run): re-check Roundup #8 (sold out, start times; swaps are in the
         queue file's hold; skip if fewer than four hold), re-render, delete the hold.
 - [ ] Content plan part 3, the quiet beta and Fasching (`marketing/content/january-february.md`),

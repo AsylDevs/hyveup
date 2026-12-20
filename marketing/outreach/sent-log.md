@@ -58,7 +58,7 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-06 | Bake This | info@bakethis.de | 4 | first | 47603108368 | replied: 6.12. (Jodi, English: yes in principle; asks free 3 years without hidden costs, removal any time, link to yesticket.de), owner answers; draft in replies.md §Q |
 | 2026-12-06 | Montuno Club | alex@montuno.club | 4 | first | 47603237663 | follow-up sent (English, one-pager-en) |
 | 2026-12-06 | Köşk | koesk@kjr-m.de | 4 | first | 47603327062 | follow-up sent |
-| 2026-12-06 | StuVe HM | vorstand-stuve@hm.edu | 4 | first | 47603436598 | follow-up sent |
+| 2026-12-06 | StuVe HM | vorstand-stuve@hm.edu | 4 | first | 47603436598 | follow-up sent; declined 17.12. (Maily Pham: "aktuell kein Interesse"), never contact again |
 | 2026-12-07 | Fachschaft Jura LMU | fachschaft@jura.uni-muenchen.de | 4 | first | 47741732323 | follow-up sent |
 | 2026-12-07 | Fachschaft Medizin LMU | info@fachschaft-medizin.de | 3 | first | 47741938270 | follow-up sent |
 | 2026-12-08 | BLITZ Club | kontakt@blitz.club | 6 | first | 47978072050 | follow-up sent |
