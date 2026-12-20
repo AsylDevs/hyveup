@@ -349,7 +349,7 @@ async def run(browser, base, url, token, party_id, report, shots_dir='live-shots
         await pg.goto(base + '/register/role')
         await expect_text(pg, 'Profil anlegen', 20000)
         await visible(pg, 'User').click()
-        for placeholder, value in (('Vorname', 'Live'), ('Nachname', 'Check'), ('Nutzername', username),
+        for placeholder, value in (('Vorname', 'Live'), ('Nachname (optional)', 'Check'), ('Nutzername (optional)', username),
                                    ('Geburtstag', '01021999')):
             await fill(pg, placeholder, value)
         await visible(pg, 'Weiter').click()

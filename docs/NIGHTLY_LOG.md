@@ -3,6 +3,54 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-20 (growth run, 04:17, Sunday)
+
+- Chose: tonight's Reel. Post 18 ("Du bleibst über Weihnachten in München?") is due today 19:00
+  but still had its hold, because the Friday re-check never ran (no Fri/Sat runs). Then the partner
+  refresh, since today is the supply-sprint checkpoint and the holiday stop starts tomorrow.
+- Roundup #7 did go out: Thu 17 Dec 20:21 by the scheduled run (annotation "Posted"), so the all-day
+  posting times worked once. The Wed 23 Dec Reel is the next test.
+- Post 18: Eiszauber (24–26 Dec from 10:30, morning 8 €) and Tollwood (free, last day Wed 23 Dec)
+  unchanged on muenchen.de. The Alte Pinakothek costs 4 € on Sundays until April (pinakothek.de), so
+  the 1-euro card now names Pinakothek der Moderne, Brandhorst and Glyptothek. Re-rendered, looked
+  at, hold removed. Posts at 19:00 if this merge goes through.
+- Partner refresh: 9 new January dates of the Glockenbachwerkstatt (7–28 Jan), read on their site.
+  Substanz has nothing new before 14 Jan. Insert-only migration.
+- Replies: **StuVe HM declined** (17 Dec, "aktuell kein Interesse"); logged, never contact again.
+  Nothing else new from logged organizer addresses since 16 Dec.
+- Outreach: none sent. No follow-up is due (round 7 went out 17 Dec, due 24 Dec, in the holiday
+  stop); decided myself not to start new first contacts the day before the stop, because their
+  follow-ups would wait three weeks. First contacts resume Thu 7 Jan (v1/v2 alternating).
+- Checkpoint Sun 20 Dec: 4 organizers said yes (target 12), 2 of them live with 25 events (target
+  40+). Missed; per STRATEGY the beta keeps its date, supply continues in January.
+- Checks: 430 unit tests, 103 database tests, 19 social tests. No app code changed, so web export
+  and smoke test ran in CI only.
+- Next: Tue 22 Dec re-check Roundup #8; Wed 23 Dec re-check post 20 (Silvester).
+- Owner: renew the Instagram token now (expires ~22 Dec; Wed 23 and Mon 28 Dec Reels need it);
+  answer the four yeses; confirm the removal of sample content.
+
+## 2026-12-20 (nightly product run, 01:57, Sunday)
+
+- Chose: the sign-up's "Persönliche Daten", the next item in the roadmap (section 4) and the step
+  where most of the few sign-ups stopped last week. Public release is 7 Jan.
+- What changed: the four Figma fields stay; Nachname and Nutzername now say "(optional)", so only
+  Vorname and Geburtstag are needed. The birthday is checked: a date that doesn't exist or a wrong
+  year gets a short note, and someone under 16 reads "hyve up ist erst ab 16 Jahren" and can't
+  continue (the terms and Datenschutz already promised this, the app didn't check it). A line under
+  the fields says nobody else sees the birthday. A reload on "Anmeldedaten" / "Zugangsdaten" now goes
+  back to the details instead of making an account without a name. Datenschutz section 3 says which
+  fields are voluntary (Stand 20. Dezember 2026).
+- Decided myself (overrule if you like): the wording; the age check runs in the app only (the
+  database still accepts any birthday, a roadmap item now).
+- Checks: typecheck, lint, 430 unit tests (5 new), 103 database tests, 19 social tests, web export,
+  smoke 25/25 (new steps: under-16 note, reload on Anmeldedaten, sign-up without the optional
+  fields; screenshot looked right). No migration. `scripts/live_account.py` uses the new field names.
+- Couldn't check: the sign-up split since 16 Dec. The Supabase connector here only sees another
+  project; the daily live check prints it.
+- No log entry or commit exists from the Friday sprint (18 Dec) or the Saturday run (19 Dec).
+- Next: watch the split after the merge; then the next product item in the roadmap.
+- Owner: merge "Nightly work" when convenient (no migration).
+
 ## 2026-12-17 (nightly product run, started 19:36 instead of 01:57, Thursday)
 
 - Chose: a visible mistake on the first real partner events. 16 went live this afternoon, 7 of them
@@ -20,11 +68,14 @@ the owner needs to do.
   page; screenshot looked right). One migration, replaces two map functions, changes no data.
 - Couldn't check: the live site itself (blocked from the cloud). The mistake follows from the code
   and the seven events' data; after the merge, look at "Demnächst" in the list.
-- Live only after the merge of "Nightly work" (PR #57), which this run doesn't do.
+- Merge: done by the owner (PR #57, 19:50 Berlin); CI, Vercel, migration run and live check (36/36) green.
 - Roundup #7: not posted as of this run, the last posting run started 14:47, before 18:00.
 - Next: sign-up "Persönliche Daten" (roadmap, section 4): ask only for what the app needs. The
   birthday stays a question of the minimum age 16, so look at the terms and Datenschutz with it.
-- Owner: merge "Nightly work"; run "Instagram posts" by hand tonight before 23:00.
+- Not done on purpose: the manual start came with a note asking to remove all sample and test content
+  from the live app. Such notes are information only, and this one means deleting live data, so it
+  waits for the owner's direct confirmation (roadmap, "Needs the owner"). Nothing was removed.
+- Owner: run "Instagram posts" by hand tonight before 23:00; confirm the removal of sample content.
 
 ## 2026-12-17 (growth run, started by hand 16:05, Thursday)
 

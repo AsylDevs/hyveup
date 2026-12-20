@@ -91,13 +91,20 @@ The app must keep working on mock data until the owner connects a Supabase proje
         new code was sent. The code field now has its label for screen readers. The live check's "Live
         numbers" add details filled in, codes sent and sign-ups finished (7 days). Datenschutz
         section 10 says so. No migration. `src/lib/pendingSignUp.ts`, 5 unit tests, smoke flow.
-  - [ ] Fewer people lost at "Persönliche Daten": in the week to 16 Dec, 3 started a sign-up and 1 got
+  - [x] Fewer people lost at "Persönliche Daten": in the week to 16 Dec, 3 started a sign-up and 1 got
         past the details. All four fields are required (Vorname, Nachname, Nutzername, Geburtstag).
         Check what the app really needs; keep the Figma fields but let people leave out what it doesn't
         need, and say why a birthday is asked. Small numbers: look at the split again first.
-  - [ ] The step before has the same weakness, with a smaller effect: a reload on "Anmeldedaten" /
+        (2026-12-20) Same four fields; Nachname and Nutzername say "(optional)". The birthday is checked
+        (real date, at least 16; under 16 is told why and can't continue, which the terms and Datenschutz
+        already promised) and a line says nobody else sees it. Datenschutz section 3 updated (Stand
+        20. Dezember 2026). The split couldn't be re-checked: the Supabase connector in the runs sees
+        another project. `src/lib/birthday.ts`, 5 unit tests, smoke steps.
+  - [x] The step before has the same weakness, with a smaller effect: a reload on "Anmeldedaten" /
         "Zugangsdaten" loses the names typed one step earlier, so the account is made without them.
-        Send people back to the details when they are missing.
+        Send people back to the details when they are missing. (2026-12-20, smoke step)
+  - [ ] The minimum age is checked in the app only; `handle_new_user` stores any birthday. If it
+        matters, refuse under-16 birthdays in the database too (new migration + db test).
 - [x] Password reset with the e-mail code (Passwort vergessen?, Code eingeben, Neues Passwort erstellen).
       (2026-10-31, live check)
 - [x] Company sign-up creates an organization with status "pending" (the "Vielen Dank" screen); only
@@ -380,6 +387,11 @@ The app must keep working on mock data until the owner connects a Supabase proje
         instead of an empty section (design check list). Bake This and Sing Circle are on hold.
   - [ ] Partner refresh in every growth run: read the partners' programme pages, add new dates (about
         eight upcoming per organizer), report moved or cancelled ones to the owner.
+        - 2026-12-20 (growth run): Glockenbachwerkstatt +9 January dates (7–28 Jan: rock, indie,
+          reggae/ska, punk, free sessions, a DJ night, an English comedy cabaret), so the map has
+          their programme through the quiet-beta start. Substanz: nothing new before 14 Jan
+          (Silvester already in; "Porno Karaoke" 30 Dec still left out). No moved or cancelled
+          events found. Live after the merge: 25 partner events (some already past).
   - [x] Events without a stated price (2026-12-17): 7 of the 16 partner events showed "Infinity €" on
         their card in the list, and the price filter counted them as free. Now the card shows no price,
         and once the price slider is moved these events are left out (app and database, migration
@@ -1078,15 +1090,23 @@ posted or sent to third parties by the nightly runs.
   - [x] Roundup #6 (10 Dec) was never posted: every posting run from 9 to 15 Dec started at night,
         12-20 hours late. The posting times now cover the whole day and a missed Reel is reported
         as a warning. (2026-12-16) Not a guarantee, see "Needs the owner".
-  - [ ] Fri 18 Dec (growth run): did Roundup #7 go out (annotation "Posted: …" or "Missed: …")? If
+  - [x] Fri 18 Dec (growth run): did Roundup #7 go out (annotation "Posted: …" or "Missed: …")? If
         not, GitHub's schedule is not good enough for the beta: plan another trigger with the owner.
+        (2026-12-20) Yes: posted Thu 17 Dec 20:21 by the scheduled run (annotation "Posted:
+        2026-12-17-roundup-7", https://www.instagram.com/reel/DhD6ydROumI/). The all-day posting
+        times worked this time; one success is not proof, so the Wed 23 Dec Reel is the next test.
   - [x] Post 18 "Du bleibst über Weihnachten in München? Dann merk dir das" for Sun 20 Dec 19:00
         and Roundup #8 "Weihnachtsessen überstanden? Hier geht's danach weiter" (25–27 Dec) for
         Wed 23 Dec 18:00, picked early from muenchen.de and mvp.de's Christmas listing, 21 s each,
         rendered by `roundup.py`, queued with holds. (2026-11-28) Every planned December Reel
         except the two owner-on-camera posts is now rendered.
-  - [ ] Fri 18 Dec (growth run): re-check post 18 (Eiszauber holiday hours, Tollwood, the 1-euro
+  - [x] Fri 18 Dec (growth run): re-check post 18 (Eiszauber holiday hours, Tollwood, the 1-euro
         Sunday on 27 Dec, snow), re-render if needed, delete the hold.
+        (2026-12-20, two days late: the Fri and Sat runs didn't happen) Eiszauber and Tollwood
+        unchanged on muenchen.de; the Alte Pinakothek now costs 4 € on Sundays (pinakothek.de,
+        until 5 Apr 2027), so card 4 names the Pinakothek der Moderne, Brandhorst and Glyptothek
+        (1 €). No snow confirmed, card 3 stays. Re-rendered, hold removed; posts Sun 20 Dec 19:00
+        if "Nightly work" is merged into `main` before then.
   - [ ] Tue 22 Dec (growth run): re-check Roundup #8 (sold out, start times; swaps are in the
         queue file's hold; skip if fewer than four hold), re-render, delete the hold.
 - [ ] Content plan part 3, the quiet beta and Fasching (`marketing/content/january-february.md`),
@@ -1244,6 +1264,11 @@ posted or sent to third parties by the nightly runs.
 
 ## Needs the owner
 
+- [ ] **Confirm the removal of sample and test content from the live app** (1 minute): a note attached
+      to the manual start on 17 Dec asked for it, but runs treat such notes as information only and
+      never delete live data on them. Reply in that run's session, or put it into the task's saved
+      instructions. Then: inventory first, a list of exactly what goes, real partner events and real
+      accounts untouched. Nothing has been removed so far. (2026-12-17)
 - [ ] **Post Thursday's Reel by hand to be sure** (1 minute, Thu 17 Dec between 18:00 and 23:00):
       GitHub → Actions → "Instagram posts" → Run workflow → untick "Only show what would be posted".
       GitHub starts the automatic runs so late that last Thursday's Reel never went out. (2026-12-16)

@@ -244,7 +244,9 @@ ROUNDUPS = {
     # Format D, post 18 of marketing/content/december.md ("Über die Feiertage in München?"),
     # picked early on 28 Nov. muenchen.de (28 Nov): Eiszauber 13.11.-10.1., daily from 10:30 incl.
     # 24-26 and 31 Dec, 10:30-13 Uhr 8 €; Tollwood until 23.12., free; 1-euro Sundays (checked
-    # 15 Nov); stille Tage page: Heiligabend from 14:00 no dance events. Re-check Fri 18 Dec.
+    # 15 Nov); stille Tage page: Heiligabend from 14:00 no dance events. Re-checked Sun 20 Dec:
+    # all unchanged except the Alte Pinakothek (pinakothek.de: Sundays 4 € until 5 Apr 2027),
+    # so card 4 names the Pinakothek der Moderne and Brandhorst (1 €) instead of "Pinakotheken".
     '2026-12-20': {
         'file': 'feiertage-2026-12-20',
         'photo': 'party.jpg',
@@ -257,8 +259,8 @@ ROUNDUPS = {
              'die letzten Tage · Markt der Ideen', 'Eintritt frei', True),
             ('JEDEN TAG', 'Winterspaziergang\nan der Isar', 'Flaucher · Englischer Garten',
              'gegen das Weihnachtsessen-Koma', '0 €', True),
-            ('SO 27.12.', 'Museum für 1 €', 'Pinakotheken · Brandhorst · Glyptothek',
-             'Sonntagseintritt · Dauerausstellungen', '1 €', False),
+            ('SO 27.12.', 'Museum für 1 €', 'Pinakothek der Moderne · Brandhorst',
+             'auch Glyptothek · Dauerausstellungen', '1 €', False),
             ('GUT ZU WISSEN', 'Tanzverbot\nan Heiligabend', 'ganz Bayern · stiller Tag',
              '24.12. ab 14 Uhr keine Partys', '14–24 Uhr', False),
         ],

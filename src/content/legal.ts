@@ -79,7 +79,7 @@ const impressum: LegalPage = {
 
 const datenschutz: LegalPage = {
   title: 'Datenschutz',
-  updated: 'Stand: 16. Dezember 2026',
+  updated: 'Stand: 20. Dezember 2026',
   sections: [
     {
       paragraphs: [
@@ -101,10 +101,10 @@ const datenschutz: LegalPage = {
     {
       heading: '3. Konto und Registrierung',
       paragraphs: [
-        'Für ein Nutzerkonto verarbeiten wir: E-Mail-Adresse, Passwort (nur verschlüsselt als Hash), Vor- und Nachname, Benutzername, Geburtsdatum, Stadt sowie freiwillig eine Profilbeschreibung und ein Profilbild. Für ein Unternehmenskonto zusätzlich: Name des Unternehmens, Telefonnummer und Adresse.',
+        'Für ein Nutzerkonto verarbeiten wir: E-Mail-Adresse, Passwort (nur verschlüsselt als Hash), Vorname, Geburtsdatum, Stadt sowie freiwillig Nachname, Benutzername, eine Profilbeschreibung und ein Profilbild. Für ein Unternehmenskonto zusätzlich: Name des Unternehmens, Telefonnummer und Adresse.',
         'Zur Bestätigung deiner E-Mail-Adresse und zum Zurücksetzen des Passworts schicken wir dir einen 6-stelligen Code per E-Mail.',
         'Mit dem Konto speichern wir, welche Fassung der Nutzungsbedingungen du bei der Registrierung akzeptiert hast, und wann.',
-        'Das Geburtsdatum nutzen wir, um sicherzustellen, dass du das Mindestalter erreicht hast und um dir passende Events zu zeigen. Dein Benutzername, Name, Profilbild und deine Beschreibung sind für andere Nutzer sichtbar; E-Mail-Adresse, Geburtsdatum und Telefonnummer nicht.',
+        'Das Geburtsdatum nutzen wir, um sicherzustellen, dass du das Mindestalter von 16 Jahren erreicht hast; die App prüft das bei der Registrierung. Dein Benutzername, Name, Profilbild und deine Beschreibung sind für andere Nutzer sichtbar; E-Mail-Adresse, Geburtsdatum und Telefonnummer nicht.',
         'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der App nach unseren Nutzungsbedingungen, zu finden in der App unter Profil → Nutzungsbedingungen).',
       ],
     },
