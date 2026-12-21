@@ -11,6 +11,8 @@
 //   node scripts/social/instagram.mjs test-upload [id…] # Instagram processes the videos, nothing is posted
 //   node scripts/social/instagram.mjs check-token
 //   node scripts/social/instagram.mjs refresh-token     # prints the new token to stdout
+//   node scripts/social/instagram.mjs stats [days]      # likes, comments (and views, reach, saves,
+//                                                       # shares if allowed) of the Reels of the last days
 //
 // Env: INSTAGRAM_ACCESS_TOKEN, INSTAGRAM_USER_ID, optional SOCIAL_BASE_URL (default
 // https://hyveup.de/social/) and INSTAGRAM_API_VERSION.
@@ -267,6 +269,29 @@ export function createApi({
 
     uploadReel,
 
+    /** The account's newest posts with likes and comments (needs no extra permission). */
+    async recentMedia(limit = 50) {
+      const fields = 'id,caption,timestamp,permalink,media_product_type,like_count,comments_count';
+      const data = await call('GET', `${userId}/media`, { fields, limit: String(limit) });
+      return data.data ?? [];
+    },
+
+    /**
+     * Views, reach, saves and shares of one Reel. Needs the permission instagram_business_manage_insights;
+     * without it Instagram answers with an error, and this returns { missing: <Meta's message> }.
+     */
+    async insights(mediaId) {
+      try {
+        const data = await call('GET', `${mediaId}/insights`, { metric: INSIGHT_METRICS.join(',') });
+        const values = {};
+        for (const metric of data.data ?? []) values[metric.name] = metric.values?.[0]?.value ?? metric.total_value?.value ?? null;
+        return values;
+      } catch (error) {
+        if (error.code === 190) throw error;
+        return { missing: error.message };
+      }
+    },
+
     async publishReel(reel) {
       const { containerId } = await uploadReel(reel);
       const published = await call('POST', `${userId}/media_publish`, { creation_id: containerId });
@@ -290,6 +315,53 @@ export function createApi({
       return { token: data.access_token, expiresInDays: Math.round((data.expires_in ?? 0) / 86400) };
     },
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Results (the content experiment in marketing/social/experiments.md)
+
+export const INSIGHT_METRICS = ['views', 'reach', 'saved', 'shares'];
+
+/** The queue id a posted caption belongs to, or null (posted by hand, or the caption was edited). */
+export function queueIdFor(caption, items) {
+  const text = normalizeCaption(caption);
+  if (!text) return null;
+  const match = items.find(({ entry }) => entry && normalizeCaption(entry.caption) === text);
+  return match ? match.id : null;
+}
+
+/** One line per post: "<id> · posted <date> · 12 likes · 3 comments · 850 views …". */
+export function statsLine({ id, media, insights }) {
+  const parts = [id ?? `not in the queue (${(normalizeCaption(media.caption) ?? '').slice(0, 40)}…)`];
+  parts.push(`posted ${String(media.timestamp ?? '').slice(0, 10)}`);
+  parts.push(`${media.like_count ?? '?'} likes`, `${media.comments_count ?? '?'} comments`);
+  if (insights && !insights.missing) {
+    for (const metric of INSIGHT_METRICS) if (insights[metric] != null) parts.push(`${insights[metric]} ${metric}`);
+  }
+  if (media.permalink) parts.push(media.permalink);
+  return parts.join(' · ');
+}
+
+async function stats({ days }) {
+  const api = createApi({ token: process.env.INSTAGRAM_ACCESS_TOKEN, userId: process.env.INSTAGRAM_USER_ID });
+  const items = loadQueue();
+  const since = Date.now() - days * 86_400_000;
+  const media = (await api.recentMedia()).filter((post) => Date.parse(post.timestamp) >= since);
+  const lines = [`## Instagram results, last ${days} days (${media.length} posts)`, ''];
+  let missing = null;
+  for (const post of media.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))) {
+    const insights = missing ? null : await api.insights(post.id);
+    if (insights?.missing) missing = insights.missing;
+    const line = statsLine({ id: queueIdFor(post.caption, items), media: post, insights });
+    lines.push(`- ${line}`);
+    annotate('notice', 'Stats', line);
+  }
+  if (missing) {
+    const message = `Only likes and comments: views, reach, saves and shares need the permission instagram_business_manage_insights (allow it when renewing the token). Instagram said: ${missing}`;
+    lines.push('', message);
+    annotate('warning', 'Insights not allowed', message);
+  }
+  summary(lines);
 }
 
 /** True when the URL serves a video (a missing file would get the app's HTML through the SPA rewrite). */
@@ -482,7 +554,12 @@ async function main(argv) {
     process.stdout.write(token);
     return 0;
   }
-  console.error('Usage: instagram.mjs validate | publish [--dry-run] | test-upload [id…] | check-token | refresh-token');
+  if (command === 'stats') {
+    const days = Number(flags[0] ?? 60);
+    await stats({ days: Number.isFinite(days) && days > 0 ? days : 60 });
+    return 0;
+  }
+  console.error('Usage: instagram.mjs validate | publish [--dry-run] | test-upload [id…] | check-token | refresh-token | stats [days]');
   return 2;
 }
 

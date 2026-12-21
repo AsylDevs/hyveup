@@ -16,6 +16,8 @@ import {
   mediaUrl,
   normalizeCaption,
   plan,
+  queueIdFor,
+  statsLine,
   recentlyMissed,
   testUpload,
   validateEntry,
@@ -257,4 +259,35 @@ test('a Reel that missed its slot is reported for a week, then no longer', () =>
 
 test('annotations are escaped for GitHub', () => {
   assert.equal(annotation('error', 'Upload test: a, b', '50% done\nnext'), '::error title=Upload test%3A a%2C b::50%25 done%0Anext');
+});
+
+test('recentMedia asks for likes and comments; insights without permission report what is missing', async () => {
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push({ path: url.pathname, params: Object.fromEntries(url.searchParams) });
+    const json = (data, status = 200) => ({ ok: status < 400, status, json: async () => data });
+    if (url.pathname.endsWith('/42/media')) return json({ data: [{ id: 'm1', like_count: 7, comments_count: 1 }] });
+    if (url.pathname.endsWith('/m1/insights')) return json({ error: { message: 'Application does not have permission', code: 10 } }, 403);
+    if (url.pathname.endsWith('/m2/insights')) return json({ data: [{ name: 'views', values: [{ value: 850 }] }, { name: 'saved', total_value: { value: 4 } }] });
+    return json({ error: { message: 'Invalid OAuth access token', code: 190 } }, 400);
+  };
+  const api = createApi({ token: 'T', userId: '42', fetchImpl });
+  assert.deepEqual(await api.recentMedia(), [{ id: 'm1', like_count: 7, comments_count: 1 }]);
+  assert.match(calls[0].params.fields, /like_count,comments_count/);
+  assert.match((await api.insights('m1')).missing, /permission/);
+  assert.deepEqual(await api.insights('m2'), { views: 850, saved: 4 });
+  await assert.rejects(api.insights('m3'), /INSTAGRAM_ACCESS_TOKEN/);
+});
+
+test('statsLine matches a post to its queue file and lists the numbers', () => {
+  const items = [{ id: '2026-12-17-roundup-7', entry: { caption: 'Letzte Chance  vor Weihnachten' } }];
+  const media = { caption: 'Letzte Chance vor Weihnachten', timestamp: '2026-12-17T19:21:00+0000', like_count: 12, comments_count: 2, permalink: 'https://www.instagram.com/reel/x/' };
+  const id = queueIdFor(media.caption, items);
+  assert.equal(id, '2026-12-17-roundup-7');
+  assert.equal(queueIdFor('Von Hand gepostet', items), null);
+  assert.equal(
+    statsLine({ id, media, insights: { views: 900, reach: 700, saved: 3, shares: null } }),
+    '2026-12-17-roundup-7 · posted 2026-12-17 · 12 likes · 2 comments · 900 views · 700 reach · 3 saved · https://www.instagram.com/reel/x/',
+  );
+  assert.match(statsLine({ id: null, media, insights: { missing: 'no' } }), /^not in the queue .* 12 likes · 2 comments · https/);
 });

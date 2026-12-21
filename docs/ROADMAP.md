@@ -1127,6 +1127,13 @@ posted or sent to third parties by the nightly runs.
         `'cta': 'android'` ("Jetzt in der Beta für Android · bei Google Play") or `'waitlist'`.
         Earlier Reels are unchanged. On Tue 5 Jan: check both store links before rendering.
   - [ ] The dated picks and renders in the plan's table (5, 12, 19, 26 Jan; 1 and 9 Feb).
+- [ ] Instagram content experiment (owner, 2026-12-17; `marketing/social/experiments.md`):
+  - [x] Set up (2026-12-21, growth run): workflow "Instagram stats" (Tue and Sat morning, read-only)
+        writes likes and comments of every Reel as annotations, plus views, reach, saves and shares
+        once the token allows insights; results table with the 11 posted Reels as the baseline;
+        first variant V1 "hook as a question" decided. Works after the merge.
+  - [ ] First stats run after the merge: fill the table; if "Insights not allowed", owner item.
+  - [ ] Roundup #9 (Thu 7 Jan) as V1, Roundup #10 as S, alternating; no winner before ~4 each.
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
         (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup

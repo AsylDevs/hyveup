@@ -1,0 +1,56 @@
+# Reads how the posted Reels did (likes and comments; views, reach, saves and shares once the token
+# has instagram_business_manage_insights) and writes one annotation per post, so the growth runs can
+# fill marketing/social/experiments.md: they can read annotations, not logs. Read-only: posts nothing.
+name: Instagram stats
+
+on:
+  schedule:
+    # UTC. Tuesday and Saturday mornings: a Reel is a few days old by then. GitHub may start it late.
+    - cron: '23 6 * * 2,6'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Posts of the last … days'
+        default: '60'
+
+concurrency:
+  group: instagram-stats
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  stats:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+      INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+      DAYS: ${{ inputs.days || '60' }}
+    steps:
+      - name: Check the setup
+        id: setup
+        run: |
+          if [ -z "$INSTAGRAM_ACCESS_TOKEN" ] || [ -z "$INSTAGRAM_USER_ID" ]; then
+            echo "Instagram is not connected (secrets INSTAGRAM_ACCESS_TOKEN and INSTAGRAM_USER_ID)." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v6
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          sparse-checkout: |
+            scripts/social
+            marketing/social
+
+      - uses: actions/setup-node@v6
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          node-version: 22
+
+      - name: Read the numbers
+        if: steps.setup.outputs.ready == 'true'
+        run: node scripts/social/instagram.mjs stats "$DAYS"
