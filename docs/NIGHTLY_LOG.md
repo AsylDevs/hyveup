@@ -16,7 +16,9 @@ the owner needs to do.
 - Post 18 ("Über die Feiertage") went out Sun 20 Dec (https://www.instagram.com/reel/DhLujR9yDrE/).
 - Replies: none new from logged organizer addresses since 19 Dec. Outreach: none (holiday stop).
 - Decided myself (overrule if you like): the first variant, the stats schedule.
-- Checks: 21 social tests (2 new). No app code changed.
+- Checks: 21 social tests (2 new), 104 database tests. No app code changed.
+- Merge: done (PR #59) with the product run's minimum age; the PR's smoke test failed once while
+  the same commit passed on push, a re-run was green. Migration run on main and Vercel production green.
 - Next: Tue 22 Dec re-check Roundup #8; Wed 23 Dec re-check post 20 (Silvester); first stats run
   after the merge.
 - Owner: renew the Instagram token now (expires ~22 Dec) and allow `instagram_business_manage_insights`
