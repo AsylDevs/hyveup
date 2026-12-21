@@ -158,6 +158,8 @@ describe('errors', () => {
     expect(toApiError({ code: 'user_already_exists', message: 'User already registered' })).toMatchObject({ code: 'email_taken' });
     expect(toApiError(new TypeError('Failed to fetch'))).toMatchObject({ code: 'network' });
     expect(toApiError({ code: '42501', message: 'not signed in' })).toMatchObject({ code: 'not_signed_in' });
+    expect(toApiError({ code: 'unexpected_failure', message: 'Database error saving new user', status: 500 }).message).toMatch(/ab 16 Jahren/);
+    expect(toApiError({ code: '23514', message: 'hyve up ist erst ab 16 Jahren.' })).toMatchObject({ code: 'not_allowed' });
     expect(toApiError({ message: 'boom' }).message).toBe('Etwas ist schiefgelaufen. Bitte versuche es noch einmal.');
   });
 });
