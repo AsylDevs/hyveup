@@ -73,6 +73,12 @@ describe('sign-up', () => {
     await expectApiError(api.auth.signUp({ email: 'info@club-n.de', password: 'x', type: 'company' }), 'email_taken');
   });
 
+  it('refuses people under 16 like the database', async () => {
+    const year = new Date().getFullYear();
+    await expectApiError(api.auth.signUp({ email: 'lea@example.com', password: 'supersecret', type: 'user', birthday: `01.01.${year - 10}` }), 'not_allowed');
+    await api.auth.signUp({ email: 'ben@example.com', password: 'supersecret', type: 'user', birthday: `01.01.${year - 20}` });
+  });
+
   it('creates an unverified organizer for a company', async () => {
     await api.auth.signUp({
       email: 'hallo@kulturkeller.de',

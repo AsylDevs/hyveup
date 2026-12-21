@@ -103,8 +103,13 @@ The app must keep working on mock data until the owner connects a Supabase proje
   - [x] The step before has the same weakness, with a smaller effect: a reload on "Anmeldedaten" /
         "Zugangsdaten" loses the names typed one step earlier, so the account is made without them.
         Send people back to the details when they are missing. (2026-12-20, smoke step)
-  - [ ] The minimum age is checked in the app only; `handle_new_user` stores any birthday. If it
+  - [x] The minimum age is checked in the app only; `handle_new_user` stores any birthday. If it
         matters, refuse under-16 birthdays in the database too (new migration + db test).
+        (2026-12-21) Migration `20261221010000_minimum_age`: a trigger on `profiles` refuses a new or
+        changed birthday under 16 (sign-up and profile update); profiles saved before keep theirs,
+        missing or unreadable birthdays stay allowed. The app turns Supabase's "Database error saving
+        new user" into "Das hat nicht geklappt. Bitte prüf deinen Geburtstag: hyve up ist erst ab 16
+        Jahren."; the mock refuses the same. 1 database test, 1 mock test, 2 error-mapping checks.
 - [x] Password reset with the e-mail code (Passwort vergessen?, Code eingeben, Neues Passwort erstellen).
       (2026-10-31, live check)
 - [x] Company sign-up creates an organization with status "pending" (the "Vielen Dank" screen); only
@@ -1122,6 +1127,13 @@ posted or sent to third parties by the nightly runs.
         `'cta': 'android'` ("Jetzt in der Beta für Android · bei Google Play") or `'waitlist'`.
         Earlier Reels are unchanged. On Tue 5 Jan: check both store links before rendering.
   - [ ] The dated picks and renders in the plan's table (5, 12, 19, 26 Jan; 1 and 9 Feb).
+- [ ] Instagram content experiment (owner, 2026-12-17; `marketing/social/experiments.md`):
+  - [x] Set up (2026-12-21, growth run): workflow "Instagram stats" (Tue and Sat morning, read-only)
+        writes likes and comments of every Reel as annotations, plus views, reach, saves and shares
+        once the token allows insights; results table with the 11 posted Reels as the baseline;
+        first variant V1 "hook as a question" decided. Works after the merge.
+  - [ ] First stats run after the merge: fill the table; if "Insights not allowed", owner item.
+  - [ ] Roundup #9 (Thu 7 Jan) as V1, Roundup #10 as S, alternating; no winner before ~4 each.
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
         (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup

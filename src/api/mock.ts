@@ -20,7 +20,8 @@ import {
 } from '@/api/types';
 import { eventImages, events as seedEvents, organizers as seedOrganizers, withoutDealCode, type FeedMedia, type HyveEvent, type Organizer } from '@/data/events';
 import { applyFilters } from '@/lib/filters';
-import { slug } from '@/lib/format';
+import { slug, toIsoDate } from '@/lib/format';
+import { ageOn, MIN_AGE } from '@/lib/birthday';
 import { ADMIN_ONLY, eventOrganizerId, NO_COMPANY_ACCOUNT, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN } from '@/lib/admin';
 import { FUNNEL_ORDER } from '@/lib/funnel';
 import { berlinDay, berlinWeek, inWeek } from '@/lib/partners';
@@ -338,6 +339,12 @@ export function createMockBackend(): Backend {
         const data = await load();
         if (data.accounts[address] || seedOrganizers.some((o) => o.email?.toLowerCase() === address)) {
           throw new ApiError('Diese E-Mail-Adresse ist schon registriert.', 'email_taken');
+        }
+        // Like the database (migration 20261221010000_minimum_age): nobody under 16.
+        const born = input.birthday ? toIsoDate(input.birthday) : null;
+        const age = born ? ageOn(born, new Date()) : null;
+        if (age !== null && age >= 0 && age < MIN_AGE) {
+          throw new ApiError(`Das hat nicht geklappt. Bitte prüf deinen Geburtstag: hyve up ist erst ab ${MIN_AGE} Jahren.`, 'not_allowed');
         }
         const { password: _password, ...details } = input;
         await save({ ...data, pending: { ...data.pending, [address]: { ...details, email: address } } });

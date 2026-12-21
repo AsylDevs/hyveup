@@ -27,6 +27,7 @@ import {
   type ProfileRow,
 } from '@/api/supabase-map';
 import { ApiError, type Backend, type EventDraft, type DealClaim, type FunnelStep, type EventQuery, type EventStats, type NewEventInput, type NewFeedMedia, type NewPhoto, type Profile } from '@/api/types';
+import { MIN_AGE } from '@/lib/birthday';
 import { ADMIN_ONLY, eventOrganizerId, LAST_TEAM_MEMBER, NO_COMPANY_ACCOUNT, ORGANIZER_EXISTS, ORGANIZER_NAME_TAKEN, REOPEN_TAKEN } from '@/lib/admin';
 import { PRICE_MAX } from '@/lib/filters';
 import { REPORT_DETAILS_MAX, REPORT_LIMIT, REPORT_TARGET_GONE } from '@/lib/reports';
@@ -45,6 +46,7 @@ import { base64ToBytes, coverPath, FEED_POSITION, feedPath, MAX_VIDEO_BYTES, pho
 type PostgrestLikeError = { message?: string; code?: string; status?: number; name?: string } | null;
 
 const INVALID_CODE = 'Der Code ist ungültig oder abgelaufen.';
+const MINIMUM_AGE = `Das hat nicht geklappt. Bitte prüf deinen Geburtstag: hyve up ist erst ab ${MIN_AGE} Jahren.`;
 
 /** Turns a Supabase error into an ApiError with a German message the screens can show. */
 export function toApiError(error: PostgrestLikeError | Error | unknown): ApiError {
@@ -74,6 +76,12 @@ export function toApiError(error: PostgrestLikeError | Error | unknown): ApiErro
   }
   if (e.code === '42501' || /not signed in/i.test(message)) {
     return new ApiError('Bitte melde dich zuerst an.', 'not_signed_in');
+  }
+  // The database refuses birthdays under 16 (migration 20261221010000_minimum_age). On a sign-up
+  // Supabase Auth only passes on "Database error saving new user"; the trigger above stores
+  // everything else it can, so the age is the one reason left.
+  if ((e.code === '23514' && /16 Jahren/.test(message)) || /database error saving new user/i.test(message)) {
+    return new ApiError(MINIMUM_AGE, 'not_allowed');
   }
   if (e.code === '23505') {
     return new ApiError('Das gibt es schon. Bitte wähle etwas anderes.', 'not_allowed');

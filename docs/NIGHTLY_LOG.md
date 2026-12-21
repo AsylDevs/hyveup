@@ -3,6 +3,43 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-21 (growth run, 04:17, Monday)
+
+- Chose: the Instagram content experiment the owner asked for on 17 Dec, not started yet. Holiday
+  phase (content only, no outreach), and without numbers no experiment can pick a winner, so the
+  measuring comes first.
+- What changed: a new read-only workflow "Instagram stats" (Tue and Sat morning, or by hand) writes
+  likes and comments of every Reel of the last 60 days as annotations, plus views, reach, saves and
+  shares once the token has `instagram_business_manage_insights` (otherwise a warning says so).
+  `marketing/social/experiments.md`: how it is measured, the current standard, the 11 posted Reels as
+  the baseline, first variant V1 "hook as a question" from Roundup #9 (Thu 7 Jan), alternating.
+- Post 18 ("Über die Feiertage") went out Sun 20 Dec (https://www.instagram.com/reel/DhLujR9yDrE/).
+- Replies: none new from logged organizer addresses since 19 Dec. Outreach: none (holiday stop).
+- Decided myself (overrule if you like): the first variant, the stats schedule.
+- Checks: 21 social tests (2 new). No app code changed.
+- Next: Tue 22 Dec re-check Roundup #8; Wed 23 Dec re-check post 20 (Silvester); first stats run
+  after the merge.
+- Owner: renew the Instagram token now (expires ~22 Dec) and allow `instagram_business_manage_insights`
+  when doing it.
+
+## 2026-12-21 (nightly product run, 01:57, Monday)
+
+- Chose: the open follow-up from last night's sign-up work: the minimum age of 16 was only checked
+  in the app. Holiday phase (no outreach), public release Thu 7 Jan, so a small, safe item that
+  closes a promise the terms and Datenschutz already make.
+- What changed: the database now refuses a birthday under 16, at sign-up and when a profile's
+  birthday is changed. Accounts made before keep theirs; leaving the birthday out or a wrong date
+  still works as before. If someone skips the app's own check, they read "Das hat nicht geklappt.
+  Bitte prüf deinen Geburtstag: hyve up ist erst ab 16 Jahren." instead of a generic error. The demo
+  (no backend) does the same.
+- Decided myself (overrule if you like): existing profiles are not checked or changed; the wording.
+- Checks: typecheck, lint, 431 unit tests (1 new + 2 error checks), 104 database tests (1 new),
+  social tests, web export, smoke 25/25. One migration (adds a trigger, changes no data); it reaches
+  the live database when "Nightly work" is merged.
+- Next: the next product item in the roadmap; after the merge, `list_migrations` should show
+  `20261221010000_minimum_age`.
+- Owner: merge "Nightly work" when convenient (one migration).
+
 ## 2026-12-20 (growth run, 04:17, Sunday)
 
 - Chose: tonight's Reel. Post 18 ("Du bleibst über Weihnachten in München?") is due today 19:00
@@ -25,6 +62,8 @@ the owner needs to do.
   40+). Missed; per STRATEGY the beta keeps its date, supply continues in January.
 - Checks: 430 unit tests, 103 database tests, 19 social tests. No app code changed, so web export
   and smoke test ran in CI only.
+- Merge: done (PR #58, 04:38 Berlin) with the product run's sign-up details; CI and Vercel green,
+  the migration run on main succeeded, Vercel production green.
 - Next: Tue 22 Dec re-check Roundup #8; Wed 23 Dec re-check post 20 (Silvester).
 - Owner: renew the Instagram token now (expires ~22 Dec; Wed 23 and Mon 28 Dec Reels need it);
   answer the four yeses; confirm the removal of sample content.

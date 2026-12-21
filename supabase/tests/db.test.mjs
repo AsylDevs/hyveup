@@ -222,6 +222,25 @@ describe('sign-up', () => {
     assert.equal((await rows(future, 'select birthday from public.profiles'))[0].birthday, null);
   });
 
+  it('refuses people under 16, also when they skip the app', async () => {
+    const birthdayYearsAgo = (years, days = 0) => {
+      const d = new Date();
+      d.setUTCFullYear(d.getUTCFullYear() - years);
+      d.setUTCDate(d.getUTCDate() + days);
+      return d.toISOString().slice(0, 10);
+    };
+    // One day short of 16: no account (Supabase Auth rolls the user back).
+    await fails(signUp('jung@example.com', { first_name: 'Lea', birthday: birthdayYearsAgo(16, 2) }), '23514');
+    const [{ users }] = (await db.query(`select count(*)::int as users from auth.users where email = 'jung@example.com'`)).rows;
+    assert.equal(users, 0);
+    // 16 (a few days past the birthday): fine.
+    const ok = await signUp('sechzehn@example.com', { first_name: 'Ben', birthday: birthdayYearsAgo(16, -2) });
+    assert.ok((await rows(ok, 'select birthday from public.profiles'))[0].birthday);
+    // Changing the birthday later is checked too; other changes are not.
+    await fails(as(ok, 'update public.profiles set birthday = $1 where id = $2', [birthdayYearsAgo(12), ok]), '23514');
+    assert.equal(await affected(ok, `update public.profiles set city = 'Augsburg' where id = $1`, [ok]), 1);
+  });
+
   it('copes with missing metadata', async () => {
     const id = await signUp('leer@example.com', {});
     const [profile] = await rows(id, 'select account_type, first_name, username from public.profiles');

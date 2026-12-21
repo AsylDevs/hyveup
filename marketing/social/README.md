@@ -106,6 +106,11 @@ steps and annotations, and the script writes its results as annotations:
   `success` when it is (it is `skipped` without the secret and `failure` with a bad token). Check
   this before telling the owner to connect it.
 
+- How the posts did: the workflow "Instagram stats" (Tue and Sat morning, or by hand) writes one
+  "Stats" annotation per Reel of the last 60 days (likes, comments; views, reach, saves and shares
+  only if the token has `instagram_business_manage_insights`, otherwise a warning "Insights not
+  allowed"). Results go into `marketing/social/experiments.md`.
+
 ## What the API can't do
 
 - **No Instagram music.** The trending sound can only be added in the app, so API Reels go out with
