@@ -267,20 +267,23 @@ ROUNDUPS = {
     },
     # Roundup #8 (post 19 of marketing/content/december.md), Wed 23 Dec instead of Thursday
     # (Heiligabend). Only 25-27 Dec. From the mvp.de "Weihnachten" listing (24.-26.12., read
-    # 28 Nov, no start times shown) and muenchen.de (Eiszauber). Re-check Tue 22 Dec.
+    # 28 Nov, no start times shown) and muenchen.de (Eiszauber). Re-checked Tue 22 Dec: all four
+    # still listed on mvp.de (party listing read 17 Dec, no ausverkauft/abgesagt), start times from
+    # mvp.de (Isarphilharmonie 19:30, Open Mic 18:00) and in-muenchen.de (Bluekilla 20:00); Deelit
+    # shows none. Eiszauber holiday hours confirmed 20 Dec.
     '2026-12-23': {
         'photo': 'concert.jpg',
         'hook': ['Weihnachtsessen', 'überstanden?', 'Hier geht\'s', 'danach weiter'],
         'save': 'Speichern für den 26.',
         'events': [
             ('FR 25.12.', 'Liebe braucht\nkeine Ferien', 'Isarphilharmonie · Gasteig HP8',
-             'in Concert · auch Sa 26.12.', 'ab 56 €', False),
+             '19:30 Uhr · auch Sa 26.12.', 'ab 56 €', False),
             ('SA 26.12.', 'Deelit\nX-Mas Party', '794 studio',
              'Party am zweiten Feiertag', 'ab 18 €', False),
             ('SA 26.12.', 'Bluekilla', 'Milla · Glockenbachviertel',
-             'Ska-Konzert zum Feiertag', 'ab 30 €', False),
+             '20 Uhr · Ska zum Feiertag', 'ab 30 €', False),
             ('SA 26.12.', 'Comedy Open Mic', 'Hoftheater München',
-             'LUCKY PUNCH · neue Stand-ups', 'ab 10 €', False),
+             '18 Uhr · LUCKY PUNCH Stand-ups', 'ab 10 €', False),
             ('FR – SO', 'Eiszauber\nam Stachus', 'Karlsplatz · auch an den Feiertagen',
              'ab 10:30 · Abendslot 19:30–22 Uhr', 'ab 8 €', False),
         ],
