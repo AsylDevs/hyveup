@@ -1124,8 +1124,12 @@ posted or sent to third parties by the nightly runs.
         until 5 Apr 2027), so card 4 names the Pinakothek der Moderne, Brandhorst and Glyptothek
         (1 €). No snow confirmed, card 3 stays. Re-rendered, hold removed; posts Sun 20 Dec 19:00
         if "Nightly work" is merged into `main` before then.
-  - [ ] Tue 22 Dec (growth run): re-check Roundup #8 (sold out, start times; swaps are in the
+  - [x] Tue 22 Dec (growth run): re-check Roundup #8 (sold out, start times; swaps are in the
         queue file's hold; skip if fewer than four hold), re-render, delete the hold.
+        (2026-12-22) All four events still listed on mvp.de, none sold out or cancelled; start
+        times added (Isarphilharmonie 19:30, Bluekilla 20 Uhr, Open Mic 18 Uhr; Deelit shows none).
+        No partner event on 25-27 Dec. Re-rendered, looked at, hold removed; posts Wed 23 Dec 18:00
+        if "Nightly work" is merged before then.
 - [ ] Content plan part 3, the quiet beta and Fasching (`marketing/content/january-february.md`),
       weeks 10–15 (4 Jan – 14 Feb):
   - [x] The plan (2026-11-28): 9 posts (Roundups #9–#12, the beta Reel, a deal screen recording,
@@ -1144,7 +1148,11 @@ posted or sent to third parties by the nightly runs.
         writes likes and comments of every Reel as annotations, plus views, reach, saves and shares
         once the token allows insights; results table with the 11 posted Reels as the baseline;
         first variant V1 "hook as a question" decided. Works after the merge.
-  - [ ] First stats run after the merge: fill the table; if "Insights not allowed", owner item.
+  - [x] First stats run after the merge: fill the table; if "Insights not allowed", owner item.
+        (2026-12-22, run by hand) Insights work: views, reach, saves and shares come through. Table
+        filled. Reach is small and falling (roundups 47 → 7 people), almost no likes or saves; the
+        tips posts (format D) reached more than the roundups. GitHub keeps at most 10 annotations
+        per step, so the workflow now writes all posts in one annotation.
   - [ ] Roundup #9 (Thu 7 Jan) as V1, Roundup #10 as S, alternating; no winner before ~4 each.
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"

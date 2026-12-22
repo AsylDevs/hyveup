@@ -3,6 +3,27 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-22 (growth run, 04:17, Tuesday)
+
+- Chose: the two dated items for tonight. Holiday phase (content only, no outreach): Roundup #8
+  posts tomorrow and still had its hold, and the first Instagram numbers were due after yesterday's
+  merge.
+- Roundup #8 ("Weihnachtsessen überstanden?", Wed 23 Dec 18:00): all four events still listed on
+  mvp.de, none sold out or cancelled; start times added to the cards and the caption
+  (Isarphilharmonie 19:30, Bluekilla 20 Uhr, Open Mic 18 Uhr; Deelit shows none). No partner event
+  on 25-27 Dec. Re-rendered, looked at, hold removed.
+- Instagram numbers (stats workflow, run by hand): the token already allows insights, so views,
+  reach, saves and shares come through. Results table filled. Reach is small and falling: roundups
+  reached 47 → 25 → 32 → 27 → 13 → 7 people; the tips posts reached more (33, 40, 20). 8 likes and
+  1 save over 11 Reels. V1 (hook as a question) stays the first test from 7 Jan.
+- Fix: GitHub keeps at most 10 annotations per step, so the 11th Reel was missing; the stats run
+  now writes all posts in one annotation.
+- Replies: none new from logged organizer addresses since 20 Dec. Outreach: none (holiday stop).
+- Checks: 21 social tests. No app code changed.
+- Next: Wed 23 Dec re-check post 20 (Silvester) and check that Roundup #8 went out.
+- Owner: the Instagram token still worked this morning; if you haven't renewed it yet, do it today
+  (Wed and Mon Reels need it).
+
 ## 2026-12-22 (nightly product run, 01:57, Tuesday)
 
 - Chose: the drop-off the numbers couldn't show yet. The live numbers had 43 visits and 0 sign-ups
