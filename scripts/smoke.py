@@ -139,6 +139,14 @@ async def login(pg, base, email):
 
 
 async def flow_onboarding(pg, base):
+    # A first visit on the web goes straight to the map as a guest (no intro, no login screen).
+    await pg.goto(base + '/')
+    await expect_path(pg, '/karte', 15000)
+    await expect_text(pg, 'The Party')
+    assert await pg.evaluate("JSON.parse(localStorage.getItem('hyveup-app')).state.guest") is True, 'first visit is not a guest'
+    await pg.goto(base + '/')
+    await expect_path(pg, '/karte', 15000)
+    # The intro (the apps' first screen) still opens by link and leads to the login.
     await pg.goto(base + '/onboarding')
     await expect_text(pg, 'Los geht’s!', 15000)
     await shot(pg, 'onboarding')
@@ -694,7 +702,7 @@ async def flow_signup_resumes(pg, base):
     await pg.get_by_label('Zurück').locator('visible=true').first.click()
     await expect_path(pg, '/register/personal')
     await pg.goto(base + '/')
-    await pg.wait_for_function("() => ['/onboarding', '/login'].includes(location.pathname)", timeout=10000)
+    await pg.wait_for_function("() => ['/karte', '/login'].includes(location.pathname)", timeout=10000)
     # Logging in with the unconfirmed address leads to the code step, not to a dead end.
     await pg.goto(base + '/login')
     await fill(pg, 'E-Mail', 'lea@hyve.de')

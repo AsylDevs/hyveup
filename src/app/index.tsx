@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { SplashLogo } from '@/components/ui';
 import { shouldResume } from '@/lib/pendingSignUp';
 import { startApp, useApp } from '@/store/app';
 import { colors } from '@/theme';
 
-/** Purple splash ("hyve up – bee ready") that routes to onboarding, login or the app. */
+/** Purple splash ("hyve up – bee ready") that routes to onboarding, login or the app (a first web visit: the map). */
 export default function Splash() {
   useEffect(() => {
     let active = true;
@@ -21,6 +21,14 @@ export default function Splash() {
       // Closed while fetching the code from the mail app: go on where the sign-up stopped.
       if (!profile && shouldResume(pendingSignUp)) {
         router.replace({ pathname: '/register/[step]', params: { step: 'verify' } });
+        return;
+      }
+      // On the web a first visit (from Instagram, the landing page, a partner's post) goes straight
+      // to the map as a guest: in the week to 21 Dec only 3 of 42 web visits got past the intro
+      // and the login screen. The apps keep the Figma flow (intro, then login).
+      if (!profile && !guest && !hasOnboarded && Platform.OS === 'web') {
+        useApp.getState().browseAsGuest();
+        router.replace('/karte');
         return;
       }
       router.replace(profile || guest ? '/karte' : hasOnboarded ? '/login' : '/onboarding');

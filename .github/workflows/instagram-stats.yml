@@ -1,5 +1,5 @@
 # Reads how the posted Reels did (likes and comments; views, reach, saves and shares once the token
-# has instagram_business_manage_insights) and writes one annotation per post, so the growth runs can
+# has instagram_business_manage_insights) and writes one annotation with a line per post, so the growth runs can
 # fill marketing/social/experiments.md: they can read annotations, not logs. Read-only: posts nothing.
 name: Instagram stats
 

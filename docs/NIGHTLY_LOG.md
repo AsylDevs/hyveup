@@ -3,6 +3,48 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-22 (growth run, 04:17, Tuesday)
+
+- Chose: the two dated items for tonight. Holiday phase (content only, no outreach): Roundup #8
+  posts tomorrow and still had its hold, and the first Instagram numbers were due after yesterday's
+  merge.
+- Roundup #8 ("Weihnachtsessen überstanden?", Wed 23 Dec 18:00): all four events still listed on
+  mvp.de, none sold out or cancelled; start times added to the cards and the caption
+  (Isarphilharmonie 19:30, Bluekilla 20 Uhr, Open Mic 18 Uhr; Deelit shows none). No partner event
+  on 25-27 Dec. Re-rendered, looked at, hold removed.
+- Instagram numbers (stats workflow, run by hand): the token already allows insights, so views,
+  reach, saves and shares come through. Results table filled. Reach is small and falling: roundups
+  reached 47 → 25 → 32 → 27 → 13 → 7 people; the tips posts reached more (33, 40, 20). 8 likes and
+  1 save over 11 Reels. V1 (hook as a question) stays the first test from 7 Jan.
+- Fix: GitHub keeps at most 10 annotations per step, so the 11th Reel was missing; the stats run
+  now writes all posts in one annotation.
+- Replies: none new from logged organizer addresses since 20 Dec. Outreach: none (holiday stop).
+- Checks: 21 social tests. No app code changed.
+- Next: Wed 23 Dec re-check post 20 (Silvester) and check that Roundup #8 went out.
+- Owner: the Instagram token still worked this morning; if you haven't renewed it yet, do it today
+  (Wed and Mon Reels need it).
+
+## 2026-12-22 (nightly product run, 01:57, Tuesday)
+
+- Chose: the drop-off the numbers couldn't show yet. The live numbers had 43 visits and 0 sign-ups
+  started, but not where visits stopped, so first the live check got more of the funnel it already
+  records. Result for the 7 days to 21 Dec: 42 visits, all on the web, none signed in; only 3 got
+  past the intro and the login screen, 1 opened an event, 0 saved. The first screen after the splash
+  was the wall, so that is tonight's fix, before the public beta on 7 Jan.
+- What changed: a first visit on the web (Instagram link, landing page, a partner's post) now goes
+  straight to the map as a guest, without the two intro slides and the login screen. Everything
+  else is the existing guest mode ("Ohne Konto umsehen"): saving works on the device, vouchers,
+  Erstelle and Profil ask to log in. People who logged out still see the login; the iOS/Android
+  apps keep the Figma flow. The live check's "Live numbers" add web visits, signed-in visits,
+  onboarding finished, visits that opened an event and visits that saved one.
+- Decided myself (overrule if you like): web only; no intro on the web at all.
+- Checks: typecheck, lint, 431 unit tests, 104 database tests, 21 social tests, web export, smoke
+  25/25 (new steps: a fresh visit lands on the map as a guest, again after a restart; the intro
+  still opens by link). Live check on `nightly` green with the new numbers. No migration.
+- Next: after the merge, compare "opened an event" and "saved" week over week (roadmap item);
+  "onboarding finished" now counts every first web visit, so it is no longer comparable.
+- Owner: merge "Nightly work" when convenient (no migration).
+
 ## 2026-12-21 (growth run, 04:17, Monday)
 
 - Chose: the Instagram content experiment the owner asked for on 17 Dec, not started yet. Holiday
@@ -16,7 +58,9 @@ the owner needs to do.
 - Post 18 ("Über die Feiertage") went out Sun 20 Dec (https://www.instagram.com/reel/DhLujR9yDrE/).
 - Replies: none new from logged organizer addresses since 19 Dec. Outreach: none (holiday stop).
 - Decided myself (overrule if you like): the first variant, the stats schedule.
-- Checks: 21 social tests (2 new). No app code changed.
+- Checks: 21 social tests (2 new), 104 database tests. No app code changed.
+- Merge: done (PR #59) with the product run's minimum age; the PR's smoke test failed once while
+  the same commit passed on push, a re-run was green. Migration run on main and Vercel production green.
 - Next: Tue 22 Dec re-check Roundup #8; Wed 23 Dec re-check post 20 (Silvester); first stats run
   after the merge.
 - Owner: renew the Instagram token now (expires ~22 Dec) and allow `instagram_business_manage_insights`

@@ -349,13 +349,16 @@ async function stats({ days }) {
   const media = (await api.recentMedia()).filter((post) => Date.parse(post.timestamp) >= since);
   const lines = [`## Instagram results, last ${days} days (${media.length} posts)`, ''];
   let missing = null;
+  const found = [];
   for (const post of media.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))) {
     const insights = missing ? null : await api.insights(post.id);
     if (insights?.missing) missing = insights.missing;
     const line = statsLine({ id: queueIdFor(post.caption, items), media: post, insights });
     lines.push(`- ${line}`);
-    annotate('notice', 'Stats', line);
+    found.push(line);
   }
+  // One annotation, one line per post: GitHub keeps at most 10 annotations of a level per step.
+  if (found.length) annotate('notice', `Stats (${found.length} posts)`, found.join('\n'));
   if (missing) {
     const message = `Only likes and comments: views, reach, saves and shares need the permission instagram_business_manage_insights (allow it when renewing the token). Instagram said: ${missing}`;
     lines.push('', message);
