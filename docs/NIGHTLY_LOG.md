@@ -3,6 +3,27 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-22 (nightly product run, 01:57, Tuesday)
+
+- Chose: the drop-off the numbers couldn't show yet. The live numbers had 43 visits and 0 sign-ups
+  started, but not where visits stopped, so first the live check got more of the funnel it already
+  records. Result for the 7 days to 21 Dec: 42 visits, all on the web, none signed in; only 3 got
+  past the intro and the login screen, 1 opened an event, 0 saved. The first screen after the splash
+  was the wall, so that is tonight's fix, before the public beta on 7 Jan.
+- What changed: a first visit on the web (Instagram link, landing page, a partner's post) now goes
+  straight to the map as a guest, without the two intro slides and the login screen. Everything
+  else is the existing guest mode ("Ohne Konto umsehen"): saving works on the device, vouchers,
+  Erstelle and Profil ask to log in. People who logged out still see the login; the iOS/Android
+  apps keep the Figma flow. The live check's "Live numbers" add web visits, signed-in visits,
+  onboarding finished, visits that opened an event and visits that saved one.
+- Decided myself (overrule if you like): web only; no intro on the web at all.
+- Checks: typecheck, lint, 431 unit tests, 104 database tests, 21 social tests, web export, smoke
+  25/25 (new steps: a fresh visit lands on the map as a guest, again after a restart; the intro
+  still opens by link). Live check on `nightly` green with the new numbers. No migration.
+- Next: after the merge, compare "opened an event" and "saved" week over week (roadmap item);
+  "onboarding finished" now counts every first web visit, so it is no longer comparable.
+- Owner: merge "Nightly work" when convenient (no migration).
+
 ## 2026-12-21 (growth run, 04:17, Monday)
 
 - Chose: the Instagram content experiment the owner asked for on 17 Dec, not started yet. Holiday

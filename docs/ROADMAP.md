@@ -725,6 +725,18 @@ The app must keep working on mock data until the owner connects a Supabase proje
         same, Datenschutz section 5 lists the two steps (Stand 6. Dezember 2026).
   - [ ] Later, if the steps are not enough: more steps (filter used, shared, map vs. list) or
         PostHog EU with a consent banner.
+  - [x] Web visitors never reached the events (2026-12-22). The live numbers (new in the live check:
+        web visits, signed-in visits, onboarding, event opened, event saved) for the week to 21 Dec:
+        42 visits, all on the web, none signed in; 3 got past the intro and the login screen, 1
+        opened an event, 0 saved. Now a first visit on the web skips the two intro slides and the
+        login screen and opens the map as a guest (same guest mode as "Ohne Konto umsehen": saves
+        stay on the device, vouchers/Erstelle/Profil ask to log in). Logged out or deleted accounts
+        still land on the login; the iOS/Android apps keep the Figma flow (intro, then login).
+        Decided myself (overrule if you like): web only, and no intro on the web. Note: on the web
+        "Einführung abgeschlossen" now counts every first visit, so compare "Event angesehen" and
+        "Event gemerkt" with the week before (1 and 0). Smoke step. No migration.
+  - [ ] Re-check after the merge (from ~29 Dec): visits that opened and saved an event. If still
+        near zero, look at what the map shows a first visitor (few real events over the holidays).
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:
   - [x] Labels, roles and contrast (2026-11-05): every main screen and sheet passes axe-core's
         WCAG 2.1 A/AA check (before: 9 kinds of problems on 13 of 14 screens), and the smoke
