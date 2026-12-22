@@ -32,7 +32,7 @@ Build: `expo export -p web`, output `dist/`.
 | Screen | Route | Figma frame |
 | --- | --- | --- |
 | Splash ("bee ready") | `src/app/index.tsx` | Splash |
-| Onboarding (2 slides) | `src/app/onboarding.tsx` | Login › "Los geht's" |
+| Onboarding (2 slides; iOS/Android only: a first visit on the web opens the map as a guest) | `src/app/onboarding.tsx`, `src/app/index.tsx` | Login › "Los geht's" |
 | Login, Google/Apple buttons, "Ohne Konto umsehen" (guests see map, feed and event pages; saves stay on the device and move into the account at login; vouchers, Erstelle and Profil ask to log in and come back) | `src/app/login.tsx`, `src/components/SignInPrompt.tsx` | Login › "Welcome Hyvers!" (the guest link and the Erstelle/Profil prompts need a design check) |
 | Registration (User & Unternehmen) | `src/app/register/[step].tsx` | Profil anlegen → … → Willkommen; Kontaktdaten → Zugangsdaten → Vielen Dank |
 | Link for organizers | `src/app/veranstalter.tsx` | hyveup.de/veranstalter opens the company sign-up (Kontaktdaten) directly |
