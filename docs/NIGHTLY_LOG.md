@@ -20,6 +20,8 @@ the owner needs to do.
   now writes all posts in one annotation.
 - Replies: none new from logged organizer addresses since 20 Dec. Outreach: none (holiday stop).
 - Checks: 21 social tests. No app code changed.
+- Merge: done (PR #60, with the product run's web first visit); Vercel production green, no
+  migration.
 - Next: Wed 23 Dec re-check post 20 (Silvester) and check that Roundup #8 went out.
 - Owner: the Instagram token still worked this morning; if you haven't renewed it yet, do it today
   (Wed and Mon Reels need it).
