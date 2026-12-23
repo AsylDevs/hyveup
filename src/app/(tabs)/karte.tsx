@@ -24,7 +24,7 @@ import { Muted, SectionTitle } from '@/components/ui';
 import { MUNICH } from '@/data/events';
 import { eventsView } from '@/lib/eventsView';
 import { applyFilters } from '@/lib/filters';
-import { realFirst } from '@/lib/sample';
+import { mapCards, realFirst } from '@/lib/sample';
 import { isoDay } from '@/lib/schedule';
 import { useApp, useEvents } from '@/store/app';
 import { DESIGN_WIDTH, colors, radius, shadow } from '@/theme';
@@ -37,11 +37,15 @@ export default function KarteScreen() {
   const filters = useApp((s) => s.filters);
   const events = useEvents();
   const visible = useMemo(() => applyFilters(events, filters), [events, filters]);
+  // Map cards: the next real events first, then the samples (src/lib/sample.ts).
+  const cards = useMemo(() => mapCards(visible), [visible]);
   const status = useApp((s) => s.eventsStatus);
   const view = eventsView(status, events.length, visible.length);
   const [mode, setMode] = useState<'map' | 'list'>('map');
   const [filterOpen, setFilterOpen] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(events[0]?.id ?? null);
+  const [pickedId, setSelectedId] = useState<string | null>(null);
+  // Until someone picks a pin or swipes, the first card's event is the selected one.
+  const selectedId = pickedId && cards.some((e) => e.id === pickedId) ? pickedId : (cards[0]?.id ?? null);
   const [recenterKey, setRecenterKey] = useState(0);
   const carousel = useRef<FlatList>(null);
 
@@ -51,13 +55,13 @@ export default function KarteScreen() {
 
   const selectFromMap = (id: string) => {
     setSelectedId(id);
-    const index = visible.findIndex((e) => e.id === id);
+    const index = cards.findIndex((e) => e.id === id);
     if (index >= 0) carousel.current?.scrollToIndex({ index, animated: true, viewPosition: 0.5 });
   };
 
   const onCarouselEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.x / (cardWidth + cardGap));
-    const ev = visible[Math.max(0, Math.min(visible.length - 1, i))];
+    const ev = cards[Math.max(0, Math.min(cards.length - 1, i))];
     if (ev) setSelectedId(ev.id);
   };
 
@@ -150,7 +154,7 @@ export default function KarteScreen() {
 
         <FlatList
           ref={carousel}
-          data={visible}
+          data={cards}
           horizontal
           keyExtractor={(e) => e.id}
           showsHorizontalScrollIndicator={false}

@@ -735,6 +735,14 @@ The app must keep working on mock data until the owner connects a Supabase proje
         Decided myself (overrule if you like): web only, and no intro on the web. Note: on the web
         "Einführung abgeschlossen" now counts every first visit, so compare "Event angesehen" and
         "Event gemerkt" with the week before (1 and 0). Smoke step. No migration.
+  - [x] The map's first card is a real event (2026-12-23). A first web visit now opens the map,
+        but its card row came in database order, so the first card (and the selected pin) was a
+        "Beispiel" event dated today: over the holidays there is only one real event before 7 Jan
+        (Substanz, Silvester), and it sat behind about ten samples. Now the cards start with the
+        real events, soonest first, then the samples as before, and the first card's pin is
+        selected from the start. The list view and Entdecke already put real events first. Same
+        on iOS/Android (no new build needed: JS only). `mapCards()` in `src/lib/sample.ts` (1 unit
+        test), smoke step (fails on the old order). No migration.
   - [ ] Re-check after the merge (from ~29 Dec): visits that opened and saved an event. If still
         near zero, look at what the map shows a first visitor (few real events over the holidays).
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:

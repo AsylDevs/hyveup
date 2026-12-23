@@ -418,6 +418,16 @@ async def flow_edit_delete_event(pg, base):
     await expect_text(pg, 'Event nicht gefunden.', 15000)
     await pg.goto(base + copy_path)
     await expect_text(pg, 'Edited Test Event', 15000)
+    # Karte's first card is the next real event (the first of the three copies, ten days ahead), not
+    # a sample dated today.
+    await pg.goto(base + '/karte')
+    await pg.wait_for_function(
+        """() => [...document.querySelectorAll('[role="button"]')].some((b) => {
+            const day = new Date(Date.now() + 10 * 864e5).toLocaleDateString('de-DE', {day: '2-digit', month: '2-digit', year: 'numeric'});
+            if (!b.innerText.includes('Edited Test Event') || !b.innerText.includes(day)) return false;
+            const r = b.getBoundingClientRect();
+            return r.width > 0 && r.left >= 0 && r.right <= innerWidth;
+        })""", timeout=15000)
     # Sample events can't be edited or copied.
     await pg.goto(base + '/event-edit/the-party')
     await expect_text(pg, 'Nur wer das Event erstellt hat, kann es bearbeiten.', 15000)

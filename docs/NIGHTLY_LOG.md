@@ -3,6 +3,23 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-23 (nightly product run, 01:57, Wednesday)
+
+- Chose: the next thing a first web visitor sees. Since yesterday a first visit on the web opens
+  the map, but its card row was in database order, so the first card was a "Beispiel" event dated
+  today. Between now and 7 Jan the live app has one real event (Substanz, Silvester Sause on 31
+  Dec; partner list in `scripts/partner-events/events.json`), hidden behind about ten samples.
+- What changed: the map's cards now start with the real events, soonest first, then the samples
+  in their usual order; the first card's pin is selected from the start. No design change, no
+  migration; also on iOS/Android with the next JS update.
+- Checks: typecheck, lint, 432 unit tests, 104 database tests, 21 social tests, web export, smoke
+  25/25 (new step: Karte's first card is the user's next own event, not a sample; it fails on the
+  old order).
+- Note: the connected Supabase account only shows another project ("qnav-intel", inactive), so this
+  run couldn't read the live database; the event count above comes from the repo.
+- Next: the re-check from ~29 Dec (opened / saved an event per web visit) stays.
+- Owner: merge "Nightly work" when convenient (no migration).
+
 ## 2026-12-22 (growth run, 04:17, Tuesday)
 
 - Chose: the two dated items for tonight. Holiday phase (content only, no outreach): Roundup #8
