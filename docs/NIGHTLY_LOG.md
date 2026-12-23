@@ -3,6 +3,42 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-23 (growth run, 04:17, Wednesday)
+
+- Chose: the dated item for tonight. Holiday phase (content only, no outreach): post 20
+  "Silvester in München" (Mon 28 Dec 19:00) still had its hold until the city's 2026/27 rules
+  were out.
+- Silvester re-check: muenchen.de/silvester (updated 22 Dec) has the same rules as on the cards
+  (fireworks ban 31.12. 21:00 to 1.1. 02:00 around Marienplatz, Stachus, Viktualienmarkt; F2
+  Böller banned inside the Mittlerer Ring on 31.12. and 1.1.; the Schlösserverwaltung's request at
+  the Chinesischer Turm). Tollwood Silvesterparty unchanged (from 19:00, 38,50 € / erm. 33 €).
+  The city's 2026 viewpoint page lists no restriction at Olympiaberg, Friedensengel or Monopteros.
+  No re-render needed; hold removed, so the Reel posts on Monday.
+- Partner refresh: not done tonight. The fetch tool couldn't open the Glockenbachwerkstatt and
+  Substanz programme pages (needed an approval nobody could give at night), and listings sites
+  don't count as the source. Next growth run tries again.
+- Replies: none new from logged organizer addresses since 21 Dec. Outreach: none (holiday stop).
+- Checks: 21 social tests. No app code changed.
+- Next: Thu 24 Dec check that Roundup #8 (today 18:00) went out; partner refresh.
+- Owner: nothing new.
+
+## 2026-12-23 (nightly product run, 01:57, Wednesday)
+
+- Chose: the next thing a first web visitor sees. Since yesterday a first visit on the web opens
+  the map, but its card row was in database order, so the first card was a "Beispiel" event dated
+  today. Between now and 7 Jan the live app has one real event (Substanz, Silvester Sause on 31
+  Dec; partner list in `scripts/partner-events/events.json`), hidden behind about ten samples.
+- What changed: the map's cards now start with the real events, soonest first, then the samples
+  in their usual order; the first card's pin is selected from the start. No design change, no
+  migration; also on iOS/Android with the next JS update.
+- Checks: typecheck, lint, 432 unit tests, 104 database tests, 21 social tests, web export, smoke
+  25/25 (new step: Karte's first card is the user's next own event, not a sample; it fails on the
+  old order).
+- Note: the connected Supabase account only shows another project ("qnav-intel", inactive), so this
+  run couldn't read the live database; the event count above comes from the repo.
+- Next: the re-check from ~29 Dec (opened / saved an event per web visit) stays.
+- Owner: merge "Nightly work" when convenient (no migration).
+
 ## 2026-12-22 (growth run, 04:17, Tuesday)
 
 - Chose: the two dated items for tonight. Holiday phase (content only, no outreach): Roundup #8
@@ -20,6 +56,8 @@ the owner needs to do.
   now writes all posts in one annotation.
 - Replies: none new from logged organizer addresses since 20 Dec. Outreach: none (holiday stop).
 - Checks: 21 social tests. No app code changed.
+- Merge: done (PR #60, with the product run's web first visit); Vercel production green, no
+  migration.
 - Next: Wed 23 Dec re-check post 20 (Silvester) and check that Roundup #8 went out.
 - Owner: the Instagram token still worked this morning; if you haven't renewed it yet, do it today
   (Wed and Mon Reels need it).

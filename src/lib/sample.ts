@@ -26,3 +26,13 @@ export const sampleTexts = {
 export function realFirst<T extends Pick<HyveEvent, 'createdBy'>>(events: T[]): T[] {
   return [...events.filter((e) => !isSample(e)), ...events.filter(isSample)];
 }
+
+/**
+ * The map's card row: real events first, soonest first (date, then start time), then the samples
+ * in the given order. A first visitor on the web lands on the map, so its first card should be the
+ * next real night out, not a "Beispiel" dated today.
+ */
+export function mapCards<T extends Pick<HyveEvent, 'createdBy' | 'date' | 'start'>>(events: T[]): T[] {
+  const soonest = (a: T, b: T) => `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`);
+  return [...events.filter((e) => !isSample(e)).sort(soonest), ...events.filter(isSample)];
+}
