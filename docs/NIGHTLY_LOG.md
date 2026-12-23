@@ -20,6 +20,8 @@ the owner needs to do.
 - Replies: none new from logged organizer addresses since 21 Dec. Outreach: none (holiday stop).
 - Checks: 21 social tests. No app code changed.
 - Next: Thu 24 Dec check that Roundup #8 (today 18:00) went out; partner refresh.
+- Merge: done (PR #61, with the product run's map card order); Vercel production green, no
+  migration. Report e-mail sent.
 - Owner: nothing new.
 
 ## 2026-12-23 (nightly product run, 01:57, Wednesday)
