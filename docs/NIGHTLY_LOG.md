@@ -3,6 +3,25 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-23 (growth run, 04:17, Wednesday)
+
+- Chose: the dated item for tonight. Holiday phase (content only, no outreach): post 20
+  "Silvester in München" (Mon 28 Dec 19:00) still had its hold until the city's 2026/27 rules
+  were out.
+- Silvester re-check: muenchen.de/silvester (updated 22 Dec) has the same rules as on the cards
+  (fireworks ban 31.12. 21:00 to 1.1. 02:00 around Marienplatz, Stachus, Viktualienmarkt; F2
+  Böller banned inside the Mittlerer Ring on 31.12. and 1.1.; the Schlösserverwaltung's request at
+  the Chinesischer Turm). Tollwood Silvesterparty unchanged (from 19:00, 38,50 € / erm. 33 €).
+  The city's 2026 viewpoint page lists no restriction at Olympiaberg, Friedensengel or Monopteros.
+  No re-render needed; hold removed, so the Reel posts on Monday.
+- Partner refresh: not done tonight. The fetch tool couldn't open the Glockenbachwerkstatt and
+  Substanz programme pages (needed an approval nobody could give at night), and listings sites
+  don't count as the source. Next growth run tries again.
+- Replies: none new from logged organizer addresses since 21 Dec. Outreach: none (holiday stop).
+- Checks: 21 social tests. No app code changed.
+- Next: Thu 24 Dec check that Roundup #8 (today 18:00) went out; partner refresh.
+- Owner: nothing new.
+
 ## 2026-12-23 (nightly product run, 01:57, Wednesday)
 
 - Chose: the next thing a first web visitor sees. Since yesterday a first visit on the web opens

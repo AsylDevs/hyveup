@@ -1067,8 +1067,10 @@ posted or sent to third parties by the nightly runs.
         silent; Tollwood until 23 Dec; Eiszauber until 10 Jan), a re-check table for the growth
         runs, and the Instagram token running out around 22 Dec. Post 20 "Silvester in München:
         von 0 € bis 40 €" rendered and queued for Mon 28 Dec 19:00 with a hold.
-  - [ ] Wed 23 Dec (growth run): re-check post 20 (the city's 2026/27 fireworks rules, Tollwood
-        party price), re-render if needed, delete the hold.
+  - [x] Wed 23 Dec (growth run): re-check post 20 (the city's 2026/27 fireworks rules, Tollwood
+        party price), re-render if needed, delete the hold. (2026-12-23) All unchanged for 2026/27
+        (muenchen.de/silvester updated 22 Dec, Tollwood page, viewpoints open); hold removed, no
+        re-render.
   - [x] Post 13 "Winter in München mit nur 10 €?" for Sun 6 Dec 19:00 (format D): Eiszauber
         morning slot 8 €, Tollwood, Adventsmusik vom Rathausbalkon, Krampuslauf Sun 13 Dec,
         Schlosspark Nymphenburg; checked on muenchen.de, 21 s, rendered by `roundup.py`, queued with
