@@ -3,6 +3,40 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-24 (end-of-week sprint, 20:40, Thursday)
+
+- Chose: the supply pipeline for the quiet beta. Holiday stop until Thu 7 Jan, beta target 20
+  organizers by 9 Feb, 4 live; at the rate so far (4 yes from 27 first contacts) that needs roughly
+  100 more first contacts, and no new ones were prepared after round 7 (17 Dec). A bigger research
+  job, so it fits the sprint.
+- What changed: `marketing/outreach/round-8.md`, rounds 8 and 9: 35 new organizers of the kind that
+  said yes (open evenings without prior knowledge: Contact Jam at LUISE, swing taster nights, a
+  sewing workshop, cooking meetups, the Maker Lab evening, Lucky Punch open mics, a pub quiz, a
+  poetry slam, the Debattierclub, 5-euro dance socials; student orchestras and choirs with concerts
+  on 31 Jan, 1, 13 and 27 Feb; neighbourhood culture centres outside the centre; two galleries and
+  the Lyrik Kabinett). Every address read today on the organizer's own site or the city portal,
+  source next to each mail. All 35 first mails and 38 follow-ups written out (permission-first,
+  one-pager v1/v2 alternating, MiO in English), send plan Thu 7 – Thu 14 Jan at most 6 a day,
+  follow-ups 14–21 Jan; leads without an address listed as round 10.
+- New: `scripts/outreach-mail/round.js` turns one mail of the file into the "Outreach mail"
+  dispatch request (`--mode test|send`, `--follow-up`, `--apps-live`, `--list`), so the growth runs
+  send the checked text instead of copying it. `__tests__/outreach-round.test.ts` (6 tests) checks
+  the file: no address from the sent log, no TUM, no duplicates, permission question, signature, no
+  deals, v1/v2 alternation, at most 6 a day.
+- Found how to read organizer sites from the cloud: WebSearch with `allowed_domains` set to the
+  organizer's domain returns its own pages, which WebFetch may then open (noted in the file).
+- Decided myself (overrule if you like): who goes first, the wording, "ihr" for KJR, the Maker
+  Lab, the debating club, the slam, a student choir and the M23-Kino, "Sie" elsewhere; left out
+  Bezzer Quizzer (no München quiz), GOROD (only the Ukraine-help address), Lost Weekend (stopped
+  after its auto-reply in November).
+- Roadmap: ticked the 16 Dec follow-ups (they had gone out, the box was never ticked).
+- Checks: typecheck, lint, 441 unit tests (6 new), 104 database tests, 21 social tests, web export,
+  smoke 25/25. No app code, no migration.
+- Next: 01:57 product run as planned (re-check of opened/saved events from ~29 Dec stays); first
+  sends of round 8 on Thu 7 Jan by the growth run (`round-8.md`, "Sendeplan").
+- Owner: merge "Nightly work" when convenient (it makes the Bake This and Sing Circle events live);
+  confirming the removal of sample content is still open.
+
 ## 2026-12-24 (owner session, evening, Thursday)
 
 - Answers: the four organizers who said yes (Bake This, Sing Circle, Substanz, Glockenbachwerkstatt) were
