@@ -3,6 +3,24 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-24 (growth run, 04:17, Thursday)
+
+- Chose: the partner refresh that failed last night. Holiday phase (content only, no outreach), and
+  the quiet beta starts 7 Jan: Substanz had only 2 upcoming events in the app (Silvester, 14 Jan).
+- What changed: 8 new Substanz events 2–22 Jan from their own programme page (insert-only
+  migration `20261224032747_partner_events`); facts in our own words, no prices (the page names
+  none), the app's own photos. Left out: the weekly music quiz and "Porno Karaoke" (30 Dec).
+  Glockenbachwerkstatt already has its programme through 28 Jan.
+- Roundup #8 went out Wed 23 Dec evening (https://www.instagram.com/reel/DhTdav8hWNz/).
+- Replies: one missed on 22 Dec: Fachschaft Medizin LMU declined ("derzeit kein Interesse"),
+  from vorstand@ with the logged address in CC, so a search by the exact address missed it.
+  Logged as declined; replies are now searched by the organizers' domains. Outreach: none
+  (holiday stop).
+- Checks: 434 unit tests, 104 database tests (new migration applied), 21 social tests. No app
+  code changed.
+- Next: Mon 28 Dec Silvester Reel posts by itself; Tue 5 Jan beta texts, store links, beta Reel.
+- Owner: nothing new.
+
 ## 2026-12-24 (nightly product run, 01:57, Thursday)
 
 - Chose: a blocker. The daily live check on `main` failed on 23 Dec 12:30 ("app: Karte shows the

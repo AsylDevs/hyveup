@@ -397,6 +397,12 @@ The app must keep working on mock data until the owner connects a Supabase proje
           their programme through the quiet-beta start. Substanz: nothing new before 14 Jan
           (Silvester already in; "Porno Karaoke" 30 Dec still left out). No moved or cancelled
           events found. Live after the merge: 25 partner events (some already past).
+        - 2026-12-24 (growth run): Substanz +8 January dates (2–22 Jan: 80s party, pub quiz,
+          karaoke, indie discos, 2000s night, "alles außer Schlager"), so the map has about ten
+          Substanz evenings in the first beta weeks; the weekly Munich Music Quiz and "Porno
+          Karaoke" (30 Dec) left out. Their 14 Jan Pub Quiz now has a ticket shop (our text still
+          says "bald erhältlich"; the team can edit it in the app). Glockenbachwerkstatt unchanged
+          (programme through 28 Jan already in). No moved or cancelled events found.
   - [x] Events without a stated price (2026-12-17): 7 of the 16 partner events showed "Infinity €" on
         their card in the list, and the price filter counted them as free. Now the card shows no price,
         and once the price slider is moved these events are left out (app and database, migration

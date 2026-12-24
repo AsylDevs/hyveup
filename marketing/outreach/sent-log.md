@@ -60,7 +60,7 @@ Status: `sent` (no reply yet), `follow-up sent`, `replied: …` (stop), `decline
 | 2026-12-06 | Köşk | koesk@kjr-m.de | 4 | first | 47603327062 | follow-up sent |
 | 2026-12-06 | StuVe HM | vorstand-stuve@hm.edu | 4 | first | 47603436598 | follow-up sent; declined 17.12. (Maily Pham: "aktuell kein Interesse"), never contact again |
 | 2026-12-07 | Fachschaft Jura LMU | fachschaft@jura.uni-muenchen.de | 4 | first | 47741732323 | follow-up sent |
-| 2026-12-07 | Fachschaft Medizin LMU | info@fachschaft-medizin.de | 3 | first | 47741938270 | follow-up sent |
+| 2026-12-07 | Fachschaft Medizin LMU | info@fachschaft-medizin.de | 3 | first | 47741938270 | follow-up sent; declined 22.12. (Vorstand, from vorstand@fachschaft-medizin.de: "derzeit kein Interesse", they will get in touch if that changes), never contact again |
 | 2026-12-08 | BLITZ Club | kontakt@blitz.club | 6 | first | 47978072050 | follow-up sent |
 | 2026-12-08 | Studierendenwerk Kultur | kultur@stwm.de | 6 | first | 47978228343 | follow-up sent |
 | 2026-12-08 | Bellevue di Monaco | info@bellevuedimonaco.de | 6 | first | 47978374058 | follow-up sent |
