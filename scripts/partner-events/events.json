@@ -55,12 +55,11 @@
     },
     {
       "name": "Bake This",
-      "hold": "Jodi (6.12.) will vor dem Start drei Punkte bestätigt haben (kostenlos ohne versteckte Kosten, jederzeit entfernen, immer Link zu yesticket). Erst freigeben, wenn der Owner geantwortet hat.",
       "email": "info@bakethis.de",
       "address": null,
-      "permission": "Gmail 2026-12-06, Jodi Pfleghar: \"happy in principle\", mit drei Bedingungen",
+      "permission": "Gmail 2026-12-06, Jodi Pfleghar: \"happy in principle\", mit drei Bedingungen; am 2026-12-24 vom Owner alle drei bestätigt",
       "source": "https://www.yesticket.org/events/en/bake-this/",
-      "place": { "venue": "Heppel & Ettlich", "district": "Schwabing", "address": "Feilitzschstraße 12, 80802 München", "latitude": null, "longitude": null },
+      "place": { "venue": "Heppel & Ettlich", "district": "Schwabing", "address": "Feilitzschstraße 12, 80802 München", "latitude": 48.16122, "longitude": 11.5888 },
       "events": [
         { "date": "2027-01-20", "start": "20:00", "end": "21:15", "title": "Motel: An improvised anthology", "category": "kultur", "tagline": "English improv comedy", "description": "English improv by Bake This: every check-in tells a different story. Doors open at 19:30.", "prices": [["Regular", 20], ["Student / low income", 14]], "url": "https://www.yesticket.org/event/en/motel-an-improvised-anthology-every-check-in-tells-a-diff-20-01-27/", "cover": "concert" },
         { "date": "2027-02-24", "start": "20:00", "end": "21:30", "title": "Love is in the Air", "category": "kultur", "tagline": "English improv comedy about love", "description": "English improv comedy by Bake This about the ups and downs of love, with scenes and songs from audience suggestions. Doors open at 19:30.", "prices": [["Regular", 22], ["Student / low income", 16]], "url": "https://www.yesticket.org/event/en/love-is-in-the-air-improv-comedy-show-24-02-27/", "cover": "concert" }
@@ -68,14 +67,13 @@
     },
     {
       "name": "Sing Circle",
-      "hold": "Startzeit am 17.2.2027 fehlt: auf singcircle.de steht nur das Datum, die Eventbrite-Seite war aus der Cloud nicht lesbar.",
       "email": "hello@singcircle.de",
       "address": null,
       "permission": "Gmail 2026-12-07, Federico: \"Yes, feel free to share our event on your platform! You can use the material we share online.\"",
       "source": "https://singcircle.de/",
       "place": { "venue": "Alter Simpl", "district": "Maxvorstadt", "address": "Türkenstraße 57, 80799 München", "latitude": 48.15087, "longitude": 11.57618 },
       "events": [
-        { "date": "2027-02-17", "start": null, "title": "Sing Circle: The Live Band Singalong", "category": "musik", "tagline": "Mitsingen mit Live-Band", "description": "Mitsing-Abend mit Live-Band im Alten Simpl. Falls der Abend ausverkauft ist, gibt es eine kleine Zahl Tickets an der Tür.", "url": "https://www.eventbrite.de/e/sing-circle-the-live-band-singalong-tickets-2006465775146?aff=website", "cover": "concert" }
+        { "date": "2027-02-17", "start": "20:00", "end": "22:00", "title": "Sing Circle: The Live Band Singalong", "category": "musik", "tagline": "Mitsingen mit Live-Band", "description": "Mitsing-Abend mit Live-Band im Alten Simpl. Falls der Abend ausverkauft ist, gibt es eine kleine Zahl Tickets an der Tür.", "url": "https://www.eventbrite.de/e/sing-circle-the-live-band-singalong-tickets-2006465775146?aff=website", "cover": "concert" }
       ]
     }
   ]
