@@ -35,6 +35,23 @@ dipinto di blu, StuVe HM, Fachschaft Medizin). Deshalb besteht Runde 8 aus genau
   `scripts/partner-events/events.json`; ein kurzes Danke nach einem schlichten Ja darf der growth
   run selbst schicken (`replies.md`, "Thank-yous").
 
+## So senden (ohne Abtippen)
+
+`scripts/outreach-mail/round.js` liest die Mails aus dieser Datei und baut die Anfrage für den
+Workflow, so geht genau der geprüfte Text raus. Erst `--mode test` (geht nur an den Owner), dann:
+
+```bash
+node scripts/outreach-mail/round.js marketing/outreach/round-8.md --list          # Tag, Art, Adresse
+node scripts/outreach-mail/round.js marketing/outreach/round-8.md info@luise-kultur.de --mode send \
+  | gh api repos/AsylDevs/hyveup/actions/workflows/outreach-mail.yml/dispatches --input -
+# Nachfassen: --follow-up (ohne Anhang). Apps in beiden Stores: --apps-live
+```
+
+Einen Lauf nach dem anderen starten und abwarten (`concurrency` im Workflow). Wer eine Mail ändern
+will, ändert sie hier in der Datei; `__tests__/outreach-round.test.ts` prüft danach Adressen
+(nicht im Sent-Log, keine TUM, keine doppelt), Erlaubnisfrage, Signatur, keine Deals und den
+Wechsel v1/v2.
+
 
 ## Sendeplan
 
