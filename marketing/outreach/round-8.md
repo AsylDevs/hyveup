@@ -1,4 +1,4 @@
-# Runde 8: 26 neue Organizer für Januar (end-of-week sprint, 24.12.2026)
+# Runden 8 und 9: 35 neue Organizer für Januar (end-of-week sprint, 24.12.2026)
 
 Für die growth runs ab **Do 7.1.2027** (Ende des Feiertagsstopps) und für den Owner. Nichts davon ist
 verschickt. Alle Adressen am 24.12.2026 auf der eigenen Website des Organizers oder auf seinem Eintrag
@@ -16,7 +16,9 @@ dipinto di blu, StuVe HM, Fachschaft Medizin). Deshalb besteht Runde 8 aus genau
 - Studierendenorchester und -chöre mit Konzerten im Januar/Februar (AOV 31.1., Abaco 1.2.,
   Accento und MiO 13.2., MünchenKlang 27.2.),
 - Stadtteilkulturzentren außerhalb der Innenstadt (Messestadt, Trudering, Neuperlach, Pasing,
-  Freimann, Moosach), wo junge Leute wenig mitbekommen.
+  Freimann, Moosach), wo junge Leute wenig mitbekommen,
+- Runde 9: Debattierclub, ein Poetry Slam, ein studentisches Kino, zwei Galerien, das Lyrik
+  Kabinett, zwei kleine Tanzschulen mit 5-€-Socials, ein offener Singabend.
 
 ## Regeln (wie bisher)
 
@@ -43,10 +45,12 @@ dipinto di blu, StuVe HM, Fachschaft Medizin). Deshalb besteht Runde 8 aus genau
 | So 10.1. | – | Akademischer Orchesterverband München (AOV) (v2), Abaco-Orchester (LMU) (v1), Accento Orchester München e.V. (v2), Münchner internationales Orchester (MiO) (v1, en), Kultur-Etage Messestadt (v2) | So 17.1. |
 | Mo 11.1. | – | Pasinger Fabrik (v1), Kulturzentrum Trudering (v2), KulturBunt Neuperlach (v1), Mohr-Villa Freimann (v2), Taubenschlag Bar (v1), Diazzo Press (v2) | Mo 18.1. |
 | Di 12.1. | – | Romanistik-Chor München (v1), Camerata Vocale München e.V. (v2), Ensembles der Hochschule München (Studium Generale) (v1), Theresa Tango / Bailongo (v2), Bergson Kunstkraftwerk (v1), Kultur- und Bürgerhaus Pelkovenschlössl (v2) | Di 19.1. |
+| Mi 13.1. | – | Debattierclub München e.V. (v1), Neuhausen Slammed! (v2), M23-Kino (LMU Medizin) (v1), Kunstraum München (v2), Stiftung Lyrik Kabinett (v1), DanceWithGeorge (v2) | Mi 20.1. |
+| Do 14.1. | die drei Erstkontakte vom Do 7.1. (Texte unten) | Kizztalk Dance Academy (v1), Sing mit! München (v2), BBK München und Oberbayern (Galerie der Künstler*innen) (v1) | Do 21.1. |
 
-Sa 9.1. ist kein growth run. Rechnung: 26 Erstkontakte; bei der bisherigen Quote (4 Ja aus 27) sind das etwa vier
-neue Partner bis Ende Januar, also 8 von 20 für das Beta-Ziel. Runde 9 (Liste unten, "Noch ohne Adresse") muss
-deshalb ab Mi 13.1. folgen.
+Do 7.1. – Di 12.1. ist Runde 8 (26), Mi 13.1. und Do 14.1. Runde 9 (9). Sa 9.1. ist kein growth run. Rechnung:
+35 Erstkontakte; bei der bisherigen Quote (4 Ja aus 27) sind das etwa fünf neue Partner bis Ende Januar, also
+9 von 20 für das Beta-Ziel. Die Leads ohne Adresse (unten) sind der Anfang von Runde 10.
 
 ## Nachfassen Runde 7 (Do 7.1.)
 
@@ -870,6 +874,271 @@ partner@hyveup.de · +49 1521 0689361
 https://hyveup.de
 ```
 
+## Mi 13.1.: Erstkontakte
+
+### Debattierclub München e.V. · vorstand@debattierclub-muenchen.de · One-Pager v1
+
+Quelle: debattierclub-muenchen.de/kontakt; Termine debattierclub-muenchen.de/mitmachen/ (gelesen 24.12.2026)  
+Hinweis: KHG, Leopoldstr. 11. Erster Abend 2027 am Mi 13.1., 19:00: Mail morgens schicken oder den Tag weglassen.
+
+**Betreff:** Dürfen wir eure offenen Debattierabende auf hyve up zeigen?
+
+```
+Hallo liebe Leute vom Debattierclub,
+
+ich bin Assylbek, Gründer von hyve up: eine App aus München, die jungen Leuten (18–30) auf einer Karte zeigt, was heute los ist. Die Web-Version ist auf hyveup.de live, die Apps folgen in diesen Wochen.
+
+Meine Frage: Dürfen wir eure offenen Debattierabende auf hyve up zeigen? Jeden Mittwoch kostenlos mitdebattieren, auf Deutsch oder Englisch, ohne Mitgliedschaft und mit Social danach: Das ist für Leute, die neu in München sind, ein idealer Abend, um ins Gespräch zu kommen.
+
+- Kostenlos, für 3 Jahre.
+- Ihr müsst nichts tun: wir tragen die Termine selbst ein, mit dem Link zu eurer Website.
+- Fotos sind willkommen, aber kein Muss. Ihr könnt es jederzeit widerrufen.
+
+Ein kurzes "Ja" per Antwort reicht. Eine Seite mit allem Wichtigen hängt an, mehr unter https://hyveup.de/willkommen#veranstalter.
+
+Dürfen wir eure Termine zeigen?
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### Neuhausen Slammed! · neuhausenslammed@gmx.de · One-Pager v2
+
+Quelle: kultur-im-trafo.de/events/neuhausen-slammed/ (gelesen 24.12.2026)  
+Hinweis: Im Kultur im Trafo, Nymphenburger Str. 171a. Seite zeigt nur Termine 2025; ob die Reihe 2027 läuft, beantwortet das Ja. Bounce? Dann info@kultur-im-trafo.de (Impressum).
+
+**Betreff:** Dürfen wir eure Slam-Abende auf hyve up zeigen?
+
+```
+Hallo Knud, hallo Mary,
+
+ich bin Assylbek, Gründer von hyve up: eine App aus München, die jungen Leuten (18–30) auf einer Karte zeigt, was heute los ist. Die Web-Version ist auf hyveup.de live, die Apps folgen in diesen Wochen.
+
+Meine Frage: Dürfen wir eure Slam-Abende auf hyve up zeigen? Ein Poetry Slam im eigenen Viertel für 8 €, jeden dritten Donnerstag, bei dem man sich auch selbst zum Auftreten melden kann: Das passt genau zu jungen Leuten, die gern schreiben oder einfach zuhören.
+
+- Kostenlos, für 3 Jahre.
+- Ihr müsst nichts tun: wir tragen die Termine selbst ein, mit dem Link zu eurer Veranstaltungsseite.
+- Fotos sind willkommen, aber kein Muss. Ihr könnt es jederzeit widerrufen.
+
+Ein kurzes "Ja" per Antwort reicht. Eine Seite mit allem Wichtigen hängt an, mehr unter https://hyveup.de/willkommen#veranstalter.
+
+Dürfen wir eure Termine zeigen?
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### M23-Kino (LMU Medizin) · m23kino@gmail.com · One-Pager v1
+
+Quelle: lmu.de/med-mecumplus/de/teams/m23-kino/ueber-m23-kino/; Programm .../kinoprogramm/ (gelesen 24.12.2026)  
+Hinweis: Walther-Straub-Hörsaal, Schillerstr. 53. Fragt, ob Gäste von außen willkommen sind (Seite: "alle Interessierten").
+
+**Betreff:** Dürfen wir eure Filmabende auf hyve up zeigen?
+
+```
+Hallo liebes M23-Kino-Team,
+
+ich bin Assylbek, Gründer von hyve up: eine App aus München, die jungen Leuten (18–30) auf einer Karte zeigt, was heute los ist. Die Web-Version ist auf hyveup.de live, die Apps folgen in diesen Wochen.
+
+Meine Frage: Dürfen wir eure Filmabende auf hyve up zeigen? Film und danach eine offene Diskussion im Hörsaal, wie am 19. Januar mit "24 Wochen": So ein Abend ist für Studierende aller Fächer interessant, nicht nur für die Medizin.
+
+- Kostenlos, für 3 Jahre.
+- Ihr müsst nichts tun: wir tragen die Termine selbst ein, mit dem Link zu eurer Programmseite.
+- Fotos sind willkommen, aber kein Muss. Ihr könnt es jederzeit widerrufen.
+
+Ein kurzes "Ja" per Antwort reicht. Eine Seite mit allem Wichtigen hängt an, mehr unter https://hyveup.de/willkommen#veranstalter.
+
+Dürfen wir eure Filmabende zeigen?
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### Kunstraum München · info@kunstraum-muenchen.de · One-Pager v2
+
+Quelle: kunstraum-muenchen.de/vorschau/ (gelesen 24.12.2026)  
+Hinweis: Holzstr. 10 Rgb. Auch "colophon #11" am 3.2., 19:00.
+
+**Betreff:** Dürfen wir Ihre Eröffnungen auf hyve up zeigen?
+
+```
+Hallo liebes Team des Kunstraums,
+
+ich bin Assylbek, Gründer von hyve up: eine App aus München, die jungen Leuten (18–30) auf einer Karte zeigt, was heute los ist. Die Web-Version ist auf hyveup.de live, die Apps folgen in diesen Wochen.
+
+Meine Frage: Dürfen wir Ihre Eröffnungen auf hyve up zeigen? Eine Eröffnung an einem Mittwochabend in der Holzstraße, wie am 17. Februar, ist für junge Leute ein einfacher Einstieg in Gegenwartskunst, ganz ohne Vorwissen.
+
+- Kostenlos, für 3 Jahre.
+- Sie müssen nichts tun: wir tragen die Termine selbst ein, mit dem Link zu Ihrer Vorschau.
+- Fotos sind willkommen, aber kein Muss. Sie können es jederzeit widerrufen.
+
+Ein kurzes "Ja" per Antwort reicht. Eine Seite mit allem Wichtigen hängt an, mehr unter https://hyveup.de/willkommen#veranstalter.
+
+Dürfen wir Ihre Eröffnungen zeigen?
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### Stiftung Lyrik Kabinett · info@lyrik-kabinett.de · One-Pager v1
+
+Quelle: lyrik-kabinett.de/service/kontakt/ (geschrieben "info (at) lyrik-kabinett.de"); Termine lyrik-kabinett.de/veranstaltungen/ (gelesen 24.12.2026)  
+Hinweis: Amalienstr. 83a. Eintritt für Nicht-Mitglieder nicht gelesen.
+
+**Betreff:** Dürfen wir Ihre Lesungen auf hyve up zeigen?
+
+```
+Hallo liebes Team des Lyrik Kabinetts,
+
+ich bin Assylbek, Gründer von hyve up: eine App aus München, die jungen Leuten (18–30) auf einer Karte zeigt, was heute los ist. Die Web-Version ist auf hyveup.de live, die Apps folgen in diesen Wochen.
+
+Meine Frage: Dürfen wir Ihre Lesungen auf hyve up zeigen? Mitten im Uni-Viertel gibt es bei Ihnen Abende wie "Poetry in Motion" am 19. Januar und Lesungen in der Mittagspause. Viele Studierende gehen daran jeden Tag vorbei, ohne es zu wissen.
+
+- Kostenlos, für 3 Jahre.
+- Sie müssen nichts tun: wir tragen die Termine selbst ein, mit dem Link zu Ihrem Programm.
+- Fotos sind willkommen, aber kein Muss. Sie können es jederzeit widerrufen.
+
+Ein kurzes "Ja" per Antwort reicht. Eine Seite mit allem Wichtigen hängt an, mehr unter https://hyveup.de/willkommen#veranstalter.
+
+Dürfen wir Ihre Lesungen zeigen?
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### DanceWithGeorge · info@dancewithgeorge.com · One-Pager v2
+
+Quelle: dancewithgeorge.com/en (gelesen 24.12.2026)  
+Hinweis: Landwehrstr. 24, Hinterhof. Kleine Tanzschule (kommerziell).
+
+**Betreff:** Dürfen wir Ihre Socials auf hyve up zeigen?
+
+```
+Hallo George, hallo liebes Team,
+
+ich bin Assylbek, Gründer von hyve up: eine App aus München, die jungen Leuten (18–30) auf einer Karte zeigt, was heute los ist. Die Web-Version ist auf hyveup.de live, die Apps folgen in diesen Wochen.
+
+Meine Frage: Dürfen wir Ihre Socials auf hyve up zeigen? Für 5 € freitags beim Salsa- und Bachata-Social vorbeikommen, auch ohne Tanzpartner: Genau so etwas suchen junge Leute, die in München neue Leute kennenlernen wollen.
+
+- Kostenlos, für 3 Jahre.
+- Sie müssen nichts tun: wir tragen die Termine selbst ein, mit dem Link zu Ihrer Website.
+- Fotos sind willkommen, aber kein Muss. Sie können es jederzeit widerrufen.
+
+Ein kurzes "Ja" per Antwort reicht. Eine Seite mit allem Wichtigen hängt an, mehr unter https://hyveup.de/willkommen#veranstalter.
+
+Dürfen wir Ihre Socials zeigen?
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+## Do 14.1.: Erstkontakte
+
+### Kizztalk Dance Academy · info@kizztalk.de · One-Pager v1
+
+Quelle: kizztalk.de/en/impressum; Social kizztalk.de/service-page/kizomba-urban-kiz-social (gelesen 24.12.2026)  
+Hinweis: Arnulfstr. 195. Wochentag des Socials nicht gelesen.
+
+**Betreff:** Dürfen wir Ihre Socials auf hyve up zeigen?
+
+```
+Hallo liebes Kizztalk-Team,
+
+ich bin Assylbek, Gründer von hyve up: eine App aus München, die jungen Leuten (18–30) auf einer Karte zeigt, was heute los ist. Die Web-Version ist auf hyveup.de live, die Apps folgen in diesen Wochen.
+
+Meine Frage: Dürfen wir Ihre Socials auf hyve up zeigen? Ein Kizomba- und Urban-Kiz-Social für 5 € ist eine günstige Art, eine Tanzszene kennenzulernen, die in München noch klein ist und viele junge Leute neugierig macht.
+
+- Kostenlos, für 3 Jahre.
+- Sie müssen nichts tun: wir tragen die Termine selbst ein, mit dem Link zu Ihrer Website.
+- Fotos sind willkommen, aber kein Muss. Sie können es jederzeit widerrufen.
+
+Ein kurzes "Ja" per Antwort reicht. Eine Seite mit allem Wichtigen hängt an, mehr unter https://hyveup.de/willkommen#veranstalter.
+
+Dürfen wir Ihre Socials zeigen?
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### Sing mit! München · eva@singmit-muenchen.de · One-Pager v2
+
+Quelle: singmit-muenchen.de (Startseite; einzige Adresse; gelesen 24.12.2026)  
+Hinweis: Atelierhaus Baumstr. 8b. Bezahlter Kurs (14 €); vor allem das Kneipensingen eintragen.
+
+**Betreff:** Dürfen wir Ihre offenen Singabende auf hyve up zeigen?
+
+```
+Hallo Eva,
+
+ich bin Assylbek, Gründer von hyve up: eine App aus München, die jungen Leuten (18–30) auf einer Karte zeigt, was heute los ist. Die Web-Version ist auf hyveup.de live, die Apps folgen in diesen Wochen.
+
+Meine Frage: Dürfen wir Ihre offenen Singabende auf hyve up zeigen? Mittwochs nach der Arbeit einfach mitsingen, ohne Vorsingen und mit kostenloser Probestunde, und dazu das Kneipensingen: Ein Singkreis ist bei uns schon dabei, und so etwas kommt bei jungen Leuten gut an.
+
+- Kostenlos, für 3 Jahre.
+- Sie müssen nichts tun: wir tragen die Termine selbst ein, mit dem Link zu Ihrer Website.
+- Fotos sind willkommen, aber kein Muss. Sie können es jederzeit widerrufen.
+
+Ein kurzes "Ja" per Antwort reicht. Eine Seite mit allem Wichtigen hängt an, mehr unter https://hyveup.de/willkommen#veranstalter.
+
+Dürfen wir Ihre Termine zeigen?
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### BBK München und Oberbayern (Galerie der Künstler*innen) · info@bbk-muc-obb.de · One-Pager v1
+
+Quelle: bbk-muc-obb.de/galerie-der-kuenstler/kontakt (gelesen 24.12.2026)  
+Hinweis: Keine Eröffnung Jan/Feb gelesen; schwächster Kandidat von Runde 9.
+
+**Betreff:** Dürfen wir Ihre Eröffnungen auf hyve up zeigen?
+
+```
+Hallo liebes Team der Galerie der Künstler*innen,
+
+ich bin Assylbek, Gründer von hyve up: eine App aus München, die jungen Leuten (18–30) auf einer Karte zeigt, was heute los ist. Die Web-Version ist auf hyveup.de live, die Apps folgen in diesen Wochen.
+
+Meine Frage: Dürfen wir Ihre Eröffnungen auf hyve up zeigen? Eröffnungsabende, bei denen man mit Münchner Künstlerinnen und Künstlern direkt ins Gespräch kommt, sind für junge Leute ein guter erster Galeriebesuch.
+
+- Kostenlos, für 3 Jahre.
+- Sie müssen nichts tun: wir tragen die Termine selbst ein, mit dem Link zu Ihrem Programm.
+- Fotos sind willkommen, aber kein Muss. Sie können es jederzeit widerrufen.
+
+Ein kurzes "Ja" per Antwort reicht. Eine Seite mit allem Wichtigen hängt an, mehr unter https://hyveup.de/willkommen#veranstalter.
+
+Dürfen wir Ihre Eröffnungen zeigen?
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
 ## Nachfass-Texte (7 Tage später, ohne Anhang)
 
 Nur an Organizer ohne jede Antwort (auch keine automatische). Betreff: "Re: " + Betreff der Erstmail.
@@ -1290,9 +1559,153 @@ partner@hyveup.de · +49 1521 0689361
 https://hyveup.de
 ```
 
-## Runde 9: gefunden, aber noch ohne lesbare Adresse
+### Mi 20.1. · Debattierclub München e.V. · vorstand@debattierclub-muenchen.de
 
-Für einen Versuch ab Mi 13.1. (Suche mit `allowed_domains` auf die eigene Domain, dann deren
+```
+Hallo liebe Leute vom Debattierclub,
+
+kurze Nachfrage zu meiner Mail vom 13. Januar: Dürfen wir eure Termine auf hyve up zeigen? Kostenlos für 3 Jahre, wir tragen alles selbst ein und verlinken eure Website, und ihr könnt es jederzeit beenden.
+
+Falls es gerade nicht passt, ist das völlig in Ordnung, dann melde ich mich nicht mehr. Ein kurzes "Ja" per Antwort reicht.
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### Mi 20.1. · Neuhausen Slammed! · neuhausenslammed@gmx.de
+
+```
+Hallo Knud, hallo Mary,
+
+kurze Nachfrage zu meiner Mail vom 13. Januar: Dürfen wir eure Termine auf hyve up zeigen? Kostenlos für 3 Jahre, wir tragen alles selbst ein und verlinken eure Veranstaltungsseite, und ihr könnt es jederzeit beenden.
+
+Falls es gerade nicht passt, ist das völlig in Ordnung, dann melde ich mich nicht mehr. Ein kurzes "Ja" per Antwort reicht.
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### Mi 20.1. · M23-Kino (LMU Medizin) · m23kino@gmail.com
+
+```
+Hallo liebes M23-Kino-Team,
+
+kurze Nachfrage zu meiner Mail vom 13. Januar: Dürfen wir eure Filmabende auf hyve up zeigen? Kostenlos für 3 Jahre, wir tragen alles selbst ein und verlinken eure Programmseite, und ihr könnt es jederzeit beenden.
+
+Falls es gerade nicht passt, ist das völlig in Ordnung, dann melde ich mich nicht mehr. Ein kurzes "Ja" per Antwort reicht.
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### Mi 20.1. · Kunstraum München · info@kunstraum-muenchen.de
+
+```
+Hallo liebes Team des Kunstraums,
+
+kurze Nachfrage zu meiner Mail vom 13. Januar: Dürfen wir Ihre Eröffnungen auf hyve up zeigen? Kostenlos für 3 Jahre, wir tragen alles selbst ein und verlinken Ihre Vorschau, und Sie können es jederzeit beenden.
+
+Falls es gerade nicht passt, ist das völlig in Ordnung, dann melde ich mich nicht mehr. Ein kurzes "Ja" per Antwort reicht.
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### Mi 20.1. · Stiftung Lyrik Kabinett · info@lyrik-kabinett.de
+
+```
+Hallo liebes Team des Lyrik Kabinetts,
+
+kurze Nachfrage zu meiner Mail vom 13. Januar: Dürfen wir Ihre Lesungen auf hyve up zeigen? Kostenlos für 3 Jahre, wir tragen alles selbst ein und verlinken Ihr Programm, und Sie können es jederzeit beenden.
+
+Falls es gerade nicht passt, ist das völlig in Ordnung, dann melde ich mich nicht mehr. Ein kurzes "Ja" per Antwort reicht.
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### Mi 20.1. · DanceWithGeorge · info@dancewithgeorge.com
+
+```
+Hallo George, hallo liebes Team,
+
+kurze Nachfrage zu meiner Mail vom 13. Januar: Dürfen wir Ihre Socials auf hyve up zeigen? Kostenlos für 3 Jahre, wir tragen alles selbst ein und verlinken Ihre Website, und Sie können es jederzeit beenden.
+
+Falls es gerade nicht passt, ist das völlig in Ordnung, dann melde ich mich nicht mehr. Ein kurzes "Ja" per Antwort reicht.
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### Do 21.1. · Kizztalk Dance Academy · info@kizztalk.de
+
+```
+Hallo liebes Kizztalk-Team,
+
+kurze Nachfrage zu meiner Mail vom 14. Januar: Dürfen wir Ihre Socials auf hyve up zeigen? Kostenlos für 3 Jahre, wir tragen alles selbst ein und verlinken Ihre Website, und Sie können es jederzeit beenden.
+
+Falls es gerade nicht passt, ist das völlig in Ordnung, dann melde ich mich nicht mehr. Ein kurzes "Ja" per Antwort reicht.
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### Do 21.1. · Sing mit! München · eva@singmit-muenchen.de
+
+```
+Hallo Eva,
+
+kurze Nachfrage zu meiner Mail vom 14. Januar: Dürfen wir Ihre Termine auf hyve up zeigen? Kostenlos für 3 Jahre, wir tragen alles selbst ein und verlinken Ihre Website, und Sie können es jederzeit beenden.
+
+Falls es gerade nicht passt, ist das völlig in Ordnung, dann melde ich mich nicht mehr. Ein kurzes "Ja" per Antwort reicht.
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+### Do 21.1. · BBK München und Oberbayern (Galerie der Künstler*innen) · info@bbk-muc-obb.de
+
+```
+Hallo liebes Team der Galerie der Künstler*innen,
+
+kurze Nachfrage zu meiner Mail vom 14. Januar: Dürfen wir Ihre Eröffnungen auf hyve up zeigen? Kostenlos für 3 Jahre, wir tragen alles selbst ein und verlinken Ihr Programm, und Sie können es jederzeit beenden.
+
+Falls es gerade nicht passt, ist das völlig in Ordnung, dann melde ich mich nicht mehr. Ein kurzes "Ja" per Antwort reicht.
+
+Viele Grüße
+Assylbek Bugybay
+Gründer, hyve up
+partner@hyveup.de · +49 1521 0689361
+https://hyveup.de
+```
+
+## Runde 10: gefunden, aber noch ohne lesbare Adresse
+
+Für einen Versuch ab Fr 15.1. (Suche mit `allowed_domains` auf die eigene Domain, dann deren
 Impressum öffnen; das klappt aus der Cloud, siehe unten) oder per Instagram-DM durch den Owner.
 
 | Organizer | Was | Warum noch nicht |
@@ -1308,8 +1721,18 @@ Impressum öffnen; das klappt aus der Cloud, siehe unten) oder per Instagram-DM 
 | TUM Jazzband | Jahreskonzert meist Anfang Februar | TUM wird nicht angeschrieben, solange der Owner das nicht aufhebt |
 | Sendling Running Club | Sonntagslauf ab Gasteig HP8 | Nur Instagram/Strava |
 | Sprachcafé im Schauburg-Labor-Café | Sprachcafé 2. und 4. Dienstag, Ramersdorf | Veranstalter unklar |
+| youngcaritas München | Kleidertauschparty | Seite aus der Cloud gesperrt (robots.txt); nochmal versuchen |
+| Kafe Kult | DIY-Konzerte, Oberföhring | Nur ein Mail-Link ohne sichtbare Adresse |
+| Lothringer 13 Halle, Kunstverein München, Kunstpavillon | Ausstellungen mit Eröffnungen | Kontaktseiten nicht lesbar |
+| LMU Kino | Studentisches Kino, mittwochs, Theresienstr. 37 | Keine eigene Website gefunden |
+| Studierendeninitiativen der HM | Liste mit Kontakten: hm.edu/hochschule_muenchen/nachhaltigkeit_1/ordner2_1/studierendeninitiativen.en.html | Noch nicht durchgesehen |
+| Bailemos Bachata, Platform München, Galerie Rüdiger Schöttle, Tram-Bar, Haifischbar | Bachata-Party im Kult, Kunst, Pubquiz | Noch nicht gesucht bzw. keine eigene Website |
 
 ## Bewusst weggelassen
+
+- Lost Weekend (Open Stage montags): hat am 19.11. automatisch geantwortet, laut `sent-log.md` gestoppt.
+- StuDnD (LMU): Adresse nur auf der StuVe-Liste, nicht auf einer eigenen Seite; Hep Cat Club: Adresse versteckt, keine Socials.
+- Kultur im Trafo: über Neuhausen Slammed erreicht (info@kultur-im-trafo.de nur, falls die Slam-Adresse nicht geht).
 
 - Bezzer Quizzer: info@bezzerquizzer.de existiert, aber die Website nennt keine Quiz in München.
 - GOROD: einzige Adresse ist die der Ukraine-Hilfe (support@gorod.de), nicht des Programms.
