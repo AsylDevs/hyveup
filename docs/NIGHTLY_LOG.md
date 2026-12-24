@@ -3,6 +3,44 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-24 (growth run, 04:17, Thursday)
+
+- Chose: the partner refresh that failed last night. Holiday phase (content only, no outreach), and
+  the quiet beta starts 7 Jan: Substanz had only 2 upcoming events in the app (Silvester, 14 Jan).
+- What changed: 8 new Substanz events 2–22 Jan from their own programme page (insert-only
+  migration `20261224032747_partner_events`); facts in our own words, no prices (the page names
+  none), the app's own photos. Left out: the weekly music quiz and "Porno Karaoke" (30 Dec).
+  Glockenbachwerkstatt already has its programme through 28 Jan.
+- Roundup #8 went out Wed 23 Dec evening (https://www.instagram.com/reel/DhTdav8hWNz/).
+- Replies: one missed on 22 Dec: Fachschaft Medizin LMU declined ("derzeit kein Interesse"),
+  from vorstand@ with the logged address in CC, so a search by the exact address missed it.
+  Logged as declined; replies are now searched by the organizers' domains. Outreach: none
+  (holiday stop).
+- Checks: 434 unit tests, 104 database tests (new migration applied), 21 social tests. No app
+  code changed.
+- Next: Mon 28 Dec Silvester Reel posts by itself; Tue 5 Jan beta texts, store links, beta Reel.
+- Owner: nothing new.
+
+## 2026-12-24 (nightly product run, 01:57, Thursday)
+
+- Chose: a blocker. The daily live check on `main` failed on 23 Dec 12:30 ("app: Karte shows the
+  events"), so the daily safety net was red going into the holidays.
+- Cause: not the app. Since the 23 Dec change the map's cards start with the real events (16
+  upcoming on the live project), and the card row only renders its first few, so the sample titles
+  the check waited for ("The Party", ...) were no longer on the page. The failure screenshot was
+  lost too: its file name `app:.png` has a colon, which GitHub's artifact upload refuses.
+- What changed: the check now reads the event titles from the live database and waits for any of
+  them on Karte; screenshot names are plain (`app-karte-shows-the-events.png`). 2 unit tests. No
+  app change, no migration.
+- Checks: typecheck, lint, 434 unit tests, 104 database tests, 21 social tests, web export, smoke
+  25/25. Live check on `nightly` (a5e670c): 36/36 against the live project, so Karte on hyveup.de
+  shows the live events.
+- Live numbers (7 days to 24 Dec): 28 web visits, 0 signed in, 0 opened an event, 0 saved. The
+  web-first-visit change has only been live since 22 Dec; the ~29 Dec re-check stays.
+- Next: that re-check; Thu 7 Jan `/willkommen` beta hero once the store links exist.
+- Owner: merge "Nightly work" when convenient (no migration); the live check on `main` turns green
+  with it.
+
 ## 2026-12-23 (growth run, 04:17, Wednesday)
 
 - Chose: the dated item for tonight. Holiday phase (content only, no outreach): post 20
@@ -20,6 +58,8 @@ the owner needs to do.
 - Replies: none new from logged organizer addresses since 21 Dec. Outreach: none (holiday stop).
 - Checks: 21 social tests. No app code changed.
 - Next: Thu 24 Dec check that Roundup #8 (today 18:00) went out; partner refresh.
+- Merge: done (PR #61, with the product run's map card order); Vercel production green, no
+  migration. Report e-mail sent.
 - Owner: nothing new.
 
 ## 2026-12-23 (nightly product run, 01:57, Wednesday)

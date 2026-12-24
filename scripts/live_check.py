@@ -26,6 +26,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import sys
 import threading
 import urllib.error
@@ -301,6 +302,11 @@ class SpaHandler(http.server.SimpleHTTPRequestHandler):
         return super().send_head()
 
 
+def shot_name(name):
+    """A file name GitHub's artifact upload accepts (no ':' and the like): 'app-karte-shows-the-events.png'."""
+    return '-'.join(re.findall(r'[a-z0-9]+', name.lower()))[:60] + '.png'
+
+
 def visible(pg, text):
     return pg.locator(f'text={text} >> visible=true').first
 
@@ -328,7 +334,7 @@ async def app_checks():
         except Exception as e:  # noqa: BLE001
             report(False, name, str(e).splitlines()[0][:300])
             os.makedirs('live-shots', exist_ok=True)
-            await pg.screenshot(path=os.path.join('live-shots', name.split()[0] + '.png'))
+            await pg.screenshot(path=os.path.join('live-shots', shot_name(name)))
 
     async def event_page(pg):
         await pg.goto(f'{base}/event/{PARTY_ID}')
@@ -342,10 +348,15 @@ async def app_checks():
         await visible(pg, 'Events').wait_for(timeout=10000)
 
     async def map_tab(pg):
+        # Since 23 Dec the cards start with the real events (mapCards in src/lib/sample.ts), and the
+        # card row renders only its first few, so look for any title the database has, not samples.
+        s, b = call('GET', '/rest/v1/event_cards?select=title&limit=500')
+        titles = [r['title'] for r in b if r.get('title')] if s == 200 and isinstance(b, list) else []
+        if not titles:
+            raise AssertionError(f'no event titles to look for (HTTP {s})')
         await pg.goto(base + '/karte')
         await pg.wait_for_function(
-            "() => ['The Party', 'The Concert', 'The Workshop', 'Pulse Loft', 'Schwabing Night']"
-            ".some(t => document.body.innerText.includes(t))", timeout=20000)
+            "ts => ts.some(t => document.body.innerText.includes(t))", arg=titles, timeout=20000)
         text = await pg.evaluate('document.body.innerText')
         if 'konnten nicht geladen werden' in text:
             raise AssertionError('Karte shows the loading error')
