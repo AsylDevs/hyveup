@@ -3,6 +3,22 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-24 (owner session, evening, Thursday)
+
+- Answers: the four organizers who said yes (Bake This, Sing Circle, Substanz, Glockenbachwerkstatt) were
+  answered in the owner's session, from asylbekbug@gmail.com. Bake This got all three points confirmed.
+- Events: holds on Bake This and Sing Circle lifted. New insert-only migration `20261224183152_partner_events`
+  with three events: Bake This 20 Jan (20:00–21:15) and 24 Feb (20:00–21:30), Sing Circle 17 Feb (20:00–22:00).
+- New rule (owner): after a plain yes the growth run may send one short thank-you itself. Questions,
+  conditions, prices and promises stay with the owner. "Outreach mail" has the input `thank_you` for it: only
+  for a sent-log row that says YES, once per organizer, no attachment, at most 700 characters. Steps at the
+  end of `marketing/outreach/replies.md`.
+- Schedule: the end-of-week sprint now runs Thursday and Friday 20:40.
+- Checks: typecheck, lint, 435 unit tests, 104 database tests (new migration applied), 21 social tests, web
+  export, smoke 25/25. No app code changed.
+- Next: the next merge of "Nightly work" makes the three events live.
+- Owner: nothing new.
+
 ## 2026-12-24 (growth run, 04:17, Thursday)
 
 - Chose: the partner refresh that failed last night. Holiday phase (content only, no outreach), and

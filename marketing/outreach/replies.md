@@ -384,3 +384,21 @@ Bars und kleine Studios entscheiden oft lieber am Tresen als per Mail.
 2. Wenn eine Frage hier fehlt oder eine Antwort nicht gut ankam: kurz im Tracker notieren. Die
    nächtlichen Runs lesen weder den Tracker noch Ihre E-Mails; sagen Sie es Claude in einer
    eigenen Session, dann wird diese Datei ergänzt.
+
+## Thank-yous the growth run may send itself (owner, 2026-12-24)
+
+Only when the reply is a plain yes and all that is left to say is thank you. If it contains a question,
+a condition ("we assume that …"), a wish, a price, a date to agree on, a complaint, a no, or anything
+unclear, the run doesn't answer: it goes under "Needs you" with a draft, as before.
+
+1. Log the reply in `sent-log.md` as `replied: **YES <date>** (<who>, <address>: "<their words>")`, commit
+   and push `nightly`.
+2. Send through the workflow "Outreach mail" with `inputs[thank_you]=true`, `inputs[attach_one_pager]=false`
+   and `ref=nightly` (it reads the log on that branch). At most 700 characters, subject "Re: <their subject>".
+3. Add a row of type `thank-you`, and name it under "Done tonight" in the report.
+
+German (use "ihr" or "Sie" as they do): "Hallo <Name>, vielen Dank, das freut uns sehr! Wir tragen eure
+kommenden Veranstaltungen in den nächsten Tagen auf hyve up ein. Wenn ihr etwas ändern oder entfernen
+möchtet, reicht eine kurze Antwort hier." English: "Hi <name>, thank you, that's great! We'll add your
+upcoming events to hyve up over the next days. If you ever want something changed or removed, just reply
+here." Then the usual signature. No new promises, no prices, no numbers.

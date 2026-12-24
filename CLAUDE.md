@@ -141,6 +141,6 @@ Vercel replaces it.
 ## Nightly runs
 
 Three scheduled tasks work on this app: the nightly product run (every day 01:57 Europe/Berlin), the growth run (Sunday–Friday 04:17) and the
-end-of-week sprint (Friday 20:40); `docs/STRATEGY.md` says how big each run's work should be. They commit to the `nightly` branch (never directly to
+end-of-week sprint (Thursday and Friday 20:40); `docs/STRATEGY.md` says how big each run's work should be. They commit to the `nightly` branch (never directly to
 `main`), keeps one open pull request "Nightly work" into `main`, ticks items in `docs/ROADMAP.md`,
 writes a dated entry in `docs/NIGHTLY_LOG.md`; Vercel deploys the `nightly` preview automatically.

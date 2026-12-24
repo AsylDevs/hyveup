@@ -1277,7 +1277,7 @@ posted or sent to third parties by the nightly runs.
         Studierendenwerk München Oberbayern (Kultur-Team), Bellevue di Monaco, Giesinger Bahnhof.
         Texts and the ones checked but not mailed (Kafe Kult, Schlachthof, Unter Deck, Café Kosmos,
         Campus Runners, Muffatwerk) in `marketing/outreach/day-7.md`. Follow-ups from Tue 15 Dec.
-  - [ ] Second yes: Sing Circle (7 Dec) says "feel free to share our event", material they share
+  - [x] (2026-12-24: answered; 17 Feb goes live with the next merge) Second yes: Sing Circle (7 Dec) says "feel free to share our event", material they share
         online may be used. Owner enters the 10 Dec jam at LEGAL Club and sends the thank-you
         (`replies.md` §R).
   - [x] Outreach day 7, round 6 part 2 begins: done 2026-12-09 (growth run). Two first contacts
@@ -1290,7 +1290,7 @@ posted or sent to third parties by the nightly runs.
         each from partner@hyveup.de, permission question first, no attachment: UniKult LMU,
         fastfood theater, Jazzclub Unterfahrt, Studio Babo, Kamishovka, Kulturhaus Milbertshofen
         (`marketing/outreach/day-9.md`).
-  - [ ] Third yes: Substanz (9 Dec, Elizaveta Akhler, Marketing): "Gerne könnt ihr unsere
+  - [x] (2026-12-24: answered, events live) Third yes: Substanz (9 Dec, Elizaveta Akhler, Marketing): "Gerne könnt ihr unsere
         Veranstaltungen zeigen!" Owner enters their quiz and bingo nights and sends the thank-you
         (`replies.md` §S).
   - [x] Outreach day 10, follow-ups for rounds 3/4 (first half): done 2026-12-14 (growth run).
@@ -1309,7 +1309,7 @@ posted or sent to third parties by the nightly runs.
         Thu 7 Jan on alternate v1 and v2 until each has about 10.
   - [ ] More new organizers in January (PATHOS, Theater Drehleier, Kulturladen Westend have no address
         readable from the cloud; OlyLounge, LMU student groups outside TUM not checked yet).
-  - [ ] First yes: Bake This (6 Dec) is happy in principle and asks three questions; the owner
+  - [x] (2026-12-24: all three confirmed; both shows go live with the next merge) First yes: Bake This (6 Dec) is happy in principle and asks three questions; the owner
         sends the drafted answer (`replies.md` §Q), then the team adds their shows with the
         yesticket links.
   - [ ] Still without an address (tried again 7 Dec): Vereinsheim and Heppel & Ettlich (their
@@ -1327,10 +1327,10 @@ posted or sent to third parties by the nightly runs.
 - [ ] **Post Thursday's Reel by hand to be sure** (1 minute, Thu 17 Dec between 18:00 and 23:00):
       GitHub → Actions → "Instagram posts" → Run workflow → untick "Only show what would be posted".
       GitHub starts the automatic runs so late that last Thursday's Reel never went out. (2026-12-16)
-- [ ] **Renew the Instagram token before Sun 20 Dec** (10 minutes): it runs out around 22 Dec, and
+- [x] (2026-12-22, renewed by the "Instagram token" workflow) **Renew the Instagram token before Sun 20 Dec** (10 minutes): it runs out around 22 Dec, and
       the Reels for 23 and 28 Dec need it. Steps 2, 3 and 6 in `marketing/social/README.md`; step 6
       (`GH_SECRETS_TOKEN`) makes it renew itself from then on. (2026-12-16)
-- [ ] **Answer the four organizers who said yes** (5 minutes): texts in
+- [x] (2026-12-24, sent in the owner's session) **Answer the four organizers who said yes** (5 minutes): texts in
       `marketing/outreach/four-yeses-replies.md`. Bake This first: its two shows wait for that answer.
       Sing Circle's 17 Feb evening needs its start time (on the Eventbrite page). (2026-12-17)
 

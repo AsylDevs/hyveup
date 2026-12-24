@@ -57,6 +57,29 @@ describe('outreach mail', () => {
     expect(() => buildMail({ ...base, to: 'hello@singcircle.de' }, { ...deps, sentLog: replied })).toThrow(/replied/);
   });
 
+  it('sends one short thank-you to an organizer who said yes, and nothing else', () => {
+    const row = (name: string, address: string, type: string, status: string) => `| 2026-12-09 | ${name} | ${address} | 4 | ${type} | 1 | ${status} |`;
+    const sentLog = [
+      row('Club', 'info@club.de', 'first', 'replied: **YES 9.12.** (Eva, eva@club.de: "Gerne!")'),
+      row('Improv', 'info@improv.de', 'first', 'replied: 6.12. (yes in principle, asks three questions)'),
+      row('Bar', 'info@thanked.de', 'first', 'replied: **YES 9.12.**'),
+      row('Bar', 'info@thanked.de', 'thank-you', 'sent'),
+      row('Studio', 'info@studio.de', 'first', 'replied: **YES 9.12.**'),
+      row('Studio', 'info@studio.de', 'follow-up', 'declined 12.12.'),
+    ].join('\n');
+    const thanks = (options: object) => buildMail({ ...base, thankYou: true, ...options }, { ...deps, sentLog });
+    expect(thanks({ to: 'info@club.de' }).recipient).toBe('info@club.de');
+    expect(thanks({ to: 'Eva@club.de' }).recipient).toBe('Eva@club.de');
+    expect(() => buildMail({ ...base, to: 'info@club.de' }, { ...deps, sentLog })).toThrow(/replied/);
+    expect(() => thanks({ to: 'info@improv.de' })).toThrow(/YES/);
+    expect(() => thanks({ to: 'info@stranger.de' })).toThrow(/YES/);
+    expect(() => thanks({ to: 'info@thanked.de' })).toThrow(/already/);
+    expect(() => thanks({ to: 'info@studio.de' })).toThrow(/declined/);
+    expect(() => thanks({ to: 'info@club.de', attachOnePager: true })).toThrow(/attachment/);
+    expect(() => thanks({ to: 'info@club.de', body: 'a'.repeat(701) })).toThrow(/at most/);
+    expect(() => thanks({ to: 'info@club.de', confirm: '' })).toThrow(/confirm/);
+  });
+
   it('test mode goes to the owner only', () => {
     const { mail, recipient } = buildMail({ ...base, mode: 'test', confirm: '' }, deps);
     expect(recipient).toBe('asylbekbug@gmail.com');

@@ -60,7 +60,8 @@ of 2027 for the first 30 founding partners, a deal of their choice, voucher numb
   The runs send through the workflow **Outreach mail** (`.github/workflows/outreach-mail.yml`,
   `scripts/outreach-mail/send.js`): one recipient per run, plain text, optional one-pager PDF,
   a blind copy to partner@ (so it shows up in the owner's Gmail), mode `test` to the owner only;
-  it refuses TUM addresses and anyone the sent log marks as declined or replied. The Gmail
+  it refuses TUM addresses and anyone the sent log marks as declined or replied, with one
+  exception: a short thank-you after a plain yes (`thank_you`, see the end of `replies.md`). The Gmail
   connector can't send as partner@ (tested 2026-11-28: it always sends as asylbekbug@gmail.com),
   so runs never use it for outreach. The owner sends by hand from Gmail ("Send mail as", through
   Brevo's SMTP relay with the SMTP key "Gmail"); replies are
