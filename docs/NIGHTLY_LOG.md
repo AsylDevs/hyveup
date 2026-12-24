@@ -18,6 +18,8 @@ the owner needs to do.
   (holiday stop).
 - Checks: 434 unit tests, 104 database tests (new migration applied), 21 social tests. No app
   code changed.
+- Merge: done (PR #62, with the product run's live-check fix); "Database migrations" on main and
+  Vercel production green, so the 8 Substanz events are live on hyveup.de.
 - Next: Mon 28 Dec Silvester Reel posts by itself; Tue 5 Jan beta texts, store links, beta Reel.
 - Owner: nothing new.
 
