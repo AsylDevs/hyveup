@@ -637,6 +637,13 @@ The app must keep working on mock data until the owner connects a Supabase proje
   - [x] After the merge: add `report_client_error` and `claim_company_notifications` to `FUNCTIONS` in
         `scripts/live_check.py` (with the four other missing ones); a unit test now fails when a migration
         adds a callable function the live check doesn't call. (2026-11-27)
+  - [x] The live check's Karte step follows the real-first cards (2026-12-24). The daily check on
+        `main` failed on 23 Dec ("app: Karte shows the events"): since that day the map's cards
+        start with the real events and the card row renders only its first few, so the sample
+        titles it waited for weren't on the page. Production was fine. It now waits for any title
+        `event_cards` returns. The failure screenshot couldn't be uploaded either (`app:.png`, a
+        colon); names are now like `app-karte-shows-the-events.png`. 2 unit tests; the check on
+        `nightly` passes 36/36 against the live project.
   - [ ] Later, with the store builds: Sentry (or the same reporter) for native crashes, which a
         JS handler can't catch. Steps:
     - [x] Step 1 (2026-12-05): notice them with the same reporter. iOS/Android release builds keep
