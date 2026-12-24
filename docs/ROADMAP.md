@@ -1298,8 +1298,9 @@ posted or sent to third parties by the nightly runs.
         Sonne, The Shamrock (EN), Neuraum, Harry Klein (`marketing/outreach/day-10.md`).
   - [x] Outreach day 11, follow-ups for rounds 3/4 (second half): done 2026-12-15 (growth run).
         Glockenbachwerkstatt, Montuno (EN), Köşk, StuVe HM, Fachschaft Jura, Fachschaft Medizin.
-  - [ ] Last follow-ups before the 21 Dec stop: Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger
-        Bahnhof, OlyDisco, Kunstlabor 2 (text pattern in `day-11.md`).
+  - [x] Last follow-ups before the 21 Dec stop: Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger
+        Bahnhof, OlyDisco, Kunstlabor 2 (text pattern in `day-11.md`). (2026-12-24: ticked; all six are
+        in `sent-log.md` as follow-ups of 16 Dec, the box was never ticked.)
   - [x] Visuals experiment, set up: done 2026-12-15 (growth run). One-pager v2 (short: one question, three
         facts, "Ihr Event" as it looks in the app; German and English), the workflow can attach v1 or v2,
         results table in `marketing/outreach/experiments.md`. v1's screenshots no longer show a
@@ -1308,7 +1309,20 @@ posted or sent to third parties by the nightly runs.
         `marketing/outreach/round-7.md` (HochX v2, Boulderwelt Ost v1, Einstein Kultur v2); from
         Thu 7 Jan on alternate v1 and v2 until each has about 10.
   - [ ] More new organizers in January (PATHOS, Theater Drehleier, Kulturladen Westend have no address
-        readable from the cloud; OlyLounge, LMU student groups outside TUM not checked yet).
+        readable from the cloud; OlyLounge, LMU student groups outside TUM not checked yet). In steps:
+    - [x] Round 8 (2026-12-24, end-of-week sprint, `marketing/outreach/round-8.md`): 26 new organizers
+          of the kind that said yes (open evenings: Contact Jam, swing taster nights, sewing workshop,
+          cooking meetups, maker evening, open mic, pub quiz, práctica; student orchestras and choirs
+          with concerts on 31 Jan, 1, 13 and 27 Feb; neighbourhood culture centres outside the centre),
+          every address read on 24 Dec on the organizer's own site or the city portal. All 26 first
+          mails and follow-ups written out, one-pager v1/v2 alternating, send plan Thu 7 – Tue 12 Jan
+          (6 a day, Round 7's three follow-ups on Thu 7 Jan), follow-ups Thu 14 – Tue 19 Jan.
+          Decided myself (overrule if you like): who goes first, the wording, "Sie" except KJR, the
+          Maker Lab and a student choir ("ihr"), MiO in English.
+    - [ ] Send it: growth runs Thu 7 – Tue 12 Jan as in the plan, then the follow-ups.
+    - [ ] Round 9 from Wed 13 Jan: the leads without an address at the end of `round-8.md`
+          (Sinfonietta 23 Jan, StOrch, open mics on Instagram …). Tip: WebSearch with
+          `allowed_domains` set to the organizer's domain returns its own pages, which WebFetch can open.
   - [x] (2026-12-24: all three confirmed; both shows go live with the next merge) First yes: Bake This (6 Dec) is happy in principle and asks three questions; the owner
         sends the drafted answer (`replies.md` §Q), then the team adds their shows with the
         yesticket links.
