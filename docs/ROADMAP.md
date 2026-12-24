@@ -1322,11 +1322,15 @@ posted or sent to third parties by the nightly runs.
     - [x] Round 9 (2026-12-24, same sprint, same file): 9 more for Wed 13 and Thu 14 Jan (Debattierclub,
           the Neuhausen Slammed poetry slam, M23-Kino, Kunstraum, Lyrik Kabinett, two small dance
           schools with 5-euro socials, Sing mit!, the BBK gallery). 35 first contacts in all.
-    - [ ] Send it: growth runs Thu 7 – Thu 14 Jan as in the plan, then the follow-ups (14–21 Jan).
-    - [ ] Round 10 from Fri 15 Jan: the leads without an address at the end of `round-8.md`
-          (Sinfonietta 23 Jan, StOrch, open mics on Instagram, HM student initiatives list …). Tip:
-          WebSearch with `allowed_domains` set to the organizer's domain returns its own pages, which
-          WebFetch can open.
+    - [x] Round 10 (2026-12-24, same sprint, same file): 12 more for Thu 21 – Sun 24 Jan (EineWeltHaus,
+          the Motorama library's board-game nights, glitch and Literatur Moths bookshops, Optimal
+          Records, two English theatre groups, Lothringer 13, Seidlvilla, youmocracy, Heavens Gate,
+          Kulturzentrum 2411). 47 first contacts in all; at most 6 mails a run counting follow-ups,
+          which the test now checks.
+    - [ ] Send it: growth runs Thu 7 – Sun 24 Jan as in the plan, with the follow-ups (to 31 Jan).
+    - [ ] Round 11 from Mon 25 Jan: the leads without an address at the end of `round-8.md`
+          (Sinfonietta, StOrch, open mics on Instagram, Rice Cookie Improv …). Tip: WebSearch with
+          `allowed_domains` set to the organizer's domain returns its own pages, which WebFetch can open.
   - [x] (2026-12-24: all three confirmed; both shows go live with the next merge) First yes: Bake This (6 Dec) is happy in principle and asks three questions; the owner
         sends the drafted answer (`replies.md` §Q), then the team adds their shows with the
         yesticket links.

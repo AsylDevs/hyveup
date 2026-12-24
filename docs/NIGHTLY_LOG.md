@@ -32,6 +32,11 @@ the owner needs to do.
 - Roadmap: ticked the 16 Dec follow-ups (they had gone out, the box was never ticked).
 - Checks: typecheck, lint, 441 unit tests (6 new), 104 database tests, 21 social tests, web export,
   smoke 25/25. No app code, no migration.
+- After the report e-mail: round 10 in the same file, 12 more (EineWeltHaus, the Motorama library's
+  board-game nights, two bookshops and a record store with readings and gigs, two English theatre
+  groups, Lothringer 13, Seidlvilla, youmocracy, Heavens Gate, Kulturzentrum 2411), Thu 21 – Sun 24
+  Jan, because 15–20 Jan are full with follow-ups (at most 6 mails a run, now checked by the test).
+  47 first contacts in all.
 - Next: 01:57 product run as planned (re-check of opened/saved events from ~29 Dec stays); first
   sends of round 8 on Thu 7 Jan by the growth run (`round-8.md`, "Sendeplan").
 - Owner: merge "Nightly work" when convenient (it makes the Bake This and Sing Circle events live);

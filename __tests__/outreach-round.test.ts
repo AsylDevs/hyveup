@@ -16,10 +16,10 @@ const followUps = mails.filter((m: { kind: string }) => m.kind === 'follow-up');
 
 type Mail = { kind: string; day: string; name: string; to: string; subject: string; body: string; variant: string; lang: string };
 
-describe('outreach rounds 8 and 9', () => {
-  it('has 35 first mails, one follow-up each and the three of round 7', () => {
-    expect(firsts).toHaveLength(35);
-    expect(followUps).toHaveLength(38);
+describe('outreach rounds 8 to 10', () => {
+  it('has 47 first mails, one follow-up each and the three of round 7', () => {
+    expect(firsts).toHaveLength(47);
+    expect(followUps).toHaveLength(50);
     for (const m of firsts as Mail[]) expect(followUps.filter((f: Mail) => f.to === m.to)).toHaveLength(1);
   });
 
@@ -57,6 +57,9 @@ describe('outreach rounds 8 and 9', () => {
     const perDay: Record<string, number> = {};
     for (const m of firsts as Mail[]) perDay[m.day] = (perDay[m.day] || 0) + 1;
     for (const n of Object.values(perDay)) expect(n).toBeLessThanOrEqual(6);
+    // Counting follow-ups too (round 7's three, without a day in their heading, go on Thu 7 Jan).
+    for (const f of followUps as Mail[]) perDay[f.day || 'Do 7.1.'] = (perDay[f.day || 'Do 7.1.'] || 0) + 1;
+    for (const [day, n] of Object.entries(perDay)) expect([day, n <= 6]).toEqual([day, true]);
   });
 
   it('builds the workflow request: attachment for first mails, none for follow-ups', () => {
