@@ -29,6 +29,7 @@ import { Calendar, CalendarPlus, Check, Clock, Copy, ExternalLink, EyeOff, Flag,
 import { BackButton, Button, DrinkIcon, IconButton, Row } from '@/components/ui';
 import { formatDate, getOrganizer, type HyveEvent } from '@/data/events';
 import { addToCalendar } from '@/lib/addToCalendar';
+import { timeRange } from '@/lib/format';
 import { isSample, sampleTexts } from '@/lib/sample';
 import { eventLink, eventShareText } from '@/lib/share';
 import { hasEnded } from '@/lib/upcoming';
@@ -180,7 +181,7 @@ export default function EventDetail() {
               <View style={styles.facts}>
                 <Fact icon={Calendar} text={formatDate(event.date)} />
                 <Fact icon={MapPin} text={event.city} />
-                <Fact icon={Clock} text={`${event.start} - ${event.end} Uhr`} strong />
+                <Fact icon={Clock} text={timeRange(event.start, event.end)} strong />
               </View>
               {hasEnded(event) ? null : (
                 <Pressable

@@ -51,3 +51,11 @@ export function slug(input: string) {
     .slice(0, 32)
     .replace(/-$/, '');
 }
+
+/**
+ * The time line of an event: "20:30 - 23:00 Uhr", or "20:30 Uhr" when it has no end time (the
+ * partners' events often name none; before, the app showed "20:30 - Uhr").
+ */
+export function timeRange(start: string, end?: string | null) {
+  return end ? `${start} - ${end} Uhr` : `${start} Uhr`;
+}

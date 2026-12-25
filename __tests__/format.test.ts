@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { badgeDate, events, formatDate, priceFrom } from '@/data/events';
-import { formatBirthday, normalizeTime, parsePrice, parseTimeRange, slug, toIsoDate } from '@/lib/format';
+import { formatBirthday, normalizeTime, parsePrice, parseTimeRange, slug, timeRange, toIsoDate } from '@/lib/format';
 
 describe('formatDate', () => {
   it('formats ISO dates the German way', () => {
@@ -78,5 +78,16 @@ describe('slug', () => {
     expect(slug('Jazz im Keller!')).toBe('jazz-im-keller');
     expect(slug('  Über   Party  ')).toBe('über-party');
     expect(slug('a'.repeat(40)).length).toBeLessThanOrEqual(32);
+  });
+});
+
+describe('timeRange', () => {
+  it('shows start and end', () => {
+    expect(timeRange('20:00', '23:00')).toBe('20:00 - 23:00 Uhr');
+  });
+  it('shows only the start when there is no end time (partner events)', () => {
+    expect(timeRange('20:30', '')).toBe('20:30 Uhr');
+    expect(timeRange('20:30', null)).toBe('20:30 Uhr');
+    expect(timeRange('20:30')).toBe('20:30 Uhr');
   });
 });
