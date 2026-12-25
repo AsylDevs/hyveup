@@ -9,9 +9,15 @@ repeated photo. A ROUNDUPS entry in roundup.py picks one with 'style' (and its o
             Olympiaturm, the Isar), text top left. 'scene': 'fireworks' or 'snow'.
   'type'    style b: no picture, one huge word/number/price on a strong colour, kicker above, label
             below. 'big': the huge word; 'palette': one of TYPE_PALETTES (change it every post).
+  'app'     style a: a real app screen with the partners' real events (captured by app_screens.py)
+            in a phone on light lilac, the text in a violet sticker at the bottom left.
+            'screen': path of the capture below marketing/video/screens/ (e.g. '2027-01-11/liste.jpg').
+  'motif'   style d: one big drawn object in the middle on sun rays, kicker above, headline and
+            pill below, centred. 'motif': one of MOTIFS ('mic', 'vinyl', 'ticket', 'mask', 'skate');
+            'palette': one of MOTIF_PALETTES.
   'photo'   the old look (roundup.hook_frame). Don't use it again.
 
-Still to build (marketing/social/experiments.md): a (app screens), d (topic motif), e (owner photos).
+Still to build (marketing/social/experiments.md): e (owner photos).
 
 Everything is drawn in code: no photos from the web, no brands, nothing pretending to be a real
 photo. Instagram's profile grid shows the middle 3:4 of the 9:16 frame (y 240-1680): keep the text
@@ -294,7 +300,247 @@ def type_frame(spec, t):
     return img.convert('RGB')
 
 
-STYLES = {'munich': munich_frame, 'type': type_frame}
+# ---------------------------------------------------------------- style a: the app in a phone
+
+SCREENS = pathlib.Path(__file__).resolve().parent / 'screens'
+LAVENDER = (239, 231, 255)
+DEEP_INK = (30, 0, 80)
+_SCREEN_CACHE = {}
+
+
+def _screen(path):
+    if path not in _SCREEN_CACHE:
+        _SCREEN_CACHE[path] = Image.open(SCREENS / path).convert('RGB')
+    return _SCREEN_CACHE[path]
+
+
+def phone(screen, width):
+    """The screen in a simple black phone body (rounded, thin bezel), RGBA."""
+    bezel = max(14, width // 36)
+    sw = width - 2 * bezel
+    sh = int(sw * screen.height / screen.width)
+    body = Image.new('RGBA', (width, sh + 2 * bezel), (0, 0, 0, 0))
+    d = ImageDraw.Draw(body)
+    r = width // 7
+    d.rounded_rectangle((0, 0, width - 1, sh + 2 * bezel - 1), r, fill=(18, 12, 30, 255))
+    sc = screen.resize((sw, sh), Image.LANCZOS).convert('RGBA')
+    mask = Image.new('L', (sw, sh), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, sw - 1, sh - 1), r - bezel, fill=255)
+    body.paste(sc, (bezel, bezel), mask)
+    # The camera island.
+    iw = width // 4
+    d.rounded_rectangle(((width - iw) // 2, bezel + 16, (width + iw) // 2, bezel + 16 + iw // 4), iw // 8,
+                        fill=(0, 0, 0, 255))
+    return body
+
+
+def app_frame(spec, t):
+    img = Image.new('RGBA', (W, H), LAVENDER + (255,))
+    d = ImageDraw.Draw(img)
+    for gy in range(0, H, 54):  # a light dot grid, like a map's paper
+        for gx in range(27, W, 54):
+            d.ellipse((gx - 3, gy - 3, gx + 3, gy + 3), fill=(214, 200, 255, 255))
+    # Phone: slides up, slightly tilted, and the screen keeps a slow push-in.
+    k = ease((t - 0.0) / 0.6)
+    body = phone(_screen(spec['screen']), int(640 * (1 + 0.02 * t)))
+    body = body.rotate(-5, resample=Image.BICUBIC, expand=True)
+    shadow = Image.new('RGBA', body.size, (0, 0, 0, 0))
+    shadow.putalpha(body.getchannel('A').point(lambda v: int(v * 0.35)))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(28))
+    x = (W - body.width) // 2 + 120
+    y = 440 + int(900 * (1 - k))
+    img.alpha_composite(shadow, (x + 24, y + 40))
+    img.alpha_composite(body, (x, y))
+    # Kicker tag top left.
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    kicker, *lines = spec['hook']
+    label = lines[-1] if len(lines) > 1 else ''
+    lines = lines[:-1] if label else lines
+    ka = int(255 * ease((t - 0.25) / 0.3))
+    font = fit(d, kicker, 'black', 58, 520)
+    kw = d.textlength(kicker, font=font)
+    d.rounded_rectangle((70, 270, 70 + kw + 56, 370), 50, fill=GOLD + (ka,))
+    d.text((98, 283), kicker, font=font, fill=DEEP_INK + (ka,))
+    # The violet sticker at the bottom left, slightly turned the other way.
+    ks = ease((t - 0.45) / 0.35)
+    if ks > 0:
+        st = Image.new('RGBA', (760, 470), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(st)
+        sd.rounded_rectangle((0, 0, 759, 469), 44, fill=VIOLET + (255,))
+        yy = 40
+        for i, line in enumerate(lines):
+            f = fit(sd, line, 'black', 112 if i == 0 else 84, 680)
+            sd.text((40, yy), line, font=f, fill=WHITE + (255,))
+            yy += int(f.size * 1.1)
+        if label:
+            f = fit(sd, label, 'black', 58, 600)
+            lw = sd.textlength(label, font=f)
+            sd.rounded_rectangle((40, yy + 18, 40 + lw + 60, yy + 112), 47, fill=WHITE + (255,))
+            sd.text((70, yy + 28), label, font=f, fill=VIOLET + (255,))
+            yy += 130
+        st = st.crop((0, 0, 760, min(470, yy + 40)))
+        st = st.rotate(3, resample=Image.BICUBIC, expand=True)
+        scale = 0.8 + 0.2 * ks
+        st = st.resize((int(st.width * scale), int(st.height * scale)), Image.LANCZOS)
+        st.putalpha(st.getchannel('A').point(lambda v: int(v * ks)))
+        layer.alpha_composite(st, (60, 1650 - st.height))
+    img = Image.alpha_composite(img, layer)
+    lg = logo(120)
+    tab = Image.new('RGBA', (lg.width + 44, lg.height + 32), (0, 0, 0, 0))
+    ImageDraw.Draw(tab).rounded_rectangle((0, 0, tab.width - 1, tab.height - 1), 24, fill=VIOLET + (255,))
+    tab.alpha_composite(lg, (22, 16))
+    img.alpha_composite(tab, (W - tab.width - 60, 250))  # inside the grid's 3:4
+    return img.convert('RGB')
+
+
+# ---------------------------------------------------------------- style d: one big topic motif
+
+# (background, rays, object main, object accent, text, pill, pill text). Change it every post.
+MOTIF_PALETTES = {
+    'violet': ((98, 12, 246), (120, 50, 255), (255, 214, 10), (255, 92, 170), WHITE, (255, 214, 10), DEEP_INK),
+    'yellow': ((255, 214, 10), (255, 228, 90), (98, 12, 246), (255, 92, 170), DEEP_INK, (98, 12, 246), WHITE),
+    'teal': ((0, 150, 140), (20, 175, 160), (255, 240, 220), (255, 94, 77), WHITE, (255, 94, 77), WHITE),
+    'pink': ((255, 120, 200), (255, 150, 215), (40, 4, 110), (255, 214, 10), DEEP_INK, (40, 4, 110), WHITE),
+}
+
+
+def _mic(d, main, acc):
+    d.rounded_rectangle((-70, -60, 70, 230), 30, fill=main)                       # handle
+    d.rectangle((-82, 40, 82, 70), fill=acc)                                        # ring
+    d.ellipse((-150, -330, 150, -30), fill=acc)                                     # head
+    for i in range(-130, 140, 36):                                                  # grille
+        d.line((i, -310, i, -50), fill=main, width=8)
+    d.line((-150, -180, 150, -180), fill=main, width=8)
+    d.rounded_rectangle((-26, 230, 26, 340), 12, fill=main)                         # cable start
+
+
+def _vinyl(d, main, acc):
+    d.ellipse((-330, -330, 330, 330), fill=(20, 10, 30))
+    for r in range(110, 330, 26):
+        d.ellipse((-r, -r, r, r), outline=(60, 50, 80), width=3)
+    d.ellipse((-105, -105, 105, 105), fill=acc)
+    d.ellipse((-14, -14, 14, 14), fill=(20, 10, 30))
+    d.arc((-280, -280, 280, 280), 200, 240, fill=(120, 110, 150), width=10)        # shine
+
+
+def _ticket(d, main, acc):
+    d.rounded_rectangle((-340, -190, 340, 190), 30, fill=main)
+    for cy in (-190, 190):                                                          # notches
+        d.ellipse((110 - 36, cy - 36, 110 + 36, cy + 36), fill=(0, 0, 0, 0))
+    for yy in range(-150, 160, 34):                                                 # perforation
+        d.rectangle((106, yy, 114, yy + 16), fill=acc)
+    d.rounded_rectangle((-290, -130, 60, -70), 14, fill=acc)
+    d.rounded_rectangle((-290, -30, 20, 10), 12, fill=acc)
+    d.rounded_rectangle((-290, 50, -40, 90), 12, fill=acc)
+    d.ellipse((165, -60, 285, 60), outline=acc, width=14)                           # stamp
+
+
+def _mask(d, main, acc):
+    # A Fasching eye mask: two rounded lobes with eye holes, a stick and feathers.
+    d.polygon([(-330, -60), (-260, -150), (-80, -150), (0, -90), (80, -150), (260, -150), (330, -60),
+               (280, 90), (120, 120), (0, 60), (-120, 120), (-280, 90)], fill=main)
+    d.ellipse((-230, -90, -80, 30), fill=(0, 0, 0, 0))
+    d.ellipse((80, -90, 230, 30), fill=(0, 0, 0, 0))
+    for i, a in enumerate((-35, -10, 15)):
+        x = 250 + i * 40
+        d.ellipse((x - 40, -420 + i * 30, x + 40, -140), fill=acc)
+    d.line((300, 60, 380, 360), fill=main, width=22)
+
+
+def _skate(d, main, acc):
+    # An ice skate: boot, laces, blade.
+    d.polygon([(-220, -300), (-40, -300), (-20, -40), (260, 20), (290, 150), (-240, 150)], fill=main)
+    for yy in range(-250, -40, 50):
+        d.line((-60, yy, -10, yy + 20), fill=acc, width=10)
+    d.rectangle((-200, 150, -170, 230), fill=(200, 200, 210))
+    d.rectangle((200, 150, 230, 230), fill=(200, 200, 210))
+    d.rounded_rectangle((-300, 225, 330, 255), 15, fill=(220, 225, 235))
+
+
+MOTIFS = {'mic': _mic, 'vinyl': _vinyl, 'ticket': _ticket, 'mask': _mask, 'skate': _skate}
+
+
+def motif_frame(spec, t):
+    bg, rays, main, acc, text_c, pill, pill_text = MOTIF_PALETTES[spec.get('palette', 'violet')]
+    img = Image.new('RGBA', (W, H), bg + (255,))
+    d = ImageDraw.Draw(img)
+    cx, cy = W // 2, 900
+    turn = 6 * t  # the rays turn slowly
+    for i in range(18):
+        a0 = math.radians(i * 20 + turn)
+        a1 = math.radians(i * 20 + 10 + turn)
+        d.polygon([(cx, cy), (cx + 2000 * math.cos(a0), cy + 2000 * math.sin(a0)),
+                   (cx + 2000 * math.cos(a1), cy + 2000 * math.sin(a1))], fill=rays + (255,))
+    # The object: drawn at 2x on its own layer, pops in, then rocks gently.
+    obj = Image.new('RGBA', (900, 900), (0, 0, 0, 0))
+    od = ImageDraw.Draw(obj)
+    od.ellipse((40, 40, 860, 860), fill=bg + (255,))  # a calm disc behind it
+    sub = Image.new('RGBA', (900, 900), (0, 0, 0, 0))
+
+    class Shift:  # draw with the origin in the middle of the layer
+        def __init__(self, dd):
+            self.dd = dd
+
+        def __getattr__(self, name):
+            fn = getattr(self.dd, name)
+
+            def call(xy, *a, **kw):
+                if isinstance(xy, list):
+                    xy = [(x + 450, y + 450) for x, y in xy]
+                else:
+                    xy = tuple(v + 450 for v in xy)
+                for key in ('fill', 'outline'):
+                    if key in kw and kw[key] is not None and len(kw[key]) == 3:
+                        kw[key] = kw[key] + (255,)
+                return fn(xy, *a, **kw)
+            return call
+
+    MOTIFS[spec['motif']](Shift(ImageDraw.Draw(sub)), main, acc)
+    obj.alpha_composite(sub)
+    k = ease((t - 0.05) / 0.5)
+    scale = 0.9 * (0.4 + 0.6 * k) * (1 + 0.04 * math.sin(t * 2.4))
+    angle = -8 + 6 * math.sin(t * 1.7)
+    o = obj.resize((int(900 * scale), int(900 * scale)), Image.LANCZOS).rotate(angle, resample=Image.BICUBIC,
+                                                                            expand=True)
+    o.putalpha(o.getchannel('A').point(lambda v: int(v * min(1, k * 1.5))))
+    img.alpha_composite(o, (cx - o.width // 2, cy - o.height // 2))
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    kicker, *lines = spec['hook']
+    label = lines[-1] if len(lines) > 1 else ''
+    lines = lines[:-1] if label else lines
+    a = int(255 * ease((t - 0.1) / 0.3))
+    font = fit(d, kicker, 'black', 84, W - 160)
+    kw = d.textlength(kicker, font=font)
+    d.text(((W - kw) / 2, 410), kicker, font=font, fill=text_c + (a,))
+    y = 1330
+    for i, line in enumerate(lines):
+        k2 = ease((t - 0.45 - i * 0.2) / 0.35)
+        font = fit(d, line, 'black', 110, W - 140)
+        lw = d.textlength(line, font=font)
+        d.text(((W - lw) / 2 + 4, y + 6 + int(30 * (1 - k2))), line, font=font, fill=(0, 0, 0, int(60 * k2)))
+        d.text(((W - lw) / 2, y + int(30 * (1 - k2))), line, font=font, fill=text_c + (int(255 * k2),))
+        y += int(font.size * 1.08)
+    if label:
+        k3 = ease((t - 0.85) / 0.35)
+        a3 = int(255 * k3)
+        font = fit(d, label, 'black', 62, W - 260)
+        lw = d.textlength(label, font=font)
+        d.rounded_rectangle(((W - lw) / 2 - 40, y + 14, (W + lw) / 2 + 40, y + 116), 51, fill=pill + (a3,))
+        d.text(((W - lw) / 2, y + 26), label, font=font, fill=pill_text + (a3,))
+    img = Image.alpha_composite(img, layer)
+    lg = logo(150)
+    if sum(bg) > 500:  # the white logo on a violet tab on light colours
+        tab = Image.new('RGBA', (lg.width + 40, lg.height + 28), (0, 0, 0, 0))
+        ImageDraw.Draw(tab).rounded_rectangle((0, 0, tab.width - 1, tab.height - 1), 24, fill=VIOLET + (255,))
+        tab.alpha_composite(lg, (20, 14))
+        lg = tab
+    img.alpha_composite(lg, ((W - lg.width) // 2, 245))  # inside the grid's 3:4
+    return img.convert('RGB')
+
+
+STYLES = {'munich': munich_frame, 'type': type_frame, 'app': app_frame, 'motif': motif_frame}
 
 # Samples for review, not posts (python3 marketing/video/covers.py writes them to
 # marketing/social/cover-styles/). Texts are placeholders without events or dates.
@@ -307,6 +553,18 @@ SAMPLES = {
                      'hook': ['Wochenende in München', 'für Studis', '5 Ideen']},
     'b-type-mint': {'style': 'type', 'palette': 'mint', 'big': 'FR–SO',
                     'hook': ['Was geht in München?', 'dein Wochenende', '5 Events']},
+    'a-app-liste': {'style': 'app', 'screen': '2027-01-11/liste.jpg',
+                    'hook': ['Neu', 'hyve up', 'ist live', 'Jetzt in der Beta']},
+    'd-motif-mic': {'style': 'motif', 'motif': 'mic', 'palette': 'violet',
+                    'hook': ['Bühne frei', 'Open Mic, Slam', '& Karaoke', '5 Abende']},
+    'd-motif-vinyl': {'style': 'motif', 'motif': 'vinyl', 'palette': 'yellow',
+                      'hook': ['Freitag, 22 Uhr', 'Wo läuft', 'deine Musik?', '5 Partys']},
+    'd-motif-mask': {'style': 'motif', 'motif': 'mask', 'palette': 'teal',
+                     'hook': ['Fasching', 'in München', 'ohne Plan?', '5 Tipps']},
+    'd-motif-ticket': {'style': 'motif', 'motif': 'ticket', 'palette': 'pink',
+                       'hook': ['Unter 10 €', 'Dein Wochenende', 'für wenig Geld', '5 Ideen']},
+    'd-motif-skate': {'style': 'motif', 'motif': 'skate', 'palette': 'violet',
+                      'hook': ['Letzte Chance', 'Eislaufen', 'am Stachus', '5 Ideen']},
 }
 
 if __name__ == '__main__':

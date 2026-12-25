@@ -7,6 +7,7 @@ import { categoryIcons } from '@/components/categoryIcons';
 import { Calendar, Clock, Copy, Eye, Heart, MapPin, PartyPopper, Ticket } from '@/components/icons';
 import { Chip, DrinkIcon, Row } from '@/components/ui';
 import { badgeDate, categoryLabel, formatDate, priceFrom, type CategoryId, type HyveEvent } from '@/data/events';
+import { timeRange } from '@/lib/format';
 import { isSample, SAMPLE_LABEL } from '@/lib/sample';
 import type { CardStats } from '@/lib/stats';
 import { colors, fonts, radius, shadow } from '@/theme';
@@ -241,7 +242,7 @@ export function EventOfTheDay({ event, onPress }: { event: HyveEvent; onPress: (
       </View>
       <View style={{ flex: 1.3, gap: 6 }}>
         <Meta icon="calendar" text={formatDate(event.date)} color={colors.white} size={12} tight />
-        <Meta icon="clock" text={`${event.start} - ${event.end} Uhr`} color={colors.white} size={12} tight />
+        <Meta icon="clock" text={timeRange(event.start, event.end)} color={colors.white} size={12} tight />
         <Meta icon="pin" text={event.venue} color={colors.white} size={12} tight />
       </View>
     </Pressable>

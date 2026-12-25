@@ -1,0 +1,9 @@
+{
+  "caption": "Wir sind live 💜 hyve up ist ab heute in der Beta: was in München geht, auf einer Karte und in einer Liste.\n\n📍 Konzerte, Partys, Kultur, Workshops\n🔖 Merken und Freunden schicken\n🆓 Kostenlos für alle\n\nKostenlos im App Store und bei Google Play, Link in Bio. Sag uns, was fehlt: Kommentar oder DM, wir lesen alles.\n\n#münchen #muenchen #wasgehtinmünchen #studentenmünchen #münchenevents #ausgehenmünchen #hyveup",
+  "video": "beta-2027-01-11.mp4",
+  "cover": "beta-2027-01-11-cover.jpg",
+  "publishAt": "2027-01-11T18:00:00+01:00",
+  "shareToFeed": true,
+  "hold": "Tue 5 Jan (growth run): are both apps public in the stores? If only Google Play: set CTA = 'android' in marketing/video/beta_reel.py and change the caption's store line; if neither: hold stays, ask the owner. Re-run app_screens.py 2027-01-11 if scripts/partner-events/events.json changed, re-render, look at it, then delete this hold.",
+  "note": "Post 23 of marketing/content/january-february.md, the beta Reel of marketing/beta/announcement.md §3, rendered 25 Dec (end-of-week sprint) by marketing/video/beta_reel.py. Cover style a (the app in a phone, marketing/video/covers.py). The app scenes are real captures of the web app as a first visitor sees it on 11 Jan, with the partners' real events (Glockenbachwerkstatt's ambioSonics that evening, free) and no sample events. Changed from the script: no voucher scene and no deals in the caption, because no partner offers a deal yet; '🆓 Kostenlos für alle' instead of 'Freigetränk & Co.'. No @mentions, no deals, so no 'Werbung' label."
+}

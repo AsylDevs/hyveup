@@ -70,9 +70,17 @@ is retired (owner, 24 Dec): every new cover must differ from the last 4 posts in
 | --- | --- | --- |
 | b Bold type | `'type'` | `'big'` (the huge word), `'palette'` (yellow, coral, mint, pink, ink; change it every post) |
 | c Munich illustration | `'munich'` | `'scene'` (fireworks, snow), `'palette'` (night, dusk) |
-| a App, d Topic motif, e Owner photo | – | still to build (`marketing/social/experiments.md`) |
+| a App | `'app'` | `'screen'`: a capture by `app_screens.py` below `screens/` (e.g. `'2027-01-11/liste.jpg'`) |
+| d Topic motif | `'motif'` | `'motif'` (mic, vinyl, ticket, mask, skate), `'palette'` (violet, yellow, teal, pink; change it every post) |
+| e Owner photo | – | still to build, once there are photos (`marketing/content/assets/owner-photos/`) |
+
+Style a uses real app screens: `app_screens.py <date>` opens the web build (`dist/`) as a first
+visitor on that day, with the partners' real events from `scripts/partner-events/events.json` and
+no sample events, and writes `screens/<date>/{karte,liste,entdecke,event}.jpg` (the map stays plain
+in the cloud: tiles are blocked). `beta_reel.py` renders the beta Reel of 11 Jan from them.
 
 ```bash
+python3 marketing/video/app_screens.py 2027-01-11  # real app screens for style a (needs dist/)
 python3 marketing/video/covers.py               # samples of every style → marketing/social/cover-styles/
 python3 marketing/video/roundup.py 2026-12-28   # one Reel + its cover → public/social/
 python3 marketing/social/covers_overview.py     # last 9 covers as the profile grid shows them

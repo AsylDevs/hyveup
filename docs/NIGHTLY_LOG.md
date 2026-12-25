@@ -3,6 +3,34 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-25 (end-of-week sprint, 20:40, Friday)
+
+- Chose: the owner's "must" (new Reel covers) through to finished posts. Holiday phase is
+  content only, and the first two January Reels were still undone: step 2 of the covers (styles a
+  and d, due 5 Jan), the beta Reel and Roundup #9, all planned for the single growth run on Tue
+  5 Jan. Doing them now leaves that run only re-checks.
+- Covers: style a "App" (a real screen of the web app in a phone, lilac background, text in a
+  violet sticker bottom left) and style d "Topic motif" (one big drawn object: mic, vinyl, ticket,
+  Fasching mask, ice skate, on turning sun rays). New `marketing/video/app_screens.py` captures
+  the web app as a first visitor sees it on a given day, with the partners' real events from
+  `scripts/partner-events/events.json` and no sample events (browser clock set to that day).
+  Samples in `marketing/social/cover-styles/`.
+- Beta Reel (Mon 11 Jan 18:00): `marketing/video/beta_reel.py`, cover a, three real app scenes
+  (list, feed, event page with Glockenbachwerkstatt's free ambioSonics that evening), "München
+  only. Kostenlos. Jetzt in der Beta.", store end card. Queued with a hold until the store check.
+  Decided myself: no voucher scene and no deals in the caption (no partner offers a deal yet).
+- Roundup #9 (Thu 7 Jan 18:00): cover b ("2027" on coral); partner nights first (Glockenbachwerkstatt
+  Arcane Allies and Monkey Pepper Session, Substanz Seaside / 2000's Dampfer), Eiszauber's last
+  weekend (muenchen.de, checked today), Museumssonntag 1 € (pinakothek.de, checked today).
+  Queued with a hold for the 5 Jan re-check.
+- Product fix found on the way: events without an end time (most partner events, so on hyveup.de
+  today) showed "20:30 - Uhr" on cards and the event page; now "20:30 Uhr". 1 new unit test.
+- Checks: typecheck, lint, 446 unit tests, 104 database tests, 21 social tests, web export, smoke
+  25/25; looked at the covers, the profile-grid overview and frames of both Reels.
+- Next: 01:57 product run as planned (re-check of opened/saved from ~29 Dec). Tue 5 Jan growth
+  run: store links, then remove the holds of Roundup #9 and the beta Reel after re-checks.
+- Owner: merge "Nightly work" when convenient (the time fix goes live; no migration).
+
 ## 2026-12-25 (growth run, 04:17, Friday)
 
 - Chose: step 1 of the new Instagram covers (owner, 24 Dec: a must, and tonight's item until done).

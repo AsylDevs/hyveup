@@ -1177,6 +1177,8 @@ posted or sent to third parties by the nightly runs.
         `'cta': 'android'` ("Jetzt in der Beta für Android · bei Google Play") or `'waitlist'`.
         Earlier Reels are unchanged. On Tue 5 Jan: check both store links before rendering.
   - [ ] The dated picks and renders in the plan's table (5, 12, 19, 26 Jan; 1 and 9 Feb).
+        (2026-12-25, sprint) Roundup #9 picked, rendered (cover b, "2027") and queued with a
+        hold: partner nights first, Eiszauber, Museumssonntag. 5 Jan: re-check and re-render only.
 - [ ] Instagram content experiment (owner, 2026-12-17; `marketing/social/experiments.md`):
   - [x] Set up (2026-12-21, growth run): workflow "Instagram stats" (Tue and Sat morning, read-only)
         writes likes and comments of every Reel as annotations, plus views, reach, saves and shares
@@ -1196,9 +1198,14 @@ posted or sent to third parties by the nightly runs.
         fireworks or snow). The Silvester Reel (Mon 28 Dec) has a new opening and cover in style c;
         cards, caption and time unchanged. `marketing/social/covers_overview.py` renders the last 9
         covers as the profile grid shows them. `owner-photos/` folder with a README.
-  - [ ] Step 2, by Tue 5 Jan: style a (app map/list with real events in a phone) and d (one big
-        drawn topic object); Roundup #9 (b), beta Reel (a) and Roundup #10 (d) each different
-        (plan in `marketing/content/january-february.md`).
+  - [x] Step 2 (2026-12-25, end-of-week sprint): style a "App" (`'app'`: a real screen of the web
+        app in a phone, captured by `marketing/video/app_screens.py` as a first visitor sees it on
+        the post's day, with the partners' real events and no samples) and style d "Topic motif"
+        (`'motif'`: mic, vinyl, ticket, Fasching mask or ice skate on turning sun rays, 4 palettes).
+        Samples in `marketing/social/cover-styles/`. The beta Reel (Mon 11 Jan) is rendered with
+        cover a (`marketing/video/beta_reel.py`) and queued with a hold until the store check on
+        5 Jan. Roundup #9 (b) and #10 (d) get their covers when their events are picked.
+        Found on the way and fixed: events without an end time showed "20:30 - Uhr" in the app.
   - [ ] Step 3: a new or clearly changed style whenever the last ones start to look alike; cover
         style column in the stats table; compare old vs. new covers from ~4 posts.
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
@@ -1240,6 +1247,10 @@ posted or sent to third parties by the nightly runs.
         `company.email` is kontakt@hyveup.de).
   - [ ] Tue 5 Jan (growth run): re-check the January texts, fill in the store links, render the
         beta Reel (`announcement.md` §3) and queue it for Mon 11 Jan 18:00 with a hold.
+        (2026-12-25, sprint) Rendered and queued already (`2027-01-11-beta.json`, with a hold): on
+        5 Jan only check the stores (CTA 'beta' / 'android'), re-capture if the partner events
+        changed, re-render and remove the hold. No voucher scene and no deals in the caption (no
+        partner offers one yet).
   - [x] A read-only way to the scorecard (2026-11-28, product run): migration
         `20261128150000_beta_weeks` adds `beta_weeks(weeks)` (service role) and
         `admin_beta_weeks(weeks)` (team), the same numbers as `beta-numbers.sql` per Monday-to-Sunday

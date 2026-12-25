@@ -1,0 +1,9 @@
+{
+  "caption": "Das erste Wochenende 2027: hier geht was 👇\n\n1️⃣ Arcane Allies x Ubu.zip – Glockenbachwerkstatt, Fr 8.1., ab 20 Uhr, VVK 15 € / AK 17 €\n2️⃣ Monkey Pepper Session – Glockenbachwerkstatt, Fr 8.1., ab 21:30, Konzert + offene Session, Eintritt frei\n3️⃣ Indie & Y2K im Substanz – Fr Seaside (Indie-Disco), Sa 2000's Dampfer, jeweils ab 18:30, mit Pizza & Drinks\n4️⃣ Eiszauber am Stachus – letztes Wochenende (bis So 10.1.), täglich 10:30–22 Uhr, 8–14 € je nach Zeitfenster\n5️⃣ Museumssonntag – Pinakothek der Moderne und Museum Brandhorst, So 10.1., 10–18 Uhr, 1 €\n\nWas davon wird's bei dir? Schreib's in die Kommentare 👇 Alle Events auf einer Karte: hyve up, jetzt in der Beta (Link in Bio).\n\nAngaben ohne Gewähr.\n\n#münchen #muenchen #wasgehtinmünchen #studentenmünchen #münchenevents #wochenendemünchen #eiszauber #hyveup",
+  "video": "roundup-2027-01-07.mp4",
+  "cover": "roundup-2027-01-07-cover.jpg",
+  "publishAt": "2027-01-07T18:00:00+01:00",
+  "shareToFeed": true,
+  "hold": "Tue 5 Jan (growth run): re-check all five (partner programme pages still list the three nights, Eiszauber dates/prices on muenchen.de, Sunday 1 € on pinakothek.de); check the store links and switch 'cta' in roundup.py to 'android' or 'waitlist' if needed (and the caption's 'jetzt in der Beta' line); re-render, look at it, then delete this hold.",
+  "note": "Post 22 (Roundup #9) of marketing/content/january-february.md, prepared 25 Dec (end-of-week sprint). Partner events first (Glockenbachwerkstatt, Substanz: both said yes to being shown; facts from scripts/partner-events/events.json, read on their own programme pages). Eiszauber: muenchen.de (13.11.2026–10.1.2027, daily 10:30–22, 8/10/12/14 € by slot, rental on site). Museum Sunday: pinakothek.de (Pinakothek der Moderne and Museum Brandhorst Sunday 1 €, 10–18). Cover style b (bold type '2027' on coral). No @mentions, no deals, so no 'Werbung' label."
+}

@@ -34,8 +34,8 @@ The beta's own texts (waitlist e-mail, beta Reel, stories, Telegram, partner kit
   |---|---|
   | 20 Silvester (Mon 28 Dec) | c Munich illustration, fireworks over the skyline (done 25 Dec) |
   | 22 Roundup #9 (Thu 7 Jan) | b Bold type, e.g. "2027" or "0 €" on coral / yellow |
-  | 23 Beta Reel (Mon 11 Jan) | a App: the map with real events in a phone (style to build by 5 Jan) |
-  | 24 Roundup #10 (Thu 14 Jan) | d Topic motif, one big drawn object (style to build by 5 Jan) |
+  | 23 Beta Reel (Mon 11 Jan) | a App: the list with the partners' real events in a phone (built and rendered 25 Dec, `beta_reel.py`; queued with a hold until 5 Jan) |
+  | 24 Roundup #10 (Thu 14 Jan) | d Topic motif (built 25 Dec): mic for a stage/slam roundup, vinyl for parties, ticket for cheap nights |
   | 26 Roundup #11 (Thu 21 Jan) | c Munich illustration, snow / dusk palette |
   | 27 Roundup #12 (Thu 28 Jan) | b Bold type in another colour, or d with a Fasching mask |
   | 28 Fasching tips (Thu 4 Feb) | d Fasching mask, or e an owner photo if there is one |
@@ -66,6 +66,11 @@ The beta's own texts (waitlist e-mail, beta Reel, stories, Telegram, partner kit
 - Cards: partner event(s) first, Eiszauber's last weekend (until Sun 10 Jan), three events from the
   listings. First Reel with the beta end card. Pick on Tue 5 Jan (the growth run that also checks
   the store links).
+- Prepared 25 Dec (end-of-week sprint): rendered and queued with a hold
+  (`queue/2027-01-07-roundup-9.json`): Glockenbachwerkstatt (Arcane Allies, Monkey Pepper Session),
+  Substanz (Fr Seaside / Sa 2000's Dampfer), Eiszauber's last weekend, Museumssonntag (1 € at the
+  Pinakothek der Moderne and Museum Brandhorst). On 5 Jan only re-check, switch the CTA if needed,
+  re-render.
 
 ### Week 11 (11.–17.1.): Tell the circle
 
