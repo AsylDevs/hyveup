@@ -229,6 +229,30 @@ ROUNDUPS = {
              'Böller im Mittleren Ring verboten', '21–2 Uhr', False),
         ],
     },
+    # Roundup #9, post 22 of marketing/content/january-february.md, the first Reel with the beta end
+    # card. Prepared 25 Dec (end-of-week sprint), partner events first: Glockenbachwerkstatt and
+    # Substanz from scripts/partner-events/events.json (their own programme pages); Eiszauber from
+    # muenchen.de (13.11.2026-10.1.2027, daily 10:30-22, 8/10/12/14 EUR by slot, rental extra);
+    # Sunday 1 EUR at Pinakothek der Moderne and Museum Brandhorst (pinakothek.de, Sun 10-18).
+    # Re-check all five on Tue 5 Jan (hold in the queue file).
+    '2027-01-07': {
+        'style': 'type',
+        'palette': 'coral',
+        'big': '2027',
+        'hook': ['Das erste Wochenende', 'Hier geht was.', '5 Ideen ab 0 €'],
+        'events': [
+            ('FR 8.1.', 'Arcane Allies\nx Ubu.zip', 'Glockenbachwerkstatt · Blumenstr. 7',
+             'ab 20 Uhr · Konzertabend', 'VVK 15 € · AK 17 €', False),
+            ('FR 8.1.', 'Monkey Pepper\nSession', 'Glockenbachwerkstatt · Blumenstr. 7',
+             'ab 21:30 · Konzert & offene Session', 'Eintritt frei', True),
+            ('FR + SA', 'Indie & Y2K\nim Substanz', 'Substanz · Ruppertstraße 28',
+             'ab 18:30 · Fr Seaside · Sa 2000\'s Dampfer', 'Pizza & Drinks', False),
+            ('BIS SO 10.1.', 'Eiszauber\nam Stachus', 'Karlsplatz · letztes Wochenende',
+             'täglich 10:30–22 Uhr · Leihschuhe vor Ort', '8–14 €', False),
+            ('SO 10.1.', 'Museums-\nsonntag', 'Pinakothek der Moderne · Brandhorst',
+             '10–18 Uhr · Kunst, Design, Architektur', '1 €', True),
+        ],
+    },
     # Format D, post 13 of marketing/content/december.md ("Winter in München unter 10 €"). Checked
     # 17 Nov on muenchen.de: Eiszauber 13.11.–10.1., slot 10:30–13 Uhr 8 € (rental extra);
     # Christkindlmarkt page: Adventsmusik from the Rathausbalkon Sun–Thu from 17:15; Krampuslauf

@@ -66,6 +66,11 @@ The beta's own texts (waitlist e-mail, beta Reel, stories, Telegram, partner kit
 - Cards: partner event(s) first, Eiszauber's last weekend (until Sun 10 Jan), three events from the
   listings. First Reel with the beta end card. Pick on Tue 5 Jan (the growth run that also checks
   the store links).
+- Prepared 25 Dec (end-of-week sprint): rendered and queued with a hold
+  (`queue/2027-01-07-roundup-9.json`): Glockenbachwerkstatt (Arcane Allies, Monkey Pepper Session),
+  Substanz (Fr Seaside / Sa 2000's Dampfer), Eiszauber's last weekend, Museumssonntag (1 € at the
+  Pinakothek der Moderne and Museum Brandhorst). On 5 Jan only re-check, switch the CTA if needed,
+  re-render.
 
 ### Week 11 (11.–17.1.): Tell the circle
 

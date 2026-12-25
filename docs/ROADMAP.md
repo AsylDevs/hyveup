@@ -1177,6 +1177,8 @@ posted or sent to third parties by the nightly runs.
         `'cta': 'android'` ("Jetzt in der Beta für Android · bei Google Play") or `'waitlist'`.
         Earlier Reels are unchanged. On Tue 5 Jan: check both store links before rendering.
   - [ ] The dated picks and renders in the plan's table (5, 12, 19, 26 Jan; 1 and 9 Feb).
+        (2026-12-25, sprint) Roundup #9 picked, rendered (cover b, "2027") and queued with a
+        hold: partner nights first, Eiszauber, Museumssonntag. 5 Jan: re-check and re-render only.
 - [ ] Instagram content experiment (owner, 2026-12-17; `marketing/social/experiments.md`):
   - [x] Set up (2026-12-21, growth run): workflow "Instagram stats" (Tue and Sat morning, read-only)
         writes likes and comments of every Reel as annotations, plus views, reach, saves and shares
