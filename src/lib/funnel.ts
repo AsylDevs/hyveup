@@ -35,6 +35,30 @@ export const funnelLabels: Record<FunnelStep, string> = {
   event_create: 'Event erstellt',
 };
 
+/**
+ * Crawlers and test browsers that run the app's script (Googlebot renders pages with Chrome, link
+ * checkers, Lighthouse, headless browsers) are not people, so their visits don't count. Not every
+ * bot says so; these are the ones that do. Browsers driven by Playwright or Selenium are caught by
+ * `navigator.webdriver` in `src/lib/track.ts`.
+ */
+const BOT_AGENT =
+  /\bbot\b|[a-z]bot\/|crawl|spider|slurp|headless|lighthouse|pagespeed|google-inspectiontool|google-read-aloud|mediapartners|adsbot|feedfetcher|facebookexternalhit|meta-externalagent|embedly|preview|prerender|phantomjs|puppeteer|playwright|selenium|vercel|checkly|uptime|pingdom|monitor/i;
+
+export function isBotAgent(userAgent: string | undefined | null): boolean {
+  if (!userAgent) return false;
+  return BOT_AGENT.test(userAgent);
+}
+
+/**
+ * A visit counts as "App geöffnet" once it shows more than the legal pages: Impressum, Datenschutz
+ * and Nutzungsbedingungen are linked from the landing page and from search results, and someone
+ * who only reads those hasn't opened the app.
+ */
+export function countsAsOpen(pathname: string | undefined | null): boolean {
+  if (!pathname) return true;
+  return !/^\/info(\/|$)/.test(pathname);
+}
+
 /** A random visit id ("xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx"); not a secret, so Math.random is enough. */
 export function newVisitId(random: () => number = Math.random): string {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {

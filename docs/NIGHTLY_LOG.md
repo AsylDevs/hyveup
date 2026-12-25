@@ -3,6 +3,26 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-25 (nightly product run, 01:57, Friday)
+
+- Chose: the measurement behind the ~29 Dec re-check. No blocker (CI, live check on `main` 36/36,
+  Vercel all green). The live numbers for the week to 24 Dec show 27 web visits but only 1
+  "Einführung abgeschlossen", although since 22 Dec every first web visit counts that step. So
+  most "visits" never reached the app, and the share that opens or saves an event (0 / 0) says
+  little. With the beta from 7 Jan, the funnel has to count people.
+- What changed: the anonymous funnel no longer counts crawlers that name themselves in the user
+  agent (Googlebot, Applebot, bingbot, Lighthouse, headless Chrome, preview and uptime bots; the
+  smoke test and live check were already left out via `navigator.webdriver`), and "App geöffnet"
+  is counted only once a visit shows more than Impressum / Datenschutz / Nutzungsbedingungen
+  (linked from `/willkommen`). Same on iOS/Android (JS only; the bot rule applies to the web).
+  No migration, no design change, Datenschutz unchanged (less data, same purpose).
+- Checks: typecheck, lint, 444 unit tests (3 new: real phone and Instagram-browser agents count,
+  bots don't, legal pages don't open the app), 104 database tests, social tests, web export, smoke
+  25/25.
+- Next: the re-check from ~29 Dec, now on cleaner numbers (only the days after the merge count;
+  expect fewer visits). If opened/saved stay near zero, look at what the map shows a first visitor.
+- Owner: merge "Nightly work" when convenient (no migration); nothing else new.
+
 ## 2026-12-24 (end-of-week sprint, 20:40, Thursday)
 
 - Chose: the supply pipeline for the quiet beta. Holiday stop until Thu 7 Jan, beta target 20

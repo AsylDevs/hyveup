@@ -756,6 +756,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
         selected from the start. The list view and Entdecke already put real events first. Same
         on iOS/Android (no new build needed: JS only). `mapCards()` in `src/lib/sample.ts` (1 unit
         test), smoke step (fails on the old order). No migration.
+  - [x] Visits are people using the app (2026-12-25). In the week to 24 Dec the live check counted
+        27 web visits but only 1 "Einführung abgeschlossen", although every first web visit counts
+        that step since 22 Dec: most "visits" never reached the app. Two sources: crawlers that run
+        the app's script without `navigator.webdriver` (Googlebot, Applebot, Lighthouse, headless
+        Chrome, link checkers), and people who only open Impressum / Datenschutz /
+        Nutzungsbedingungen, which the landing page links to. Now crawlers that name themselves in
+        their user agent are not counted, and "App geöffnet" is counted once the visit shows more
+        than the legal pages. Expect fewer visits from here on (a higher share that opens an
+        event); compare the re-check below with that in mind. `isBotAgent()` / `countsAsOpen()` in
+        `src/lib/funnel.ts`, 3 unit tests. No migration, no Datenschutz change (fewer data, same
+        purpose).
   - [ ] Re-check after the merge (from ~29 Dec): visits that opened and saved an event. If still
         near zero, look at what the map shows a first visitor (few real events over the holidays).
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:

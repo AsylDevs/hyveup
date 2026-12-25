@@ -127,3 +127,44 @@ describe('funnel steps in the database', () => {
     for (const list of lists) expect(list).toEqual(FUNNEL_ORDER);
   });
 });
+
+describe('who counts as a visit', () => {
+  const { isBotAgent, countsAsOpen } = require('@/lib/funnel') as typeof import('@/lib/funnel');
+
+  it('leaves out crawlers that render the app', () => {
+    for (const ua of [
+      'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.204 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+      'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1.1 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)',
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36',
+      'Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Mobile Safari/537.36 Chrome-Lighthouse',
+      'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
+      'vercel-screenshot/1.0',
+    ]) {
+      expect(isBotAgent(ua)).toBe(true);
+    }
+  });
+
+  it('counts people, also in the Instagram browser and on uncommon phones', () => {
+    for (const ua of [
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 360.0.0.30.109 (iPhone15,2; iOS 18_2; de_DE; de; scale=3.00; 1179x2556)',
+      'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+      'Mozilla/5.0 (Linux; Android 11; CUBOT X30) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0',
+      '',
+    ]) {
+      expect(isBotAgent(ua)).toBe(false);
+    }
+    expect(isBotAgent(undefined)).toBe(false);
+  });
+
+  it('opens the app only beyond the legal pages', () => {
+    expect(countsAsOpen('/info/impressum')).toBe(false);
+    expect(countsAsOpen('/info/datenschutz')).toBe(false);
+    expect(countsAsOpen('/info')).toBe(false);
+    expect(countsAsOpen('/')).toBe(true);
+    expect(countsAsOpen('/karte')).toBe(true);
+    expect(countsAsOpen('/event/abc')).toBe(true);
+    expect(countsAsOpen('/informationen')).toBe(true);
+  });
+});
