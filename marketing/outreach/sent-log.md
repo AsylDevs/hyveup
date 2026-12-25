@@ -109,3 +109,4 @@ waiting run, so four of six runs started together were cancelled (not sent) and 
 one by one.
 
 | 2026-12-04 18:48 | Sing Circle (hello@singcircle.de) | Antwort auf seine Rückfrage (replies.md §P, Englisch) + one-pager-en.pdf | Owner-Session, Gmail als partner@hyveup.de |
+| 2026-12-24 19:06 | Glockenbachwerkstatt (info@glockenbachwerkstatt.de) | Auto-reply to the owner's thank-you: away until 10 Jan 2027, back from 11 Jan | logged by the growth run 2026-12-25; nothing to do |

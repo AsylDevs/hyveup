@@ -3,6 +3,29 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-25 (growth run, 04:17, Friday)
+
+- Chose: step 1 of the new Instagram covers (owner, 24 Dec: a must, and tonight's item until done).
+  All 14 covers so far were one of three photos with the same overlay and centred text.
+- What changed: `marketing/video/covers.py` with two finished cover styles, picked per post with
+  `'style'` in `roundup.py`: **b Bold type** (no photo, one huge word/number on a strong colour,
+  text left, 5 palettes) and **c Munich illustration** (original drawing of the skyline at night:
+  Frauenkirche, Neues Rathaus, Olympiaturm, the Isar; animated fireworks or snow; text top left,
+  logo on the river). The Silvester Reel (Mon 28 Dec 19:00) has a new opening and cover in style c;
+  its cards, facts, caption and time are unchanged. `marketing/social/covers_overview.py` renders
+  the last 9 covers as the profile grid shows them (`covers-overview.jpg`): the new one stands out.
+  Samples of both styles in `marketing/social/cover-styles/`. Updated the files that described the
+  old look (experiments.md "Covers first" with a cover-style column, video README, roundup.py
+  header, a style per post in january-february.md); `marketing/content/assets/owner-photos/` with
+  a README for the owner's own photos (style e). Hook test V1 postponed until ~4 new-cover roundups.
+- Outreach: none (holiday stop until 7 Jan). Replies: one auto-reply from Glockenbachwerkstatt to
+  the owner's thank-you (away until 10 Jan), logged.
+- Checks: social tests 21/21; looked at the rendered video frames, the cover and the grid overview.
+  No app code, no migration.
+- Next: by Tue 5 Jan style a (app map in a phone) and d (one big drawn topic object), so Roundup #9,
+  the beta Reel and Roundup #10 each get a different one. Thu 7 Jan: round 8 outreach starts.
+- Owner: owner-photos/ is empty; 10-15 own photos would add style e.
+
 ## 2026-12-25 (nightly product run, 01:57, Friday)
 
 - Chose: the measurement behind the ~29 Dec re-check. No blocker (CI, live check on `main` 36/36,
