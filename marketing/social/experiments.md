@@ -31,10 +31,10 @@ dancing.jpg in the next 4 Reels; after that at most one in 5 posts, never with t
 | Style | What | Built | Used |
 | --- | --- | --- | --- |
 | old (photo) | Figma photo, dark overlay, centred text, yellow label | Oct | all posts to 23 Dec; retired |
-| a App | the hyve up map or list with real events in a phone / full screen | not yet (by 5 Jan) | – |
+| a App | real app screen (list, feed, event page) with the partners' real events in a phone on lilac, text in a violet sticker bottom left | 25 Dec | Beta Reel (11 Jan) |
 | b Bold type | no photo, one huge word/number/price on a strong colour, text left, colour per post (`TYPE_PALETTES`) | 25 Dec | – |
 | c Munich illustration | drawn skyline (Frauenkirche, Neues Rathaus, Olympiaturm, Isar) at night, fireworks or snow, text top left | 25 Dec | Silvester (28 Dec) |
-| d Topic motif | one big drawn object (skate, microphone, vinyl, Fasching mask, ticket) | not yet (by 5 Jan) | – |
+| d Topic motif | one big drawn object (mic, vinyl, ticket, Fasching mask, ice skate) on turning sun rays, centred text below | 25 Dec | planned: Roundup #10 (14 Jan) |
 | e Real photo | the owner's photos in `marketing/content/assets/owner-photos/`, or a partner's with written OK | folder ready, empty | – |
 
 Code: `marketing/video/covers.py` (styles; `python3 marketing/video/covers.py` writes samples to

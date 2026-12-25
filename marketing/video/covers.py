@@ -386,11 +386,11 @@ def app_frame(spec, t):
         st.putalpha(st.getchannel('A').point(lambda v: int(v * ks)))
         layer.alpha_composite(st, (60, 1650 - st.height))
     img = Image.alpha_composite(img, layer)
-    lg = logo(150)
+    lg = logo(120)
     tab = Image.new('RGBA', (lg.width + 44, lg.height + 32), (0, 0, 0, 0))
     ImageDraw.Draw(tab).rounded_rectangle((0, 0, tab.width - 1, tab.height - 1), 24, fill=VIOLET + (255,))
     tab.alpha_composite(lg, (22, 16))
-    img.alpha_composite(tab, (W - tab.width - 60, 140))
+    img.alpha_composite(tab, (W - tab.width - 60, 250))  # inside the grid's 3:4
     return img.convert('RGB')
 
 
@@ -513,7 +513,7 @@ def motif_frame(spec, t):
     a = int(255 * ease((t - 0.1) / 0.3))
     font = fit(d, kicker, 'black', 84, W - 160)
     kw = d.textlength(kicker, font=font)
-    d.text(((W - kw) / 2, 380), kicker, font=font, fill=text_c + (a,))
+    d.text(((W - kw) / 2, 410), kicker, font=font, fill=text_c + (a,))
     y = 1330
     for i, line in enumerate(lines):
         k2 = ease((t - 0.45 - i * 0.2) / 0.35)
@@ -531,7 +531,12 @@ def motif_frame(spec, t):
         d.text(((W - lw) / 2, y + 26), label, font=font, fill=pill_text + (a3,))
     img = Image.alpha_composite(img, layer)
     lg = logo(150)
-    img.alpha_composite(lg, ((W - lg.width) // 2, 150))
+    if sum(bg) > 500:  # the white logo on a violet tab on light colours
+        tab = Image.new('RGBA', (lg.width + 40, lg.height + 28), (0, 0, 0, 0))
+        ImageDraw.Draw(tab).rounded_rectangle((0, 0, tab.width - 1, tab.height - 1), 24, fill=VIOLET + (255,))
+        tab.alpha_composite(lg, (20, 14))
+        lg = tab
+    img.alpha_composite(lg, ((W - lg.width) // 2, 245))  # inside the grid's 3:4
     return img.convert('RGB')
 
 
