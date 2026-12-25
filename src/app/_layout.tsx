@@ -3,7 +3,7 @@ import { Rubik_500Medium } from '@expo-google-fonts/rubik/500Medium';
 import { Rubik_600SemiBold } from '@expo-google-fonts/rubik/600SemiBold';
 import { Rubik_700Bold } from '@expo-google-fonts/rubik/700Bold';
 import { useFonts } from 'expo-font';
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, usePathname, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -11,6 +11,7 @@ import { AppState, Platform, StyleSheet, View } from 'react-native';
 
 import { LoadError } from '@/components/LoadError';
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { countsAsOpen } from '@/lib/funnel';
 import { track } from '@/lib/track';
 import { reportError, useErrorReporting } from '@/lib/useErrorReporting';
 import { useReminders } from '@/lib/useReminders';
@@ -46,10 +47,12 @@ export default function RootLayout() {
   useReminders(loaded || !!error);
   // Uncaught errors go to the backend as anonymous reports (src/lib/errorReport.ts).
   useErrorReporting();
-  // The anonymous funnel (src/lib/funnel.ts): one "opened" per app start.
+  // The anonymous funnel (src/lib/funnel.ts): one "opened" per app start, counted once the visit
+  // shows more than the legal pages (readers of the Impressum from the landing page aren't app visits).
+  const pathname = usePathname();
   useEffect(() => {
-    track('app_open');
-  }, []);
+    if (countsAsOpen(pathname)) track('app_open');
+  }, [pathname]);
 
   useEffect(() => {
     if (!loaded && !error) return;

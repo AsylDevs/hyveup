@@ -3,6 +3,104 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-25 (growth run, 04:17, Friday)
+
+- Chose: step 1 of the new Instagram covers (owner, 24 Dec: a must, and tonight's item until done).
+  All 14 covers so far were one of three photos with the same overlay and centred text.
+- What changed: `marketing/video/covers.py` with two finished cover styles, picked per post with
+  `'style'` in `roundup.py`: **b Bold type** (no photo, one huge word/number on a strong colour,
+  text left, 5 palettes) and **c Munich illustration** (original drawing of the skyline at night:
+  Frauenkirche, Neues Rathaus, Olympiaturm, the Isar; animated fireworks or snow; text top left,
+  logo on the river). The Silvester Reel (Mon 28 Dec 19:00) has a new opening and cover in style c;
+  its cards, facts, caption and time are unchanged. `marketing/social/covers_overview.py` renders
+  the last 9 covers as the profile grid shows them (`covers-overview.jpg`): the new one stands out.
+  Samples of both styles in `marketing/social/cover-styles/`. Updated the files that described the
+  old look (experiments.md "Covers first" with a cover-style column, video README, roundup.py
+  header, a style per post in january-february.md); `marketing/content/assets/owner-photos/` with
+  a README for the owner's own photos (style e). Hook test V1 postponed until ~4 new-cover roundups.
+- Outreach: none (holiday stop until 7 Jan). Replies: one auto-reply from Glockenbachwerkstatt to
+  the owner's thank-you (away until 10 Jan), logged.
+- Checks: social tests 21/21; looked at the rendered video frames, the cover and the grid overview.
+  No app code, no migration.
+- Next: by Tue 5 Jan style a (app map in a phone) and d (one big drawn topic object), so Roundup #9,
+  the beta Reel and Roundup #10 each get a different one. Thu 7 Jan: round 8 outreach starts.
+- Owner: owner-photos/ is empty; 10-15 own photos would add style e.
+
+## 2026-12-25 (nightly product run, 01:57, Friday)
+
+- Chose: the measurement behind the ~29 Dec re-check. No blocker (CI, live check on `main` 36/36,
+  Vercel all green). The live numbers for the week to 24 Dec show 27 web visits but only 1
+  "Einführung abgeschlossen", although since 22 Dec every first web visit counts that step. So
+  most "visits" never reached the app, and the share that opens or saves an event (0 / 0) says
+  little. With the beta from 7 Jan, the funnel has to count people.
+- What changed: the anonymous funnel no longer counts crawlers that name themselves in the user
+  agent (Googlebot, Applebot, bingbot, Lighthouse, headless Chrome, preview and uptime bots; the
+  smoke test and live check were already left out via `navigator.webdriver`), and "App geöffnet"
+  is counted only once a visit shows more than Impressum / Datenschutz / Nutzungsbedingungen
+  (linked from `/willkommen`). Same on iOS/Android (JS only; the bot rule applies to the web).
+  No migration, no design change, Datenschutz unchanged (less data, same purpose).
+- Checks: typecheck, lint, 444 unit tests (3 new: real phone and Instagram-browser agents count,
+  bots don't, legal pages don't open the app), 104 database tests, social tests, web export, smoke
+  25/25.
+- Next: the re-check from ~29 Dec, now on cleaner numbers (only the days after the merge count;
+  expect fewer visits). If opened/saved stay near zero, look at what the map shows a first visitor.
+- Owner: merge "Nightly work" when convenient (no migration); nothing else new.
+
+## 2026-12-24 (end-of-week sprint, 20:40, Thursday)
+
+- Chose: the supply pipeline for the quiet beta. Holiday stop until Thu 7 Jan, beta target 20
+  organizers by 9 Feb, 4 live; at the rate so far (4 yes from 27 first contacts) that needs roughly
+  100 more first contacts, and no new ones were prepared after round 7 (17 Dec). A bigger research
+  job, so it fits the sprint.
+- What changed: `marketing/outreach/round-8.md`, rounds 8 and 9: 35 new organizers of the kind that
+  said yes (open evenings without prior knowledge: Contact Jam at LUISE, swing taster nights, a
+  sewing workshop, cooking meetups, the Maker Lab evening, Lucky Punch open mics, a pub quiz, a
+  poetry slam, the Debattierclub, 5-euro dance socials; student orchestras and choirs with concerts
+  on 31 Jan, 1, 13 and 27 Feb; neighbourhood culture centres outside the centre; two galleries and
+  the Lyrik Kabinett). Every address read today on the organizer's own site or the city portal,
+  source next to each mail. All 35 first mails and 38 follow-ups written out (permission-first,
+  one-pager v1/v2 alternating, MiO in English), send plan Thu 7 – Thu 14 Jan at most 6 a day,
+  follow-ups 14–21 Jan; leads without an address listed as round 10.
+- New: `scripts/outreach-mail/round.js` turns one mail of the file into the "Outreach mail"
+  dispatch request (`--mode test|send`, `--follow-up`, `--apps-live`, `--list`), so the growth runs
+  send the checked text instead of copying it. `__tests__/outreach-round.test.ts` (6 tests) checks
+  the file: no address from the sent log, no TUM, no duplicates, permission question, signature, no
+  deals, v1/v2 alternation, at most 6 a day.
+- Found how to read organizer sites from the cloud: WebSearch with `allowed_domains` set to the
+  organizer's domain returns its own pages, which WebFetch may then open (noted in the file).
+- Decided myself (overrule if you like): who goes first, the wording, "ihr" for KJR, the Maker
+  Lab, the debating club, the slam, a student choir and the M23-Kino, "Sie" elsewhere; left out
+  Bezzer Quizzer (no München quiz), GOROD (only the Ukraine-help address), Lost Weekend (stopped
+  after its auto-reply in November).
+- Roadmap: ticked the 16 Dec follow-ups (they had gone out, the box was never ticked).
+- Checks: typecheck, lint, 441 unit tests (6 new), 104 database tests, 21 social tests, web export,
+  smoke 25/25. No app code, no migration.
+- After the report e-mail: round 10 in the same file, 12 more (EineWeltHaus, the Motorama library's
+  board-game nights, two bookshops and a record store with readings and gigs, two English theatre
+  groups, Lothringer 13, Seidlvilla, youmocracy, Heavens Gate, Kulturzentrum 2411), Thu 21 – Sun 24
+  Jan, because 15–20 Jan are full with follow-ups (at most 6 mails a run, now checked by the test).
+  47 first contacts in all.
+- Next: 01:57 product run as planned (re-check of opened/saved events from ~29 Dec stays); first
+  sends of round 8 on Thu 7 Jan by the growth run (`round-8.md`, "Sendeplan").
+- Owner: merge "Nightly work" when convenient (it makes the Bake This and Sing Circle events live);
+  confirming the removal of sample content is still open.
+
+## 2026-12-24 (owner session, evening, Thursday)
+
+- Answers: the four organizers who said yes (Bake This, Sing Circle, Substanz, Glockenbachwerkstatt) were
+  answered in the owner's session, from asylbekbug@gmail.com. Bake This got all three points confirmed.
+- Events: holds on Bake This and Sing Circle lifted. New insert-only migration `20261224183152_partner_events`
+  with three events: Bake This 20 Jan (20:00–21:15) and 24 Feb (20:00–21:30), Sing Circle 17 Feb (20:00–22:00).
+- New rule (owner): after a plain yes the growth run may send one short thank-you itself. Questions,
+  conditions, prices and promises stay with the owner. "Outreach mail" has the input `thank_you` for it: only
+  for a sent-log row that says YES, once per organizer, no attachment, at most 700 characters. Steps at the
+  end of `marketing/outreach/replies.md`.
+- Schedule: the end-of-week sprint now runs Thursday and Friday 20:40.
+- Checks: typecheck, lint, 435 unit tests, 104 database tests (new migration applied), 21 social tests, web
+  export, smoke 25/25. No app code changed.
+- Next: the next merge of "Nightly work" makes the three events live.
+- Owner: nothing new.
+
 ## 2026-12-24 (growth run, 04:17, Thursday)
 
 - Chose: the partner refresh that failed last night. Holiday phase (content only, no outreach), and
@@ -18,6 +116,8 @@ the owner needs to do.
   (holiday stop).
 - Checks: 434 unit tests, 104 database tests (new migration applied), 21 social tests. No app
   code changed.
+- Merge: done (PR #62, with the product run's live-check fix); "Database migrations" on main and
+  Vercel production green, so the 8 Substanz events are live on hyveup.de.
 - Next: Mon 28 Dec Silvester Reel posts by itself; Tue 5 Jan beta texts, store links, beta Reel.
 - Owner: nothing new.
 

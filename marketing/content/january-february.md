@@ -24,6 +24,24 @@ The beta's own texts (waitlist e-mail, beta Reel, stories, Telegram, partner kit
 - **Two Reels a week is enough.** Thursday roundup plus one more (Deal-Drop, Studi-Hack or a
   founder post). The owner is busy with calls and partners; no daily posting.
 
+- **New covers on every Reel (owner, 24 Dec; a must).** No more party / concert / dancing photo
+  with the dark overlay and centred text: every cover differs from the last 4 posts in picture AND
+  layout, and the Reel's opening changes with it (the cover is its frame at 2.2 s). Styles live in
+  `marketing/video/covers.py` and are picked per post with `'style'` in `roundup.py`. Plan (change
+  it if a style looks tired; check `marketing/social/covers_overview.py` before queuing):
+
+  | Post | Cover style |
+  |---|---|
+  | 20 Silvester (Mon 28 Dec) | c Munich illustration, fireworks over the skyline (done 25 Dec) |
+  | 22 Roundup #9 (Thu 7 Jan) | b Bold type, e.g. "2027" or "0 €" on coral / yellow |
+  | 23 Beta Reel (Mon 11 Jan) | a App: the map with real events in a phone (style to build by 5 Jan) |
+  | 24 Roundup #10 (Thu 14 Jan) | d Topic motif, one big drawn object (style to build by 5 Jan) |
+  | 26 Roundup #11 (Thu 21 Jan) | c Munich illustration, snow / dusk palette |
+  | 27 Roundup #12 (Thu 28 Jan) | b Bold type in another colour, or d with a Fasching mask |
+  | 28 Fasching tips (Thu 4 Feb) | d Fasching mask, or e an owner photo if there is one |
+
+  Owner photos go in `marketing/content/assets/owner-photos/` (style e); use new ones first.
+
 ## Dates that shape the plan (checked 28 Nov on muenchen.de)
 
 | Date | What | Consequence |

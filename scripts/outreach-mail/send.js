@@ -8,7 +8,9 @@
 //   test  sends the mail to asylbekbug@gmail.com only (subject starts with "[TEST] ")
 //   send  sends it to `to`; `confirm` must say "send outreach"
 // Refuses: more than one recipient, TUM addresses, and anyone the sent log marks as declined or
-// replied (they are never contacted automatically again).
+// replied (they are never contacted automatically again). One exception (owner, 2026-12-24):
+// THANK_YOU=true sends one short thank-you without attachment to an organizer whose log row says
+// "YES". Replies with questions, conditions or anything else stay with the owner.
 'use strict';
 
 const fs = require('fs');
@@ -25,6 +27,7 @@ const ONE_PAGER = {
   v1: { de: path.join(OUTREACH, 'one-pager.pdf'), en: path.join(OUTREACH, 'one-pager-en.pdf') },
   v2: { de: path.join(OUTREACH, 'visuals', 'v2.pdf'), en: path.join(OUTREACH, 'visuals', 'v2-en.pdf') },
 };
+const THANK_YOU_MAX = 700;
 const EMAIL = /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;
 
 /** Addresses the sent log marks as declined or replied (lower case). */
@@ -40,6 +43,23 @@ function blockedAddresses(log) {
   return blocked;
 }
 
+/**
+ * Why this address can't get a thank-you, or '' when it can. It needs a "replied: … YES" row that
+ * names the address (as the logged address or in the status, for a colleague who answered), no
+ * "declined" row and no "thank-you" row for that organizer yet.
+ */
+function thankYouProblem(log, address) {
+  const rows = log.split('\n').map((line) => line.split('|').map((c) => c.trim())).filter((cells) => cells.length >= 8);
+  const wanted = address.toLowerCase();
+  const names = (text) => (text.toLowerCase().match(/[^\s@,;:<>()"*]+@[^\s@,;:<>()"*]+\.[a-z]{2,}/g) || []).includes(wanted);
+  const yes = rows.find((c) => /^replied/i.test(c[7]) && /\bYES\b/.test(c[7]) && (names(c[3]) || names(c[7])));
+  if (!yes) return 'has no "replied: … YES" row in the sent log';
+  const same = rows.filter((c) => c[2] === yes[2]);
+  if (same.some((c) => /^declined/i.test(c[7]))) return 'declined (sent log)';
+  if (same.some((c) => c[5].toLowerCase() === 'thank-you')) return 'already got a thank-you (sent log)';
+  return '';
+}
+
 function isTum(address) {
   const domain = address.split('@')[1].toLowerCase();
   return domain === 'tum.de' || domain.endsWith('.tum.de') || /(^|[.-])tumi?([.-]|$)/.test(domain.split('.').slice(0, -1).join('.'));
@@ -48,7 +68,7 @@ function isTum(address) {
 /**
  * Checks the input and builds the Brevo request body. Throws with a plain reason on refused input.
  * options: { mode, to, subject, body, attachOnePager, onePagerLang ('de' or 'en'),
- * onePagerVariant ('v1' or 'v2'), confirm }; deps: { sentLog, onePager(lang, variant) }
+ * onePagerVariant ('v1' or 'v2'), thankYou, confirm }; deps: { sentLog, onePager(lang, variant) }
  */
 function buildMail(options, deps) {
   const mode = (options.mode || '').trim();
@@ -60,7 +80,12 @@ function buildMail(options, deps) {
   if (!subject) throw new Error('subject is empty');
   if (text.length < 40) throw new Error('body is empty or too short');
   if (isTum(to)) throw new Error(`${to} is a TUM address; TUM is not contacted until the owner lifts that`);
-  if (blockedAddresses(deps.sentLog).has(to.toLowerCase())) throw new Error(`${to} declined or replied (sent log): never contacted automatically again`);
+  if (options.thankYou) {
+    const problem = thankYouProblem(deps.sentLog, to);
+    if (problem) throw new Error(`no thank-you: ${to} ${problem}`);
+    if (options.attachOnePager) throw new Error('a thank-you goes out without an attachment');
+    if (text.length > THANK_YOU_MAX) throw new Error(`a thank-you has at most ${THANK_YOU_MAX} characters; longer answers are the owner's`);
+  } else if (blockedAddresses(deps.sentLog).has(to.toLowerCase())) throw new Error(`${to} declined or replied (sent log): never contacted automatically again`);
   const lang = (options.onePagerLang || 'de').trim() || 'de';
   if (!['de', 'en'].includes(lang)) throw new Error(`unknown one-pager language "${lang}" (de or en)`);
   const variant = (options.onePagerVariant || 'v1').trim() || 'v1';
@@ -107,6 +132,7 @@ async function main(env) {
     attachOnePager: env.ATTACH === 'true',
     onePagerLang: env.ONE_PAGER_LANG,
     onePagerVariant: env.ONE_PAGER_VARIANT,
+    thankYou: env.THANK_YOU === 'true',
     confirm: env.CONFIRM,
   };
   const { mail, recipient } = buildMail(options, {
@@ -151,4 +177,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { ONE_PAGER, buildMail, smtpMessage, blockedAddresses, isTum, SENDER, CONFIRM_PHRASE };
+module.exports = { ONE_PAGER, buildMail, smtpMessage, blockedAddresses, thankYouProblem, isTum, SENDER, CONFIRM_PHRASE };

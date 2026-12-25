@@ -756,6 +756,17 @@ The app must keep working on mock data until the owner connects a Supabase proje
         selected from the start. The list view and Entdecke already put real events first. Same
         on iOS/Android (no new build needed: JS only). `mapCards()` in `src/lib/sample.ts` (1 unit
         test), smoke step (fails on the old order). No migration.
+  - [x] Visits are people using the app (2026-12-25). In the week to 24 Dec the live check counted
+        27 web visits but only 1 "Einführung abgeschlossen", although every first web visit counts
+        that step since 22 Dec: most "visits" never reached the app. Two sources: crawlers that run
+        the app's script without `navigator.webdriver` (Googlebot, Applebot, Lighthouse, headless
+        Chrome, link checkers), and people who only open Impressum / Datenschutz /
+        Nutzungsbedingungen, which the landing page links to. Now crawlers that name themselves in
+        their user agent are not counted, and "App geöffnet" is counted once the visit shows more
+        than the legal pages. Expect fewer visits from here on (a higher share that opens an
+        event); compare the re-check below with that in mind. `isBotAgent()` / `countsAsOpen()` in
+        `src/lib/funnel.ts`, 3 unit tests. No migration, no Datenschutz change (fewer data, same
+        purpose).
   - [ ] Re-check after the merge (from ~29 Dec): visits that opened and saved an event. If still
         near zero, look at what the map shows a first visitor (few real events over the holidays).
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:
@@ -1176,7 +1187,20 @@ posted or sent to third parties by the nightly runs.
         filled. Reach is small and falling (roundups 47 → 7 people), almost no likes or saves; the
         tips posts (format D) reached more than the roundups. GitHub keeps at most 10 annotations
         per step, so the workflow now writes all posts in one annotation.
-  - [ ] Roundup #9 (Thu 7 Jan) as V1, Roundup #10 as S, alternating; no winner before ~4 each.
+  - [ ] V1 "hook as a question" vs S: postponed (owner, 24 Dec) until about 4 roundups with new
+        covers are out; then alternate, no winner before ~4 each.
+- [ ] New Reel covers, a must (owner, 2026-12-24; `marketing/social/experiments.md` "Covers first"):
+  - [x] Step 1 (2026-12-25, growth run): cover styles in `marketing/video/covers.py`, picked per post
+        in `roundup.py`: b "Bold type" (one huge word on a strong colour, 5 palettes) and c "Munich
+        illustration" (drawn skyline with Frauenkirche, Neues Rathaus, Olympiaturm and the Isar,
+        fireworks or snow). The Silvester Reel (Mon 28 Dec) has a new opening and cover in style c;
+        cards, caption and time unchanged. `marketing/social/covers_overview.py` renders the last 9
+        covers as the profile grid shows them. `owner-photos/` folder with a README.
+  - [ ] Step 2, by Tue 5 Jan: style a (app map/list with real events in a phone) and d (one big
+        drawn topic object); Roundup #9 (b), beta Reel (a) and Roundup #10 (d) each different
+        (plan in `marketing/content/january-february.md`).
+  - [ ] Step 3: a new or clearly changed style whenever the last ones start to look alike; cover
+        style column in the stats table; compare old vs. new covers from ~4 posts.
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
         (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup
@@ -1277,7 +1301,7 @@ posted or sent to third parties by the nightly runs.
         Studierendenwerk München Oberbayern (Kultur-Team), Bellevue di Monaco, Giesinger Bahnhof.
         Texts and the ones checked but not mailed (Kafe Kult, Schlachthof, Unter Deck, Café Kosmos,
         Campus Runners, Muffatwerk) in `marketing/outreach/day-7.md`. Follow-ups from Tue 15 Dec.
-  - [ ] Second yes: Sing Circle (7 Dec) says "feel free to share our event", material they share
+  - [x] (2026-12-24: answered; 17 Feb goes live with the next merge) Second yes: Sing Circle (7 Dec) says "feel free to share our event", material they share
         online may be used. Owner enters the 10 Dec jam at LEGAL Club and sends the thank-you
         (`replies.md` §R).
   - [x] Outreach day 7, round 6 part 2 begins: done 2026-12-09 (growth run). Two first contacts
@@ -1290,7 +1314,7 @@ posted or sent to third parties by the nightly runs.
         each from partner@hyveup.de, permission question first, no attachment: UniKult LMU,
         fastfood theater, Jazzclub Unterfahrt, Studio Babo, Kamishovka, Kulturhaus Milbertshofen
         (`marketing/outreach/day-9.md`).
-  - [ ] Third yes: Substanz (9 Dec, Elizaveta Akhler, Marketing): "Gerne könnt ihr unsere
+  - [x] (2026-12-24: answered, events live) Third yes: Substanz (9 Dec, Elizaveta Akhler, Marketing): "Gerne könnt ihr unsere
         Veranstaltungen zeigen!" Owner enters their quiz and bingo nights and sends the thank-you
         (`replies.md` §S).
   - [x] Outreach day 10, follow-ups for rounds 3/4 (first half): done 2026-12-14 (growth run).
@@ -1298,8 +1322,9 @@ posted or sent to third parties by the nightly runs.
         Sonne, The Shamrock (EN), Neuraum, Harry Klein (`marketing/outreach/day-10.md`).
   - [x] Outreach day 11, follow-ups for rounds 3/4 (second half): done 2026-12-15 (growth run).
         Glockenbachwerkstatt, Montuno (EN), Köşk, StuVe HM, Fachschaft Jura, Fachschaft Medizin.
-  - [ ] Last follow-ups before the 21 Dec stop: Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger
-        Bahnhof, OlyDisco, Kunstlabor 2 (text pattern in `day-11.md`).
+  - [x] Last follow-ups before the 21 Dec stop: Wed 16 Dec BLITZ, Studierendenwerk, Bellevue, Giesinger
+        Bahnhof, OlyDisco, Kunstlabor 2 (text pattern in `day-11.md`). (2026-12-24: ticked; all six are
+        in `sent-log.md` as follow-ups of 16 Dec, the box was never ticked.)
   - [x] Visuals experiment, set up: done 2026-12-15 (growth run). One-pager v2 (short: one question, three
         facts, "Ihr Event" as it looks in the app; German and English), the workflow can attach v1 or v2,
         results table in `marketing/outreach/experiments.md`. v1's screenshots no longer show a
@@ -1308,8 +1333,29 @@ posted or sent to third parties by the nightly runs.
         `marketing/outreach/round-7.md` (HochX v2, Boulderwelt Ost v1, Einstein Kultur v2); from
         Thu 7 Jan on alternate v1 and v2 until each has about 10.
   - [ ] More new organizers in January (PATHOS, Theater Drehleier, Kulturladen Westend have no address
-        readable from the cloud; OlyLounge, LMU student groups outside TUM not checked yet).
-  - [ ] First yes: Bake This (6 Dec) is happy in principle and asks three questions; the owner
+        readable from the cloud; OlyLounge, LMU student groups outside TUM not checked yet). In steps:
+    - [x] Round 8 (2026-12-24, end-of-week sprint, `marketing/outreach/round-8.md`): 26 new organizers
+          of the kind that said yes (open evenings: Contact Jam, swing taster nights, sewing workshop,
+          cooking meetups, maker evening, open mic, pub quiz, práctica; student orchestras and choirs
+          with concerts on 31 Jan, 1, 13 and 27 Feb; neighbourhood culture centres outside the centre),
+          every address read on 24 Dec on the organizer's own site or the city portal. All 26 first
+          mails and follow-ups written out, one-pager v1/v2 alternating, send plan Thu 7 – Tue 12 Jan
+          (6 a day, Round 7's three follow-ups on Thu 7 Jan), follow-ups Thu 14 – Tue 19 Jan.
+          Decided myself (overrule if you like): who goes first, the wording, "Sie" except KJR, the
+          Maker Lab and a student choir ("ihr"), MiO in English.
+    - [x] Round 9 (2026-12-24, same sprint, same file): 9 more for Wed 13 and Thu 14 Jan (Debattierclub,
+          the Neuhausen Slammed poetry slam, M23-Kino, Kunstraum, Lyrik Kabinett, two small dance
+          schools with 5-euro socials, Sing mit!, the BBK gallery). 35 first contacts in all.
+    - [x] Round 10 (2026-12-24, same sprint, same file): 12 more for Thu 21 – Sun 24 Jan (EineWeltHaus,
+          the Motorama library's board-game nights, glitch and Literatur Moths bookshops, Optimal
+          Records, two English theatre groups, Lothringer 13, Seidlvilla, youmocracy, Heavens Gate,
+          Kulturzentrum 2411). 47 first contacts in all; at most 6 mails a run counting follow-ups,
+          which the test now checks.
+    - [ ] Send it: growth runs Thu 7 – Sun 24 Jan as in the plan, with the follow-ups (to 31 Jan).
+    - [ ] Round 11 from Mon 25 Jan: the leads without an address at the end of `round-8.md`
+          (Sinfonietta, StOrch, open mics on Instagram, Rice Cookie Improv …). Tip: WebSearch with
+          `allowed_domains` set to the organizer's domain returns its own pages, which WebFetch can open.
+  - [x] (2026-12-24: all three confirmed; both shows go live with the next merge) First yes: Bake This (6 Dec) is happy in principle and asks three questions; the owner
         sends the drafted answer (`replies.md` §Q), then the team adds their shows with the
         yesticket links.
   - [ ] Still without an address (tried again 7 Dec): Vereinsheim and Heppel & Ettlich (their
@@ -1327,10 +1373,10 @@ posted or sent to third parties by the nightly runs.
 - [ ] **Post Thursday's Reel by hand to be sure** (1 minute, Thu 17 Dec between 18:00 and 23:00):
       GitHub → Actions → "Instagram posts" → Run workflow → untick "Only show what would be posted".
       GitHub starts the automatic runs so late that last Thursday's Reel never went out. (2026-12-16)
-- [ ] **Renew the Instagram token before Sun 20 Dec** (10 minutes): it runs out around 22 Dec, and
+- [x] (2026-12-22, renewed by the "Instagram token" workflow) **Renew the Instagram token before Sun 20 Dec** (10 minutes): it runs out around 22 Dec, and
       the Reels for 23 and 28 Dec need it. Steps 2, 3 and 6 in `marketing/social/README.md`; step 6
       (`GH_SECRETS_TOKEN`) makes it renew itself from then on. (2026-12-16)
-- [ ] **Answer the four organizers who said yes** (5 minutes): texts in
+- [x] (2026-12-24, sent in the owner's session) **Answer the four organizers who said yes** (5 minutes): texts in
       `marketing/outreach/four-yeses-replies.md`. Bake This first: its two shows wait for that answer.
       Sing Circle's 17 Feb evening needs its start time (on the Eventbrite page). (2026-12-17)
 

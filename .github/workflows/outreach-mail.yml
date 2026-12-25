@@ -43,6 +43,10 @@ on:
         type: choice
         options: [v1, v2]
         default: v1
+      thank_you:
+        description: 'Short thank-you to an organizer whose sent-log row says YES (once, no attachment)'
+        type: boolean
+        default: false
       confirm:
         description: 'For mode send: type "send outreach"'
         type: string
@@ -81,6 +85,7 @@ jobs:
           ATTACH: ${{ inputs.attach_one_pager }}
           ONE_PAGER_LANG: ${{ inputs.one_pager_lang }}
           ONE_PAGER_VARIANT: ${{ inputs.one_pager_variant }}
+          THANK_YOU: ${{ inputs.thank_you }}
           CONFIRM: ${{ inputs.confirm }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           SMTP_USER: ${{ secrets.SMTP_USER }}

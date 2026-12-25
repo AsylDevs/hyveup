@@ -1,18 +1,20 @@
 # The four yeses
 
-As of Thu 17 Dec 2026. Substanz, Sing Circle, Bake This and (new, 16 Dec) the Glockenbachwerkstatt.
+As of Thu 24 Dec 2026: all four are answered, nothing is open. Substanz, Sing Circle, Bake This and the
+Glockenbachwerkstatt.
 
 **Typing the events in is no longer needed.** They come from `scripts/partner-events/events.json` through a
-migration (README there). What is left:
+migration (README there).
 
-| Who | Events in the app | Still open |
+| Who | Events in the app | Answered |
 | --- | --- | --- |
-| Substanz | 8, from 17 Dec to 14 Jan | Send the thank-you |
-| Glockenbachwerkstatt | 8, from 17 Dec to 22 Jan, each linked to its own page | Send the thank-you |
-| Bake This | None yet: 20 Jan and 24 Feb are prepared | **Answer Jodi's three questions first**, then delete the `hold` line (or tell the next run) |
-| Sing Circle | None yet: 17 Feb is prepared | Send the thank-you; the start time isn't on their website, it is on the Eventbrite page |
+| Substanz | Live, programme through 22 Jan | 24 Dec |
+| Glockenbachwerkstatt | Live, programme through 28 Jan, each linked to its own page | 24 Dec |
+| Bake This | 20 Jan and 24 Feb go live with the next merge of "Nightly work" | 24 Dec, all three points confirmed |
+| Sing Circle | 17 Feb, 20:00, goes live with the next merge of "Nightly work" | 24 Dec |
 
-The four answers are in `four-yeses-replies.md`. The owner sends them; the runs never answer replies.
+The drafts are in `four-yeses-replies.md`. From now on the growth run may send a plain thank-you itself
+(end of `replies.md`); the owner answers everything else.
 
 Below: the old list for typing them in by hand (15 Dec), kept for the sources.
 

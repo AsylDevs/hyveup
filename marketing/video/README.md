@@ -58,3 +58,22 @@ python3 marketing/video/render.py            # all three, or e.g. `render.py B`;
 ```
 
 Texts, timings and photos are at the top of `render.py`.
+
+## Reels: cover styles (since 25 Dec 2026)
+
+The weekly Reels are rendered by `roundup.py` (roundups and tips posts). Their opening, and with it
+the cover (the frame at 2.2 s), has a style per post: `'style'` in the `ROUNDUPS` entry, drawn in
+`covers.py`. The old look (party/concert/dancing photo, dark overlay, centred text, yellow label)
+is retired (owner, 24 Dec): every new cover must differ from the last 4 posts in picture and layout.
+
+| Style | Key | Options |
+| --- | --- | --- |
+| b Bold type | `'type'` | `'big'` (the huge word), `'palette'` (yellow, coral, mint, pink, ink; change it every post) |
+| c Munich illustration | `'munich'` | `'scene'` (fireworks, snow), `'palette'` (night, dusk) |
+| a App, d Topic motif, e Owner photo | – | still to build (`marketing/social/experiments.md`) |
+
+```bash
+python3 marketing/video/covers.py               # samples of every style → marketing/social/cover-styles/
+python3 marketing/video/roundup.py 2026-12-28   # one Reel + its cover → public/social/
+python3 marketing/social/covers_overview.py     # last 9 covers as the profile grid shows them
+```

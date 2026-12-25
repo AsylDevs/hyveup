@@ -1,7 +1,9 @@
-# Answers to the four organizers who said yes (17 Dec 2026, NOT sent)
+# Answers to the four organizers who said yes (SENT 24 Dec 2026)
 
-For the owner: send each from Gmail as partner@hyveup.de in the existing thread, no attachment.
-The wording came with the manual start of the 17 Dec run. The run didn't send them, because its saved
+All four went out on 24 Dec 2026 in the owner's session, from asylbekbug@gmail.com. The texts below are
+the drafts of 17 Dec; the notes on order and sending are from then too.
+
+The wording came with the manual start of the 17 Dec run. The 17 Dec run didn't send them, because its saved
 instructions say that replies are answered by the owner only.
 
 ## Bake This · info@bakethis.de (answer this one first, their events wait for it)
