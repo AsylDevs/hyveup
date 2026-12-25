@@ -7,7 +7,13 @@
 hook (2.6 s) · five event cards (3.2 s each) · end card (2.4 s).
 
 Event cards are text only on purpose: venue photos and flyers need the venue's written OK
-(content plan, "Rules that keep the account safe"). Only the hook uses one of our own photos.
+(content plan, "Rules that keep the account safe").
+
+The hook (opening, and its frame at 2.2 s is the cover) has a cover style per post: 'style' in the
+ROUNDUPS entry, see covers.py ('munich' = drawn Munich skyline, 'type' = one huge word on a strong
+colour). Since 24 Dec 2026 (owner) every Reel's cover must differ from the last 4 posts in picture
+AND layout; no 'photo' style (party/concert/dancing with the dark overlay) for new posts. Check with
+`python3 marketing/social/covers_overview.py` before queuing.
 Add a new weekend by adding an entry to ROUNDUPS; check every event the Wednesday before posting.
 """
 import pathlib
@@ -18,6 +24,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from render import BG, F, PHOTOS, LOGO, VIOLET, WHITE, W, H, FPS, cover, ease, text_center  # noqa: E402
+from covers import STYLES  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / 'public' / 'social'
@@ -203,7 +210,10 @@ ROUNDUPS = {
     # city's 2025/26 page (2026/27 not out yet). Re-check Wed 23 Dec, re-render if anything changed.
     '2026-12-28': {
         'file': 'silvester-2026-12-28',
-        'photo': 'party.jpg',
+        # New cover (owner, 24 Dec: no more repeated photo covers): style c, fireworks over the
+        # Munich skyline, text top left. Facts, cards, caption and time unchanged.
+        'style': 'munich',
+        'palette': 'night',
         'hook': ['Silvester', 'in München', 'ohne 200 €-Gala', '5 Tipps ab 0 €'],
         'save': 'Speichern für den 31.',
         'events': [
@@ -294,6 +304,8 @@ HOOK_LEN, CARD_LEN, END_LEN = 2.6, 3.2, 2.4
 
 
 def hook_frame(photo, lines, t):
+    """Style 'photo', the old look (dark overlay, centred white text, yellow label). Used by every
+    post until 23 Dec 2026; don't use it again (owner, 24 Dec)."""
     img = cover(photo, W, H, 1.12 - 0.08 * t / HOOK_LEN).convert('RGBA')
     img = Image.alpha_composite(img, Image.new('RGBA', (W, H), (10, 0, 30, 130)))
     layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
@@ -393,9 +405,13 @@ def end_frame(logo, t, save='Speichern, damit du\'s Samstag noch findest', cta='
 
 def render(date):
     spec = ROUNDUPS[date]
-    photo = Image.open(PHOTOS / spec['photo']).convert('RGB')
     logo = Image.open(LOGO).convert('RGBA')
-    parts = [(HOOK_LEN, lambda t: hook_frame(photo, spec['hook'], t))]
+    style = spec.get('style', 'photo')
+    if style == 'photo':
+        photo = Image.open(PHOTOS / spec['photo']).convert('RGB')
+        parts = [(HOOK_LEN, lambda t: hook_frame(photo, spec['hook'], t))]
+    else:
+        parts = [(HOOK_LEN, lambda t: STYLES[style](spec, t))]
     for i, ev in enumerate(spec['events']):
         parts.append((CARD_LEN, lambda t, i=i, ev=ev: card_frame(i + 1, ev, t)))
     parts.append((END_LEN, lambda t: end_frame(logo, t, spec.get('save', 'Speichern, damit du\'s Samstag noch findest'),

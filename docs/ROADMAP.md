@@ -1187,7 +1187,20 @@ posted or sent to third parties by the nightly runs.
         filled. Reach is small and falling (roundups 47 → 7 people), almost no likes or saves; the
         tips posts (format D) reached more than the roundups. GitHub keeps at most 10 annotations
         per step, so the workflow now writes all posts in one annotation.
-  - [ ] Roundup #9 (Thu 7 Jan) as V1, Roundup #10 as S, alternating; no winner before ~4 each.
+  - [ ] V1 "hook as a question" vs S: postponed (owner, 24 Dec) until about 4 roundups with new
+        covers are out; then alternate, no winner before ~4 each.
+- [ ] New Reel covers, a must (owner, 2026-12-24; `marketing/social/experiments.md` "Covers first"):
+  - [x] Step 1 (2026-12-25, growth run): cover styles in `marketing/video/covers.py`, picked per post
+        in `roundup.py`: b "Bold type" (one huge word on a strong colour, 5 palettes) and c "Munich
+        illustration" (drawn skyline with Frauenkirche, Neues Rathaus, Olympiaturm and the Isar,
+        fireworks or snow). The Silvester Reel (Mon 28 Dec) has a new opening and cover in style c;
+        cards, caption and time unchanged. `marketing/social/covers_overview.py` renders the last 9
+        covers as the profile grid shows them. `owner-photos/` folder with a README.
+  - [ ] Step 2, by Tue 5 Jan: style a (app map/list with real events in a phone) and d (one big
+        drawn topic object); Roundup #9 (b), beta Reel (a) and Roundup #10 (d) each different
+        (plan in `marketing/content/january-february.md`).
+  - [ ] Step 3: a new or clearly changed style whenever the last ones start to look alike; cover
+        style column in the stats table; compare old vs. new covers from ~4 posts.
 - [ ] A Telegram community for early users and organizers (owner idea, 2026-10-16), in two steps:
   - [x] The kit (`marketing/telegram/README.md`): a public channel "hyve up · Was geht München"
         (@hyveup_muc) with a linked discussion group, a private partner group later; 20-minute setup
