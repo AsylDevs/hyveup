@@ -58,3 +58,20 @@ and `public/willkommen/`) and commit both. Fonts: Rubik, Latin subset, in `fonts
   the page goes to `/willkommen` on https://hyve-up.vercel.app.
 - [x] **Founding partners:** free listing until at least the end of 2027 (decided 2026-10-16, see
   `marketing/outreach/README.md`). Update the "Kostenlos gelistet" box and the FAQ answer.
+
+## Beta switch (prepared 2026-12-26)
+
+The page has two versions in `page.html` (`<!--if waitlist-->…<!--else-->…<!--end-->`): the
+waitlist for guests (now) and the quiet beta (`marketing/beta/announcement.md` §5): hero "Jetzt in
+der Beta", store buttons and "Im Browser öffnen", nav "App laden", and the form below only for
+organizers ("Ihre Events auf hyve up", role preset, "Eintragen"). The confirm and unsubscribe links
+of the e-mails work in both. To switch on Thu 7 Jan:
+
+1. Put the links into `stores.json` (`play`: https://play.google.com/…, `appStore`:
+   https://apps.apple.com/…). With only the Play link the page says "fürs iPhone bald".
+2. Optional: Apple's and Google's official German badges, unchanged, as `img/badges/app-store.svg`
+   and `img/badges/google-play.png`; without them the buttons are plain text buttons.
+3. `python3 marketing/landing/build.py`, commit with `public/willkommen/`, merge.
+
+`__tests__/landing.test.ts` checks all three versions and that the hosted copy matches `stores.json`.
+The hero's two phones show the partners' real events (from `marketing/store/capture.py`, 26 Dec).

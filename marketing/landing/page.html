@@ -51,6 +51,9 @@
   .btn-light { background: #fff; color: #620CF6; }
   .btn-violet { background: var(--violet); color: var(--on-violet); }
   .btn-ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5); }
+  .store-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .store-row .badge { display: inline-block; line-height: 0; border-radius: 10px; }
+  .store-row .badge img { height: 56px; width: auto; }
 
   /* nav + hero */
   .hero { background: var(--violet); color: var(--on-violet); position: relative; overflow: hidden; }
@@ -168,18 +171,24 @@
       <div class="links">
         <a class="hide-s" href="#so-gehts">So geht’s</a>
         <a class="hide-s" href="#veranstalter">Für Veranstalter</a>
-        <a class="btn btn-light" href="#warteliste">Warteliste</a>
+        <!--if waitlist--><a class="btn btn-light" href="#warteliste">Warteliste</a><!--else--><a class="btn btn-light" href="#app">App laden</a><!--end-->
       </div>
     </nav>
     <div class="hero-grid" id="top">
       <div class="hero-copy">
         <h1>Was geht <em>heute</em> in München?</h1>
-        <p class="sub">hyve up zeigt dir auf einer Karte, wo heute Abend was los ist: Partys, Konzerte, Quiz-Abende,
+        <!--if waitlist--><p class="sub">hyve up zeigt dir auf einer Karte, wo heute Abend was los ist: Partys, Konzerte, Quiz-Abende,
           Workshops. Dazu Deals wie Freigetränk oder 2 für 1, damit du was Neues ausprobierst.</p>
         <div class="cta-row">
           <a class="btn btn-light" href="#warteliste">Auf die Warteliste</a>
           <a class="btn btn-ghost" href="#veranstalter">Ich veranstalte Events</a>
-        </div>
+        </div><!--else--><p class="sub">hyve up zeigt dir auf einer Karte, wo heute Abend was los ist: Partys, Konzerte, Quiz-Abende,
+          Jam Sessions. <b><!--if ios-->Jetzt in der Beta: kostenlos für iPhone und Android.<!--else-->Jetzt in der Beta: kostenlos für Android und im Browser, fürs iPhone bald.<!--end--></b></p>
+        <div class="cta-row store-row" id="app">
+          {{play_button}}
+          <!--if ios-->{{appstore_button}}<!--end-->
+          <a class="btn btn-ghost" href="https://hyveup.de">Im Browser öffnen</a>
+        </div><!--end-->
         <div class="tonight" aria-label="Beispiel: ein Freitagabend in hyve up">
           <div class="label">Beispiel: ein Freitagabend auf der Karte</div>
           <div class="slot"><b>19:30</b><span>Pub-Quiz · Maxvorstadt</span><i>2 für 1</i></div>
@@ -259,13 +268,16 @@
   <section id="warteliste">
     <div class="wrap wl">
       <div>
-        <div class="eyebrow" style="color:var(--violet-ink)">Warteliste</div>
+        <!--if waitlist--><div class="eyebrow" style="color:var(--violet-ink)">Warteliste</div>
         <h2>Sei dabei, wenn’s losgeht</h2>
         <p class="lead">Wir starten in München, richtig zum Sommersemester 2027. Wer auf der Warteliste steht, kommt vorher in die Beta
-          und bekommt die ersten Deals.</p>
+          und bekommt die ersten Deals.</p><!--else--><div class="eyebrow" style="color:var(--violet-ink)">Für Veranstalter</div>
+        <h2>Ihre Events auf hyve up</h2>
+        <p class="lead">Die App ist in der Beta und für Gäste kostenlos. Sie veranstalten in München? Tragen Sie sich ein, wir melden
+          uns persönlich und stellen Ihre ersten Events für Sie ein.</p><!--end-->
         <div class="faq">
           <details><summary>Was kostet hyve up?</summary><p>Für dich nichts. Für Veranstalter ist das Listing kostenlos, für unsere Gründungspartner bis mindestens Ende 2027.</p></details>
-          <details><summary>Wo gibt es die App?</summary><p>Für iPhone, Android und im Browser. Die Warteliste sagt dir Bescheid, sobald du sie laden kannst.</p></details>
+          <!--if waitlist--><details><summary>Wo gibt es die App?</summary><p>Für iPhone, Android und im Browser. Die Warteliste sagt dir Bescheid, sobald du sie laden kannst.</p></details><!--else--><details><summary>Wo gibt es die App?</summary><p><!--if ios-->Im App Store und bei Google Play (Links oben) und im Browser auf <a href="https://hyveup.de">hyveup.de</a>.<!--else-->Bei Google Play (Link oben) und im Browser auf <a href="https://hyveup.de">hyveup.de</a>. Fürs iPhone kommt sie bald in den App Store.<!--end--></p></details><!--end-->
           <details><summary>Nur München?</summary><p>Erst mal ja. Wir wollen eine Stadt richtig gut machen, bevor die nächste kommt.</p></details>
           <details><summary>Was passiert mit meiner E-Mail?</summary><p>Wir schicken dir eine E-Mail mit einem Bestätigungslink. Erst danach bist du auf der Liste, und wir schreiben dir nur zum Start und zur Beta. Abmelden geht mit einem Klick in jeder E-Mail.
             Details stehen in der <a href="https://hyveup.de/info/datenschutz">Datenschutzerklärung</a>.</p></details>
@@ -273,11 +285,11 @@
       </div>
 
       <form id="wl-form" novalidate data-endpoint="https://cgdslqefwhxfoqtcrktp.supabase.co/functions/v1/waitlist" data-consent-version="2026-10">
-        <fieldset>
+        <fieldset<!--if beta--> hidden<!--end-->>
           <legend>Ich …</legend>
           <div class="seg">
-            <label for="role-gast"><input type="radio" id="role-gast" name="role" value="gast" checked>gehe gern aus</label>
-            <label for="role-veranstalter"><input type="radio" id="role-veranstalter" name="role" value="veranstalter">veranstalte Events</label>
+            <label for="role-gast"><input type="radio" id="role-gast" name="role" value="gast"<!--if waitlist--> checked<!--end-->>gehe gern aus</label>
+            <label for="role-veranstalter"><input type="radio" id="role-veranstalter" name="role" value="veranstalter"<!--if beta--> checked<!--end-->>veranstalte Events</label>
           </div>
         </fieldset>
         <div>
@@ -294,7 +306,7 @@
         <div class="hp" aria-hidden="true"><label for="wl-website">Website (bitte leer lassen)</label>
           <input type="text" id="wl-website" name="website" tabindex="-1" autocomplete="off"></div>
         <p class="err" id="wl-err" role="alert" hidden></p>
-        <button class="btn btn-violet" type="submit" id="wl-submit">Auf die Warteliste</button>
+        <button class="btn btn-violet" type="submit" id="wl-submit"><!--if waitlist-->Auf die Warteliste<!--else-->Eintragen<!--end--></button>
         <p class="note">Du bekommst gleich eine E-Mail mit einem Bestätigungslink (Double-Opt-in).</p>
       </form>
       <div class="thanks" id="wl-thanks" role="status" hidden>
@@ -327,6 +339,7 @@
     var unsub = document.getElementById('wl-unsub');
     var endpoint = form.getAttribute('data-endpoint');
     var FAILED = 'Da ist etwas schiefgelaufen. Bitte versuch es später noch einmal.';
+    var submitLabel = submit.textContent;
 
     function syncRole() {
       var r = form.querySelector('input[name=role]:checked');
@@ -373,7 +386,7 @@
         website: form.website.value
       }).then(function (r) {
         submit.disabled = false;
-        submit.textContent = 'Auf die Warteliste';
+        submit.textContent = submitLabel;
         if (r.ok) { show('Schau in dein Postfach', r.message); return; }
         err.textContent = r.message; err.hidden = false;
       });
