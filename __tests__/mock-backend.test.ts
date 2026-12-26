@@ -6,9 +6,12 @@ import { ApiError, type NewEventInput } from '@/api/types';
 import { eventImages, events, organizers } from '@/data/events';
 import { defaultFilters } from '@/lib/filters';
 import { isoDay } from '@/lib/schedule';
-import { addDays } from '@/lib/upcoming';
+import { addDays, rebaseSamples, upcoming } from '@/lib/upcoming';
 
 let api = createMockBackend();
+
+/** The sample events that are not over yet: the earliest (today 18:00–23:00) leaves the lists at 23:00. */
+const listedSamples = () => upcoming(rebaseSamples(events)).length;
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -154,7 +157,7 @@ describe('profile picture and logo', () => {
 
 describe('events', () => {
   it('lists the sample events and finds them by id', async () => {
-    expect(await api.events.list()).toHaveLength(events.length);
+    expect(await api.events.list()).toHaveLength(listedSamples());
     expect(await api.events.get('the-party')).toMatchObject({ title: 'The Party' });
     expect(await api.events.get('missing')).toBeNull();
   });
@@ -436,7 +439,7 @@ describe('deleting the account', () => {
     expect(await api.auth.currentProfile()).toBeNull();
     expect(await api.events.get(event.id)).toBeNull();
     expect(await api.organizers.get(profile.organizerId!)).toBeNull();
-    expect(await api.events.list()).toHaveLength(events.length);
+    expect(await api.events.list()).toHaveLength(listedSamples());
     // The e-mail is free again, and nothing personal comes back after signing up anew.
     await api.auth.signUp({ email: 'hallo@kulturkeller.de', password: 'supersecret', type: 'user' });
     await api.auth.verifySignUp('hallo@kulturkeller.de', '111111');
