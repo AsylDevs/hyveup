@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Text';
 import { OrganizerEventCard, type CardStats } from '@/components/EventCards';
+import { fittingFontSize } from '@/lib/format';
 import { statsText, sumStats } from '@/lib/stats';
 import { CircleCheck, Flag, Pencil } from '@/components/icons';
 import { LoadError } from '@/components/LoadError';
@@ -84,6 +85,10 @@ type Props = {
 /** Organizer ("Club N!") profile: logo, name with verified check, contact lines and the organizer's events. */
 export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, footer, empty, bottomSpace = 32, stats, loading, onRetry, onCopy, canCopy, you }: Props) {
   const totals = stats ? sumStats(events, stats) : null;
+  // The name may break between words only: a long single word ("Glockenbachwerkstatt") gets smaller.
+  const { width } = useWindowDimensions();
+  const nameWidth = width - HEADER_SIDES - (organizer.verified ? BADGE_SPACE : 0);
+  const nameSize = fittingFontSize(organizer.name, nameWidth, 30, 16);
   const open = (id: string) => router.push({ pathname: '/event/[id]', params: { id } });
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
@@ -105,7 +110,10 @@ export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, 
           <OrgAvatar name={organizer.name} logo={organizer.logo} size={106} />
           <View style={styles.info}>
             <View style={styles.nameRow}>
-              <Text style={styles.name} numberOfLines={2}>
+              <Text
+                style={[styles.name, nameSize < 30 && { fontSize: nameSize, lineHeight: Math.round(nameSize * 1.2) }]}
+                numberOfLines={2}
+                android_hyphenationFrequency="full">
                 {organizer.name}
               </Text>
               {organizer.verified ? <VerifiedBadge /> : null}
@@ -158,6 +166,10 @@ export function OrganizerProfile({ organizer, events, onBack, onEdit, onReport, 
   );
 }
 
+/** Width next to the name: the header's padding (2 × 32), the logo (106) and its gap (22); the badge (22) with its gap. */
+const HEADER_SIDES = 64 + 106 + 22;
+const BADGE_SPACE = 8 + 22;
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.white },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, marginTop: 16 },
@@ -167,7 +179,7 @@ const styles = StyleSheet.create({
   logo: { backgroundColor: '#14101F' },
   info: { flex: 1 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
-  name: { fontFamily: fonts.bold, fontSize: 30, lineHeight: 36, color: colors.text, flexShrink: 1 },
+  name: { fontFamily: fonts.bold, fontSize: 30, lineHeight: 36, color: colors.text, flexShrink: 1, ...(Platform.OS === 'web' ? ({ hyphens: 'auto' } as object) : null) },
   contactText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, color: colors.text },
   events: { paddingHorizontal: 24, marginTop: 40, gap: 12 },
   section: { fontFamily: fonts.semibold, fontSize: 18, color: colors.text, marginBottom: 4 },

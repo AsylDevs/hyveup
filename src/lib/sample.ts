@@ -36,3 +36,23 @@ export function mapCards<T extends Pick<HyveEvent, 'createdBy' | 'date' | 'start
   const soonest = (a: T, b: T) => `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`);
   return [...events.filter((e) => !isSample(e)).sort(soonest), ...events.filter(isSample)];
 }
+
+/** How many rows the list's "Popular" section shows at least, when there are that many events. */
+export const POPULAR_MIN = 3;
+
+/**
+ * The list's "Popular" section: the events marked popular (the samples have the mark; nobody sets
+ * it on real events), filled up to `POPULAR_MIN` with the most saved other events, soonest first
+ * on a tie. With real events only it used to say "Keine beliebten Events für diese Filter."
+ */
+export function popularEvents<T extends Pick<HyveEvent, 'date' | 'start' | 'likes'> & { popular?: boolean }>(
+  events: T[],
+  min = POPULAR_MIN,
+): T[] {
+  const marked = events.filter((e) => e.popular);
+  if (marked.length >= min) return marked;
+  const rest = events
+    .filter((e) => !e.popular)
+    .sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0) || `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`));
+  return [...marked, ...rest.slice(0, min - marked.length)];
+}
