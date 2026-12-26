@@ -15,11 +15,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 FONTS = HERE.parent / 'landing' / 'fonts'
 
 SHOTS = [
-    ('feed', 'Was geht heute in München?', 'Partys, Konzerte, Workshops: alles an einem Ort'),
+    ('feed', 'Was geht heute in München?', 'Partys, Konzerte, Quiz-Abende: alles an einem Ort'),
     ('list', 'Heute, morgen, am Wochenende', 'Finde dein nächstes Event in deiner Nähe'),
-    ('event', 'Alles auf einen Blick', 'Zeit, Ort, Preis und wer dahintersteckt'),
-    ('voucher', 'Freigetränk inklusive', 'Voucher sichern, Code an der Bar zeigen'),
-    ('organizer', 'Deine Lieblingsclubs', 'Alle Events einer Location gesammelt'),
+    ('event', 'Alles auf einen Blick', 'Zeit, Ort, Preis und Link zum Veranstalter'),
+    # No voucher screen while no partner offers a deal (listing.md, "Screenshots").
+    ('organizer', 'Deine Lieblingsorte', 'Alle Events einer Location gesammelt'),
 ]
 
 # Output size, height of the caption area, and the app screen's size inside the frame.

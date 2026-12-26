@@ -59,3 +59,17 @@ export function slug(input: string) {
 export function timeRange(start: string, end?: string | null) {
   return end ? `${start} - ${end} Uhr` : `${start} Uhr`;
 }
+
+/** Rubik Bold's widest-case average letter width, as a share of the font size (measured on "Glockenbachwerkstatt"). */
+const BOLD_LETTER = 0.6;
+
+/**
+ * Font size for a heading that may only break between words, such as an organizer's name next to
+ * its logo: as large as `max`, but small enough that the longest word fits on one line of `width`
+ * pixels, and never below `min` (a longer word may then still break). "Glockenbachwerkstatt" in
+ * 30 px broke as "Glockenbachwe / rkstatt" on the organizer page.
+ */
+export function fittingFontSize(text: string, width: number, max: number, min: number) {
+  const longest = Math.max(1, ...text.split(/[\s-]+/).map((w) => w.length));
+  return Math.max(min, Math.min(max, Math.floor(width / (longest * BOLD_LETTER))));
+}

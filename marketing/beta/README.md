@@ -62,14 +62,14 @@ Owner (the runs can't do these):
 
 Runs (product and growth, in the normal nights; added to `docs/ROADMAP.md`):
 
-- [ ] Landing page `/willkommen`: from 7 Jan the hero says "Jetzt in der Beta" with the two store
+- [ ] (prepared 2026-12-26: only the links in `marketing/landing/stores.json` are missing) Landing page `/willkommen`: from 7 Jan the hero says "Jetzt in der Beta" with the two store
       badges instead of the waitlist form for guests; organizers keep the form (or the link to
       hyveup.de/veranstalter).
 - [ ] A way to send the beta e-mail to the confirmed waitlist with each person's own unsubscribe
       link (see below), tested on the test database.
 - [ ] Profil → "Feedback senden" (exists: a mailto with app version and device) goes to the
       hyveup.de mailbox once it exists, not to Gmail.
-- [ ] Store screenshots re-shot with real partner events (`marketing/store/`, step 3).
+- [x] Store screenshots re-shot with real partner events (`marketing/store/`, step 3). (2026-12-26)
 - [ ] Beta Reel rendered (script in `announcement.md`) and queued for Mon 11 Jan 18:00.
 
 ## Sending the waitlist e-mail

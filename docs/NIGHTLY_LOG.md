@@ -3,6 +3,41 @@
 Newest entry first. Each run adds: date, what changed, how it was checked, what's next, and anything
 the owner needs to do.
 
+## 2026-12-26 (nightly product run, 01:57, Saturday)
+
+- Blocker first: CI on `main` failed after the 25 Dec merge (2 of 446 tests). Not the app: the
+  mock-backend test expected all 9 sample events, but it ran at 00:54, after the earliest sample
+  (today 18:00–23:00) had ended. The test now expects the samples that are not over; checked at
+  23:59 local time. Production and the live check were fine.
+- Chose (Saturday, bigger item): the store screenshots with real partner events, the open "runs"
+  item before the 7 Jan beta. The store images showed "The Party" at Club N! on 25.01. and a
+  "Freigetränk inklusive" voucher, which no real event offers.
+- What changed:
+  - `marketing/store/capture.py` now shows what a first visitor sees on Fri 8 Jan 2027 18:00
+    (Substanz, Glockenbachwerkstatt; no samples, as a guest). New screenshots for iPhone and
+    Android (feed, list, event, organizer) and the Play feature graphic ("Kostenlos & ohne
+    Werbung" instead of the deal pill). Store texts no longer promise deals on many events.
+    Decided myself (overrule if you like): voucher screen out until a partner has a deal.
+  - Found: the App Privacy / Data safety notes said "no analytics"; they now declare the
+    anonymous usage steps and error reports (not linked to a person). Matters when the owner
+    fills in Apple's and Google's forms.
+  - Two app fixes found in the new screens: the list's "Popular" was empty ("Keine beliebten
+    Events für diese Filter.") with real events only; it now fills up with the most saved events.
+    "Glockenbachwerkstatt" broke as "Glockenbachwe / rkstatt" on its organizer page; long names
+    now shrink to fit (hyphenated on small screens). JS only, no migration.
+  - `/willkommen` beta version ready: put the store links into `marketing/landing/stores.json`
+    and rebuild, and the hero says "Jetzt in der Beta" with the store buttons and "Im Browser
+    öffnen", the form below asks only organizers (Android-only wording if there is no App Store
+    link yet). Today's page is unchanged except that its two phone screens now show the partners'
+    real events instead of the 2025 samples.
+- Checks: typecheck, lint, 455 unit tests (9 new), 104 database tests, 21 social tests, web export,
+  smoke 25/25; looked at every new screenshot, the feature graphic and the beta landing page
+  (desktop and phone, both store variants).
+- Next: re-check of opened/saved from ~29 Dec; Tue 5 Jan growth run as planned; Thu 7 Jan: store
+  links into `stores.json`.
+- Owner: merge "Nightly work" when convenient (fixes the red CI on `main`; no migration). For the
+  stores: the map screenshot from a phone, and the store links when the apps are live.
+
 ## 2026-12-25 (end-of-week sprint, 20:40, Friday)
 
 - Chose: the owner's "must" (new Reel covers) through to finished posts. Holiday phase is

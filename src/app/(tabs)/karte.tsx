@@ -24,7 +24,7 @@ import { Muted, SectionTitle } from '@/components/ui';
 import { MUNICH } from '@/data/events';
 import { eventsView } from '@/lib/eventsView';
 import { applyFilters } from '@/lib/filters';
-import { mapCards, realFirst } from '@/lib/sample';
+import { mapCards, popularEvents, realFirst } from '@/lib/sample';
 import { isoDay } from '@/lib/schedule';
 import { useApp, useEvents } from '@/store/app';
 import { DESIGN_WIDTH, colors, radius, shadow } from '@/theme';
@@ -81,7 +81,7 @@ export default function KarteScreen() {
     // Real events before the samples (src/lib/sample.ts), each in date order.
     const today = realFirst(visible.filter((e) => e.date === todayIso));
     const upcoming = realFirst(visible.filter((e) => e.date > todayIso));
-    const popular = visible.filter((e) => e.popular);
+    const popular = popularEvents(visible);
     const highlight = visible.find((e) => e.eventOfTheDay) ?? visible[0];
     return (
       <View style={[styles.root, { backgroundColor: colors.background }]}>

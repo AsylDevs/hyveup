@@ -1,22 +1,28 @@
-"""Capture raw app screens from the web build for the store screenshots.
+"""Capture raw app screens from the web build for the store screenshots, with the partners' real events.
 
     EXPO_OFFLINE=1 npx expo export -p web --output-dir dist
-    python3 marketing/store/capture.py            # writes marketing/store/raw/<device>/<screen>.png
+    python3 marketing/store/capture.py [YYYY-MM-DD]   # default 2027-01-08 (a Friday), 18:00 in München
 
-Then `python3 marketing/store/compose.py` puts them into the framed store images.
-Uses the on-device mock data (demo login Emma), so no backend is needed.
+Writes marketing/store/raw/<device>/<screen>.png. Then `python3 marketing/store/compose.py` puts
+them into the framed store images.
+
+Like marketing/video/app_screens.py (whose helpers it uses), it shows what a first visitor sees on
+that day: the partners' real events from scripts/partner-events/events.json (all four said yes to
+being shown), no sample events, as a guest, with the browser clock set to that day. No backend and
+no login needed. Map tiles are blocked from the cloud workspace, so there is no map screen here
+(listing.md, "Known gaps").
 """
 import asyncio
-import functools
-import http.server
-import os
+import datetime as dt
+import json
 import pathlib
-import threading
+import sys
 
 from playwright.async_api import async_playwright
 
 HERE = pathlib.Path(__file__).resolve().parent
-DIST = HERE.parent.parent / 'dist'
+sys.path.insert(0, str(HERE.parent / 'video'))
+from app_screens import partner_events, sample_ids, serve, vis  # noqa: E402
 
 # iPhone 6.9"/6.7" (1290×2796) and a 9:16 Android phone (1080×1920).
 DEVICES = {
@@ -24,79 +30,67 @@ DEVICES = {
     'android': dict(viewport={'width': 360, 'height': 640}, device_scale_factor=3),
 }
 
-
-class Spa(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
-
-    def send_head(self):
-        if not os.path.exists(self.translate_path(self.path)):
-            self.path = '/index.html'
-        return super().send_head()
+# The event page and the organizer page: a concert with prices that evening at Glockenbachwerkstatt.
+EVENT_ORGANIZER = 'Glockenbachwerkstatt'
 
 
-def serve():
-    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Spa, directory=str(DIST)))
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    return f'http://127.0.0.1:{srv.server_address[1]}'
+def mock_state(events):
+    return {'session': None, 'pending': {}, 'accounts': {}, 'events': events, 'organizers': [], 'likes': {},
+            'likedAt': {}, 'claims': {}, 'reports': [], 'hidden': {}, 'logos': {}, 'views': {},
+            'verification': {}, 'teamOrganizers': [], 'removedSamples': sample_ids()}
 
 
-def vis(pg, text):
-    return pg.locator(f'text={text} >> visible=true').first
-
-
-async def capture(browser, base, name, opts):
+async def capture(browser, base, day, events, name, opts):
     out = HERE / 'raw' / name
     out.mkdir(parents=True, exist_ok=True)
-    ctx = await browser.new_context(**opts, is_mobile=True, has_touch=True, locale='de-DE')
+    ctx = await browser.new_context(**opts, is_mobile=True, has_touch=True, locale='de-DE',
+                                    timezone_id='Europe/Berlin')
+    await ctx.add_init_script(
+        "try { if (!localStorage.getItem('hyveup-mock-backend')) "
+        f"localStorage.setItem('hyveup-mock-backend', {json.dumps(json.dumps(mock_state(events)))}); }} catch (e) {{}}")
     pg = await ctx.new_page()
+    await pg.clock.install(time=dt.datetime.fromisoformat(f'{day}T18:00:00+01:00'))
 
     async def shot(screen):
-        await pg.wait_for_timeout(900)
+        await pg.wait_for_timeout(1200)
         await pg.screenshot(path=str(out / f'{screen}.png'))
+        print(out.relative_to(HERE.parent.parent) / f'{screen}.png')
 
-    await pg.goto(base + '/onboarding')
-    await vis(pg, 'Los geht’s!').wait_for(timeout=20000)
-    await shot('onboarding')
-
-    await pg.goto(base + '/login')
-    await vis(pg, 'Welcome Hyvers!').wait_for(timeout=15000)
-    await pg.locator('input[placeholder="E-Mail"] >> visible=true').fill('emma@hyve.de')
-    await pg.locator('input[placeholder="Passwort"] >> visible=true').fill('secret123')
-    await vis(pg, 'Login').click()
-    await pg.wait_for_function("location.pathname.startsWith('/karte')", timeout=10000)
-    await shot('map')
+    first = events[0]
+    # A first visit on the web lands on the map as a guest.
+    await pg.goto(base + '/')
+    await pg.wait_for_function("location.pathname.startsWith('/karte')", timeout=30000)
+    await vis(pg, first['title']).wait_for(timeout=20000)
     await pg.get_by_label('Listenansicht').click()
-    await vis(pg, 'Heute').wait_for()
+    await vis(pg, first['title']).wait_for()
     await shot('list')
     await pg.get_by_role('tab', name='Entdecke').click()
-    await vis(pg, 'The Party').wait_for()
+    await pg.wait_for_timeout(800)
     await shot('feed')
-    await pg.get_by_role('tab', name='Erstelle').click()
-    await shot('create')
 
-    await pg.goto(base + '/event/the-party')
-    hint = 'Tippe hier und sichere dir den Code'
-    await vis(pg, hint).wait_for(timeout=15000)
+    pick = next(e for e in events
+                if e['organizer']['name'] == EVENT_ORGANIZER and e['date'] == day and any(p['amount'] for p in e['prices']))
+    await pg.goto(f'{base}/event/{pick["id"]}')
+    await vis(pg, pick['title']).wait_for(timeout=15000)
     await shot('event')
-    await vis(pg, hint).click()
-    await vis(pg, 'Voucher sichern').click()
-    await vis(pg, 'Voucher gesichert ✓').wait_for()
-    await shot('voucher')
 
-    await pg.goto(base + '/organizer/n-club')
-    await pg.wait_for_timeout(1500)
+    await pg.goto(f'{base}/organizer/{pick["organizer"]["id"]}')
+    await vis(pg, pick['title']).wait_for(timeout=15000)
     await shot('organizer')
     await ctx.close()
 
 
-async def main():
+async def main(day):
     base = serve()
+    events = partner_events(base, day)
+    if not events:
+        sys.exit(f'no partner events from {day} on')
     async with async_playwright() as p:
         browser = await p.chromium.launch()
         for name, opts in DEVICES.items():
-            await capture(browser, base, name, opts)
+            await capture(browser, base, day, events, name, opts)
         await browser.close()
 
 
-asyncio.run(main())
+if __name__ == '__main__':
+    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else '2027-01-08'))

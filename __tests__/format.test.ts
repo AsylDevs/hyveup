@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { badgeDate, events, formatDate, priceFrom } from '@/data/events';
-import { formatBirthday, normalizeTime, parsePrice, parseTimeRange, slug, timeRange, toIsoDate } from '@/lib/format';
+import { fittingFontSize, formatBirthday, normalizeTime, parsePrice, parseTimeRange, slug, timeRange, toIsoDate } from '@/lib/format';
 
 describe('formatDate', () => {
   it('formats ISO dates the German way', () => {
@@ -89,5 +89,20 @@ describe('timeRange', () => {
     expect(timeRange('20:30', '')).toBe('20:30 Uhr');
     expect(timeRange('20:30', null)).toBe('20:30 Uhr');
     expect(timeRange('20:30')).toBe('20:30 Uhr');
+  });
+});
+
+describe('fittingFontSize', () => {
+  it('keeps short names at full size and shrinks a long single word to fit one line', () => {
+    expect(fittingFontSize('Substanz', 208, 30, 16)).toBe(30);
+    expect(fittingFontSize('Club N!', 120, 30, 16)).toBe(30);
+    const size = fittingFontSize('Glockenbachwerkstatt', 208, 30, 16);
+    expect(size).toBe(17);
+    expect('Glockenbachwerkstatt'.length * 0.6 * size).toBeLessThanOrEqual(208);
+  });
+
+  it('looks at the longest word, not the whole name, and never goes below the minimum', () => {
+    expect(fittingFontSize('Heppel & Ettlich', 208, 30, 16)).toBe(30);
+    expect(fittingFontSize('Kulturzentrum-Gemeinschaftshaus', 138, 30, 16)).toBe(16);
   });
 });

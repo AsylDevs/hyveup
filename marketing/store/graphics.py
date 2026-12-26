@@ -55,7 +55,7 @@ def page(with_phones):
     phones = ''
     if with_phones:
         phones = f"""<div class="phones">
-          <img class="p2" src="{phone('04-voucher.jpg')}">
+          <img class="p2" src="{phone('03-event.jpg')}">
           <img class="p1" src="{phone('01-feed.jpg')}">
         </div>"""
     width = '560px' if with_phones else '100%'
@@ -89,7 +89,7 @@ def page(with_phones):
       <div class="brand"><img src="{bee()}"><span>hyve up</span></div>
       <h1>Was geht heute{'<br>' if with_phones else ' '}in München?</h1>
       <p>Partys, Konzerte & Workshops auf einer Karte</p>
-      <div><span class="chip">+ Deals wie ein Freigetränk</span></div>
+      <div><span class="chip">Kostenlos &amp; ohne Werbung</span></div>
     </div>{phones}</body></html>"""
 
 

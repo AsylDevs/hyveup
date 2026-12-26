@@ -767,6 +767,13 @@ The app must keep working on mock data until the owner connects a Supabase proje
         event); compare the re-check below with that in mind. `isBotAgent()` / `countsAsOpen()` in
         `src/lib/funnel.ts`, 3 unit tests. No migration, no Datenschutz change (fewer data, same
         purpose).
+  - [x] What a visitor with real events only sees (2026-12-26, found while re-shooting the store
+        screens): the list's "Popular" said "Keine beliebten Events für diese Filter." because only
+        sample events carry the popular mark; it now fills up to 3 with the most saved events,
+        soonest first (`popularEvents()`, 2 unit tests). Long one-word organizer names
+        ("Glockenbachwerkstatt") broke mid-word on the organizer page; they now shrink to one line
+        (down to 16 px) and hyphenate below that on the web and Android (`fittingFontSize()`, 2
+        unit tests). No migration, JS only. Design check list: both.
   - [ ] Re-check after the merge (from ~29 Dec): visits that opened and saved an event. If still
         near zero, look at what the map shows a first visitor (few real events over the holidays).
 - [x] Accessibility pass: labels, contrast, larger font sizes, keyboard (2026-11-07). Steps:
@@ -980,6 +987,15 @@ posted or sent to third parties by the nightly runs.
   - [ ] A real map screenshot (tiles don't load in the cloud workspace, take it from a phone);
         demo accounts for Apple's review on the live backend; re-shoot with real partner events
         once they exist.
+    - [x] Re-shot with real partner events (2026-12-26): `capture.py` shows what a first visitor
+          sees on Fri 8 Jan 2027 18:00 (Substanz, Glockenbachwerkstatt; no samples, as a guest):
+          feed, list, event page, organizer page, for iPhone and Android, plus the Play feature
+          graphic. Decided myself (overrule if you like): the voucher screen is out while no
+          partner offers a deal, and the store texts no longer promise deals on "many events"
+          (subtitle "Partys, Konzerte & mehr heute", promo text, Play short description).
+          Found on the way: the App Privacy / Data safety notes said "no analytics"; they now
+          declare the anonymous usage steps and error reports (not linked to the person).
+          Still open: the map screenshot and the review accounts.
 - [x] Content plan for TikTok and Instagram Reels: 4 weeks of posts, hooks and captions, built around
       weekly event roundups and voucher giveaways (`marketing/content/plan.md`). (2026-10-19) Five
       formats (Thursday roundup, Deal-Drop, Spot-Check, Studi-Hacks, build in public), 11 Reels with
@@ -1243,6 +1259,9 @@ posted or sent to third parties by the nightly runs.
         `send` with the store links, again on the following days until nobody waits.
   - [ ] Thu 7 Jan (product or growth run): `/willkommen` hero "Jetzt in der Beta" with the store
         badges, waitlist form for organizers only (`announcement.md` §5); needs the store links.
+        (2026-12-26) Built and tested: put the links into `marketing/landing/stores.json`, run
+        `python3 marketing/landing/build.py`, commit (`marketing/landing/README.md`, "Beta
+        switch"). Official badge files are optional (`img/badges/`); text buttons otherwise.
   - [x] Profil → "Feedback senden" goes to the hyveup.de mailbox once it exists (2026-11-28:
         `company.email` is kontakt@hyveup.de).
   - [ ] Tue 5 Jan (growth run): re-check the January texts, fill in the store links, render the
@@ -1646,3 +1665,6 @@ posted or sent to third parties by the nightly runs.
       Added 2026-11-28: "Verwaltung" (team only), built from the Profil list, chips and outline
       buttons: white cards with a 1 pt grey border, a status pill (soft purple "Wartet"/"Offen",
       purple "Verifiziert"/"Entfernt", grey "Abgelehnt"/"Bleibt online"), purple underlined links.
+      (2026-12-26) The list's "Popular" now also lists the most saved real events when none is
+      marked popular, and a long one-word organizer name gets a smaller font (down to 16 px)
+      instead of breaking mid-word next to the logo.
